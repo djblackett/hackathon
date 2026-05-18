@@ -70,7 +70,7 @@ A web server that provides AI filename suggestion services via HTTP API, deploya
 
 ## Features
 
-- **Multi-format support:** Scans text, Markdown, RTF, CSV, PDF, JSON, Jupyter notebooks, EPUB, OpenDocument files, archives, HTML, XML, MusicXML, config/log files, Office documents, email files, image metadata, and media metadata.
+- **Multi-format support:** Scans text, Markdown, RTF, CSV, PDF, JSON, YAML, Jupyter notebooks, EPUB, OpenDocument files, archives, HTML, XML, MusicXML, config/log files, Office documents, email files, image metadata, and media metadata.
 - **Metadata-first naming:** Can rename many recovered files without AI by using internal metadata, headings, document properties, CSV headers, XML fields, and other local evidence.
 - **Wrong-extension recovery:** Detects common file types from content, so files such as extensionless PDFs or `.bin` JSON/XML files can still be processed.
 - **Flexible AI backends:** Supports direct OpenAI, local Ollama, and a remote Fly.io server.
@@ -308,7 +308,7 @@ When running the client through the default Docker Compose file, `TIKA_URL=http:
 |------|-------------|---------|
 | `--input` | Directory to scan for files | `files/input` |
 | `--output` | Output directory for processed files | `files/output` |
-| `--types` | File extensions or detected content types to process (comma-separated) | `txt,text,md,markdown,rtf,csv,pdf,json,ipynb,notebook,epub,odt,ods,odp,opendocument,zip,tar,tgz,archive,html,xml,musicxml,log,cfg,ini,docx,xlsx,pptx,office,eml,email,image,media` |
+| `--types` | File extensions or detected content types to process (comma-separated) | `txt,text,md,markdown,rtf,csv,pdf,json,yaml,yml,ipynb,notebook,epub,odt,ods,odp,opendocument,zip,tar,tgz,archive,html,xml,musicxml,log,cfg,ini,docx,xlsx,pptx,office,eml,email,image,media` |
 | `--local` | Use local Ollama instead of OpenAI | `false` |
 | `--model` | AI model name | `gpt-3.5-turbo` (OpenAI) / `mistral` (Ollama) |
 | `--dry-run` | Preview changes without processing | `false` |
@@ -425,6 +425,43 @@ Set `evidence_only` to `true` when `content` contains compact metadata and ranke
 }
 ```
 
+### POST `/suggest-filenames`
+
+Request multiple filename suggestions in one HTTP call. Each item uses the same shape as `/suggest-filename`, including `evidence_only`.
+
+**Request Body:**
+
+```json
+{
+  "requests": [
+    {
+      "content": "Meeting notes from quarterly review...",
+      "model": "gpt-4o"
+    },
+    {
+      "content": "detected_type: json\nmetadata:\n- keys: invoice_id total_due",
+      "model": "gpt-4o",
+      "evidence_only": true
+    }
+  ]
+}
+```
+
+**Response:**
+
+```json
+{
+  "responses": [
+    {
+      "filename": "quarterly-review-notes"
+    },
+    {
+      "filename": "invoice-total-due"
+    }
+  ]
+}
+```
+
 **Supported Models:**
 
 The server accepts the model name supplied by the client or environment configuration. Exact model availability depends on the configured backend.
@@ -505,12 +542,14 @@ This project includes comprehensive DevOps configurations:
 - [x] PDF content extraction
 - [x] Metadata-only rename strategy
 - [x] Wrong-extension file detection
-- [x] JSON, CSV, HTML, XML, MusicXML, Office, email, image metadata, and media metadata extraction
+- [x] JSON, YAML, CSV, HTML, XML, MusicXML, Office, email, image metadata, and media metadata extraction
 - [x] Dry-run JSON reports and report application
 - [x] Markdown review reports for client reports and recovername plans
 - [x] Confidence bands and source-specific report reasons
+- [x] Recovername scan, terminal review listing, and copy-apply workflow
 - [x] Collision-safe non-destructive copying
 - [x] HTTP API server
+- [x] Batch API endpoint
 - [x] Fly.io deployment
 - [x] Kubernetes deployment config
 
@@ -519,9 +558,10 @@ This project includes comprehensive DevOps configurations:
 - [ ] Broader OCR coverage for scanned PDFs
 - [ ] Whisper integration for parsing voice recordings
 - [ ] Electron desktop app
-- [ ] Batch API endpoints
 - [ ] File deduplication
 - [ ] Automatic language detection
+
+See [Future Extension Plan](docs/future-extension-plan.md) for concrete implementation outlines and acceptance criteria.
 
 ## Contributing
 

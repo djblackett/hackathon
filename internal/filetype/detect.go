@@ -139,6 +139,8 @@ func detectTextLike(sample []byte, ext string) (string, string) {
 		return "email", ""
 	case ext == "ipynb":
 		return "notebook", "ipynb"
+	case ext == "yaml" || ext == "yml":
+		return "yaml", ""
 	case ext == "rtf" || looksRTF(lower):
 		return "rtf", ""
 	case json.Valid(trimmed):
@@ -151,6 +153,8 @@ func detectTextLike(sample []byte, ext string) (string, string) {
 		return "markdown", ""
 	case ext == "csv" || looksCSV(string(trimmed)):
 		return "csv", ""
+	case looksYAML(string(trimmed)):
+		return "yaml", ""
 	default:
 		if ext == "" {
 			return "text", ""
@@ -179,6 +183,8 @@ func extensionFallback(ext string) string {
 		return "csv"
 	case "json":
 		return "json"
+	case "yaml", "yml":
+		return "yaml"
 	case "html", "htm":
 		return "html"
 	case "xml", "musicxml":
@@ -276,6 +282,26 @@ func looksMarkdown(s string) bool {
 	return false
 }
 
+func looksYAML(s string) bool {
+	lines := 0
+	keyValueLines := 0
+	for _, line := range strings.Split(s, "\n") {
+		line = strings.TrimSpace(line)
+		if line == "" || strings.HasPrefix(line, "#") || line == "---" || line == "..." {
+			continue
+		}
+		lines++
+		key, _, ok := strings.Cut(strings.TrimPrefix(line, "- "), ":")
+		if ok && key != "" && !strings.ContainsAny(key, "{}[]<>") {
+			keyValueLines++
+		}
+		if lines >= 4 {
+			break
+		}
+	}
+	return keyValueLines >= 2
+}
+
 func looksCSV(s string) bool {
 	reader := csv.NewReader(strings.NewReader(s))
 	reader.FieldsPerRecord = -1
@@ -357,6 +383,11 @@ func canonicalExtension(detectedType, subtype, originalExt string) string {
 		return "pdf"
 	case "json":
 		return "json"
+	case "yaml":
+		if originalExt == "yml" {
+			return "yml"
+		}
+		return "yaml"
 	case "csv":
 		return "csv"
 	case "html":

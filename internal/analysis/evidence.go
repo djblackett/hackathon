@@ -56,6 +56,8 @@ func sourceWeight(source string) float64 {
 		return 0.95
 	case "tika-title":
 		return 0.86
+	case "yaml-title-field":
+		return 0.88
 	case "epub-title":
 		return 0.94
 	case "notebook-title":
@@ -110,6 +112,10 @@ func sourceWeight(source string) float64 {
 		return 0.78
 	case "json-structured":
 		return 0.84
+	case "yaml-structured":
+		return 0.8
+	case "yaml-keys":
+		return 0.72
 	case "xml-creator":
 		return 0.68
 	case "epub-heading":

@@ -30,6 +30,26 @@ func TestDetectJSONWithoutExtension(t *testing.T) {
 	}
 }
 
+func TestDetectYAMLByExtension(t *testing.T) {
+	path := writeTestFile(t, "workflow.yml", "title: Incident Response Playbook\nowner: security\n")
+
+	got := Detect(path)
+
+	if got.Type != "yaml" || got.CanonicalExtension != "yml" {
+		t.Fatalf("got type=%q canonical=%q, want yaml/yml", got.Type, got.CanonicalExtension)
+	}
+}
+
+func TestDetectYAMLWithoutExtension(t *testing.T) {
+	path := writeTestFile(t, "workflow", "title: Incident Response Playbook\nowner: security\n")
+
+	got := Detect(path)
+
+	if got.Type != "yaml" || got.CanonicalExtension != "yaml" {
+		t.Fatalf("got type=%q canonical=%q, want yaml/yaml", got.Type, got.CanonicalExtension)
+	}
+}
+
 func TestDetectOfficeDocxContainer(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "recovered.bin")

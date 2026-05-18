@@ -627,6 +627,9 @@ func TestClientProcessesAdditionalFormatsByDefault(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(inputDir, "analysis.ipynb"), []byte(notebook), 0644); err != nil {
 		t.Fatal(err)
 	}
+	if err := os.WriteFile(filepath.Join(inputDir, "workflow.yaml"), []byte("title: Incident Response Playbook\nowner: security\n"), 0644); err != nil {
+		t.Fatal(err)
+	}
 	writeClientZip(t, filepath.Join(inputDir, "book.epub"), map[string]string{
 		"mimetype":               "application/epub+zip",
 		"META-INF/container.xml": `<container><rootfiles><rootfile full-path="OEBPS/content.opf"/></rootfiles></container>`,
@@ -654,6 +657,7 @@ func TestClientProcessesAdditionalFormatsByDefault(t *testing.T) {
 	bySource := entriesByBase(got)
 	assertSuggestedName(t, bySource, "notes.rtf", "project-launch.rtf")
 	assertSuggestedName(t, bySource, "analysis.ipynb", "revenue-forecast-analysis.ipynb")
+	assertSuggestedName(t, bySource, "workflow.yaml", "incident-response-playbook.yaml")
 	assertSuggestedName(t, bySource, "book.epub", "practical-canal-engineering.epub")
 	assertSuggestedName(t, bySource, "plan.odt", "quarterly-planning.odt")
 	assertSuggestedName(t, bySource, "bundle.zip", "customer-export.zip")

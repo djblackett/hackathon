@@ -39,7 +39,7 @@ func runApp(args []string) error {
 	cfg := config.FromEnv()
 
 	// Reasonable default extensions; can be overridden with --types "csv,html,…".
-	defaultFileTypes := []string{"txt", "text", "md", "markdown", "rtf", "csv", "pdf", "json", "ipynb", "notebook", "epub", "odt", "ods", "odp", "opendocument", "zip", "tar", "tgz", "archive", "html", "xml", "musicxml", "log", "cfg", "ini", "docx", "xlsx", "pptx", "office", "eml", "email", "image", "media"}
+	defaultFileTypes := []string{"txt", "text", "md", "markdown", "rtf", "csv", "pdf", "json", "yaml", "yml", "ipynb", "notebook", "epub", "odt", "ods", "odp", "opendocument", "zip", "tar", "tgz", "archive", "html", "xml", "musicxml", "log", "cfg", "ini", "docx", "xlsx", "pptx", "office", "eml", "email", "image", "media"}
 
 	// Define CLI application.
 	app := &cli.App{
