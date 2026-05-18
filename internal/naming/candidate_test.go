@@ -112,7 +112,7 @@ func TestGenerateTreatsOCROnlySignalCautiously(t *testing.T) {
 		Sources:      []evidence.EvidenceSource{evidence.SourceNativeMIME, evidence.SourceTesseract},
 	}, 8)
 
-	if got.Filename != "nova-scotia-power-bill-amount-due.png" {
+	if got.Filename != "nova-scotia-power-bill.png" {
 		t.Fatalf("Filename = %q", got.Filename)
 	}
 	if got.Confidence != ConfidenceLow {
@@ -137,7 +137,7 @@ func TestGenerateUsesUsableOCRDateAsMediumConfidence(t *testing.T) {
 		Sources: []evidence.EvidenceSource{evidence.SourceNativeMIME, evidence.SourcePDFOCR},
 	}, 8)
 
-	if got.Filename != "2024-04-30_nova-scotia-power-bill-account-summary-amount-due.pdf" {
+	if got.Filename != "2024-04-30_nova-scotia-power-bill.pdf" {
 		t.Fatalf("Filename = %q", got.Filename)
 	}
 	if got.Confidence != ConfidenceMedium {
@@ -164,6 +164,31 @@ func TestGenerateKeepsWeakOCRDateLowConfidence(t *testing.T) {
 
 	if got.Confidence != ConfidenceLow {
 		t.Fatalf("Confidence = %q, want low for weak OCR with date", got.Confidence)
+	}
+}
+
+func TestGenerateExtractsInvoiceSignalFromOCR(t *testing.T) {
+	got := Generate(evidence.FileEvidence{
+		Path:         "recovered/scan.pdf",
+		DetectedMIME: "application/pdf",
+		Extension:    ".pdf",
+		Metadata: map[string]string{
+			"ocr":            "true",
+			"ocr_quality":    "usable",
+			"ocr_word_count": "12",
+		},
+		TextPreview: "Invoice Acme Consulting number 42 total amount due 2024-05-01 payment terms",
+		TextSignals: []string{
+			"Invoice Acme Consulting number 42 total amount due 2024-05-01 payment terms",
+		},
+		Sources: []evidence.EvidenceSource{evidence.SourceNativeMIME, evidence.SourcePDFOCR},
+	}, 8)
+
+	if got.Filename != "2024-05-01_acme-consulting-invoice.pdf" {
+		t.Fatalf("Filename = %q", got.Filename)
+	}
+	if got.Confidence != ConfidenceMedium {
+		t.Fatalf("Confidence = %q, want medium", got.Confidence)
 	}
 }
 

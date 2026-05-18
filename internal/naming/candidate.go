@@ -151,6 +151,11 @@ func strongestTitle(ev evidence.FileEvidence) (string, string) {
 }
 
 func strongestTextSignal(ev evidence.FileEvidence) string {
+	if ocrOnlySignal(ev) {
+		if signal := documentSignal(textForSignals(ev)); signal != "" {
+			return signal
+		}
+	}
 	for _, signal := range ev.TextSignals {
 		if base := wordsBase(signal, 8); base != "" && !IsGenericTitle(base) {
 			return base
@@ -163,6 +168,12 @@ func strongestTextSignal(ev evidence.FileEvidence) string {
 		return base
 	}
 	return ""
+}
+
+func textForSignals(ev evidence.FileEvidence) string {
+	parts := append([]string{}, ev.TextSignals...)
+	parts = append(parts, ev.TextPreview)
+	return strings.Join(parts, " ")
 }
 
 func strongestDate(ev evidence.FileEvidence) string {
@@ -301,6 +312,100 @@ func classifyText(text string) string {
 	default:
 		return ""
 	}
+}
+
+func documentSignal(text string) string {
+	words := documentWords(text)
+	for i, word := range words {
+		switch word {
+		case "bill", "invoice", "receipt", "statement":
+			if base := documentBase(words, i, word); base != "" {
+				return base
+			}
+		case "t4":
+			return "possible-tax-slip"
+		case "tax":
+			if i+1 < len(words) && words[i+1] == "slip" {
+				return "possible-tax-slip"
+			}
+		}
+	}
+	return ""
+}
+
+func documentWords(text string) []string {
+	raw := wordPattern.FindAllString(text, -1)
+	words := []string{}
+	for _, word := range raw {
+		if randomToken(word) {
+			continue
+		}
+		word = strings.ToLower(strings.TrimSpace(word))
+		if len(word) < 2 || stopWord(word) {
+			continue
+		}
+		words = append(words, word)
+	}
+	return words
+}
+
+func documentBase(words []string, markerIndex int, marker string) string {
+	before := nearbyDocumentTerms(words[:markerIndex], true, 4)
+	after := nearbyDocumentTerms(words[markerIndex+1:], false, 4)
+	tokens := before
+	if len(tokens) < 2 && (marker == "invoice" || marker == "receipt") {
+		tokens = append(tokens, after...)
+	}
+	tokens = append(tokens, marker)
+	return SanitizeBase(strings.Join(uniqueWords(tokens), "-"))
+}
+
+func nearbyDocumentTerms(words []string, reverse bool, limit int) []string {
+	out := []string{}
+	if reverse {
+		for i := len(words) - 1; i >= 0 && len(out) < limit; i-- {
+			if documentNoiseWord(words[i]) {
+				continue
+			}
+			out = append([]string{words[i]}, out...)
+		}
+		return out
+	}
+	for _, word := range words {
+		if documentNoiseWord(word) {
+			continue
+		}
+		out = append(out, word)
+		if len(out) >= limit {
+			break
+		}
+	}
+	return out
+}
+
+func documentNoiseWord(word string) bool {
+	if _, err := strconv.Atoi(word); err == nil {
+		return true
+	}
+	switch word {
+	case "account", "amount", "balance", "charges", "customer", "date", "due", "number", "page", "paid", "payment", "received", "summary", "terms", "total":
+		return true
+	default:
+		return false
+	}
+}
+
+func uniqueWords(words []string) []string {
+	out := []string{}
+	seen := map[string]bool{}
+	for _, word := range words {
+		if word == "" || seen[word] {
+			continue
+		}
+		out = append(out, word)
+		seen[word] = true
+	}
+	return out
 }
 
 func wordsBase(text string, limit int) string {
