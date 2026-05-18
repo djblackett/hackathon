@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -12,7 +13,9 @@ import (
 	"github.com/urfave/cli/v2"
 
 	"github.com/djblackett/bootdev-hackathon/internal/app"
+	"github.com/djblackett/bootdev-hackathon/internal/naming"
 	"github.com/djblackett/bootdev-hackathon/internal/plan"
+	"github.com/djblackett/bootdev-hackathon/internal/utils"
 )
 
 func main() {
@@ -164,9 +167,148 @@ func runApp(args []string) error {
 					return plan.WriteReviewMarkdown(reviewOut, p)
 				},
 			},
+			{
+				Name:      "apply",
+				Usage:     "copy files using a rename plan",
+				ArgsUsage: "<rename-plan.json>",
+				Flags: []cli.Flag{
+					&cli.StringFlag{
+						Name:  "output",
+						Usage: "directory to copy planned files into",
+					},
+					&cli.BoolFlag{
+						Name:  "dry-run",
+						Usage: "preview copies without writing files",
+					},
+					&cli.BoolFlag{
+						Name:  "include-low",
+						Usage: "also copy low-confidence plan items",
+					},
+					&cli.BoolFlag{
+						Name:  "include-none",
+						Usage: "also copy no-confidence plan items",
+					},
+				},
+				Action: func(c *cli.Context) error {
+					planPath := c.Args().First()
+					if planPath == "" {
+						return fmt.Errorf("apply requires a rename plan path")
+					}
+					trailingArgs := c.Args().Slice()[1:]
+					output := c.String("output")
+					if trailingOutput := trailingStringFlag(trailingArgs, "output"); trailingOutput != "" {
+						output = trailingOutput
+					}
+					dryRun := c.Bool("dry-run") || trailingBoolFlag(trailingArgs, "dry-run")
+					summary, err := applyPlan(ApplyConfig{
+						PlanPath:    planPath,
+						Output:      output,
+						DryRun:      dryRun,
+						IncludeLow:  c.Bool("include-low") || trailingBoolFlag(trailingArgs, "include-low"),
+						IncludeNone: c.Bool("include-none") || trailingBoolFlag(trailingArgs, "include-none"),
+					})
+					if err != nil {
+						return err
+					}
+					log.Printf("[APPLY] total=%d copied=%d planned=%d skipped=%d dry_run=%t\n", summary.Total, summary.Copied, summary.Planned, summary.Skipped, dryRun)
+					return nil
+				},
+			},
 		},
 	}
 	return cliApp.Run(args)
+}
+
+type ApplyConfig struct {
+	PlanPath    string
+	Output      string
+	DryRun      bool
+	IncludeLow  bool
+	IncludeNone bool
+}
+
+type ApplySummary struct {
+	Total   int
+	Copied  int
+	Planned int
+	Skipped int
+}
+
+func applyPlan(cfg ApplyConfig) (ApplySummary, error) {
+	if strings.TrimSpace(cfg.PlanPath) == "" {
+		return ApplySummary{}, fmt.Errorf("plan path is required")
+	}
+	if strings.TrimSpace(cfg.Output) == "" {
+		return ApplySummary{}, fmt.Errorf("output directory is required")
+	}
+
+	p, err := plan.Read(cfg.PlanPath)
+	if err != nil {
+		return ApplySummary{}, err
+	}
+	if strings.TrimSpace(p.Root) == "" {
+		return ApplySummary{}, fmt.Errorf("plan root is required")
+	}
+
+	summary := ApplySummary{Total: len(p.Items)}
+	reserved := map[string]struct{}{}
+	for i, item := range p.Items {
+		if !shouldApplyConfidence(item.Confidence, cfg.IncludeLow, cfg.IncludeNone) {
+			summary.Skipped++
+			continue
+		}
+		if strings.TrimSpace(item.OldPath) == "" {
+			return summary, fmt.Errorf("plan item %d has empty oldPath", i)
+		}
+		if strings.TrimSpace(item.SuggestedPath) == "" {
+			return summary, fmt.Errorf("plan item %d has empty suggestedPath", i)
+		}
+		if _, err := os.Stat(item.OldPath); err != nil {
+			return summary, fmt.Errorf("plan item %d source file could not be checked: %s: %w", i, item.OldPath, err)
+		}
+
+		destPath, err := applyDestinationPath(p.Root, item.SuggestedPath, cfg.Output)
+		if err != nil {
+			return summary, fmt.Errorf("plan item %d destination could not be built: %w", i, err)
+		}
+		if cfg.DryRun {
+			destPath = utils.UniquePlannedPath(destPath, reserved)
+			summary.Planned++
+			log.Printf("[DRY] %s  ->  %s confidence=%s\n", item.OldPath, destPath, item.Confidence)
+			continue
+		}
+		destPath = utils.UniquePath(destPath, reserved)
+		if err := utils.CopyFileToPath(item.OldPath, destPath); err != nil {
+			return summary, fmt.Errorf("plan item %d copy failed: %w", i, err)
+		}
+		summary.Copied++
+		log.Printf("[COPY] %s  ->  %s confidence=%s\n", item.OldPath, destPath, item.Confidence)
+	}
+	return summary, nil
+}
+
+func shouldApplyConfidence(confidence naming.Confidence, includeLow, includeNone bool) bool {
+	switch confidence {
+	case naming.ConfidenceHigh, naming.ConfidenceMedium:
+		return true
+	case naming.ConfidenceLow:
+		return includeLow
+	case naming.ConfidenceNone:
+		return includeNone
+	default:
+		return false
+	}
+}
+
+func applyDestinationPath(root, suggestedPath, output string) (string, error) {
+	rel, err := filepath.Rel(root, suggestedPath)
+	if err != nil {
+		return "", err
+	}
+	if rel == "." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) || rel == ".." || filepath.IsAbs(rel) {
+		return "", fmt.Errorf("suggested path %q is outside plan root %q", suggestedPath, root)
+	}
+	return filepath.Join(output, rel), nil
 }
 
 func trailingStringFlag(args []string, name string) string {
@@ -182,6 +324,16 @@ func trailingStringFlag(args []string, name string) string {
 		}
 	}
 	return ""
+}
+
+func trailingBoolFlag(args []string, name string) bool {
+	flag := "--" + name
+	for _, arg := range args {
+		if arg == flag {
+			return true
+		}
+	}
+	return false
 }
 
 func applyTrailingScanFlags(args []string, cfg *app.ScanConfig) error {

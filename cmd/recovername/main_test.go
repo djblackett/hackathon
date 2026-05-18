@@ -7,6 +7,8 @@ import (
 	"time"
 
 	"github.com/djblackett/bootdev-hackathon/internal/app"
+	"github.com/djblackett/bootdev-hackathon/internal/naming"
+	"github.com/djblackett/bootdev-hackathon/internal/plan"
 )
 
 func TestScanAcceptsFlagsAfterDirectory(t *testing.T) {
@@ -70,5 +72,131 @@ func TestApplyTrailingScanFlagsAcceptsSiegfried(t *testing.T) {
 	}
 	if cfg.Hash {
 		t.Fatal("Hash = true, want false")
+	}
+}
+
+func TestApplyPlanCopiesHighAndMediumByDefault(t *testing.T) {
+	root := t.TempDir()
+	mustWriteFile(t, filepath.Join(root, "a.txt"), "alpha")
+	mustWriteFile(t, filepath.Join(root, "b.txt"), "bravo")
+	mustWriteFile(t, filepath.Join(root, "c.txt"), "charlie")
+	planPath := writeApplyTestPlan(t, root)
+	output := t.TempDir()
+
+	summary, err := applyPlan(ApplyConfig{PlanPath: planPath, Output: output})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if summary.Copied != 2 || summary.Skipped != 1 {
+		t.Fatalf("summary = %+v, want copied=2 skipped=1", summary)
+	}
+	assertFileContent(t, filepath.Join(output, "renamed", "alpha.txt"), "alpha")
+	assertFileContent(t, filepath.Join(output, "renamed", "bravo.txt"), "bravo")
+	if _, err := os.Stat(filepath.Join(output, "renamed", "charlie.txt")); !os.IsNotExist(err) {
+		t.Fatalf("low-confidence file should be skipped by default, stat err=%v", err)
+	}
+}
+
+func TestApplyCommandAcceptsFlagsAfterPlanPath(t *testing.T) {
+	root := t.TempDir()
+	mustWriteFile(t, filepath.Join(root, "a.txt"), "alpha")
+	mustWriteFile(t, filepath.Join(root, "b.txt"), "bravo")
+	mustWriteFile(t, filepath.Join(root, "c.txt"), "charlie")
+	planPath := writeApplyTestPlan(t, root)
+	output := t.TempDir()
+
+	if err := runApp([]string{"recovername", "apply", planPath, "--output", output, "--include-low"}); err != nil {
+		t.Fatal(err)
+	}
+	assertFileContent(t, filepath.Join(output, "renamed", "alpha.txt"), "alpha")
+	assertFileContent(t, filepath.Join(output, "renamed", "charlie.txt"), "charlie")
+}
+
+func TestApplyCommandRequiresOutput(t *testing.T) {
+	root := t.TempDir()
+	mustWriteFile(t, filepath.Join(root, "a.txt"), "alpha")
+	mustWriteFile(t, filepath.Join(root, "b.txt"), "bravo")
+	mustWriteFile(t, filepath.Join(root, "c.txt"), "charlie")
+	planPath := writeApplyTestPlan(t, root)
+
+	if err := runApp([]string{"recovername", "apply", planPath}); err == nil {
+		t.Fatal("expected missing output error")
+	}
+}
+
+func TestApplyPlanCanIncludeLowConfidence(t *testing.T) {
+	root := t.TempDir()
+	mustWriteFile(t, filepath.Join(root, "a.txt"), "alpha")
+	mustWriteFile(t, filepath.Join(root, "b.txt"), "bravo")
+	mustWriteFile(t, filepath.Join(root, "c.txt"), "charlie")
+	planPath := writeApplyTestPlan(t, root)
+	output := t.TempDir()
+
+	summary, err := applyPlan(ApplyConfig{PlanPath: planPath, Output: output, IncludeLow: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if summary.Copied != 3 || summary.Skipped != 0 {
+		t.Fatalf("summary = %+v, want copied=3 skipped=0", summary)
+	}
+	assertFileContent(t, filepath.Join(output, "renamed", "charlie.txt"), "charlie")
+}
+
+func TestApplyPlanDryRunDoesNotCopy(t *testing.T) {
+	root := t.TempDir()
+	mustWriteFile(t, filepath.Join(root, "a.txt"), "alpha")
+	mustWriteFile(t, filepath.Join(root, "b.txt"), "bravo")
+	mustWriteFile(t, filepath.Join(root, "c.txt"), "charlie")
+	planPath := writeApplyTestPlan(t, root)
+	output := t.TempDir()
+
+	summary, err := applyPlan(ApplyConfig{PlanPath: planPath, Output: output, DryRun: true, IncludeLow: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if summary.Planned != 3 || summary.Copied != 0 {
+		t.Fatalf("summary = %+v, want planned=3 copied=0", summary)
+	}
+	if entries, err := os.ReadDir(output); err != nil || len(entries) != 0 {
+		t.Fatalf("dry-run should not write output entries=%d err=%v", len(entries), err)
+	}
+}
+
+func writeApplyTestPlan(t *testing.T, root string) string {
+	t.Helper()
+	p := plan.Plan{
+		Version: 1,
+		Root:    root,
+		Items: []plan.Item{
+			{OldPath: filepath.Join(root, "a.txt"), SuggestedPath: filepath.Join(root, "renamed", "alpha.txt"), Confidence: naming.ConfidenceHigh},
+			{OldPath: filepath.Join(root, "b.txt"), SuggestedPath: filepath.Join(root, "renamed", "bravo.txt"), Confidence: naming.ConfidenceMedium},
+			{OldPath: filepath.Join(root, "c.txt"), SuggestedPath: filepath.Join(root, "renamed", "charlie.txt"), Confidence: naming.ConfidenceLow},
+		},
+	}
+	planPath := filepath.Join(t.TempDir(), "rename-plan.json")
+	if err := plan.Write(planPath, p); err != nil {
+		t.Fatal(err)
+	}
+	return planPath
+}
+
+func mustWriteFile(t *testing.T, path string, content string) {
+	t.Helper()
+	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(content), 0644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func assertFileContent(t *testing.T, path string, want string) {
+	t.Helper()
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(data) != want {
+		t.Fatalf("%s = %q, want %q", path, string(data), want)
 	}
 }

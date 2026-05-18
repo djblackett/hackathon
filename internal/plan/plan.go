@@ -81,6 +81,18 @@ func Write(path string, p Plan) error {
 	return os.WriteFile(path, data, 0644)
 }
 
+func Read(path string) (Plan, error) {
+	var p Plan
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return p, err
+	}
+	if err := json.Unmarshal(data, &p); err != nil {
+		return p, err
+	}
+	return p, nil
+}
+
 func WriteReviewMarkdown(path string, p Plan) error {
 	if path == "" {
 		return nil

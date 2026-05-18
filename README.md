@@ -133,7 +133,30 @@ go run ./cmd/recovername scan ./testdata/recovered \
   --no-timestamp
 ```
 
-Use `cmd/client` when you want to copy files into `files/output/`, apply a reviewed report, or use AI fallback. Use `recovername scan` when you want the safer recovered-files workflow: scan first, inspect the plan, then decide how to apply it.
+After review, copy the high- and medium-confidence planned files to an output directory:
+
+```bash
+go run ./cmd/recovername apply rename-plan.json \
+  --output recovered-output
+```
+
+Preview the copy step without writing files:
+
+```bash
+go run ./cmd/recovername apply rename-plan.json \
+  --output recovered-output \
+  --dry-run
+```
+
+Low-confidence and no-confidence entries are skipped by default. Include them only after review:
+
+```bash
+go run ./cmd/recovername apply rename-plan.json \
+  --output recovered-output \
+  --include-low
+```
+
+Use `cmd/client` when you want AI fallback or the older report-review workflow. Use `recovername scan` and `recovername apply` when you want the safer recovered-files workflow: scan first, inspect the plan, then copy reviewed names into a new output directory.
 
 Optional Tika evidence can be added without making Tika mandatory:
 
