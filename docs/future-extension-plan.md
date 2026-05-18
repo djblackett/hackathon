@@ -47,18 +47,17 @@ Acceptance criteria:
 
 Goal: identify duplicate recovered files before copying them into output.
 
-Implementation outline:
+Status: implemented for exact SHA-256 duplicates in `recovername`.
 
-- Require or enable SHA-256 hashing in `recovername scan`.
-- Add duplicate groups to the plan summary or as item metadata.
-- Add `recovername duplicates rename-plan.json` to list duplicate groups.
-- Add `recovername apply --skip-duplicates` to copy only the first item in each hash group.
+Implemented:
 
-Acceptance criteria:
+- `recovername duplicates rename-plan.json` lists exact duplicate groups.
+- `recovername apply --skip-duplicates` copies only the first item in each SHA-256 group.
+- Duplicate skipping is explicit and opt-in.
 
-- Exact duplicate files are grouped by SHA-256.
-- The default behavior remains non-destructive and copy-only.
-- Duplicate skipping is explicit, not automatic.
+Possible future enhancement:
+
+- Add duplicate group counts to the plan summary itself.
 
 ## 4. Automatic Language Detection
 

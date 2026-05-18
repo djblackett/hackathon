@@ -7,6 +7,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -189,6 +190,10 @@ func runApp(args []string) error {
 						Name:  "include-none",
 						Usage: "also copy no-confidence plan items",
 					},
+					&cli.BoolFlag{
+						Name:  "skip-duplicates",
+						Usage: "copy only the first item in each SHA-256 duplicate group",
+					},
 				},
 				Action: func(c *cli.Context) error {
 					planPath := c.Args().First()
@@ -207,6 +212,7 @@ func runApp(args []string) error {
 						DryRun:      dryRun,
 						IncludeLow:  c.Bool("include-low") || trailingBoolFlag(trailingArgs, "include-low"),
 						IncludeNone: c.Bool("include-none") || trailingBoolFlag(trailingArgs, "include-none"),
+						SkipDupes:   c.Bool("skip-duplicates") || trailingBoolFlag(trailingArgs, "skip-duplicates"),
 					})
 					if err != nil {
 						return err
@@ -237,6 +243,22 @@ func runApp(args []string) error {
 					return listReview(p, os.Stdout, c.Bool("all") || trailingBoolFlag(c.Args().Slice()[1:], "all"))
 				},
 			},
+			{
+				Name:      "duplicates",
+				Usage:     "print exact duplicate groups from a hashed rename plan",
+				ArgsUsage: "<rename-plan.json>",
+				Action: func(c *cli.Context) error {
+					planPath := c.Args().First()
+					if planPath == "" {
+						return fmt.Errorf("duplicates requires a rename plan path")
+					}
+					p, err := plan.Read(planPath)
+					if err != nil {
+						return err
+					}
+					return listDuplicates(p, os.Stdout)
+				},
+			},
 		},
 	}
 	return cliApp.Run(args)
@@ -248,6 +270,7 @@ type ApplyConfig struct {
 	DryRun      bool
 	IncludeLow  bool
 	IncludeNone bool
+	SkipDupes   bool
 }
 
 type ApplySummary struct {
@@ -275,10 +298,20 @@ func applyPlan(cfg ApplyConfig) (ApplySummary, error) {
 
 	summary := ApplySummary{Total: len(p.Items)}
 	reserved := map[string]struct{}{}
+	seenHashes := map[string]struct{}{}
 	for i, item := range p.Items {
 		if !shouldApplyConfidence(item.Confidence, cfg.IncludeLow, cfg.IncludeNone) {
 			summary.Skipped++
 			continue
+		}
+		hash := strings.TrimSpace(item.Evidence.SHA256)
+		if cfg.SkipDupes && hash != "" {
+			if _, ok := seenHashes[hash]; ok {
+				summary.Skipped++
+				log.Printf("[SKIP-DUPLICATE] %s sha256=%s\n", item.OldPath, hash)
+				continue
+			}
+			seenHashes[hash] = struct{}{}
 		}
 		if strings.TrimSpace(item.OldPath) == "" {
 			return summary, fmt.Errorf("plan item %d has empty oldPath", i)
@@ -308,6 +341,46 @@ func applyPlan(cfg ApplyConfig) (ApplySummary, error) {
 		log.Printf("[COPY] %s  ->  %s confidence=%s\n", item.OldPath, destPath, item.Confidence)
 	}
 	return summary, nil
+}
+
+func listDuplicates(p plan.Plan, out io.Writer) error {
+	groups := duplicateGroups(p)
+	fmt.Fprintf(out, "Duplicate groups: %d\n", len(groups))
+	for _, group := range groups {
+		fmt.Fprintf(out, "\nsha256: %s\n", group.Hash)
+		for _, item := range group.Items {
+			fmt.Fprintf(out, "  %s -> %s\n", item.OldPath, item.SuggestedPath)
+		}
+	}
+	return nil
+}
+
+type duplicateGroup struct {
+	Hash  string
+	Items []plan.Item
+}
+
+func duplicateGroups(p plan.Plan) []duplicateGroup {
+	byHash := map[string][]plan.Item{}
+	for _, item := range p.Items {
+		hash := strings.TrimSpace(item.Evidence.SHA256)
+		if hash == "" {
+			continue
+		}
+		byHash[hash] = append(byHash[hash], item)
+	}
+	hashes := make([]string, 0, len(byHash))
+	for hash, items := range byHash {
+		if len(items) > 1 {
+			hashes = append(hashes, hash)
+		}
+	}
+	sort.Strings(hashes)
+	groups := make([]duplicateGroup, 0, len(hashes))
+	for _, hash := range hashes {
+		groups = append(groups, duplicateGroup{Hash: hash, Items: byHash[hash]})
+	}
+	return groups
 }
 
 func listReview(p plan.Plan, out io.Writer, includeAll bool) error {

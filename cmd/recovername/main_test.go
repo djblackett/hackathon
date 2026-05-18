@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/djblackett/bootdev-hackathon/internal/app"
+	"github.com/djblackett/bootdev-hackathon/internal/evidence"
 	"github.com/djblackett/bootdev-hackathon/internal/naming"
 	"github.com/djblackett/bootdev-hackathon/internal/plan"
 )
@@ -164,6 +165,52 @@ func TestApplyPlanDryRunDoesNotCopy(t *testing.T) {
 	}
 }
 
+func TestApplyPlanCanSkipDuplicates(t *testing.T) {
+	root := t.TempDir()
+	mustWriteFile(t, filepath.Join(root, "a.txt"), "same")
+	mustWriteFile(t, filepath.Join(root, "b.txt"), "same")
+	mustWriteFile(t, filepath.Join(root, "c.txt"), "different")
+	planPath := writeDuplicateTestPlan(t, root)
+	output := t.TempDir()
+
+	summary, err := applyPlan(ApplyConfig{PlanPath: planPath, Output: output, SkipDupes: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if summary.Copied != 2 || summary.Skipped != 1 {
+		t.Fatalf("summary = %+v, want copied=2 skipped=1", summary)
+	}
+	assertFileContent(t, filepath.Join(output, "renamed", "alpha.txt"), "same")
+	assertFileContent(t, filepath.Join(output, "renamed", "charlie.txt"), "different")
+	if _, err := os.Stat(filepath.Join(output, "renamed", "bravo.txt")); !os.IsNotExist(err) {
+		t.Fatalf("duplicate file should be skipped, stat err=%v", err)
+	}
+}
+
+func TestDuplicateGroupsAndListDuplicates(t *testing.T) {
+	root := t.TempDir()
+	planPath := writeDuplicateTestPlan(t, root)
+	p, err := plan.Read(planPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	groups := duplicateGroups(p)
+	if len(groups) != 1 || groups[0].Hash != "hash-same" || len(groups[0].Items) != 2 {
+		t.Fatalf("groups = %+v", groups)
+	}
+	var out bytes.Buffer
+	if err := listDuplicates(p, &out); err != nil {
+		t.Fatal(err)
+	}
+	got := out.String()
+	for _, want := range []string{"Duplicate groups: 1", "sha256: hash-same", "a.txt", "b.txt"} {
+		if !strings.Contains(got, want) {
+			t.Fatalf("duplicates output missing %q:\n%s", want, got)
+		}
+	}
+}
+
 func TestListReviewIncludesLowWarningsAndConflicts(t *testing.T) {
 	p := plan.Plan{
 		Root: "recovered",
@@ -230,6 +277,39 @@ func writeApplyTestPlan(t *testing.T, root string) string {
 			{OldPath: filepath.Join(root, "a.txt"), SuggestedPath: filepath.Join(root, "renamed", "alpha.txt"), Confidence: naming.ConfidenceHigh},
 			{OldPath: filepath.Join(root, "b.txt"), SuggestedPath: filepath.Join(root, "renamed", "bravo.txt"), Confidence: naming.ConfidenceMedium},
 			{OldPath: filepath.Join(root, "c.txt"), SuggestedPath: filepath.Join(root, "renamed", "charlie.txt"), Confidence: naming.ConfidenceLow},
+		},
+	}
+	planPath := filepath.Join(t.TempDir(), "rename-plan.json")
+	if err := plan.Write(planPath, p); err != nil {
+		t.Fatal(err)
+	}
+	return planPath
+}
+
+func writeDuplicateTestPlan(t *testing.T, root string) string {
+	t.Helper()
+	p := plan.Plan{
+		Version: 1,
+		Root:    root,
+		Items: []plan.Item{
+			{
+				OldPath:       filepath.Join(root, "a.txt"),
+				SuggestedPath: filepath.Join(root, "renamed", "alpha.txt"),
+				Confidence:    naming.ConfidenceHigh,
+				Evidence:      evidence.FileEvidence{SHA256: "hash-same"},
+			},
+			{
+				OldPath:       filepath.Join(root, "b.txt"),
+				SuggestedPath: filepath.Join(root, "renamed", "bravo.txt"),
+				Confidence:    naming.ConfidenceHigh,
+				Evidence:      evidence.FileEvidence{SHA256: "hash-same"},
+			},
+			{
+				OldPath:       filepath.Join(root, "c.txt"),
+				SuggestedPath: filepath.Join(root, "renamed", "charlie.txt"),
+				Confidence:    naming.ConfidenceHigh,
+				Evidence:      evidence.FileEvidence{SHA256: "hash-different"},
+			},
 		},
 	}
 	planPath := filepath.Join(t.TempDir(), "rename-plan.json")

@@ -146,6 +146,12 @@ List only entries that need attention in the terminal:
 go run ./cmd/recovername list-review rename-plan.json
 ```
 
+List exact duplicate groups when the plan includes SHA-256 hashes:
+
+```bash
+go run ./cmd/recovername duplicates rename-plan.json
+```
+
 Preview the copy step without writing files:
 
 ```bash
@@ -160,6 +166,14 @@ Low-confidence and no-confidence entries are skipped by default. Include them on
 go run ./cmd/recovername apply rename-plan.json \
   --output recovered-output \
   --include-low
+```
+
+Copy only the first item in each exact duplicate group:
+
+```bash
+go run ./cmd/recovername apply rename-plan.json \
+  --output recovered-output \
+  --skip-duplicates
 ```
 
 Use `cmd/client` when you want AI fallback or the older report-review workflow. Use `recovername scan` and `recovername apply` when you want the safer recovered-files workflow: scan first, inspect the plan, then copy reviewed names into a new output directory.
@@ -547,6 +561,7 @@ This project includes comprehensive DevOps configurations:
 - [x] Markdown review reports for client reports and recovername plans
 - [x] Confidence bands and source-specific report reasons
 - [x] Recovername scan, terminal review listing, and copy-apply workflow
+- [x] Exact duplicate listing and duplicate-skipping apply mode
 - [x] Collision-safe non-destructive copying
 - [x] HTTP API server
 - [x] Batch API endpoint
@@ -558,7 +573,6 @@ This project includes comprehensive DevOps configurations:
 - [ ] Broader OCR coverage for scanned PDFs
 - [ ] Whisper integration for parsing voice recordings
 - [ ] Electron desktop app
-- [ ] File deduplication
 - [ ] Automatic language detection
 
 See [Future Extension Plan](docs/future-extension-plan.md) for concrete implementation outlines and acceptance criteria.
