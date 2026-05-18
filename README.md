@@ -140,6 +140,12 @@ go run ./cmd/recovername apply rename-plan.json \
   --output recovered-output
 ```
 
+List only entries that need attention in the terminal:
+
+```bash
+go run ./cmd/recovername list-review rename-plan.json
+```
+
 Preview the copy step without writing files:
 
 ```bash

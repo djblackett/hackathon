@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"io"
 	"log"
 	"os"
 	"path/filepath"
@@ -214,6 +215,28 @@ func runApp(args []string) error {
 					return nil
 				},
 			},
+			{
+				Name:      "list-review",
+				Usage:     "print plan entries that need review",
+				ArgsUsage: "<rename-plan.json>",
+				Flags: []cli.Flag{
+					&cli.BoolFlag{
+						Name:  "all",
+						Usage: "print every plan entry, not only review candidates",
+					},
+				},
+				Action: func(c *cli.Context) error {
+					planPath := c.Args().First()
+					if planPath == "" {
+						return fmt.Errorf("list-review requires a rename plan path")
+					}
+					p, err := plan.Read(planPath)
+					if err != nil {
+						return err
+					}
+					return listReview(p, os.Stdout, c.Bool("all") || trailingBoolFlag(c.Args().Slice()[1:], "all"))
+				},
+			},
 		},
 	}
 	return cliApp.Run(args)
@@ -285,6 +308,44 @@ func applyPlan(cfg ApplyConfig) (ApplySummary, error) {
 		log.Printf("[COPY] %s  ->  %s confidence=%s\n", item.OldPath, destPath, item.Confidence)
 	}
 	return summary, nil
+}
+
+func listReview(p plan.Plan, out io.Writer, includeAll bool) error {
+	items := reviewItems(p, includeAll)
+	fmt.Fprintf(out, "Review entries: %d of %d\n", len(items), len(p.Items))
+	for _, item := range items {
+		fmt.Fprintf(out, "\n%s\n", item.OldPath)
+		fmt.Fprintf(out, "  suggested: %s\n", item.SuggestedPath)
+		fmt.Fprintf(out, "  confidence: %s score=%.2f\n", item.Confidence, item.Score)
+		if len(item.Reasons) > 0 {
+			fmt.Fprintf(out, "  reasons: %s\n", strings.Join(item.Reasons, "; "))
+		}
+		if len(item.Warnings) > 0 {
+			fmt.Fprintf(out, "  warnings: %s\n", strings.Join(item.Warnings, "; "))
+		}
+		if item.Conflict != nil {
+			fmt.Fprintf(out, "  conflict: %s\n", item.Conflict.Reason)
+		}
+	}
+	return nil
+}
+
+func reviewItems(p plan.Plan, includeAll bool) []plan.Item {
+	items := []plan.Item{}
+	for _, item := range p.Items {
+		if includeAll || needsReview(item) {
+			items = append(items, item)
+		}
+	}
+	return items
+}
+
+func needsReview(item plan.Item) bool {
+	switch item.Confidence {
+	case naming.ConfidenceLow, naming.ConfidenceNone:
+		return true
+	}
+	return len(item.Warnings) > 0 || item.Conflict != nil
 }
 
 func shouldApplyConfidence(confidence naming.Confidence, includeLow, includeNone bool) bool {

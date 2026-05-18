@@ -1,8 +1,10 @@
 package main
 
 import (
+	"bytes"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -159,6 +161,63 @@ func TestApplyPlanDryRunDoesNotCopy(t *testing.T) {
 	}
 	if entries, err := os.ReadDir(output); err != nil || len(entries) != 0 {
 		t.Fatalf("dry-run should not write output entries=%d err=%v", len(entries), err)
+	}
+}
+
+func TestListReviewIncludesLowWarningsAndConflicts(t *testing.T) {
+	p := plan.Plan{
+		Root: "recovered",
+		Items: []plan.Item{
+			{OldPath: "recovered/high.txt", SuggestedPath: "recovered/high-name.txt", Confidence: naming.ConfidenceHigh, Score: 0.9},
+			{OldPath: "recovered/low.txt", SuggestedPath: "recovered/low-name.txt", Confidence: naming.ConfidenceLow, Score: 0.2},
+			{OldPath: "recovered/warn.txt", SuggestedPath: "recovered/warn-name.txt", Confidence: naming.ConfidenceMedium, Score: 0.8, Warnings: []string{"check metadata"}},
+			{OldPath: "recovered/conflict.txt", SuggestedPath: "recovered/conflict-name.txt", Confidence: naming.ConfidenceHigh, Score: 0.9, Conflict: &plan.ConflictResolution{Reason: "duplicate"}},
+		},
+	}
+
+	items := reviewItems(p, false)
+	if len(items) != 3 {
+		t.Fatalf("review item count = %d, want 3", len(items))
+	}
+	var out bytes.Buffer
+	if err := listReview(p, &out, false); err != nil {
+		t.Fatal(err)
+	}
+	got := out.String()
+	for _, want := range []string{"Review entries: 3 of 4", "recovered/low.txt", "check metadata", "conflict: duplicate"} {
+		if !strings.Contains(got, want) {
+			t.Fatalf("list-review output missing %q:\n%s", want, got)
+		}
+	}
+	if strings.Contains(got, "recovered/high.txt") {
+		t.Fatalf("high-confidence clean item should be omitted:\n%s", got)
+	}
+}
+
+func TestListReviewAllIncludesEveryItem(t *testing.T) {
+	p := plan.Plan{
+		Root: "recovered",
+		Items: []plan.Item{
+			{OldPath: "recovered/high.txt", SuggestedPath: "recovered/high-name.txt", Confidence: naming.ConfidenceHigh, Score: 0.9},
+			{OldPath: "recovered/low.txt", SuggestedPath: "recovered/low-name.txt", Confidence: naming.ConfidenceLow, Score: 0.2},
+		},
+	}
+
+	var out bytes.Buffer
+	if err := listReview(p, &out, true); err != nil {
+		t.Fatal(err)
+	}
+	got := out.String()
+	for _, want := range []string{"Review entries: 2 of 2", "recovered/high.txt", "recovered/low.txt"} {
+		if !strings.Contains(got, want) {
+			t.Fatalf("list-review --all output missing %q:\n%s", want, got)
+		}
+	}
+}
+
+func TestListReviewCommandRequiresPlanPath(t *testing.T) {
+	if err := runApp([]string{"recovername", "list-review"}); err == nil {
+		t.Fatal("expected missing plan path error")
 	}
 }
 
