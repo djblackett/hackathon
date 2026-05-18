@@ -104,6 +104,20 @@ func runApp(args []string) error {
 						Usage: "timeout for Tesseract OCR",
 					},
 					&cli.BoolFlag{
+						Name:  "ocr-pdf",
+						Usage: "run PDF page OCR with pdftoppm and Tesseract when PDFs have weak text evidence",
+					},
+					&cli.IntFlag{
+						Name:  "ocr-pdf-pages",
+						Value: 2,
+						Usage: "maximum leading PDF pages to OCR",
+					},
+					&cli.DurationFlag{
+						Name:  "ocr-pdf-timeout",
+						Value: 90 * time.Second,
+						Usage: "timeout for PDF rasterization and OCR",
+					},
+					&cli.BoolFlag{
 						Name:  "siegfried",
 						Usage: "run Siegfried format identification when sf is available",
 					},
@@ -148,6 +162,9 @@ func runApp(args []string) error {
 						UseOCR:           c.Bool("ocr"),
 						OCRLang:          c.String("ocr-lang"),
 						OCRTimeout:       c.Duration("ocr-timeout"),
+						UsePDFOCR:        c.Bool("ocr-pdf"),
+						PDFOCRPages:      c.Int("ocr-pdf-pages"),
+						PDFOCRTimeout:    c.Duration("ocr-pdf-timeout"),
 						UseSiegfried:     c.Bool("siegfried"),
 						SiegfriedTimeout: c.Duration("siegfried-timeout"),
 						Hash:             c.Bool("hash"),
@@ -584,6 +601,38 @@ func applyTrailingScanFlags(args []string, cfg *app.ScanConfig) error {
 				return err
 			}
 			cfg.OCRTimeout = duration
+		case arg == "--ocr-pdf-pages":
+			i++
+			if i >= len(args) {
+				return fmt.Errorf("--ocr-pdf-pages requires a value")
+			}
+			value, err := strconv.Atoi(args[i])
+			if err != nil {
+				return err
+			}
+			cfg.PDFOCRPages = value
+		case strings.HasPrefix(arg, "--ocr-pdf-pages="):
+			value, err := strconv.Atoi(strings.TrimPrefix(arg, "--ocr-pdf-pages="))
+			if err != nil {
+				return err
+			}
+			cfg.PDFOCRPages = value
+		case arg == "--ocr-pdf-timeout":
+			i++
+			if i >= len(args) {
+				return fmt.Errorf("--ocr-pdf-timeout requires a value")
+			}
+			duration, err := time.ParseDuration(args[i])
+			if err != nil {
+				return err
+			}
+			cfg.PDFOCRTimeout = duration
+		case strings.HasPrefix(arg, "--ocr-pdf-timeout="):
+			duration, err := time.ParseDuration(strings.TrimPrefix(arg, "--ocr-pdf-timeout="))
+			if err != nil {
+				return err
+			}
+			cfg.PDFOCRTimeout = duration
 		case arg == "--siegfried-timeout":
 			i++
 			if i >= len(args) {
@@ -628,6 +677,8 @@ func applyTrailingScanFlags(args []string, cfg *app.ScanConfig) error {
 			cfg.Validate = true
 		case arg == "--ocr":
 			cfg.UseOCR = true
+		case arg == "--ocr-pdf":
+			cfg.UsePDFOCR = true
 		case arg == "--siegfried":
 			cfg.UseSiegfried = true
 		case arg == "--no-timestamp":

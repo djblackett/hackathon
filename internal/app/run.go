@@ -17,6 +17,7 @@ import (
 	"github.com/djblackett/bootdev-hackathon/internal/extractors/ffprobe"
 	"github.com/djblackett/bootdev-hackathon/internal/extractors/jhove"
 	"github.com/djblackett/bootdev-hackathon/internal/extractors/native"
+	"github.com/djblackett/bootdev-hackathon/internal/extractors/pdfocr"
 	"github.com/djblackett/bootdev-hackathon/internal/extractors/siegfried"
 	"github.com/djblackett/bootdev-hackathon/internal/extractors/tesseract"
 	"github.com/djblackett/bootdev-hackathon/internal/extractors/tikaextractor"
@@ -47,6 +48,12 @@ func Scan(ctx context.Context, cfg ScanConfig) (plan.Plan, error) {
 	if cfg.OCRTimeout <= 0 {
 		cfg.OCRTimeout = 60 * time.Second
 	}
+	if cfg.PDFOCRTimeout <= 0 {
+		cfg.PDFOCRTimeout = 90 * time.Second
+	}
+	if cfg.PDFOCRPages <= 0 {
+		cfg.PDFOCRPages = 2
+	}
 	if strings.TrimSpace(cfg.OCRLang) == "" {
 		cfg.OCRLang = "eng"
 	}
@@ -74,6 +81,8 @@ func Scan(ctx context.Context, cfg ScanConfig) (plan.Plan, error) {
 	}
 	tesseractExtractor := tesseract.Extractor{Timeout: cfg.OCRTimeout, Lang: cfg.OCRLang, MaxTextPreview: cfg.MaxTextPreview}
 	tesseractUnavailable := cfg.UseOCR && !tesseractExtractor.Available(ctx)
+	pdfOCRExtractor := pdfocr.Extractor{Timeout: cfg.PDFOCRTimeout, Lang: cfg.OCRLang, Pages: cfg.PDFOCRPages, MaxTextPreview: cfg.MaxTextPreview}
+	pdfOCRUnavailable := cfg.UsePDFOCR && !pdfOCRExtractor.Available(ctx)
 	siegfriedExtractor := siegfried.Extractor{Timeout: cfg.SiegfriedTimeout}
 	siegfriedUnavailableWarning := ""
 	if cfg.UseSiegfried && !siegfriedExtractor.Available(ctx) {
@@ -203,6 +212,23 @@ func Scan(ctx context.Context, cfg ScanConfig) (plan.Plan, error) {
 			}
 		}
 
+		if cfg.UsePDFOCR && shouldRunPDFOCR(ev) {
+			if pdfOCRUnavailable {
+				ev.Warnings = append(ev.Warnings, "pdftoppm or tesseract unavailable; PDF OCR skipped")
+			} else if !weakPDFText(ev) {
+				ev.Warnings = append(ev.Warnings, "PDF OCR skipped because native/Tika text evidence was already available")
+			} else {
+				extractCtx, cancel := context.WithTimeout(ctx, cfg.PDFOCRTimeout)
+				partial, err := pdfOCRExtractor.Extract(extractCtx, path)
+				cancel()
+				if err != nil {
+					ev.Errors = append(ev.Errors, evidence.ToolError{Source: evidence.SourcePDFOCR, Message: err.Error()})
+				} else {
+					ev = evidence.Merge(ev, partial)
+				}
+			}
+		}
+
 		if cfg.Validate && jhoveUnavailableWarning == "" {
 			extractCtx, cancel := context.WithTimeout(ctx, cfg.JHOVETimeout)
 			partial, err := jhoveExtractor.Extract(extractCtx, path)
@@ -243,6 +269,19 @@ func shouldRunOCR(ev evidence.FileEvidence) bool {
 	default:
 		return false
 	}
+}
+
+func shouldRunPDFOCR(ev evidence.FileEvidence) bool {
+	mime := strings.ToLower(ev.DetectedMIME)
+	ext := strings.ToLower(ev.Extension)
+	return strings.Contains(mime, "pdf") || ext == ".pdf"
+}
+
+func weakPDFText(ev evidence.FileEvidence) bool {
+	if len(ev.TextSignals) > 0 {
+		return false
+	}
+	return len(strings.Fields(ev.TextPreview)) < 8
 }
 
 func shouldRunFFProbe(ev evidence.FileEvidence) bool {

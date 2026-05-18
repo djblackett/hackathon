@@ -42,7 +42,7 @@ I also learned that investing time in proper infrastructure really pays off. The
 
 **Challenges and trade-offs:**
 
-The main limitation as the deadline approached was file type support. While the plugin-based extractor system is designed for easy extensibility, I prioritized building a solid foundation over breadth of formats. The current implementation handles common text files, PDFs, JSON, CSV, HTML, XML, MusicXML, Office documents, email, image metadata, and media metadata. OCR for scanned PDFs and image-based documents remains on the roadmap.
+The main limitation as the deadline approached was file type support. While the plugin-based extractor system is designed for easy extensibility, I prioritized building a solid foundation over breadth of formats. The current implementation handles common text files, PDFs, scanned PDF OCR, JSON, CSV, HTML, XML, MusicXML, Office documents, email, image metadata, and media metadata. Deeper OCR post-processing and language detection remain on the roadmap.
 
 Another consideration is that AI calls should be used sparingly. The current client now extracts local metadata and high-signal snippets first, then sends compact evidence to AI only when the local confidence is low. This keeps token use down and avoids sending full file contents by default.
 
@@ -70,7 +70,7 @@ A web server that provides AI filename suggestion services via HTTP API, deploya
 
 ## Features
 
-- **Multi-format support:** Scans text, Markdown, RTF, CSV, PDF, JSON, YAML, Jupyter notebooks, EPUB, OpenDocument files, archives, HTML, XML, MusicXML, config/log files, Office documents, email files, image metadata, and media metadata.
+- **Multi-format support:** Scans text, Markdown, RTF, CSV, PDF, scanned PDF OCR, JSON, YAML, Jupyter notebooks, EPUB, OpenDocument files, archives, HTML, XML, MusicXML, config/log files, Office documents, email files, image metadata, and media metadata.
 - **Metadata-first naming:** Can rename many recovered files without AI by using internal metadata, headings, document properties, CSV headers, XML fields, and other local evidence.
 - **Wrong-extension recovery:** Detects common file types from content, so files such as extensionless PDFs or `.bin` JSON/XML files can still be processed.
 - **Flexible AI backends:** Supports direct OpenAI, local Ollama, and a remote Fly.io server.
@@ -242,7 +242,18 @@ go run ./cmd/recovername scan ./recovered \
   --ocr-timeout 60s
 ```
 
-OCR is disabled by default and is treated as cautious evidence because recognized text can be noisy. Missing or failing Tesseract is recorded per file and does not stop the batch.
+Scanned PDF OCR can be enabled separately. It uses Poppler's `pdftoppm` to rasterize the first few pages, then passes those page images to Tesseract only when native/Tika text evidence is weak:
+
+```bash
+go run ./cmd/recovername scan ./recovered \
+  --out rename-plan.json \
+  --ocr-pdf \
+  --ocr-pdf-pages 2 \
+  --ocr-lang eng \
+  --ocr-pdf-timeout 90s
+```
+
+OCR is disabled by default and is treated as cautious evidence because recognized text can be noisy. Missing or failing Tesseract or Poppler is recorded per file and does not stop the batch.
 
 ### Optional Tool Setup
 
@@ -256,17 +267,18 @@ The app works without external metadata tools, but recovered media, image, and s
 | Siegfried | Format identification for recovered files | PRONOM-style format IDs | `siegfried` / `sf` |
 | JHOVE | Preservation validation | validation status and warnings | `jhove` |
 | Tesseract | OCR for image-like files | cautious text evidence from scans | `tesseract-ocr` |
+| Poppler `pdftoppm` | PDF page rasterization | `--ocr-pdf` scanned PDF OCR | `poppler-utils` / `poppler` |
 
 On Debian/Ubuntu-style systems, the common local tools are usually:
 
 ```bash
-sudo apt-get install libimage-exiftool-perl ffmpeg tesseract-ocr
+sudo apt-get install libimage-exiftool-perl ffmpeg tesseract-ocr poppler-utils
 ```
 
 On macOS with Homebrew:
 
 ```bash
-brew install exiftool ffmpeg tesseract siegfried
+brew install exiftool ffmpeg tesseract poppler siegfried
 ```
 
 Warnings such as `exiftool not available; image EXIF metadata skipped` mean the scan continued safely, but that evidence source was unavailable. Install the relevant tool or omit that optional flag if the warning is expected.
@@ -554,6 +566,7 @@ This project includes comprehensive DevOps configurations:
 - [x] OpenAI integration
 - [x] Local Ollama support
 - [x] PDF content extraction
+- [x] Optional scanned PDF OCR
 - [x] Metadata-only rename strategy
 - [x] Wrong-extension file detection
 - [x] JSON, YAML, CSV, HTML, XML, MusicXML, Office, email, image metadata, and media metadata extraction
@@ -570,7 +583,7 @@ This project includes comprehensive DevOps configurations:
 
 ### Planned Enhancements
 
-- [ ] Broader OCR coverage for scanned PDFs
+- [ ] OCR quality improvements and language detection
 - [ ] Whisper integration for parsing voice recordings
 - [ ] Electron desktop app
 - [ ] Automatic language detection
@@ -593,4 +606,4 @@ This project is licensed under the MIT License.
 
 - Built for the [Boot.dev](https://boot.dev) Hackathon.
 - Powered by [OpenAI](https://openai.com) and [Ollama](https://ollama.com).
-- OCR support via [Tesseract](https://github.com/tesseract-ocr/tesseract).
+- OCR support via [Tesseract](https://github.com/tesseract-ocr/tesseract) and PDF rasterization via [Poppler](https://poppler.freedesktop.org/).

@@ -36,7 +36,7 @@ func TestScanAcceptsFlagsAfterDirectory(t *testing.T) {
 func TestApplyTrailingScanFlagsAcceptsSiegfried(t *testing.T) {
 	cfg := app.ScanConfig{}
 
-	err := applyTrailingScanFlags([]string{"--siegfried", "--siegfried-timeout", "3s", "--exiftool", "--exiftool-timeout=4s", "--ffprobe", "--ffprobe-timeout", "5s", "--validate", "--jhove-timeout=6s", "--ocr", "--ocr-lang", "eng+fra", "--ocr-timeout=7s", "--hash=false"}, &cfg)
+	err := applyTrailingScanFlags([]string{"--siegfried", "--siegfried-timeout", "3s", "--exiftool", "--exiftool-timeout=4s", "--ffprobe", "--ffprobe-timeout", "5s", "--validate", "--jhove-timeout=6s", "--ocr", "--ocr-lang", "eng+fra", "--ocr-timeout=7s", "--ocr-pdf", "--ocr-pdf-pages", "3", "--ocr-pdf-timeout=8s", "--hash=false"}, &cfg)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -72,6 +72,15 @@ func TestApplyTrailingScanFlagsAcceptsSiegfried(t *testing.T) {
 	}
 	if cfg.OCRTimeout != 7*time.Second {
 		t.Fatalf("OCRTimeout = %s, want 7s", cfg.OCRTimeout)
+	}
+	if !cfg.UsePDFOCR {
+		t.Fatal("UsePDFOCR = false, want true")
+	}
+	if cfg.PDFOCRPages != 3 {
+		t.Fatalf("PDFOCRPages = %d, want 3", cfg.PDFOCRPages)
+	}
+	if cfg.PDFOCRTimeout != 8*time.Second {
+		t.Fatalf("PDFOCRTimeout = %s, want 8s", cfg.PDFOCRTimeout)
 	}
 	if cfg.Hash {
 		t.Fatal("Hash = true, want false")

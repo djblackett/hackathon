@@ -11,6 +11,7 @@ const (
 	SourceFFProbe    EvidenceSource = "ffprobe"
 	SourceSiegfried  EvidenceSource = "siegfried"
 	SourceTesseract  EvidenceSource = "tesseract"
+	SourcePDFOCR     EvidenceSource = "pdf-ocr"
 	SourceJHOVE      EvidenceSource = "jhove"
 )
 

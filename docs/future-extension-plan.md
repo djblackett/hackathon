@@ -11,19 +11,21 @@ This plan covers the remaining roadmap items that are larger than the current me
 
 Goal: extract cautious text evidence from scanned PDFs without making OCR mandatory.
 
-Implementation outline:
+Status: baseline implemented for `recovername scan --ocr-pdf`.
 
-- Add an optional PDF rasterization provider, preferably `pdftoppm` from Poppler.
-- In `recovername scan --ocr`, detect PDFs that have little or no native text.
-- Rasterize only the first one to three pages by default.
-- Feed generated page images into the existing Tesseract extractor.
-- Mark OCR-only PDF evidence as low or medium confidence unless another source agrees.
+Implemented:
 
-Acceptance criteria:
+- Added optional PDF rasterization with `pdftoppm` from Poppler.
+- Added `recovername scan --ocr-pdf` for PDFs that have little or no native/Tika text.
+- Rasterizes a capped number of leading pages with `--ocr-pdf-pages`.
+- Feeds generated page images into Tesseract and stores `pdf-ocr` evidence.
+- Keeps OCR-only PDF evidence cautious by marking it as OCR evidence and preserving review warnings.
 
-- Missing Poppler or Tesseract records warnings and does not fail the whole scan.
-- A scanned invoice PDF can produce a cautious `invoice`-style suggested name.
-- OCR output never replaces stronger embedded title/heading evidence.
+Remaining extensions:
+
+- Add layout-aware text cleanup for multi-column scans.
+- Add language auto-selection once detection quality is validated.
+- Add optional full-document OCR for users who accept slower scans.
 
 ## 2. Audio Transcription Naming
 

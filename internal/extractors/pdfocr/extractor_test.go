@@ -1,0 +1,90 @@
+package pdfocr
+
+import (
+	"context"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"testing"
+	"time"
+)
+
+func TestParsePDFOCRText(t *testing.T) {
+	got := Parse("recovered/scan.pdf", "Nova Scotia Power Bill Amount Due April 2022", 2, "eng", 24)
+
+	if got.TextPreview != "Nova Scotia Power Bill" {
+		t.Fatalf("TextPreview = %q", got.TextPreview)
+	}
+	if len(got.TextSignals) != 1 || got.TextSignals[0] != "Nova Scotia Power Bill Amount Due April 2022" {
+		t.Fatalf("TextSignals = %+v", got.TextSignals)
+	}
+	if got.Metadata["ocr_source"] != "pdf" || got.Metadata["pdf_ocr_pages"] != "2" {
+		t.Fatalf("Metadata = %+v", got.Metadata)
+	}
+}
+
+func TestExtractWithFakeTools(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("fake shell tools are POSIX-only")
+	}
+	dir := t.TempDir()
+	writeFakeTool(t, dir, "pdftoppm", `#!/bin/sh
+prefix="$7"
+printf 'fake png 1' > "${prefix}-1.png"
+printf 'fake png 2' > "${prefix}-2.png"
+`)
+	writeFakeTool(t, dir, "tesseract", `#!/bin/sh
+case "$1" in
+  *-1.png) printf 'Quarterly Planning Notes\n' ;;
+  *-2.png) printf 'Action items and owners\n' ;;
+esac
+`)
+	oldPath := os.Getenv("PATH")
+	t.Setenv("PATH", dir+string(os.PathListSeparator)+oldPath)
+	pdf := filepath.Join(t.TempDir(), "scan.pdf")
+	if err := os.WriteFile(pdf, []byte("%PDF-1.7\n"), 0644); err != nil {
+		t.Fatal(err)
+	}
+
+	partial, err := (Extractor{Timeout: time.Second, Pages: 2, Lang: "eng"}).Extract(context.Background(), pdf)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	got := partial.Evidence
+	if got.Metadata["pdf_ocr_pages"] != "2" {
+		t.Fatalf("Metadata = %+v", got.Metadata)
+	}
+	if !strings.Contains(got.TextPreview, "Quarterly Planning Notes Action items") {
+		t.Fatalf("TextPreview = %q", got.TextPreview)
+	}
+}
+
+func TestExtractReportsPDFRenderFailure(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("fake shell tools are POSIX-only")
+	}
+	dir := t.TempDir()
+	writeFakeTool(t, dir, "pdftoppm", "#!/bin/sh\nprintf 'render failed' >&2\nexit 2\n")
+	writeFakeTool(t, dir, "tesseract", "#!/bin/sh\nprintf unused\n")
+	oldPath := os.Getenv("PATH")
+	t.Setenv("PATH", dir+string(os.PathListSeparator)+oldPath)
+	pdf := filepath.Join(t.TempDir(), "scan.pdf")
+	if err := os.WriteFile(pdf, []byte("%PDF-1.7\n"), 0644); err != nil {
+		t.Fatal(err)
+	}
+
+	_, err := (Extractor{Timeout: time.Second, Pages: 1}).Extract(context.Background(), pdf)
+	if err == nil || !strings.Contains(err.Error(), "pdftoppm failed") {
+		t.Fatalf("err = %v, want pdftoppm failure", err)
+	}
+}
+
+func writeFakeTool(t *testing.T, dir, name, script string) {
+	t.Helper()
+	path := filepath.Join(dir, name)
+	if err := os.WriteFile(path, []byte(script), 0755); err != nil {
+		t.Fatal(err)
+	}
+}

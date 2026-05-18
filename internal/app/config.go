@@ -23,6 +23,9 @@ type ScanConfig struct {
 	UseOCR           bool
 	OCRLang          string
 	OCRTimeout       time.Duration
+	UsePDFOCR        bool
+	PDFOCRPages      int
+	PDFOCRTimeout    time.Duration
 	UseSiegfried     bool
 	SiegfriedTimeout time.Duration
 	Hash             bool

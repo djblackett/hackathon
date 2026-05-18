@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -312,6 +313,144 @@ func TestScanMissingTesseractAddsOCRWarningForImage(t *testing.T) {
 	}
 }
 
+func TestScanMissingPDFOCRToolsAddsWarningForPDF(t *testing.T) {
+	root := t.TempDir()
+	if err := os.WriteFile(filepath.Join(root, "scan.pdf"), []byte("%PDF-1.7\n"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", "")
+
+	got, err := Scan(context.Background(), ScanConfig{
+		Root:        root,
+		OutPath:     filepath.Join(t.TempDir(), "plan.json"),
+		UsePDFOCR:   true,
+		Hash:        false,
+		NoTimestamp: true,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got.Items) != 1 {
+		t.Fatalf("items = %d, want 1", len(got.Items))
+	}
+	found := false
+	for _, warning := range got.Items[0].Warnings {
+		if strings.Contains(warning, "PDF OCR skipped") {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("missing PDF OCR skipped warning: %+v", got.Items[0].Warnings)
+	}
+}
+
+func TestScanPDFOCRAddsEvidenceWithFakeTools(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("fake shell tools are POSIX-only")
+	}
+	root := t.TempDir()
+	if err := os.WriteFile(filepath.Join(root, "scan.pdf"), []byte("%PDF-1.7\n"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	binDir := t.TempDir()
+	writeFakeExecutable(t, binDir, "pdftoppm", `#!/bin/sh
+prefix="$7"
+printf 'page one' > "${prefix}-1.png"
+printf 'page two' > "${prefix}-2.png"
+`)
+	writeFakeExecutable(t, binDir, "tesseract", `#!/bin/sh
+case "$1" in
+  *-1.png) printf 'Quarterly Planning Notes\n' ;;
+  *-2.png) printf 'Action items and owners\n' ;;
+esac
+`)
+	t.Setenv("PATH", binDir)
+
+	got, err := Scan(context.Background(), ScanConfig{
+		Root:          root,
+		OutPath:       filepath.Join(t.TempDir(), "plan.json"),
+		UsePDFOCR:     true,
+		PDFOCRPages:   2,
+		PDFOCRTimeout: time.Second,
+		Hash:          false,
+		NoTimestamp:   true,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got.Items) != 1 {
+		t.Fatalf("items = %d, want 1", len(got.Items))
+	}
+	item := got.Items[0]
+	if !containsSource(item.Evidence.Sources, "pdf-ocr") {
+		t.Fatalf("sources = %+v, want pdf-ocr", item.Evidence.Sources)
+	}
+	if item.Evidence.Metadata["ocr_source"] != "pdf" || item.Evidence.Metadata["pdf_ocr_pages"] != "2" {
+		t.Fatalf("metadata = %+v", item.Evidence.Metadata)
+	}
+	if !strings.Contains(item.Evidence.TextPreview, "Quarterly Planning Notes Action items") {
+		t.Fatalf("text preview = %q", item.Evidence.TextPreview)
+	}
+}
+
+func TestScanPDFOCRSkipsWhenTikaTextExists(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("fake shell tools are POSIX-only")
+	}
+	root := t.TempDir()
+	if err := os.WriteFile(filepath.Join(root, "scan.pdf"), []byte("%PDF-1.7\n"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	binDir := t.TempDir()
+	writeFakeExecutable(t, binDir, "pdftoppm", "#!/bin/sh\nprintf 'pdftoppm should not run' >&2\nexit 7\n")
+	writeFakeExecutable(t, binDir, "tesseract", "#!/bin/sh\nprintf 'tesseract should not run' >&2\nexit 7\n")
+	t.Setenv("PATH", binDir)
+	client, err := tika.NewClientWithHTTPClient("http://tika.test", &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+		switch r.URL.Path {
+		case "/tika":
+			if r.Method == http.MethodGet {
+				return testResponse(http.StatusOK, "ok"), nil
+			}
+			return testResponse(http.StatusOK, "Monthly statement Account summary April paid in full"), nil
+		case "/meta":
+			return testResponse(http.StatusOK, `{"Content-Type":"application/pdf"}`), nil
+		default:
+			return testResponse(http.StatusNotFound, "not found"), nil
+		}
+	})})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	got, err := Scan(context.Background(), ScanConfig{
+		Root:        root,
+		OutPath:     filepath.Join(t.TempDir(), "plan.json"),
+		TikaClient:  client,
+		UsePDFOCR:   true,
+		Hash:        false,
+		NoTimestamp: true,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got.Items) != 1 {
+		t.Fatalf("items = %d, want 1", len(got.Items))
+	}
+	item := got.Items[0]
+	if containsSource(item.Evidence.Sources, "pdf-ocr") {
+		t.Fatalf("sources = %+v, did not expect pdf-ocr", item.Evidence.Sources)
+	}
+	found := false
+	for _, warning := range item.Warnings {
+		if strings.Contains(warning, "PDF OCR skipped because native/Tika text evidence was already available") {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("missing PDF OCR skip warning: %+v", item.Warnings)
+	}
+}
+
 func TestScanRecordsBadFileWithoutFailingBatch(t *testing.T) {
 	root := t.TempDir()
 	if err := os.WriteFile(filepath.Join(root, "good.txt"), []byte("Quarterly revenue review"), 0644); err != nil {
@@ -450,6 +589,13 @@ func jhoveInstalled() bool {
 
 func tesseractInstalled() bool {
 	return tools.Available("tesseract")
+}
+
+func writeFakeExecutable(t *testing.T, dir, name, script string) {
+	t.Helper()
+	if err := os.WriteFile(filepath.Join(dir, name), []byte(script), 0755); err != nil {
+		t.Fatal(err)
+	}
 }
 
 func writePNG(t *testing.T, path string) {
