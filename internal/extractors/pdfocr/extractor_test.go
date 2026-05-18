@@ -11,7 +11,7 @@ import (
 )
 
 func TestParsePDFOCRText(t *testing.T) {
-	got := Parse("recovered/scan.pdf", "Nova Scotia Power Bill Amount Due April 2022", 2, "eng", 24)
+	got := Parse("recovered/scan.pdf", "Nova Scotia Power Bill Amount Due April 2022", 2, 1, "eng", 24)
 
 	if got.TextPreview != "Nova Scotia Power Bill" {
 		t.Fatalf("TextPreview = %q", got.TextPreview)
@@ -19,7 +19,10 @@ func TestParsePDFOCRText(t *testing.T) {
 	if len(got.TextSignals) != 1 || got.TextSignals[0] != "Nova Scotia Power Bill Amount Due April 2022" {
 		t.Fatalf("TextSignals = %+v", got.TextSignals)
 	}
-	if got.Metadata["ocr_source"] != "pdf" || got.Metadata["pdf_ocr_pages"] != "2" {
+	if got.Metadata["ocr_source"] != "pdf" || got.Metadata["pdf_ocr_pages"] != "2" || got.Metadata["pdf_ocr_non_empty_pages"] != "1" {
+		t.Fatalf("Metadata = %+v", got.Metadata)
+	}
+	if got.Metadata["ocr_word_count"] != "8" || got.Metadata["ocr_quality"] != "weak" {
 		t.Fatalf("Metadata = %+v", got.Metadata)
 	}
 }
@@ -53,7 +56,10 @@ esac
 	}
 
 	got := partial.Evidence
-	if got.Metadata["pdf_ocr_pages"] != "2" {
+	if got.Metadata["pdf_ocr_pages"] != "2" || got.Metadata["pdf_ocr_non_empty_pages"] != "2" {
+		t.Fatalf("Metadata = %+v", got.Metadata)
+	}
+	if got.Metadata["ocr_quality"] == "" || got.Metadata["ocr_word_count"] == "" {
 		t.Fatalf("Metadata = %+v", got.Metadata)
 	}
 	if !strings.Contains(got.TextPreview, "Quarterly Planning Notes Action items") {

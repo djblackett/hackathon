@@ -253,7 +253,7 @@ go run ./cmd/recovername scan ./recovered \
   --ocr-pdf-timeout 90s
 ```
 
-OCR is disabled by default and is treated as cautious evidence because recognized text can be noisy. Missing or failing Tesseract or Poppler is recorded per file and does not stop the batch.
+OCR is disabled by default and is treated as cautious evidence because recognized text can be noisy. OCR evidence includes simple quality metadata such as word count, line count, and quality band so weak OCR remains low confidence while usable OCR with date evidence can become a medium-confidence review candidate. Missing or failing Tesseract or Poppler is recorded per file and does not stop the batch.
 
 ### Optional Tool Setup
 

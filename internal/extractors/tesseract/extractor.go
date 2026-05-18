@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/djblackett/bootdev-hackathon/internal/evidence"
+	"github.com/djblackett/bootdev-hackathon/internal/ocrstats"
 	"github.com/djblackett/bootdev-hackathon/internal/tools"
 )
 
@@ -45,12 +46,14 @@ func Parse(path string, data []byte, maxPreview int) evidence.FileEvidence {
 		maxPreview = 2000
 	}
 	text := strings.Join(strings.Fields(string(data)), " ")
+	stats := ocrstats.Analyze(string(data))
 	ev := evidence.FileEvidence{
 		Path:     path,
 		Metadata: map[string]string{"ocr": "true"},
 		Sources:  []evidence.EvidenceSource{evidence.SourceTesseract},
 		Warnings: []string{"OCR evidence can be noisy; review suggested names carefully"},
 	}
+	ocrstats.AddMetadata(ev.Metadata, stats)
 	if text == "" {
 		ev.Warnings = append(ev.Warnings, "tesseract returned no text")
 		return ev

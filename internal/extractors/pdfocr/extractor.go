@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/djblackett/bootdev-hackathon/internal/evidence"
+	"github.com/djblackett/bootdev-hackathon/internal/ocrstats"
 	"github.com/djblackett/bootdev-hackathon/internal/tools"
 )
 
@@ -67,6 +68,7 @@ func (e Extractor) Extract(ctx context.Context, path string) (evidence.PartialEv
 	}
 
 	var pageTexts []string
+	nonEmptyPages := 0
 	for _, image := range images {
 		result, err := tools.Run(ctx, timeout, "tesseract", image, "stdout", "-l", lang)
 		if err != nil {
@@ -78,30 +80,34 @@ func (e Extractor) Extract(ctx context.Context, path string) (evidence.PartialEv
 		}
 		text := strings.Join(strings.Fields(string(result.Stdout)), " ")
 		if text != "" {
+			nonEmptyPages++
 			pageTexts = append(pageTexts, text)
 		}
 	}
 
-	ev := Parse(path, strings.Join(pageTexts, " "), len(images), lang, e.MaxTextPreview)
+	ev := Parse(path, strings.Join(pageTexts, " "), len(images), nonEmptyPages, lang, e.MaxTextPreview)
 	return evidence.PartialEvidence{Source: evidence.SourcePDFOCR, Evidence: ev}, nil
 }
 
-func Parse(path, text string, pages int, lang string, maxPreview int) evidence.FileEvidence {
+func Parse(path, text string, pages int, nonEmptyPages int, lang string, maxPreview int) evidence.FileEvidence {
 	if maxPreview <= 0 {
 		maxPreview = 2000
 	}
+	stats := ocrstats.Analyze(text)
 	text = strings.Join(strings.Fields(text), " ")
 	ev := evidence.FileEvidence{
 		Path: path,
 		Metadata: map[string]string{
-			"ocr":            "true",
-			"ocr_source":     "pdf",
-			"pdf_ocr_pages":  strconv.Itoa(pages),
-			"tesseract_lang": lang,
+			"ocr":                     "true",
+			"ocr_source":              "pdf",
+			"pdf_ocr_pages":           strconv.Itoa(pages),
+			"pdf_ocr_non_empty_pages": strconv.Itoa(nonEmptyPages),
+			"tesseract_lang":          lang,
 		},
 		Sources:  []evidence.EvidenceSource{evidence.SourcePDFOCR},
 		Warnings: []string{"PDF OCR evidence can be noisy; review suggested names carefully"},
 	}
+	ocrstats.AddMetadata(ev.Metadata, stats)
 	if text == "" {
 		ev.Warnings = append(ev.Warnings, "PDF OCR returned no text")
 		return ev

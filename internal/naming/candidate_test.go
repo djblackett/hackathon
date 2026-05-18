@@ -120,6 +120,53 @@ func TestGenerateTreatsOCROnlySignalCautiously(t *testing.T) {
 	}
 }
 
+func TestGenerateUsesUsableOCRDateAsMediumConfidence(t *testing.T) {
+	got := Generate(evidence.FileEvidence{
+		Path:         "recovered/scan.pdf",
+		DetectedMIME: "application/pdf",
+		Extension:    ".pdf",
+		Metadata: map[string]string{
+			"ocr":            "true",
+			"ocr_quality":    "usable",
+			"ocr_word_count": "14",
+		},
+		TextPreview: "2024-04-30 Nova Scotia Power bill account summary amount due total charges payment received",
+		TextSignals: []string{
+			"Nova Scotia Power bill account summary amount due total charges payment received",
+		},
+		Sources: []evidence.EvidenceSource{evidence.SourceNativeMIME, evidence.SourcePDFOCR},
+	}, 8)
+
+	if got.Filename != "2024-04-30_nova-scotia-power-bill-account-summary-amount-due.pdf" {
+		t.Fatalf("Filename = %q", got.Filename)
+	}
+	if got.Confidence != ConfidenceMedium {
+		t.Fatalf("Confidence = %q, want medium for usable OCR with date", got.Confidence)
+	}
+}
+
+func TestGenerateKeepsWeakOCRDateLowConfidence(t *testing.T) {
+	got := Generate(evidence.FileEvidence{
+		Path:         "recovered/scan.pdf",
+		DetectedMIME: "application/pdf",
+		Extension:    ".pdf",
+		Metadata: map[string]string{
+			"ocr":            "true",
+			"ocr_quality":    "weak",
+			"ocr_word_count": "5",
+		},
+		TextPreview: "2024-04-30 Power Bill Amount Due",
+		TextSignals: []string{
+			"Power Bill Amount Due",
+		},
+		Sources: []evidence.EvidenceSource{evidence.SourceNativeMIME, evidence.SourcePDFOCR},
+	}, 8)
+
+	if got.Confidence != ConfidenceLow {
+		t.Fatalf("Confidence = %q, want low for weak OCR with date", got.Confidence)
+	}
+}
+
 func TestIsGenericTitle(t *testing.T) {
 	for _, value := range []string{"untitled", "Document1", "Microsoft Word - Document", "scan 0001"} {
 		if !IsGenericTitle(value) {

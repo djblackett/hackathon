@@ -11,7 +11,7 @@ func TestParseOCRText(t *testing.T) {
 	if len(got.TextSignals) != 1 || got.TextSignals[0] != "Nova Scotia Power Bill Amount due April 2022" {
 		t.Fatalf("TextSignals = %+v", got.TextSignals)
 	}
-	if got.Metadata["ocr"] != "true" {
+	if got.Metadata["ocr"] != "true" || got.Metadata["ocr_word_count"] != "8" || got.Metadata["ocr_line_count"] != "2" {
 		t.Fatalf("Metadata = %+v", got.Metadata)
 	}
 	if len(got.Warnings) == 0 {
@@ -27,5 +27,8 @@ func TestParseEmptyOCRText(t *testing.T) {
 	}
 	if len(got.Warnings) < 2 {
 		t.Fatalf("Warnings = %+v, want caution and empty text warnings", got.Warnings)
+	}
+	if got.Metadata["ocr_quality"] != "empty" {
+		t.Fatalf("Metadata = %+v", got.Metadata)
 	}
 }

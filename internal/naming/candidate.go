@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/djblackett/bootdev-hackathon/internal/evidence"
@@ -83,9 +84,13 @@ func candidatesForEvidence(ev evidence.FileEvidence) []scoredCandidate {
 		})
 	}
 	if date != "" && textSignal != "" && textSignal != title {
+		score := 0.78
+		if ocrOnlySignal(ev) {
+			score = ocrDateTextScore(ev)
+		}
 		out = append(out, scoredCandidate{
 			Base:    date + "_" + textSignal,
-			Score:   0.78,
+			Score:   score,
 			Reasons: []string{"found useful date evidence", "extracted useful text signal"},
 		})
 	}
@@ -99,7 +104,7 @@ func candidatesForEvidence(ev evidence.FileEvidence) []scoredCandidate {
 	if textSignal != "" {
 		score := 0.56
 		if ocrOnlySignal(ev) {
-			score = 0.48
+			score = ocrTextScore(ev)
 		}
 		out = append(out, scoredCandidate{
 			Base:    textSignal,
@@ -217,6 +222,46 @@ func ocrOnlySignal(ev evidence.FileEvidence) bool {
 		}
 	}
 	return true
+}
+
+func ocrTextScore(ev evidence.FileEvidence) float64 {
+	switch strings.ToLower(strings.TrimSpace(ev.Metadata["ocr_quality"])) {
+	case "usable":
+		if metadataInt(ev.Metadata, "ocr_word_count") >= 12 {
+			return 0.52
+		}
+		return 0.50
+	case "weak":
+		return 0.46
+	case "poor", "empty":
+		return 0.34
+	default:
+		return 0.48
+	}
+}
+
+func ocrDateTextScore(ev evidence.FileEvidence) float64 {
+	switch strings.ToLower(strings.TrimSpace(ev.Metadata["ocr_quality"])) {
+	case "usable":
+		if metadataInt(ev.Metadata, "ocr_word_count") >= 12 {
+			return 0.62
+		}
+		return 0.58
+	case "weak":
+		return 0.54
+	case "poor", "empty":
+		return 0.38
+	default:
+		return 0.54
+	}
+}
+
+func metadataInt(metadata map[string]string, key string) int {
+	value, err := strconv.Atoi(strings.TrimSpace(metadata[key]))
+	if err != nil {
+		return 0
+	}
+	return value
 }
 
 func normalizeDate(value string) string {
