@@ -44,6 +44,22 @@ func TestWriteReviewMarkdown(t *testing.T) {
 			Sources:      []evidence.EvidenceSource{evidence.SourceNativeMIME},
 			Warnings:     []string{"low signal"},
 		},
+		{
+			Path:         "recovered/scan.pdf",
+			DetectedMIME: "application/pdf",
+			Extension:    ".pdf",
+			Metadata: map[string]string{
+				"ocr":                     "true",
+				"ocr_source":              "pdf",
+				"ocr_quality":             "usable",
+				"ocr_avg_confidence":      "82.5",
+				"ocr_word_count":          "42",
+				"pdf_ocr_pages":           "2",
+				"pdf_ocr_non_empty_pages": "1",
+			},
+			TextSignals: []string{"Nova Scotia Power Bill"},
+			Sources:     []evidence.EvidenceSource{evidence.SourceNativeMIME, evidence.SourcePDFOCR},
+		},
 	}, zeroTime())
 	out := filepath.Join(t.TempDir(), "review.md")
 
@@ -55,10 +71,27 @@ func TestWriteReviewMarkdown(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := string(data)
-	for _, want := range []string{"# Rename Plan Review", "Medium confidence: 1", "Low confidence: 1", "statement-april.pdf", "low signal"} {
+	for _, want := range []string{"# Rename Plan Review", "Medium confidence: 1", "Low confidence: 2", "statement-april.pdf", "low signal", "source=pdf; quality=usable; avg_conf=82.5; words=42; pages=2 non_empty=1"} {
 		if !strings.Contains(got, want) {
 			t.Fatalf("review markdown missing %q:\n%s", want, got)
 		}
+	}
+}
+
+func TestOCRSummary(t *testing.T) {
+	got := OCRSummary(evidence.FileEvidence{Metadata: map[string]string{
+		"ocr":                     "true",
+		"ocr_source":              "pdf",
+		"ocr_quality":             "weak",
+		"ocr_avg_confidence":      "61.2",
+		"ocr_word_count":          "18",
+		"pdf_ocr_pages":           "3",
+		"pdf_ocr_non_empty_pages": "2",
+	}})
+
+	want := "source=pdf; quality=weak; avg_conf=61.2; words=18; pages=3 non_empty=2"
+	if got != want {
+		t.Fatalf("OCRSummary = %q, want %q", got, want)
 	}
 }
 

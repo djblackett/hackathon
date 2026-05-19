@@ -410,6 +410,9 @@ func listReview(p plan.Plan, out io.Writer, includeAll bool) error {
 		if len(item.Reasons) > 0 {
 			fmt.Fprintf(out, "  reasons: %s\n", strings.Join(item.Reasons, "; "))
 		}
+		if ocr := plan.OCRSummary(item.Evidence); ocr != "" {
+			fmt.Fprintf(out, "  ocr: %s\n", ocr)
+		}
 		if len(item.Warnings) > 0 {
 			fmt.Fprintf(out, "  warnings: %s\n", strings.Join(item.Warnings, "; "))
 		}

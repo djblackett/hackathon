@@ -226,7 +226,7 @@ func TestListReviewIncludesLowWarningsAndConflicts(t *testing.T) {
 		Items: []plan.Item{
 			{OldPath: "recovered/high.txt", SuggestedPath: "recovered/high-name.txt", Confidence: naming.ConfidenceHigh, Score: 0.9},
 			{OldPath: "recovered/low.txt", SuggestedPath: "recovered/low-name.txt", Confidence: naming.ConfidenceLow, Score: 0.2},
-			{OldPath: "recovered/warn.txt", SuggestedPath: "recovered/warn-name.txt", Confidence: naming.ConfidenceMedium, Score: 0.8, Warnings: []string{"check metadata"}},
+			{OldPath: "recovered/warn.txt", SuggestedPath: "recovered/warn-name.txt", Confidence: naming.ConfidenceMedium, Score: 0.8, Warnings: []string{"check metadata"}, Evidence: evidence.FileEvidence{Metadata: map[string]string{"ocr": "true", "ocr_quality": "weak", "ocr_avg_confidence": "52.5", "ocr_word_count": "9"}}},
 			{OldPath: "recovered/conflict.txt", SuggestedPath: "recovered/conflict-name.txt", Confidence: naming.ConfidenceHigh, Score: 0.9, Conflict: &plan.ConflictResolution{Reason: "duplicate"}},
 		},
 	}
@@ -240,7 +240,7 @@ func TestListReviewIncludesLowWarningsAndConflicts(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := out.String()
-	for _, want := range []string{"Review entries: 3 of 4", "recovered/low.txt", "check metadata", "conflict: duplicate"} {
+	for _, want := range []string{"Review entries: 3 of 4", "recovered/low.txt", "check metadata", "ocr: quality=weak; avg_conf=52.5; words=9", "conflict: duplicate"} {
 		if !strings.Contains(got, want) {
 			t.Fatalf("list-review output missing %q:\n%s", want, got)
 		}

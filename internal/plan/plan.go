@@ -108,23 +108,51 @@ func WriteReviewMarkdown(path string, p Plan) error {
 	fmt.Fprintf(&b, "- No confidence: %d\n", countPlanConfidence(p, naming.ConfidenceNone))
 	fmt.Fprintf(&b, "- Warnings: %d\n\n", countPlanWarnings(p))
 	b.WriteString("Review low-confidence rows and any rows with warnings before applying or scripting changes from this plan.\n\n")
-	b.WriteString("| Confidence | Score | Old Path | Suggested Path | Reasons | Warnings |\n")
-	b.WriteString("|---|---:|---|---|---|---|\n")
+	b.WriteString("| Confidence | Score | Old Path | Suggested Path | OCR | Reasons | Warnings |\n")
+	b.WriteString("|---|---:|---|---|---|---|---|\n")
 
 	for _, item := range p.Items {
 		fmt.Fprintf(
 			&b,
-			"| %s | %.2f | `%s` | `%s` | %s | %s |\n",
+			"| %s | %.2f | `%s` | `%s` | %s | %s | %s |\n",
 			escapeMarkdownTable(string(item.Confidence)),
 			item.Score,
 			escapeMarkdownCode(item.OldPath),
 			escapeMarkdownCode(item.SuggestedPath),
+			escapeMarkdownTable(OCRSummary(item.Evidence)),
 			escapeMarkdownTable(strings.Join(item.Reasons, "; ")),
 			escapeMarkdownTable(strings.Join(item.Warnings, "; ")),
 		)
 	}
 
 	return os.WriteFile(path, []byte(b.String()), 0644)
+}
+
+func OCRSummary(ev evidence.FileEvidence) string {
+	if !strings.EqualFold(ev.Metadata["ocr"], "true") {
+		return ""
+	}
+	parts := []string{}
+	if source := strings.TrimSpace(ev.Metadata["ocr_source"]); source != "" {
+		parts = append(parts, "source="+source)
+	}
+	if quality := strings.TrimSpace(ev.Metadata["ocr_quality"]); quality != "" {
+		parts = append(parts, "quality="+quality)
+	}
+	if avg := strings.TrimSpace(ev.Metadata["ocr_avg_confidence"]); avg != "" {
+		parts = append(parts, "avg_conf="+avg)
+	}
+	if words := strings.TrimSpace(ev.Metadata["ocr_word_count"]); words != "" {
+		parts = append(parts, "words="+words)
+	}
+	if pages := strings.TrimSpace(ev.Metadata["pdf_ocr_pages"]); pages != "" {
+		pageSummary := "pages=" + pages
+		if nonEmpty := strings.TrimSpace(ev.Metadata["pdf_ocr_non_empty_pages"]); nonEmpty != "" {
+			pageSummary += " non_empty=" + nonEmpty
+		}
+		parts = append(parts, pageSummary)
+	}
+	return strings.Join(parts, "; ")
 }
 
 func countPlanConfidence(p Plan, confidence naming.Confidence) int {

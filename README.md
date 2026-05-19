@@ -120,7 +120,7 @@ go run ./cmd/client/main.go \
 # Inspect review.md, then remove --dry-run or apply the reviewed report.
 ```
 
-`report.json` is the machine-readable audit trail. `review.md` is the human-readable checklist with confidence bands, evidence sources, reasons, warnings, and notes.
+`report.json` is the machine-readable audit trail. `review.md` is the human-readable checklist with confidence bands, evidence sources, OCR quality/confidence details, reasons, warnings, and notes.
 
 ### Recovername v0.1 Preview
 
