@@ -28,7 +28,7 @@ func (e Extractor) Extract(ctx context.Context, path string) (evidence.PartialEv
 	if lang == "" {
 		lang = "eng"
 	}
-	result, err := tools.Run(ctx, e.Timeout, "tesseract", path, "stdout", "-l", lang)
+	result, err := tools.Run(ctx, e.Timeout, "tesseract", path, "stdout", "-l", lang, "tsv")
 	if err != nil {
 		message := strings.TrimSpace(string(result.Stderr))
 		if message == "" {
@@ -45,8 +45,7 @@ func Parse(path string, data []byte, maxPreview int) evidence.FileEvidence {
 	if maxPreview <= 0 {
 		maxPreview = 2000
 	}
-	text := strings.Join(strings.Fields(string(data)), " ")
-	stats := ocrstats.Analyze(string(data))
+	text, stats := ocrstats.FromTesseractOutput(data)
 	ev := evidence.FileEvidence{
 		Path:     path,
 		Metadata: map[string]string{"ocr": "true"},

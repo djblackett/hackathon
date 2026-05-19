@@ -69,8 +69,10 @@ func (e Extractor) Extract(ctx context.Context, path string) (evidence.PartialEv
 
 	var pageTexts []string
 	nonEmptyPages := 0
+	confidenceTotal := 0.0
+	confidenceSamples := 0
 	for _, image := range images {
-		result, err := tools.Run(ctx, timeout, "tesseract", image, "stdout", "-l", lang)
+		result, err := tools.Run(ctx, timeout, "tesseract", image, "stdout", "-l", lang, "tsv")
 		if err != nil {
 			message := strings.TrimSpace(string(result.Stderr))
 			if message == "" {
@@ -78,14 +80,22 @@ func (e Extractor) Extract(ctx context.Context, path string) (evidence.PartialEv
 			}
 			return evidence.PartialEvidence{}, fmt.Errorf("tesseract failed: %s", message)
 		}
-		text := strings.Join(strings.Fields(string(result.Stdout)), " ")
+		text, stats := ocrstats.FromTesseractOutput(result.Stdout)
 		if text != "" {
 			nonEmptyPages++
 			pageTexts = append(pageTexts, text)
 		}
+		if stats.ConfidenceSamples > 0 {
+			confidenceTotal += stats.AvgConfidence * float64(stats.ConfidenceSamples)
+			confidenceSamples += stats.ConfidenceSamples
+		}
 	}
 
-	ev := Parse(path, strings.Join(pageTexts, " "), len(images), nonEmptyPages, lang, e.MaxTextPreview)
+	fullText := strings.Join(pageTexts, " ")
+	ev := Parse(path, fullText, len(images), nonEmptyPages, lang, e.MaxTextPreview)
+	if confidenceSamples > 0 {
+		ocrstats.AddMetadata(ev.Metadata, ocrstats.AnalyzeWithConfidence(fullText, confidenceTotal, confidenceSamples))
+	}
 	return evidence.PartialEvidence{Source: evidence.SourcePDFOCR, Evidence: ev}, nil
 }
 

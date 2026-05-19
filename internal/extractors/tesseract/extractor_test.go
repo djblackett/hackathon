@@ -19,6 +19,21 @@ func TestParseOCRText(t *testing.T) {
 	}
 }
 
+func TestParseTesseractTSVConfidence(t *testing.T) {
+	data := []byte("level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n" +
+		"5\t1\t1\t1\t1\t1\t0\t0\t10\t10\t93\tNova\n" +
+		"5\t1\t1\t1\t1\t2\t10\t0\t10\t10\t81\tScotia\n")
+
+	got := Parse("recovered/scan.png", data, 2000)
+
+	if got.TextPreview != "Nova Scotia" {
+		t.Fatalf("TextPreview = %q", got.TextPreview)
+	}
+	if got.Metadata["ocr_avg_confidence"] != "87.0" || got.Metadata["ocr_confidence_samples"] != "2" {
+		t.Fatalf("Metadata = %+v", got.Metadata)
+	}
+}
+
 func TestParseEmptyOCRText(t *testing.T) {
 	got := Parse("recovered/blank.png", nil, 2000)
 

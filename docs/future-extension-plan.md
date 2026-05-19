@@ -20,7 +20,7 @@ Implemented:
 - Rasterizes a capped number of leading pages with `--ocr-pdf-pages`.
 - Feeds generated page images into Tesseract and stores `pdf-ocr` evidence.
 - Keeps OCR-only PDF evidence cautious by marking it as OCR evidence and preserving review warnings.
-- Stores OCR word, line, character, and quality metrics so naming can distinguish weak OCR from usable OCR.
+- Stores OCR word, line, character, average confidence, and quality metrics so naming can distinguish weak OCR from usable OCR.
 
 Remaining extensions:
 

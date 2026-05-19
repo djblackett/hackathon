@@ -39,7 +39,7 @@ printf 'fake png 2' > "${prefix}-2.png"
 `)
 	writeFakeTool(t, dir, "tesseract", `#!/bin/sh
 case "$1" in
-  *-1.png) printf 'Quarterly Planning Notes\n' ;;
+  *-1.png) printf 'level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n5\t1\t1\t1\t1\t1\t0\t0\t1\t1\t90\tQuarterly\n5\t1\t1\t1\t1\t2\t0\t0\t1\t1\t80\tPlanning\n5\t1\t1\t1\t1\t3\t0\t0\t1\t1\t70\tNotes\n' ;;
   *-2.png) printf 'Action items and owners\n' ;;
 esac
 `)
@@ -60,6 +60,9 @@ esac
 		t.Fatalf("Metadata = %+v", got.Metadata)
 	}
 	if got.Metadata["ocr_quality"] == "" || got.Metadata["ocr_word_count"] == "" {
+		t.Fatalf("Metadata = %+v", got.Metadata)
+	}
+	if got.Metadata["ocr_avg_confidence"] != "80.0" || got.Metadata["ocr_confidence_samples"] != "3" {
 		t.Fatalf("Metadata = %+v", got.Metadata)
 	}
 	if !strings.Contains(got.TextPreview, "Quarterly Planning Notes Action items") {
