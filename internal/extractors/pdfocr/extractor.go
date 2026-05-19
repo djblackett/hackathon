@@ -94,7 +94,9 @@ func (e Extractor) Extract(ctx context.Context, path string) (evidence.PartialEv
 	fullText := strings.Join(pageTexts, " ")
 	ev := Parse(path, fullText, len(images), nonEmptyPages, lang, e.MaxTextPreview)
 	if confidenceSamples > 0 {
-		ocrstats.AddMetadata(ev.Metadata, ocrstats.AnalyzeWithConfidence(fullText, confidenceTotal, confidenceSamples))
+		stats := ocrstats.AnalyzeWithConfidence(fullText, confidenceTotal, confidenceSamples)
+		ocrstats.AddMetadata(ev.Metadata, stats)
+		ev.Warnings = append(ev.Warnings, ocrstats.ReviewWarnings(stats, "PDF OCR")...)
 	}
 	return evidence.PartialEvidence{Source: evidence.SourcePDFOCR, Evidence: ev}, nil
 }
@@ -118,6 +120,7 @@ func Parse(path, text string, pages int, nonEmptyPages int, lang string, maxPrev
 		Warnings: []string{"PDF OCR evidence can be noisy; review suggested names carefully"},
 	}
 	ocrstats.AddMetadata(ev.Metadata, stats)
+	ev.Warnings = append(ev.Warnings, ocrstats.ReviewWarnings(stats, "PDF OCR")...)
 	if text == "" {
 		ev.Warnings = append(ev.Warnings, "PDF OCR returned no text")
 		return ev

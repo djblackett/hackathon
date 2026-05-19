@@ -31,3 +31,13 @@ func TestFromTesseractOutputFallsBackToPlainText(t *testing.T) {
 		t.Fatalf("stats = %+v", stats)
 	}
 }
+
+func TestReviewWarningsForLowConfidence(t *testing.T) {
+	stats := AnalyzeWithConfidence("hard to read invoice text", 44, 1)
+
+	warnings := ReviewWarnings(stats, "PDF OCR")
+
+	if len(warnings) != 1 || warnings[0] != "PDF OCR average confidence is low (44.0); review suggested names carefully" {
+		t.Fatalf("warnings = %+v", warnings)
+	}
+}

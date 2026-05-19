@@ -79,6 +79,21 @@ func AddMetadata(metadata map[string]string, stats Stats) {
 	}
 }
 
+func ReviewWarnings(stats Stats, label string) []string {
+	label = strings.TrimSpace(label)
+	if label == "" {
+		label = "OCR"
+	}
+	warnings := []string{}
+	if stats.ConfidenceSamples > 0 && stats.AvgConfidence < 55 {
+		warnings = append(warnings, fmt.Sprintf("%s average confidence is low (%.1f); review suggested names carefully", label, stats.AvgConfidence))
+	}
+	if stats.Quality == "poor" {
+		warnings = append(warnings, label+" quality is poor; review suggested names carefully")
+	}
+	return warnings
+}
+
 func parseTesseractTSV(data []byte) (string, Stats, bool) {
 	reader := csv.NewReader(bytes.NewReader(data))
 	reader.Comma = '\t'

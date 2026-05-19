@@ -53,6 +53,7 @@ func Parse(path string, data []byte, maxPreview int) evidence.FileEvidence {
 		Warnings: []string{"OCR evidence can be noisy; review suggested names carefully"},
 	}
 	ocrstats.AddMetadata(ev.Metadata, stats)
+	ev.Warnings = append(ev.Warnings, ocrstats.ReviewWarnings(stats, "OCR")...)
 	if text == "" {
 		ev.Warnings = append(ev.Warnings, "tesseract returned no text")
 		return ev

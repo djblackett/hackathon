@@ -34,6 +34,24 @@ func TestParseTesseractTSVConfidence(t *testing.T) {
 	}
 }
 
+func TestParseTesseractTSVLowConfidenceWarning(t *testing.T) {
+	data := []byte("level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n" +
+		"5\t1\t1\t1\t1\t1\t0\t0\t10\t10\t25\tBlurry\n" +
+		"5\t1\t1\t1\t1\t2\t10\t0\t10\t10\t35\tText\n")
+
+	got := Parse("recovered/scan.png", data, 2000)
+
+	found := false
+	for _, warning := range got.Warnings {
+		if warning == "OCR average confidence is low (30.0); review suggested names carefully" {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("Warnings = %+v", got.Warnings)
+	}
+}
+
 func TestParseEmptyOCRText(t *testing.T) {
 	got := Parse("recovered/blank.png", nil, 2000)
 
