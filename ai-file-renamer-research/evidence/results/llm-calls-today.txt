@@ -1,0 +1,18 @@
+files auto mode sends to the LLM today: 246 of 980
+   113 image: prompt holds only format and size
+   56 PDF whose text the current library garbled or lost, readable with PDFium
+   44 other: txt
+   13 other: html
+   6 other: xml
+   4 PDF with no text layer
+   3 other: log
+   2 other: f
+   2 other: ps
+   2 other: rtf
+   1 other: csv
+documents scored 824 {'no candidate': 22, 'no text': 21} ms/doc 12.7
+  p>=0.5: 446 (46% of 980)
+  p>=0.6: 373 (38% of 980)
+  p>=0.7: 275 (28% of 980)
+  p>=0.8: 159 (16% of 980)
+{'ppt': '70/88', 'xls': '3/62', 'pdf': '104/200', 'unk': '0/5', 'html': '123/181', 'doc': '53/111', 'txt': '16/154', 'log': '1/6', 'ps': '0/16', 'xml': '2/12', 'csv': '1/11', 'dbase3': '0/2', 'swf': '0/4', 'wp': '0/2', 'rtf': '0/4', 'f': '0/2', 'gz': '0/6', 'java': '0/1'}

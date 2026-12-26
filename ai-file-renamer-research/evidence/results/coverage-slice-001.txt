@@ -1,0 +1,27 @@
+===== noext
+{'ok': 666, 'noextractor': 243, 'error': 63, 'timeout': 4}
+ext           ok>=.75       ok<.75 unidentified  noextractor        error        panic      timeout
+pdf               140            3           86            3           50            0            2
+html              164            5           11           19            9            0            0
+txt                98           10           50           11            1            0            2
+doc                 0            0            0           79            0            0            0
+ppt                 0            0            0           65            0            0            0
+xls                 0            0            0           54            0            0            0
+jpg                 0            0           43            0            0            0            0
+ps                 10            4            0            0            0            0            0
+csv                11            0            0            0            0            0            0
+xml                 7            0            2            0            1            0            0
+log                 2            4            1            0            2            0            0
+gz                  0            0            0            6            0            0            0
+rtf                 0            0            4            1            0            0            0
+gif                 0            0            5            0            0            0            0
+unk                 3            0            0            1            0            0            0
+dbase3              0            0            0            3            0            0            0
+png                 0            0            2            0            0            0            0
+pps                 0            0            0            1            0            0            0
+f                   0            1            0            0            0            0            0
+TOTAL             435           27          204          243           63            0            4
+slow: [20381, 20254, 20080, 20056, 12063, 6070, 3252, 3010] median 19
+[('unknown filter LZWDecode', 21), ('not a PDF file: invalid header', 14), ('pdf.keyword(def)', 7), ('XML syntax error on line 2: unexpected EOF', 4), ('zlib: invalid header', 4), ('not a PDF file: missing %%EOF', 2), ('malformed hex string \x03 ÿ �\x07�\x03�~\x00?�\x07���\x7f\x01�\x1f���~\x03��\x07�\x07�\x7f\x00\x1f�\x0f���~\x03�\x1f���\x7f\x03', 1), ('malformed header line: "<html>"', 1), ('XML syntax error on line 409: expected attribute name in element', 1), ('XML syntax error on line 50: invalid sequence "--" not allowed in comm', 1), ('malfo
+auto mode LLM calls 231 images 50 pdf readable by pdfium 88
+pdf 284 pdfium text 283 app named 143 app failed 52

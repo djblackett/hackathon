@@ -1,0 +1,9 @@
+LSA fit on 840 docs s 7.8
+ranker                             good 51%  core 0.60 prec 0.66
+ranker + LSA similarity            good 50%  core 0.62 prec 0.67
+LSA similarity alone               good 13%  core 0.27 prec 0.27
+Counter({np.str_('dataset/list'): 33, np.str_('report'): 23, np.str_('legal'): 17, np.str_('article'): 15, np.str_('press/web'): 14, np.str_('slides'): 13, np.str_('mail/letter'): 5})
+doc type, tf-idf + LR  acc 0.50 macro-F1 0.39
+doc type, LSA + LR     acc 0.55 macro-F1 0.54
+doc type, 8 hand rules acc 0.62 macro-F1 0.68
+majority 0.28

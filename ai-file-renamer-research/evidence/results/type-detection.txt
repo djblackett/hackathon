@@ -1,0 +1,25 @@
+files 968
+current app (type family) 0.608
+libmagic  intact                   acc 0.972  0.80 ms  [(('text', 'csv'), 7), (('html', 'text'), 5), (('html', 'xml'), 4), (('text', 'html'), 2)]
+libmagic  truncated to first 50%   acc 0.974  0.61 ms  [(('text', 'csv'), 7), (('html', 'text'), 5), (('html', 'xml'), 4), (('text', 'html'), 2)]
+libmagic  first 4 KiB lost         acc 0.242  1.82 ms  [(('pdf', 'unknown:application/octet-stream'), 184), (('doc', 'unknown:application/octet-stream'), 103), (('ppt', 'unknown:application/octet-stream'), 86), (('jpg', 'unknown:application/octet-stream'), 86)]
+libmagic  middle 2 KiB fragment    acc 0.274  0.84 ms  [(('pdf', 'unknown:application/octet-stream'), 181), (('doc', 'unknown:application/octet-stream'), 99), (('ppt', 'unknown:application/octet-stream'), 85), (('jpg', 'unknown:application/octet-stream'), 85)]
+magika    intact                   acc 0.937  8.54 ms  [(('text', csv), 39), (('html', 'text'), 6), (('xml', rdf), 2), (('doc', 'unknown'), 2)]
+magika    truncated to first 50%   acc 0.914  9.42 ms  [(('text', csv), 36), (('html', 'text'), 11), (('pdf', 'unknown'), 5), (('text', proteindb), 4)]
+magika    first 4 KiB lost         acc 0.673  9.53 ms  [(('jpg', 'unknown'), 71), (('doc', 'text'), 71), (('doc', 'unknown'), 35), (('html', 'text'), 31)]
+magika    middle 2 KiB fragment    acc 0.300  10.09 ms  [(('pdf', 'unknown'), 178), (('jpg', 'unknown'), 83), (('ppt', 'unknown'), 69), (('doc', 'unknown'), 64)]
+exact duplicates beyond first copy 0
+docs with text 838 near-duplicate of an earlier file (Jaccard>=.7, 4-word shingles) 23 16.9 s
+   000199.html ~ 000198.html fire-island-national-seashore-threatened-endangered-species-.html | fire-island-national-seashore-beaches-park-service.html
+   000734.ps ~ 000099.ps creator-dvipsk.txt | creator-dvips.txt
+   000428.html ~ 000607.html ars-felix-toka.html | ars-publication-request-descriptive-sensory-analysis-yellow-.html
+   000082.txt ~ 000001.doc None | None
+   000767.ps ~ 000766.ps title-area5mapimage.txt | title-area7imagenew.txt
+   000554.html ~ 000553.html duration-suppressive-effects-desloratadine-allergen-prick-te.html | duration-suppressive-effects-desloratadine-allergen-prick-te.html
+   000004.doc ~ 000016.pdf None | None
+   000556.txt ~ 000228.txt unidentified-content.txt | unidentified-content.txt
+   000996.ps ~ 000099.ps creator-dvips.txt | creator-dvips.txt
+   000947.html ~ 000623.html request-rejected.html | request-rejected.html
+   000991.ppt ~ 000990.ppt None | None
+   000837.txt ~ 000836.txt identification-information.txt | identification-information.txt
+files sharing a name with another 73 [('identification-information.txt', 9), ('3d-site-displacement-due-atmospheric-loading.md', 4), ('creator-dvips.txt', 4), ('tblid-profln-stub-cest-cme-pcest-pcme.csv', 3), ('creator-dvipsk.txt', 3), ('congressional-research-service-library-congress.pdf', 3), ('documentfonts-atend.txt', 3), ('request-rejected.html', 3)]

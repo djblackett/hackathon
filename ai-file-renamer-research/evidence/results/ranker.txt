@@ -1,0 +1,70 @@
+ranker, 10-fold CV (n=116)         good 51%  core 0.60 prec 0.66
+oracle: a good candidate exists for 88%
+  embedded title, not HTML         good 52%  core 0.61 prec 0.70
+  pdf                              good 48%  core 0.56 prec 0.71
+  html                             good 73%  core 0.79 prec 0.83
+  txt                              good 28%  core 0.44 prec 0.41
+  doc                              good 56%  core 0.61 prec 0.68
+  ppt                              good 67%  core 0.81 prec 0.71
+  xls                              good 17%  core 0.25 prec 0.25
+without collection statistics      good 49%  core 0.58 prec 0.65
+without metadata features          good 53%  core 0.60 prec 0.64
+without structure features         good 51%  core 0.60 prec 0.65
+without recurrence                 good 53%  core 0.60 prec 0.66
+weights {'meta': 0.75, 'meta_corrob': 0.61, 'meta_junk': -1.19, 'font': 0.45, 'slide/h': 1.15, 'field': 1.67, 'pos': -3.53, 'specificity': 0.22, 'recurrence': 1.81, 'line_df': -1.04, 'contact': -0.59, 'nwords_ok': 0.88, 'too_short': -0.84, 'caps': -0.52, 'digits': -1.81, 'comma_people': 0.0, 'coverage_top': 1.98} b -3.24
+risk-coverage (accept the most confident first)
+  coverage  10%  good  75%  threshold 0.89
+  coverage  20%  good  78%  threshold 0.79
+  coverage  30%  good  74%  threshold 0.72
+  coverage  40%  good  74%  threshold 0.68
+  coverage  50%  good  76%  threshold 0.61
+  coverage  60%  good  69%  threshold 0.52
+  coverage  70%  good  63%  threshold 0.42
+  coverage  80%  good  59%  threshold 0.33
+  coverage 100%  good  51%  threshold 0.02
+calibration
+  0.0-0.2 n=13 mean p 0.14 good 0.23
+  0.2-0.4 n=18 mean p 0.31 good 0.22
+  0.4-0.6 n=25 mean p 0.49 good 0.28
+  0.6-0.8 n=39 mean p 0.70 good 0.74
+  0.8-1.0 n=21 mean p 0.89 good 0.76
+Brier ranker 0.204
+1 pdf 0.69 OK  meta latin-america-caribbean-hurricane-season-2007-5
+4 pdf 0.65 OK  triple colin-gum-discovery-nebula-kerr-astronomy-program-university
+7 pdf 0.31 --  font hearing-committee-banking-housing-urban-affairs-united
+10 pdf 0.91 --  font exotic-species-threat-assessment-sequoia-kings-canyon
+13 pdf 0.75 --  triple paul-schmitz-power-computing-solutions-inc-avon-ohio
+16 pdf 0.65 OK  font reflections-los-alamos-russian
+19 pdf 0.44 --  font table-dp-1-profile-general-demographic-characteristics-2000
+22 pdf 0.7 OK  line asphalt-roofing-processing
+25 pdf 0.75 --  meta amber-waves-april-2003-finding-ers-lauches-invasive
+28 pdf 0.38 --  triple autonomous-nano-technology
+31 pdf 0.79 OK  font air-transport-spent-nuclear-fuel-snf-assemblies
+34 pdf 0.77 --  font united-states-district-court-massachusetts-david-putnam
+37 pdf 0.42 --  meta 29-kopylov
+40 pdf 0.42 --  pair united-states-court-appeals-fifth-circuit
+43 html 0.57 --  h program-poster-presentations
+46 html 0.48 OK  meta mll0103-br
+49 html 0.78 OK  meta dea-fugitives-san-diego-arellano-felix-hot-line
+52 html 0.55 OK  meta national-weather-service-toc-data-management-change-notices
+55 html 0.61 --  triple click-here-adobe-acrobat-version-microsoft-word-notice
+58 html 0.81 OK  meta water-borne-cues-induce-chemical-defense-marine-alga
+61 html 0.41 --  pair trmm-04-0602z
+64 txt 0.71 --  line ydr274c-170-122849-inessential-biological-process-unknown
+70 txt 0.12 --  pair 6249-1451-10-jef-2-11
+73 txt 0.66 --  line nasa-host-houston-conference-exploring-commercial-interest
+76 txt 0.28 --  line time-scale-location-county-state-lat-lon-comments
+79 txt 0.34 --  triple 8-conference-participants-cd
+82 txt 0.16 --  pair data-series-units-pascals-porter-cable-9750-030856a4042
+86 doc 0.39 OK  pair presentation-hhs-task-force-drug-importation
+89 doc 0.94 OK  meta selendang-ayu-oil-spill
+92 doc 0.33 --  line comcast-cable-communications-llc
+95 doc 0.48 OK  meta russian-wildrye
+98 doc 0.59 OK  triple vivo-imaging-workspace-query-formulation-developer-phase-ii
+101 doc 0.71 --  triple department-interior-office-planning-performance-management
+104 ppt 0.78 OK  slide voluntary-genomic-data-submissions-year-later
+107 ppt 0.73 OK  slide optimum-routes-lax-hkg-within-russian-airspace-win06
+110 ppt 0.62 OK  meta module-2-overview-hiv-prevention-mothers-infants-young
+113 ppt 0.85 --  pair kojak-scalasca-jack-dongarra-shirley-moore-farzona-pulatova
+116 xls 0.47 --  line grand-mound-cdp-granger-town-grayland-green-acres
+119 xls 0.12 --  line 1910-oracle-way-reston-va-20190-703-364

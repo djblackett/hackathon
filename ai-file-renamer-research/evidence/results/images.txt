@@ -1,0 +1,52 @@
+  exif desc 47           
+  exif desc 57                                 
+  exif desc 96 OLYMPUS DIGITAL CAMERA         
+  exif desc 112 OLYMPUS DIGITAL CAMERA         
+cheap features + hashes ms/img 46.3
+{'any exif': 15, 'capture date': 15, 'camera': 4, 'description': 2, 'gps': 0, 'iptc/8bim': 8, 'xmp': 14}
+pHash pairs <=10 [(3, 31, 2), (4, 26, 0), (4, 101, 0), (7, 53, 2), (11, 23, 4), (11, 28, 4), (15, 50, 0), (23, 28, 0), (25, 91, 0), (26, 101, 0), (27, 33, 10), (30, 106, 6), (35, 75, 0), (35, 93, 8), (71, 81, 8), (75, 93, 8), (96, 112, 2), (98, 104, 2), (103, 110, 4)]
+photo vs graphic, 6 pixel features, 10-fold: acc 0.84  graphics found 0.75  false graphic 0.13  (n graphic 24)
+ocr cold start s 0.49
+ocr s/img median 0.43 p95 1.23 peak RSS MB 1306
+images with >=2 words read 41 >=4 38
+  1 Selected 'Translated Abstracts of / Russian-Langunge Climate-Change Publications / IV. General Ctrculation Models / GLOBAL CHANGE
+  2 Moving forward- / crews complete third year on ISS / "We've had time to grleve our friends... Each of us had a chance to / shed so
+  5 Hurricane Felix finds the Gulf Stream / 17 August 1995 2000 UTC / GOES-9 test image / NASA·GSFC "GOES ProjeCt
+  6 Hurricane FELIX / -52 / -48 / -40 / 36 / -32 / 2B / 400 / 2 / 300 / Rainfall (mm) / 2 / 200 / 100 / 12 / -52 / -44 / 3B / -32 / In
+  7 floating debris / or wrack line + 3-30m / maximum tsunami water level / meters / zone of tsunami deposition / A / mean sea level /
+  9 Hurricane Felix approaches the EastCoast / 16 August 1995 2000 UTC / GOES-9 test image / 1 km resolution / GOES Project NASA-GSFC
+  10 WOOD / STRUCTURAL STEEL / 2" x 4" stock / Posts and Rails / 2" x 2" X 3/8" / Posts and Rails / az / Intermediate / JIntermediate /
+  13 Hurrican.Felix / in the Sargasse / 14 August 1995 / 1445 UTC / 1 km resolution / GOES Projéct NASA-GSFC
+  14 NATCHEZ TRACE PARKWAY / Commemorating the Natchez Trace, / as carly 19th osatury read through / the uildereess from Natchsz to / N
+  18 Bayou Chitigue, Louisiana / 8 / Accretion / 7 / Elevation / 6 / 1 / cm / 4 / Hurane / 3 / 2 / 1 / 0 / Jun / Dec / Jun / Dec / Jun 
+  19 20N / -10N / 9/4/2007 0604Z / Hurricane FELIX / 85W /  TRMM Precipitation (PR & TMI over VIRS / 0 10 20 30 40 50 mm/hr
+  21 55 / Hurricape Felix / 8 August - 22|August1995 / 50 / 45 / 22 / 18 / 19 / 35 / 16 / 30 / 4 / 25 / 13 / 12 / 20 / 11 / 10 / 9 / 15
+  27 10 20 30 40 50mm/hr / TRMM Precipitation (PR & TMI over VIRS) / TRMM Precipitation Radar / 15 / 15N / 10 / 5 / A / B / km / 10 / 1
+  30 Hurricane Felix / 17 Aug 95 1645 UTC / NASA-GSFC / GOES Project
+  33 0 / 10 20 30 40 50mm/hr / TRMM Precipitation (PR & TMI over VIRS) / TRMM Precipitation Radar / 15 / A / 15N / 10 / 5 / km / B / 0 
+  34 Homepa / AZ00000000A / UNITEDSRYTES / THE / A1 / AZ00000000A / A. / A100 / nonocka / WENTYDOLIAR / ,  / 20 / 100 / ONEILNIREDINLLA
+  38 10 20 30 40 50 mm/hr / TRMM Precipitation (PR & TMI over VIRS) / TRMM Precipitation Radar / 20N / 15 / 10 / 15N / 5 / km / B / T20
+  42 06L / Visible ( Sun élevation at
+  45 LIFE / EANSHABITATION / Exploration Systems · Glenn Research.Center
+  46 Docking Compartment / Ne1 "Pirs" / Science and Power / Platform / Functional Cargo / Block "Zarya" / Service / Multi-purpose / Mod
+  53 floating debris / or wrack line + 3-30m / maximum tsunami water level / meters / zone of tsunami deposition / mean sea level / A /
+  55 Poka Nui
+  56 AIRS Level-1B Quick Browse Image / 12.049 μm Brightness Temperature Sep 06, 2007 08:05:25 UTC Granule 081 / -112 / -104 / -96 / -8
+  59 15N / 10N / 9/1/2007 1530Z / Tropical Srorm FELIX / 65W / TRMM Precipitation (PR & TMI over VIRS / 0 10 20 30 40 50 mm/hr
+  61 Hurrican Felix / in the Sargasso Sea / 14 August 1995 / 1445 UTC / 2 km resolution / GOES Project NASA-GSFC
+  62 Selected Translated Ahstracts of / Runaton Lungruuge Climndo Chango Publicutione / TY. General Cirenlation Models / GLOBAL CHANGE
+  63 GOES project / Gabrielle and Felix / NASA-GSFC / 16 September 2001
+  69 Hurricane Felix / in the Sargasso Sea / 13 August 1995 / 1145UTC / GOES-8 visible / 1 km resolution / GOES Project, NASA-GSFC
+  71 REWARD / OF UP TO $5,000,000.00 USD / (Per Brother) / ARELLANO-FELIX / HOT LINE / Arellano-Felix / Eduardo / Call Toll Free From U
+  72 Six- and Three-Houry / Meteorological / Observations from / 223 U.S.S.R. Slalions / E. D. Apasuve / P. A. Ma / R. A. Darteganov / 
+  76 253 / 06L FELIX / F-15 OVERPASS / M89 / GOES-12 VIS / 16N
+  81 RECOMPENSA / DE HASTA US $5,000,000.00 / (Cada Hermano) / ARELLANO-FÉLIX / Línea Atendida / Las 24 Horas / Arellano-Félix / Eduard
+  82 Hurricane Felix / GOES Project / NASA-GSFC / in the Sargasso Sea / 12 August 1995 / 1745 UTC
+  84 Hurrieane Felix approaches the East Coast / GOES9 test image / 2 km resolution / GOES Project NASA-GSFC
+  90 Hurricane Felix on the Gulf Stream / 17 August 1995 2000 UTC / GOES-9 test image / NASA·GSFC GOES Project
+  92 Hurricane Felix on the Gulf Stream / 17 August 1995 2000 UTC / GOES-9 test image / NASA-GSFC'GOES,Project
+  97 water / wetland / affected
+  105 Exploration / Systems Division / Glenn Research Center
+  109 Larry R. Felix / Director / Bureau of Engraving and Printing
+  111 Snake River, Central Ferry, 1878 / AlmotaFerre / Eerry / P.O. / nn
+  113 Hurricane Felix leaves the East Coast / 18 August 1995 2115 UTC / GOES Project NASA-GSFC

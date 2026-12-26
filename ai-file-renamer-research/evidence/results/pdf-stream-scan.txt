@@ -1,0 +1,8 @@
+intact readable English text from a raw stream scan: 44 of 60
+tail 30% lost readable English text from a raw stream scan: 41 of 60
+tail 60% lost readable English text from a raw stream scan: 38 of 60
+  CHARACTERISTICS OF NEXT-G ENERATION SPENT NUCLEAR  FUEL \(SNF\) TRANSPOR T AND STORAGE C
+                                                                                          
+A-1 Concept Exploration and Refinement \(CE&R\) Concept Area 1 \(CA-1\) Mid-Term Review De
+           O ffice   of   the   Secretary DEPARTMENT OF HEALTH & HUMAN SERVICES     Office
+[('[Content_Types].xml', 0), ('_rels/.rels', 454), ('docProps/core.xml', 743), ('docProps/app.xml', 1151), ('word/document.xml', 1688)] size 38378

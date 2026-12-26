@@ -1,0 +1,9 @@
+PDF n=60      app: name/unident/fail | pdfium text | mupdf text | raw stream scan finds text operators
+intact                 29/21/10 | 60 | 60 | 48
+4 KiB hole in middle   13/8/39 | 52 | 56 | 48
+tail 30% lost          0/0/60 | 2 | 4 | 46
+tail 60% lost          0/0/60 | 1 | 2 | 44
+DOCX n=30 (synthetic containers, real text): app | local-header scan
+intact                 {'name': 27, 'unident': 3} | 30
+tail 30% lost          {'fail': 30} | 30
+tail 60% lost          {'fail': 30} | 30

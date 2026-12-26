@@ -1,0 +1,15 @@
+rust tokenise+count: 52 MB/s tokens=5907929 uniq=711647
+rust tokenise+count: 53 MB/s tokens=5907929 uniq=711647
+rust tokenise+count: 55 MB/s tokens=5907929 uniq=711647
+go   tokenise+count: 51 MB/s tokens=5907929 uniq=711647
+rust via cgo:        49 MB/s tokens=5907929
+cgo empty call: 46 ns
+spawn a Rust process per file: 1.54 ms
+spawn ffprobe per file: 52.30 ms
+persistent worker round trip,       0-byte payload: 29.3 us
+persistent worker round trip,    4096-byte payload: 26.6 us
+persistent worker round trip,   65536-byte payload: 49.8 us
+persistent worker round trip, 1048576-byte payload: 486.2 us
+go 4 passes on 1 goroutines: 3.08 s
+go 4 passes on 2 goroutines: 1.61 s
+go 4 passes on 4 goroutines: 0.94 s

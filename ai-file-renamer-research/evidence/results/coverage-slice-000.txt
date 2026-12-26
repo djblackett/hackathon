@@ -1,0 +1,54 @@
+===== ext
+{'noextractor': 327, 'error': 42, 'ok': 609, 'timeout': 2}
+ext           ok>=.75       ok<.75 unidentified  noextractor        error        panic      timeout
+pdf               103            5           55            0           35            0            2
+html              154            7           10           10            0            0            0
+txt                88            4           40           20            2            0            0
+doc                 0            0            0          111            0            0            0
+jpg                 0            0           89            0            0            0            0
+ppt                 0            0            0           88            0            0            0
+xls                 0            0            0           62            0            0            0
+gif                 0            0           23            0            0            0            0
+ps                  0            0            0           16            0            0            0
+xml                 3            0            6            0            3            0            0
+csv                10            0            1            0            0            0            0
+log                 1            2            1            0            2            0            0
+gz                  0            0            0            6            0            0            0
+unk                 0            0            0            5            0            0            0
+swf                 0            0            0            4            0            0            0
+rtf                 2            0            2            0            0            0            0
+dbase3              0            0            0            2            0            0            0
+wp                  0            0            0            2            0            0            0
+f                   0            2            0            0            0            0            0
+png                 0            0            1            0            0            0            0
+java                0            0            0            1            0            0            0
+TOTAL             361           20          228          327           42            0            2
+slow: [20306, 20267, 12244, 3546, 3101, 2425, 1650, 1404] median 14
+[('not a PDF file: invalid header', 15), ('unknown filter LZWDecode', 12), ('xml: encoding "ISO-8859-1" declared but Decoder.CharsetReader is nil', 3), ('pdf.keyword(def)', 2), ('zlib: invalid header', 2), ("unexpected delimiter ')'", 2), ('XML syntax error on line 21: expected /> in element', 1), ('unsupported PDF: encryption version V=4; <</CF <</StdCF <</AuthEvent /', 1), ('malformed header line: "Comment 0412362"', 1), ('XML syntax error on line 14: expected /> in element', 1), ('malformed header line: "Comment 0417786"', 1), ('CIDSystemInfo', 1)]
+===== noext
+{'noextractor': 305, 'error': 42, 'ok': 631, 'timeout': 2}
+ext           ok>=.75       ok<.75 unidentified  noextractor        error        panic      timeout
+pdf               103            5           55            0           35            0            2
+html              158            5            8           10            0            0            0
+txt                88            4           40           20            2            0            0
+doc                 0            0            0          111            0            0            0
+jpg                 0            0           89            0            0            0            0
+ppt                 0            0            0           88            0            0            0
+xls                 0            0            0           62            0            0            0
+gif                 0            0           23            0            0            0            0
+ps                 14            1            1            0            0            0            0
+xml                 3            0            6            0            3            0            0
+csv                10            0            1            0            0            0            0
+log                 1            2            1            0            2            0            0
+gz                  0            0            0            6            0            0            0
+unk                 5            0            0            0            0            0            0
+swf                 0            0            0            4            0            0            0
+rtf                 2            0            2            0            0            0            0
+dbase3              0            0            0            2            0            0            0
+wp                  0            0            0            2            0            0            0
+f                   0            2            0            0            0            0            0
+png                 0            0            1            0            0            0            0
+java                1            0            0            0            0            0            0
+TOTAL             385           19          227          305           42            0            2
+slow: [20215, 20198, 10359, 4434, 3719, 3581, 2418, 2054] median 16
+[('not a PDF file: invalid header', 15), ('unknown filter LZWDecode', 12), ('xml: encoding "ISO-8859-1" declared but Decoder.CharsetReader is nil', 3), ('pdf.keyword(def)', 2), ('zlib: invalid header', 2), ("unexpected delimiter ')'", 2), ('XML syntax error on line 21: expected /> in element', 1), ('unsupported PDF: encryption version V=4; <</CF <</StdCF <</AuthEvent /', 1), ('malformed header line: "Comment 0412362"', 1), ('XML syntax error on line 14: expected /> in element', 1), ('malformed header line: "Comment 0417786"', 1), ('CIDSystemInfo', 1)]

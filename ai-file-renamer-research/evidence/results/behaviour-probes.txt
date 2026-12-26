@@ -1,0 +1,79 @@
+== P1 one unreadable image/PDF in a folder of good files (metadata-only)
+2026/12/26 20:32:45 not a PDF file: missing %%EOF
+exit=0
+ls: cannot access 'r1.json': No such file or directory
+== P2 --rename with colliding names (metadata-only)
+summary: total=3 planned=3 copied=3 skipped=0 pending_review=0 warnings=0 ai_fallback=0
+files left:
+quarterly-budget-review.md
+# Quarterly budget review
+version B
+== P3 more than 100 AI failures (auto, no backend)
+Creating AI client...
+Model: gpt-3.5-turbo
+Local: false
+exit=124 (124 = hung until killed)
+== P4 60 AI failures: are the files in the report?
+2026/12/26 20:33:00 no AI backend configured
+entries in report: 1 of 61
+== P5 Ollama answers 404 (model not pulled)
+Local: true
+Using local Ollama client with model: mistral
+[('.txt', 1, 'ai-fallback')]
+.txt
+== P6 what metadata reaches the prompt when exiftool is present (stub with exiftool's default -json fields)
+Using local Ollama client with model: mistral
+Evidence:
+"""
+detected_type: image
+extension: png
+metadata:
+- Directory: /home/dave/private/medical
+- FileName: x.jpg
+- GPSLatitude: 46 deg 8 N
+- GPSLongitude: 60 deg 11 W
+- OwnerName: Dave
+- SerialNumber: 12345678
+- SourceFile: p6/f1234567890.png
+- dimensions: 8x8
+- format: png
+top_samples:
+- source: image-properties
+  text: png image 8x8
+- source: content
+  text: png image 8x8
+constraints: lowercase kebab-case, no extension, 5-8 meaningful words, filename only
+
+"""
+
+Generate one descriptive filename from the evidence.
+Rules:
+- lowercase words separated by dashes
+- no file extension
+- 5-8 mea
+== P7 detection probes (no extension)
+chinese                    detected_type: markdown suggested_name: unidentified-content.md confidence: 0.10 
+
+french-utf8                detected_type: text suggested_name: proc-verbal-de-la-union-rale-du-comit.txt confidence: 0.83 
+
+greek                      detected_type: markdown suggested_name: unidentified-content.md confidence: 0.10 
+
+json-9kb                   detected_type: text suggested_name: title-quarterly-budget-review-rows-abc-10-11.txt confidence: 0.73 
+
+latin1                     no extractor for p7/latin1 
+
+ole-doc                    no extractor for p7/ole-doc 
+
+prose-with-comma           detected_type: csv suggested_name: dear-members-annual-general-meeting-tuesday.csv confidence: 0.95 
+
+tiff                       no extractor for p7/tiff 
+
+utf16                      no extractor for p7/utf16 
+
+utf8-split-at-8192         no extractor for p7/utf8-split-at-8192 
+
+wavfile                    no extractor for p7/wavfile 
+
+webp                       no extractor for p7/webp 
+
+dir: /tmp/tmp.aUVopSqTSS

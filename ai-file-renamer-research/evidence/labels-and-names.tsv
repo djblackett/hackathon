@@ -1,0 +1,121 @@
+n	govdocs1_file	kind	core	optional	embedded_title	type	app_name	app_conf	app_good	ranker_name	ranker_p	ranker_good
+1	000366.pdf	pdf	latin america caribbean hurricane	season 2007 fact sheet 5 september usaid ofda	g	report	agency-international-development	0.8	0	latin-america-caribbean-hurricane-season-2007-5	0.69	1
+2	000610.pdf	pdf	mckay-dee hospital	intermountain health care ohrp determination letter human research protections 2008	g	letter		-1.0	0	intermountain-health-care-mckay-dee-hospital-center	0.78	1
+3	000343.pdf	pdf	felix civil rights/false/arrest/officers	memorandum order district court united states 2004 foley lagos	b	legal	spelling-names-these-defendants-takenfrom-their-brief-amende	0.83	0	1-spelling-names-defendants-taken-brief-amended-complaint	0.42	0
+4	000137.pdf	pdf	gum nebula	colin discovery kerr astronomy	-	article	colin-gum-discovery-nebulaf-kerrastronomy-program-university	0.73	1	colin-gum-discovery-nebula-kerr-astronomy-program-university	0.65	1
+5	000251.pdf	pdf	russia looks ahead steps/backward	2000 gain report rs0007 market development agricultural	b	report		-1.0	0	foreign-agricultural-service	0.56	0
+6	000010.pdf	pdf	fm allotments tenino	washington fcc notice proposed rulemaking 05-1311 table 2005 broadcast stations 185 mb docket	b	legal	federal-communications-commission-da-05-1311	0.83	0	federal-communications-commission-da-05-1311	0.52	0
+7	000584.pdf	pdf	federal hearing	recognition acknowledgment process indian affairs senate s hrg 109-54 2005 committee	b	legal	government-printing-officewashington-sale-superintendent-doc	0.83	0	hearing-committee-banking-housing-urban-affairs-united	0.31	0
+8	000157.pdf	pdf	gum arabic	evaluation health aspects food ingredient 1973 fda	-	report		-1.0	0	aspects-gum-arabic-food	0.83	1
+9	000341.pdf	pdf	grains meat russian	new focus ag imports agricultural outlook 1997 commodity spotlight	g	article		-1.0	0	grains-meat-new-focus-russian-ag-imports	0.81	1
+10	000572.pdf	pdf	crossing boundaries native species	protect park management 2001 proceedings	-	article		-1.0	0	exotic-species-threat-assessment-sequoia-kings-canyon	0.91	0
+11	000840.pdf	pdf	landing site hematite/meridiani	proposed 2001 lander sinus rich region mars christensen	-	article		-1.0	0	proposed-landing-site-2001-lander-hematite-rich-region	0.65	1
+12	000825.pdf	pdf	49 cfr 570	inspection vehicle procedure brakes ch v 2002 use standards	b	legal	17649-cfr-ch-10-02-edition-570-inspection	0.83	1	570-6-inspection-procedure-road-test	0.19	0
+13	000739.pdf	pdf	stirling power lunar	modular gphs habitation module design system 2005 nasa schmitz	-	article	paul-schmitzpower-computing-solutions-inc-avon-ohiol-barry	0.83	0	paul-schmitz-power-computing-solutions-inc-avon-ohio	0.75	0
+14	000631.pdf	pdf	avian flu	us international responses global spread issues congress crs report rl33219 2006	g	report	congressional-research-service-library-congress	0.83	0	international-responses-global-spread-avian-flu-issues	0.95	1
+15	000019.pdf	pdf	tideman johnson park	portland oregon tenino restoration matthews	p	report	tideman-johnson-park-shelley-matthews-portland-oregon-se	0.83	1	tideman-johnson-park	0.65	1
+16	000262.pdf	pdf	reflections los alamos	newsletter april 1998 laboratory national russian ambassadors vol	-	newsletter		-1.0	0	reflections-los-alamos-russian	0.65	1
+17	000574.pdf	pdf	berger xerox	retirement income guaranty plan memorandum order district court 2001	-	legal	united-states-district-courtsouthern-illinoisdavid-berger-et	0.83	0	united-states-district-court-southern-illinois-david-berger	0.57	0
+18	000347.pdf	pdf	uncertainty climate temperature	signals large scale variations radiosonde satellite upper air datasets seidel 2004	b	article		-1.0	0	uncertainty-signals-large-scale-climate-variations	0.7	1
+19	000365.pdf	pdf	felix township demographic	grundy county illinois census 2000 profile characteristics general table dp-1	p	dataset	unidentified-content	0.1	0	table-dp-1-profile-general-demographic-characteristics-2000	0.44	0
+20	000325.pdf	pdf	russian/vniief physics	project descriptions joint research all-russian institute experimental collaboration los alamos	b	report		-1.0	0	3-project-descriptions-physics-division-collaboration	0.3	0
+21	000371.pdf	pdf	nicodemus	national historic site park news newsletter august 2008 flowering	b	newsletter	park-news	0.75	0	flowering-nicodemus	0.62	1
+22	000807.pdf	pdf	asphalt roofing	processing industry profile draft report epa revised	-	report	unidentified-content	0.1	0	asphalt-roofing-processing	0.7	1
+23	000351.pdf	pdf	whittall mendelssohn	collection gertrude clarke foundation finding aid library congress music guide	g	report	guides-special-collections	0.8	0	gertrude-clarke-whittall-foundation-collection-mendelssohn	0.91	1
+24	000882.pdf	pdf	unisys	corporation re ttab trademark trial appeal board 1998 decision serial	b	legal	paper-no-gdh-cjthis-disposition-notcitable-precedent-ttab	0.83	0	re-unisys-corporation	0.16	1
+25	000588.pdf	pdf	invasive species	initiative ers amber waves april 2003 program launches	p	article	9amber-waveswww-ers-usda-gov-amberwavesapril-2003	0.83	0	amber-waves-april-2003-finding-ers-lauches-invasive	0.75	0
+26	000593.pdf	pdf	census questionnaire assistance centers	2000 master list denver	-	dataset	rcc-3199denvername-st	0.8	0	master-list-questionnaire-assistance-centers	0.3	1
+27	000168.pdf	pdf	estuary monitoring bacteria	volunteer voluntary manual chapter 17 indicators potential pathogens epa 2006	g	manual	unidentified-content	0.1	0	chapter-17-bacteria-indicators-potential-pathogens-voluntary	0.96	0
+28	000750.pdf	pdf	ants space	colonies swarm supporting advanced habitation development autonomous nano technology rilee	b	slides	unidentified-content	0.1	0	autonomous-nano-technology	0.38	0
+29	000342.pdf	pdf	indiana boxcar	corporation employer status determination bcd 08-37 railroad retirement 2008 board coverage decision	p	legal	unidentified-content	0.1	0	08-37-aug-11-2008-employer-status-determination	0.56	0
+30	000269.pdf	pdf	russian/russia science/collaborations	project description us technology dissemination web los alamos lanl	p	report	modi-ed-web	0.8	0	publication-monograph-entitled-methods-study-substance	0.28	0
+31	000252.pdf	pdf	spent nuclear fuel transport	air snf assemblies haire	b	article	air-transport-spent-nuclear-fuel-snf-assemblies	0.83	1	air-transport-spent-nuclear-fuel-snf-assemblies	0.79	1
+32	000569.pdf	pdf	crowley ccair	appeal fourth circuit unpublished incorporated court appeals	-	legal	unpublishedunited-states-court-appealsfor-fourth-circuit-car	0.83	0	unpublished-united-states-court-appeals	0.3	0
+33	000672.pdf	pdf	attendee list	asp alexandria virginia october 2005 meeting	p	list	attendee-listalexandria-virginiaoctober-31-november-2005page	0.83	0	attendee-list-alexandria-virginia-october-31-november-1	0.36	1
+34	000363.pdf	pdf	putnam saugus	town massachusetts district court civil memorandum order	b	legal	united-states-district-courtdistrict-massachusetts-david-put	0.83	0	united-states-district-court-massachusetts-david-putnam	0.77	0
+35	000590.pdf	pdf	telecommunications relay services	fcc speech comments docket 98-67 disabilities notice proposed rulemaking	b	legal		-1.0	0	usa-deaf-sports-federation	0.13	0
+36	000346.pdf	pdf	falcon varguez/felix	inigo 15	g	form	unidentified-content	0.1	0	falcon-15-inigo-varguez-felix	0.9	1
+37	000272.pdf	pdf	fire extinguishing aerosol	modification characteristics condensed distribution pipelines kopylov	b	article	modification-characteristics-ndensed-fire-extinguishing-aero	0.83	1	29-kopylov	0.42	0
+38	000159.pdf	pdf	peconic bay pathogens	tmdl final report 2006 september	p	report		-1.0	0	final-peconic-bay-pathogens-tmdl-9-15-2006	0.79	1
+39	000570.pdf	pdf	spotts united states	schaefer sixth circuit opinion 05a0441p 2005 court appeals	b	legal	unidentified-content	0.1	0	recommended-full-text-publication-pursuant-sixth-circuit	0.19	0
+40	000738.pdf	pdf	garcia-mendez	united states fifth circuit 04-41152 2005 appeal jose maria court appeals	p	legal	united-states-court-appealsfifth-circuit-filedaugust-2005cha	0.83	0	united-states-court-appeals-fifth-circuit	0.42	0
+41	000604.html	html	news release april 2006	26 us attorney northern district ohio justice department	p	press	news-release-26-april-2006	0.95	1	news-release-26-april-2006	0.6	1
+42	000214.html	html	zannichellia	itis standard report pondweed taxonomy genus	g	dataset	itis-standard-report-page-zannichellia	0.95	1	itis-standard-report-page-zannichellia	0.68	1
+43	000552.html	html	food data conference	poster presentations program nutrient databank 2003 international 5th 27th	-	agenda		-1.0	0	program-poster-presentations	0.57	0
+44	000637.html	html	aum/estimated acre table	mt607 big horn county montana nrcs	g	dataset	estimated-aum-acre-table-mt607-big-horn-county	0.95	1	estimated-aum-acre-table-mt607-big-horn-county	0.91	1
+45	000784.html	html	sbir habitation bioastronautics	2001 phase i topic h4 nasa solicitation	g	report	sbir-2001-phase-topic-h4-habitation-bioastronautics	0.95	1	sbir-2001-phase-topic-h4-habitation-bioastronautics	0.53	1
+46	000598.html	html	mll0103	kog deacetylases cog0123 proteins blink genbank mesorhizobium	p	dataset	mll0103-br	0.95	1	mll0103-br	0.48	1
+47	000894.html	html	bibliography marine reserves	2009	g	list	bibliography-marine-reserves	0.95	1	bibliography-marine-reserves	0.69	1
+48	000797.html	html	life support habitation	exploration systems nasa glenn	g	web	life-support-habitation-exploration-systems	0.95	1	nasa-home-glenn	0.54	0
+49	000423.html	html	arellano-felix/felix fugitives	dea san diego hot line	g	web	dea-fugitives-san-diego-arellano-felix-hot-line	0.95	1	dea-fugitives-san-diego-arellano-felix-hot-line	0.78	1
+50	000063.html	html	terms sale tenino	wa outback lane auction property	g	form	terms-sale-tenino-wa	0.95	1	terms-sale-tenino-wa	0.71	1
+51	000447.html	html	space team online soto/toro/forum/questforum	nasa quest felix chat bilingual april 2000	p	web	nasa-quest-space-team-online	0.95	1	nasa-quest-space-team-online	0.8	1
+52	000597.html	html	weather change notices	national service toc data management iscs wafs	g	web	national-weather-service-toc-management-change-notices	0.95	1	national-weather-service-toc-data-management-change-notices	0.55	1
+53	000607.html	html	yellow cupcakes sensory	descriptive analysis sweeteners nutritive intensity publication request ars prepared high	g	article	ars-publication-request-descriptive-sensory-analysis-yellow-	0.95	1	ars-publication-request-descriptive-sensory-analysis-yellow	0.84	1
+54	000877.html	html	doe environment	hss hs-20 hs-22 health safety security	p	web	doe-hss-hs-20-22-environment	0.95	1	doe-hss-hs-20-22-environment	0.95	1
+55	000434.html	html	fcc	notice document converted order federal communications commission	-	legal	unidentified-content	0.1	0	click-here-adobe-acrobat-version-microsoft-word-notice	0.61	0
+56	000430.html	html	dean felix noel retired	storm names noaa list hurricane	g	press	noaa-national-oceanic-atmospheric-administration-dean-felix-	0.95	0	noaa-national-oceanic-atmospheric-administration-dean-felix	0.95	0
+57	000073.html	html	forecast tenino	7-day wa weather latitude longitude february 2009	p	web	day-forecast-latitude-46-84-longitude-122-85	0.95	0	7-day-forecast-latitude-46-84-longitude-122	0.51	0
+58	000173.html	html	chemical defense alga	water borne cues induce marine ascophyllum nodosum	g	article	water-borne-cues-induce-chemical-defense-marine-alga	0.95	1	water-borne-cues-induce-chemical-defense-marine-alga	0.81	1
+59	000431.html	html	felix-gallardo/gallardo fugitives	dea los angeles	g	web	dea-fugitives-los-angeles-felix-gallardo	0.95	1	dea-fugitive-felix-gallardo-miguel-angel	0.89	1
+60	000451.html	html	board coverage decision	08-37 indiana boxcar	g	legal	board-coverage-decision-08-37	0.95	1	board-coverage-decision-08-37	0.61	1
+61	000461.html	html	trmm	passes images time	-	web	unidentified-content	0.1	0	trmm-04-0602z	0.41	0
+62	000749.html	html	tips travelers mexico	1998 state department	g	manual	tips-travelers-mexico	0.95	1	tips-travelers-mexico	0.8	1
+63	000483.txt	txt	labeling/labelling wines/alcohol/spirits	comment notice no 41 ttb advertising distilled malt beverages 2005	-	email		-1.0	0	ttb-dear	0.11	0
+64	000655.txt	txt	yeast/transcriptional/inessential	genes gene essential data list protein	-	dataset	ydr274c-170-122849-inessential-biological-process-unknown-mo	0.95	0	ydr274c-170-122849-inessential-biological-process-unknown	0.71	0
+65	000659.txt	txt	hitachi grinder	sound g18mr noise recording microphone pressure	-	dataset	record-size-25000-points	0.83	0	scan-rate-50000-hz-record-size-25000-data	0.12	0
+66	000219.txt	txt	N		-	book		-1.0	0			
+67	000665.txt	txt	N		-	dataset	unidentified-content	0.1	0			
+68	000460.txt	txt	nader aeronauts	paul tournachon writings 1875 page index images	-	dataset	aeronauts-nader-paul-felix-tournachon-writings-1875-009006	0.95	1	aeronauts-nader-paul-felix-tournachon-writings-1875-009006	0.9	1
+69	000662.txt	txt	N		-	dataset	unidentified-content	0.1	0			
+70	000656.txt	txt	jef/jef-2 neutron/nuclear	62-sm-152 samarium sm endf data incident evaluated	-	dataset	unidentified-content	0.1	0	6249-1451-10-jef-2-11	0.12	0
+71	000227.txt	txt	medical/umls/variants/synonyms/abbreviations	terms spelling list lexical	-	dataset	unidentified-content	0.1	0	e0000046-1-a1-e0000050-aamd-e0000081-aids-related	0.25	0
+72	000464.txt	txt	geological data norfolk/g-76-80-fl	field activity virginia fort lauderdale florida usgs 1980 metadata	-	dataset	identification-information	0.75	0	identification-information-citation	0.31	0
+73	000833.txt	txt	conference space station	nasa houston commercial interest living quarters 1999 host release	-	press	nasa-host-houston-conference-exploring-commercial-interest-s	0.83	0	nasa-host-houston-conference-exploring-commercial-interest	0.66	0
+74	000494.txt	txt	hispanic luncheon/heritage	kennedy space center soto toro tellado american 2004 photo caption nasa	-	press	hash-0x81f1ba8	0.75	0	american-heritage-luncheon-theme-hispanic-americans-making	0.18	1
+75	000846.txt	txt	human footprint west	usgs 2008 metadata leu	-	dataset	identification-information	0.75	0	citation-information-originator-matthias-leu-steve-hanser	0.64	0
+76	000086.txt	txt	tornado grundy	touchdown events mo county harrison missouri f-scale	-	dataset	time-scale-location-county-state-lat-lon-comments	0.95	0	time-scale-location-county-state-lat-lon-comments	0.28	0
+77	000501.txt	txt	glickman consumer dialogue	trans atlantic remarks secretary agriculture 2000	-	press	trans-atlantic-consumer-dialogue	0.83	1	trans-atlantic-consumer-dialogue	0.61	1
+78	000661.txt	txt	aircraft/dropsonde/pres/flight	position file 2008 october time date lat lon height	-	dataset	date-time-elap-grid-htmsl-pres-dirspd-lat	0.83	1	date-time-elap-grid-htmsl-pres-dirspd-lat	0.83	1
+79	000503.txt	txt	surgeon general conference parents	participants critical role 1992 list	-	list	potect-their-privacy-addresses	0.83	0	8-conference-participants-cd	0.34	0
+80	000084.txt	txt	s7-14-03	sec comment dolstad directors stockholder proposal 2003	-	email	s7-14-03	0.53	1	diane-dolstad-ddolstad-hotmail-com	0.44	0
+81	000644.txt	txt	dust chrysotile	spectrum reflectance usgs gds543 spd0347 wt%	-	dataset	spd0347-4730-dust-wt-chrysotile-gds543-abs-ref	0.69	1	spd0347-4730-dust-1-0-wt-chrysotile-gds543	0.33	1
+82	000928.txt	txt	porter cable saw/reciprocating	9750 sound noise microphone recording pressure	-	dataset	record-size-25000-points	0.83	0	data-series-units-pascals-porter-cable-9750-030856a4042	0.16	0
+83	000926.txt	txt	N		-	dataset	unidentified-content	0.1	0			
+84	000468.txt	txt	sykes har-lee	coal company docket va 2002-33 decision mine safety health felix discrimination	-	legal	docid-va200233	0.75	0	doc-docid-va200233-wais-har-lee-coal-company	0.22	0
+85	000795.doc	doc	comprehensive center/centers case studies	services seas evaluation final report volume ii 2000 education department	g	report		-1.0	0	archived-case-studies-comprehensive-center-services-seas	0.69	1
+86	000948.doc	doc	generic drug importation	presentation hhs task force pharmaceutical 2004 utilization jaeger	b	report		-1.0	0	presentation-hhs-task-force-drug-importation	0.39	1
+87	000250.doc	doc	hawaii verification visit letter	part b osep march 2004 education	g	letter		-1.0	0	hawaii-part-verification-visit-letter-dated-march-31	0.68	1
+88	000973.doc	doc	claraty	technical description software architecture packages functional decision	b	manual		-1.0	0	classifications-hardware-software-complete-detail-possible	0.34	0
+89	000113.doc	doc	selendang ayu oil spill	preassessment data report 2 surveys intertidal habitats noaa	g	report		-1.0	0	selendang-ayu-oil-spill	0.94	1
+90	000156.doc	doc	minuteman missile russian volunteer	national historic site press release 2007 prokofiev welcomes	p	press		-1.0	0	contact-mark-herberger-minuteman-missile-nhs-605-433	0.88	0
+91	000771.doc	doc	cagrid user/guide	portal 1.2 2.2 users	p	manual		-1.0	0	cagrid-portal-2-user-guide	0.86	1
+92	000006.doc	doc	comcast effective competition	fcc petition determination washington 2008 memorandum opinion order csr 7156-e cable	b	legal		-1.0	0	comcast-cable-communications-llc	0.33	0
+93	000283.doc	doc	immw15 abstracts	session magnetic measurement workshop 2007	-	agenda		-1.0	0	tuesday-8-21-9-50-am-overview-magnetic	0.29	0
+94	000961.doc	doc	cvisn coach checklists	part 3 detailed system baseline v2.0 2003 handbook compatibility operational architectural its cvo	b	manual		-1.0	0	intelligent-transportation-systems-commercial-vehicle	0.54	0
+95	000130.doc	doc	russian wildrye	psathyrostachys junceus plant guide nrcs	g	article		-1.0	0	russian-wildrye	0.48	1
+96	000677.doc	doc	astrobiology field laboratory	science steering group final report mepag 2006	g	report		-1.0	0	astrobiology-field-laboratory-science-steering-group-final	0.72	1
+97	000119.doc	doc	mms environmental publications	peer reviewed studies 1999 2003 bibliography from	p	list		-1.0	0	bibliography-scientific-journal-articles-based-mms	0.5	0
+98	000759.doc	doc	imaging query/iq project	in vivo workspace formulation developer plan phase ii rubin	b	report		-1.0	0	vivo-imaging-workspace-query-formulation-developer-phase-ii	0.59	1
+99	000707.doc	doc	russell/rau statement	nasa inspector general house committee science april 2001 space station testimony	b	legal		-1.0	0	statement	0.33	0
+100	000273.doc	doc	king	heidi email omb epa 2008 wegman	p	email		-1.0	0	king-heidi	0.65	1
+101	000958.doc	doc	generic clearance customer satisfaction	guidelines surveys interior department accessing 2005	b	manual		-1.0	0	department-interior-office-planning-performance-management	0.71	0
+102	000139.doc	doc	fipse us-russia/russia abstracts/awards/program	2008 project fy grant education	g	report		-1.0	0	fy-2008-project-abstracts-fipse-russia-program-ms	0.47	1
+103	000169.ppt	ppt	spase vxo/vxos	space physics archive search thieman	g	slides		-1.0	0	spase-vxo	0.79	1
+104	000299.ppt	ppt	genomic data submissions	voluntary one year later vgds fda 2005 frueh	p	slides		-1.0	0	voluntary-genomic-data-submissions-year-later	0.78	1
+105	000985.ppt	ppt	generic drugs approving/approval	fda process 2002 buehler	b	slides		-1.0	0	fda-process-approving-generic-drugs	0.78	1
+106	000713.ppt	ppt	electrochemical water recovery	umpqua ecwr nasa	b	slides		-1.0	0	electrochemical-water-recovery-umpqua-houston-tx	0.63	1
+107	000160.ppt	ppt	optimum routes lax-hkg/russian	airspace win06 analysis	b	slides		-1.0	0	optimum-routes-lax-hkg-within-russian-airspace-win06	0.73	1
+108	000133.ppt	ppt	avalon beach/bay bacteria	fecal indicator boehm stanford fib pollution source	b	slides		-1.0	0	tier-1-nearshore-bay-survey	0.42	0
+109	000296.ppt	ppt	cfs scope/out-of-scope sectors	estimated how commodity flow survey 2006	p	slides		-1.0	0	sectors-covered-joint-estimates	0.76	0
+110	000984.ppt	ppt	hiv	module 1 introduction prevention mothers infants aids children overview women	p	slides		-1.0	0	module-2-overview-hiv-prevention-mothers-infants-young	0.62	1
+111	000995.ppt	ppt	javaioc	epics collaboration meeting 2007 kraimer overview	g	slides		-1.0	0	javaioc	0.4	1
+112	000988.ppt	ppt	generic drug/drugs	patents exclusivity approval waxman hatch orange book	b	slides		-1.0	0	innovator-incentives-patents	0.72	0
+113	000295.ppt	ppt	kojak scalasca	performance analysis trace dongarra	b	slides		-1.0	0	kojak-scalasca-jack-dongarra-shirley-moore-farzona-pulatova	0.85	0
+114	000305.ppt	ppt	maqc	microarray quality control project rna samples	g	slides		-1.0	0	maqc-microarray-quality-control-project-calibrated-rna	0.91	1
+115	000403.xls	xls	pit/pits/quarry/mines	sand gravel lat-long locations new mexico	-	dataset		-1.0	0	2-old-lat-long-does-match-trs-approx	0.4	0
+116	000031.xls	xls	census places	2000 washington list	g	dataset		-1.0	0	grand-mound-cdp-granger-town-grayland-green-acres	0.47	0
+117	000401.xls	xls	board projects/project/bank	country amount us position window date group mdb votes	-	dataset		-1.0	0	board-date-bank-group-window-country-project-doc	0.12	1
+118	000378.xls	xls	microscopy/iuatld participants	afb course nairobi kenya november 2003 list	-	list		-1.0	0	country-name-list-participants-faculty-dr-armand-van	0.14	0
+119	000391.xls	xls	contacts/contractors/contact	companies oracle pricewaterhousecoopers vendor list address phone	-	list		-1.0	0	1910-oracle-way-reston-va-20190-703-364	0.12	0
+120	000782.xls	xls	technical poc list	patent numbers point contact	-	list		-1.0	0	unidentified	0.02	0
