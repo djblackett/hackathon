@@ -2,8 +2,11 @@ package main
 
 import (
 	"bytes"
+	"context"
+	"io"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -277,6 +280,46 @@ func TestListReviewCommandRequiresPlanPath(t *testing.T) {
 	}
 }
 
+func TestRunDoctorReportsOptionalTools(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("fake shell tools are POSIX-only")
+	}
+	dir := t.TempDir()
+	for _, name := range []string{"exiftool", "ffprobe", "jhove", "tesseract", "pdftoppm", "sf"} {
+		writeFakeDoctorTool(t, dir, name, name+" version 1.2.3")
+	}
+	t.Setenv("PATH", dir)
+
+	var out bytes.Buffer
+	got := runDoctor(context.Background(), DoctorConfig{
+		Out:     &out,
+		Timeout: time.Second,
+	})
+
+	if got.OK != 6 || got.Skipped != 1 || got.Missing != 0 || got.Failed != 0 {
+		t.Fatalf("summary = %+v\n%s", got, out.String())
+	}
+	for _, want := range []string{"Recovername doctor", "ExifTool: ok", "Poppler pdftoppm: ok", "Apache Tika: skipped", "Summary: ok=6 missing=0 failed=0 skipped=1"} {
+		if !strings.Contains(out.String(), want) {
+			t.Fatalf("doctor output missing %q:\n%s", want, out.String())
+		}
+	}
+}
+
+func TestRunDoctorStrictFailsForMissingTools(t *testing.T) {
+	t.Setenv("PATH", t.TempDir())
+
+	got := runDoctor(context.Background(), DoctorConfig{
+		Out:     io.Discard,
+		Timeout: time.Second,
+		Strict:  true,
+	})
+
+	if !got.StrictFailed || got.Missing == 0 {
+		t.Fatalf("summary = %+v, want strict failure with missing tools", got)
+	}
+}
+
 func writeApplyTestPlan(t *testing.T, root string) string {
 	t.Helper()
 	p := plan.Plan{
@@ -334,6 +377,15 @@ func mustWriteFile(t *testing.T, path string, content string) {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(path, []byte(content), 0644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func writeFakeDoctorTool(t *testing.T, dir, name, output string) {
+	t.Helper()
+	path := filepath.Join(dir, name)
+	script := "#!/bin/sh\nprintf '" + output + "\\n'\n"
+	if err := os.WriteFile(path, []byte(script), 0755); err != nil {
 		t.Fatal(err)
 	}
 }

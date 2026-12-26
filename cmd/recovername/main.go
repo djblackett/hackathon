@@ -5,7 +5,9 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"net/http"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"sort"
 	"strconv"
@@ -17,6 +19,8 @@ import (
 	"github.com/djblackett/bootdev-hackathon/internal/app"
 	"github.com/djblackett/bootdev-hackathon/internal/naming"
 	"github.com/djblackett/bootdev-hackathon/internal/plan"
+	"github.com/djblackett/bootdev-hackathon/internal/tika"
+	"github.com/djblackett/bootdev-hackathon/internal/tools"
 	"github.com/djblackett/bootdev-hackathon/internal/utils"
 )
 
@@ -276,9 +280,195 @@ func runApp(args []string) error {
 					return listDuplicates(p, os.Stdout)
 				},
 			},
+			{
+				Name:  "doctor",
+				Usage: "check optional extractor tools and configured services",
+				Flags: []cli.Flag{
+					&cli.StringFlag{
+						Name:  "tika-url",
+						Usage: "optional Apache Tika server URL to check; defaults to TIKA_URL",
+					},
+					&cli.DurationFlag{
+						Name:  "timeout",
+						Value: 3 * time.Second,
+						Usage: "timeout for version and service checks",
+					},
+					&cli.BoolFlag{
+						Name:  "strict",
+						Usage: "return an error when any optional tool check is missing or failing",
+					},
+				},
+				Action: func(c *cli.Context) error {
+					tikaURL := firstNonEmpty(c.String("tika-url"), os.Getenv("TIKA_URL"))
+					summary := runDoctor(context.Background(), DoctorConfig{
+						Out:     os.Stdout,
+						TikaURL: tikaURL,
+						Timeout: c.Duration("timeout"),
+						Strict:  c.Bool("strict"),
+					})
+					if summary.StrictFailed {
+						return fmt.Errorf("doctor found missing or failing optional checks")
+					}
+					return nil
+				},
+			},
 		},
 	}
 	return cliApp.Run(args)
+}
+
+type DoctorConfig struct {
+	Out     io.Writer
+	TikaURL string
+	Timeout time.Duration
+	Strict  bool
+}
+
+type DoctorSummary struct {
+	Total        int
+	OK           int
+	Missing      int
+	Failed       int
+	Skipped      int
+	StrictFailed bool
+}
+
+type doctorTool struct {
+	Name        string
+	Command     string
+	VersionArgs []string
+	Enables     string
+}
+
+func runDoctor(ctx context.Context, cfg DoctorConfig) DoctorSummary {
+	out := cfg.Out
+	if out == nil {
+		out = io.Discard
+	}
+	if cfg.Timeout <= 0 {
+		cfg.Timeout = 3 * time.Second
+	}
+	toolsToCheck := []doctorTool{
+		{Name: "ExifTool", Command: "exiftool", VersionArgs: []string{"-ver"}, Enables: "--exiftool image/media metadata"},
+		{Name: "ffprobe", Command: "ffprobe", VersionArgs: []string{"-version"}, Enables: "--ffprobe audio/video metadata"},
+		{Name: "JHOVE", Command: "jhove", VersionArgs: []string{"-v"}, Enables: "--validate preservation validation"},
+		{Name: "Tesseract", Command: "tesseract", VersionArgs: []string{"--version"}, Enables: "--ocr image OCR and --ocr-pdf text recognition"},
+		{Name: "Poppler pdftoppm", Command: "pdftoppm", VersionArgs: []string{"-v"}, Enables: "--ocr-pdf PDF rasterization"},
+		{Name: "Siegfried", Command: "sf", VersionArgs: []string{"-version"}, Enables: "--siegfried format identification"},
+	}
+
+	fmt.Fprintln(out, "Recovername doctor")
+	summary := DoctorSummary{Total: len(toolsToCheck)}
+	for _, tool := range toolsToCheck {
+		result := checkDoctorTool(ctx, cfg.Timeout, tool)
+		writeDoctorResult(out, tool.Name, tool.Enables, result)
+		switch result.Status {
+		case "ok":
+			summary.OK++
+		case "missing":
+			summary.Missing++
+		default:
+			summary.Failed++
+		}
+	}
+
+	tikaResult := checkDoctorTika(ctx, cfg.Timeout, cfg.TikaURL)
+	writeDoctorResult(out, "Apache Tika", "broad document fallback via --tika-url", tikaResult)
+	summary.Total++
+	switch tikaResult.Status {
+	case "ok":
+		summary.OK++
+	case "skipped":
+		summary.Skipped++
+	case "missing":
+		summary.Missing++
+	default:
+		summary.Failed++
+	}
+	summary.StrictFailed = cfg.Strict && (summary.Missing > 0 || summary.Failed > 0)
+	fmt.Fprintf(out, "Summary: ok=%d missing=%d failed=%d skipped=%d\n", summary.OK, summary.Missing, summary.Failed, summary.Skipped)
+	return summary
+}
+
+type doctorResult struct {
+	Status  string
+	Path    string
+	Version string
+	Detail  string
+}
+
+func checkDoctorTool(ctx context.Context, timeout time.Duration, tool doctorTool) doctorResult {
+	path, err := exec.LookPath(tool.Command)
+	if err != nil {
+		return doctorResult{Status: "missing", Detail: tool.Command + " not found on PATH"}
+	}
+	result := doctorResult{Status: "ok", Path: path}
+	if len(tool.VersionArgs) == 0 {
+		return result
+	}
+	version, err := tools.Run(ctx, timeout, tool.Command, tool.VersionArgs...)
+	output := firstVersionLine(version.Stdout, version.Stderr)
+	if output != "" {
+		result.Version = output
+	}
+	if err != nil && output == "" {
+		result.Detail = "version check failed: " + err.Error()
+	}
+	return result
+}
+
+func checkDoctorTika(ctx context.Context, timeout time.Duration, tikaURL string) doctorResult {
+	if strings.TrimSpace(tikaURL) == "" {
+		return doctorResult{Status: "skipped", Detail: "set --tika-url or TIKA_URL to check"}
+	}
+	client, err := tika.NewClientWithHTTPClient(tikaURL, &http.Client{Timeout: timeout})
+	if err != nil {
+		return doctorResult{Status: "failed", Detail: err.Error()}
+	}
+	checkCtx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+	if err := client.Health(checkCtx); err != nil {
+		return doctorResult{Status: "failed", Detail: "server unavailable at " + tikaURL + ": " + err.Error()}
+	}
+	return doctorResult{Status: "ok", Detail: tikaURL}
+}
+
+func writeDoctorResult(out io.Writer, name, enables string, result doctorResult) {
+	fmt.Fprintf(out, "- %s: %s", name, result.Status)
+	if result.Path != "" {
+		fmt.Fprintf(out, " path=%s", result.Path)
+	}
+	if result.Version != "" {
+		fmt.Fprintf(out, " version=%q", result.Version)
+	}
+	if enables != "" {
+		fmt.Fprintf(out, " enables=%q", enables)
+	}
+	if result.Detail != "" {
+		fmt.Fprintf(out, " detail=%q", result.Detail)
+	}
+	fmt.Fprintln(out)
+}
+
+func firstVersionLine(outputs ...[]byte) string {
+	for _, output := range outputs {
+		for _, line := range strings.Split(string(output), "\n") {
+			line = strings.TrimSpace(line)
+			if line != "" {
+				return line
+			}
+		}
+	}
+	return ""
+}
+
+func firstNonEmpty(values ...string) string {
+	for _, value := range values {
+		if strings.TrimSpace(value) != "" {
+			return strings.TrimSpace(value)
+		}
+	}
+	return ""
 }
 
 type ApplyConfig struct {

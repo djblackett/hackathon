@@ -152,6 +152,13 @@ List exact duplicate groups when the plan includes SHA-256 hashes:
 go run ./cmd/recovername duplicates rename-plan.json
 ```
 
+Check which optional extractors and services are available before a large scan:
+
+```bash
+go run ./cmd/recovername doctor
+go run ./cmd/recovername doctor --tika-url http://localhost:9998
+```
+
 Preview the copy step without writing files:
 
 ```bash
