@@ -37,6 +37,9 @@ func (openDocumentExtractor) ExtractInfo(path string) (ExtractedFileInfo, error)
 		return ExtractedFileInfo{}, err
 	}
 	defer zr.Close()
+	if err := validateDocumentZip(zr.File); err != nil {
+		return ExtractedFileInfo{}, err
+	}
 
 	subtype := openDocumentExtension(path)
 	info := NewExtractedFileInfo(path, "opendocument", "")

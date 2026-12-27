@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"github.com/djblackett/bootdev-hackathon/internal/extractors/native"
 	"io"
 	"log"
 	"os"
@@ -16,20 +15,21 @@ import (
 	"strings"
 	"time"
 
-	"github.com/urfave/cli/v2"
-
 	"github.com/djblackett/bootdev-hackathon/internal/app"
+	"github.com/djblackett/bootdev-hackathon/internal/extractors/native"
 	"github.com/djblackett/bootdev-hackathon/internal/naming"
 	"github.com/djblackett/bootdev-hackathon/internal/plan"
 	"github.com/djblackett/bootdev-hackathon/internal/tika"
 	"github.com/djblackett/bootdev-hackathon/internal/tools"
 	"github.com/djblackett/bootdev-hackathon/internal/utils"
+	"github.com/urfave/cli/v2"
 )
 
 func nativeWorker() {
 	if len(os.Args) != 2 || os.Args[1] != "--internal-native" {
 		return
 	}
+	tools.WatchParserMemory()
 	dec, enc := json.NewDecoder(os.Stdin), json.NewEncoder(os.Stdout)
 	for {
 		var in app.NativeRequest

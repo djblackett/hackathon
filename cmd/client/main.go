@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/djblackett/bootdev-hackathon/internal/privacy"
 	"io"
 	"log"
 	"os"
@@ -16,15 +15,15 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/joho/godotenv"
-	"github.com/urfave/cli/v2"
-
 	"github.com/djblackett/bootdev-hackathon/internal/ai"
 	"github.com/djblackett/bootdev-hackathon/internal/analysis"
 	"github.com/djblackett/bootdev-hackathon/internal/config"
+	"github.com/djblackett/bootdev-hackathon/internal/privacy"
 	"github.com/djblackett/bootdev-hackathon/internal/report"
 	"github.com/djblackett/bootdev-hackathon/internal/tools"
 	"github.com/djblackett/bootdev-hackathon/internal/utils"
+	"github.com/joho/godotenv"
+	"github.com/urfave/cli/v2"
 )
 
 var newAIClient = ai.NewClient
@@ -44,7 +43,7 @@ func runApp(args []string) error {
 	cfg := config.FromEnv()
 
 	// Reasonable default extensions; can be overridden with --types "csv,html,…".
-	defaultFileTypes := []string{"txt", "text", "md", "markdown", "rtf", "csv", "pdf", "json", "yaml", "yml", "ipynb", "notebook", "epub", "odt", "ods", "odp", "opendocument", "zip", "tar", "tgz", "archive", "html", "xml", "musicxml", "log", "cfg", "ini", "docx", "xlsx", "pptx", "office", "eml", "email", "image", "media"}
+	defaultFileTypes := []string{"txt", "text", "md", "markdown", "rtf", "csv", "pdf", "json", "yaml", "yml", "ipynb", "notebook", "epub", "odt", "ods", "odp", "opendocument", "zip", "tar", "tgz", "archive", "html", "xml", "musicxml", "log", "cfg", "ini", "docx", "xlsx", "pptx", "doc", "xls", "ppt", "ole", "office", "eml", "email", "image", "media"}
 
 	// Define CLI application.
 	app := &cli.App{
@@ -275,6 +274,9 @@ func runApp(args []string) error {
 
 			// Build a set[string]struct{} for O(1) membership tests during walk.
 			types := make(map[string]struct{})
+			if !c.IsSet("types") && tikaURL != "" {
+				types["unknown"] = struct{}{}
+			}
 			for _, t := range c.StringSlice("types") {
 				types[t] = struct{}{}
 			}

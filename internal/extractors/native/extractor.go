@@ -1,7 +1,6 @@
 package native
 
 import (
-	"bytes"
 	"context"
 	"encoding/csv"
 	"encoding/json"
@@ -15,9 +14,9 @@ import (
 	"regexp"
 	"sort"
 	"strings"
-	"unicode/utf8"
 
 	"github.com/djblackett/bootdev-hackathon/internal/evidence"
+	"github.com/djblackett/bootdev-hackathon/internal/extractors"
 	"github.com/djblackett/bootdev-hackathon/internal/filetype"
 )
 
@@ -32,7 +31,7 @@ func (Extractor) Name() evidence.EvidenceSource { return evidence.SourceNativeMI
 func (Extractor) Available(ctx context.Context) bool { return true }
 
 func (e Extractor) Extract(ctx context.Context, path string) (evidence.PartialEvidence, error) {
-	detection := filetype.Detect(path)
+	detection := filetype.DetectRecovered(path)
 	ev := evidence.FileEvidence{
 		Path:      path,
 		Metadata:  map[string]string{},
@@ -41,15 +40,29 @@ func (e Extractor) Extract(ctx context.Context, path string) (evidence.PartialEv
 		Extension: dotExt(detection.CanonicalExtension),
 	}
 
+	ev.Observations = &evidence.Observations{Validation: "unchecked", Status: "identified", Format: detection.Type, Subtype: detection.Subtype, Basis: detection.Basis, Encoding: detection.Encoding, Warning: detection.Warning}
+	if detection.Type == "unknown" {
+		ev.Observations.Status = "unknown"
+		if detection.Warning != "" && (detection.Basis == "signature" || detection.Basis == "partial-signature") {
+			ev.Observations.Validation = "incomplete"
+			ev.Observations.Status = "damaged"
+		}
+	}
+	if detection.BudgetExceeded {
+		ev.Observations.Truncated = true
+	}
+	if detection.Basis == "extension" {
+		ev.Extension = ""
+	}
 	if detection.Extension != "" {
-		ev.Metadata["original_extension"] = "." + detection.Extension
+		ev.Metadata["original_extension"] = evidence.Clip("."+detection.Extension, 64)
 	}
 	if detection.Subtype != "" {
 		ev.Metadata["detected_subtype"] = detection.Subtype
 	}
 
 	ev.DetectedMIME = mimeForDetection(detection)
-	if ev.Extension == "" {
+	if ev.Extension == "" && detection.Type != "unknown" {
 		ev.Extension = extensionForMIME(ev.DetectedMIME)
 	}
 	ev.FormatIDs = append(ev.FormatIDs, evidence.FormatID{
@@ -79,22 +92,69 @@ func (e Extractor) Extract(ctx context.Context, path string) (evidence.PartialEv
 		}
 	}
 
-	if isTextLike(detection.Type) {
+	switch detection.Type {
+	case "pdf", "office", "ole", "rtf":
+		info, err := extractors.ExtractDetected(path, detection)
+		if info.Observations != nil {
+			ev.Observations = info.Observations
+		}
+
+		ev.Warnings = append(ev.Warnings, info.Warnings...)
+		for k, v := range info.Metadata {
+			if len(v) > 1024 {
+				ev.Observations.Truncated = true
+			}
+			if k != "detected_subtype" {
+				ev.Metadata[k] = evidence.Clip(v, 1024)
+			}
+		}
+		if err != nil {
+			ev.Errors = append(ev.Errors, evidence.ToolError{Source: evidence.SourceNativeMIME, Message: "local document extraction failed"})
+		}
 		limit := e.MaxTextPreview
 		if limit <= 0 {
 			limit = textPreviewLimit
 		}
+		limit = min(limit, 64<<10)
+		ev.TextPreview = evidence.Clip(info.RawContent, limit)
+		if len(info.RawContent) > limit {
+			ev.Observations.Truncated = true
+		}
+		for _, sample := range info.TextSamples {
+			if len(ev.TextSignals) >= 8 {
+				ev.Observations.Truncated = true
+				break
+			}
+			if sample.Source != "content" && evidence.Meaningful(sample.Text) {
+				ev.TextSignals = append(ev.TextSignals, evidence.Clip(sample.Text, min(limit, 512)))
+			}
+		}
+	}
+	if isTextLike(detection.Type) && detection.Type != "rtf" {
+		limit := e.MaxTextPreview
+		if limit <= 0 {
+			limit = textPreviewLimit
+		}
+		limit = min(limit, 64<<10)
 		signalLimit := textPreviewLimit
 		if limit > signalLimit {
 			signalLimit = limit
 		}
-		preview, err := textPreview(path, signalLimit)
+		preview, _, truncated, err := filetype.ReadText(path, min(signalLimit, 32<<10)*2)
+		preview = strings.TrimSpace(preview)
+		ev.Observations.Truncated = truncated || len(preview) > limit
+		ev.Observations.BodyParser = "native-" + detection.Type
 		if err != nil {
+			ev.Observations.Status = "failed"
 			ev.Warnings = append(ev.Warnings, "native text preview failed: "+err.Error())
 		} else {
-			ev.TextPreview = trimText(preview, limit)
+			ev.TextPreview = evidence.Clip(preview, limit)
+			ev.Observations.Status = "weak"
+			if evidence.Meaningful(ev.TextPreview) {
+				ev.Observations.Status = "text"
+			}
 			if signal := signalForDetection(detection, preview); signal != "" {
-				ev.TextSignals = append(ev.TextSignals, signal)
+				ev.TextSignals = append(ev.TextSignals, evidence.Clip(signal, limit))
 			}
 		}
 	}
@@ -144,16 +204,24 @@ func mimeForDetection(d filetype.Detection) string {
 		}
 		return "application/zip"
 	case "image":
-		return detectHTTPMIME(d.Extension)
+		return detectHTTPMIME(d.CanonicalExtension)
+	case "ole":
+		return "application/x-ole-storage"
 	case "media":
-		return mediaMIME(d.Extension)
+		return mediaMIME(d.CanonicalExtension)
 	default:
-		return detectHTTPMIME(d.Extension)
+		return "application/octet-stream"
 	}
 }
 
 func officeMIME(subtype string) string {
 	switch subtype {
+	case "doc":
+		return "application/msword"
+	case "ppt":
+		return "application/vnd.ms-powerpoint"
+	case "xls":
+		return "application/vnd.ms-excel"
 	case "docx":
 		return "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 	case "xlsx":
@@ -186,8 +254,12 @@ func mediaMIME(ext string) string {
 		return "audio/wav"
 	case "flac":
 		return "audio/flac"
-	case "mp4", "m4a":
+	case "m4a":
+		return "audio/mp4"
+	case "mp4":
 		return "video/mp4"
+	case "avi":
+		return "video/x-msvideo"
 	case "mov":
 		return "video/quicktime"
 	case "mkv":
@@ -203,8 +275,8 @@ func detectHTTPMIME(ext string) string {
 		return "image/jpeg"
 	case "png":
 		return "image/png"
-	case "gif":
-		return "image/gif"
+	case "gif", "webp", "tiff", "avif":
+		return "image/" + ext
 	}
 	return "application/octet-stream"
 }
@@ -248,6 +320,12 @@ func nativeConfidence(d filetype.Detection) float64 {
 	if d.Type == "unknown" {
 		return 0
 	}
+	if d.Basis == "partial-signature" {
+		return 0.45
+	}
+	if d.Basis == "extension" {
+		return 0.2
+	}
 	if d.CanonicalExtension != "" {
 		return 0.8
 	}
@@ -260,7 +338,7 @@ func imageEvidence(path string) *evidence.ImageEvidence {
 		return nil
 	}
 	defer f.Close()
-	cfg, format, err := image.DecodeConfig(f)
+	cfg, format, err := image.DecodeConfig(io.LimitReader(f, 2<<20))
 	if err != nil {
 		return nil
 	}
@@ -290,8 +368,8 @@ func imageMIMEFromFormat(format string) string {
 		return "image/jpeg"
 	case "png":
 		return "image/png"
-	case "gif":
-		return "image/gif"
+	case "gif", "webp", "tiff", "avif":
+		return "image/" + format
 	default:
 		return ""
 	}
@@ -299,41 +377,11 @@ func imageMIMEFromFormat(format string) string {
 
 func isTextLike(detectedType string) bool {
 	switch detectedType {
-	case "text", "markdown", "csv", "json", "html", "xml", "email":
+	case "text", "markdown", "csv", "json", "html", "xml", "email", "yaml":
 		return true
 	default:
 		return false
 	}
-}
-
-func textPreview(path string, limit int) (string, error) {
-	f, err := os.Open(path)
-	if err != nil {
-		return "", err
-	}
-	defer f.Close()
-	data, err := io.ReadAll(io.LimitReader(f, int64(limit*2)))
-	if err != nil {
-		return "", err
-	}
-	data = bytes.TrimPrefix(data, []byte{0xEF, 0xBB, 0xBF})
-	if !utf8.Valid(data) {
-		return "", nil
-	}
-	text := strings.ReplaceAll(string(data), "\r\n", "\n")
-	text = strings.ReplaceAll(text, "\r", "\n")
-	text = strings.TrimSpace(text)
-	if len(text) > limit {
-		text = strings.TrimSpace(text[:limit])
-	}
-	return text, nil
-}
-
-func trimText(text string, limit int) string {
-	if limit <= 0 || len(text) <= limit {
-		return text
-	}
-	return strings.TrimSpace(text[:limit])
 }
 
 func signalForDetection(detection filetype.Detection, preview string) string {

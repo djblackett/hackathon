@@ -3,6 +3,8 @@ package extractors
 import (
 	"path/filepath"
 	"strings"
+
+	"github.com/djblackett/bootdev-hackathon/internal/evidence"
 )
 
 type TextSample struct {
@@ -12,6 +14,7 @@ type TextSample struct {
 }
 
 type ExtractedFileInfo struct {
+	Observations       *evidence.Observations
 	Path               string
 	Extension          string
 	SuggestedExtension string

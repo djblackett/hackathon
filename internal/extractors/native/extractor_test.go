@@ -4,7 +4,9 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
+	"unicode/utf8"
 )
 
 func TestExtractorUsesCSVHeadersAsSignal(t *testing.T) {
@@ -79,4 +81,32 @@ func writeFile(t *testing.T, name, content string) string {
 		t.Fatal(err)
 	}
 	return path
+}
+
+func TestRecoveredPDFSharesLocalEvidence(t *testing.T) {
+	path := filepath.Join("..", "..", "..", "testdata", "recovered", "recovered-pdf.bin")
+	out, err := (Extractor{MaxTextPreview: 25}).Extract(context.Background(), path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ev := out.Evidence
+	if ev.Observations == nil || ev.Observations.Format != "pdf" || len(ev.Observations.Blocks) == 0 || ev.Observations.Blocks[0].FontSize <= 0 || ev.Observations.Blocks[0].Page != 1 || len(ev.TextPreview) > 25 || !ev.Observations.Truncated {
+		t.Fatalf("missing local structural evidence: %s %q", ev.DetectedMIME, ev.TextPreview)
+	}
+}
+
+func TestRecoveryDoesNotTrustSuffix(t *testing.T) {
+	path := writeFile(t, "20200103_invoice.pdf", "Field research notes")
+	result, err := (Extractor{}).Extract(context.Background(), path)
+	if err != nil || result.Evidence.Extension != ".txt" || result.Evidence.DetectedMIME != "text/plain" {
+		t.Fatalf("%+v %v", result.Evidence, err)
+	}
+}
+
+func TestBigRecoveredTextIsBounded(t *testing.T) {
+	path := writeFile(t, "lost.rtf", strings.Repeat("Résumé annuel\n", 50000))
+	got, err := (Extractor{MaxTextPreview: 20}).Extract(context.Background(), path)
+	if err != nil || !got.Evidence.Observations.Truncated || len(got.Evidence.TextPreview) > 20 || !utf8.ValidString(got.Evidence.TextPreview) {
+		t.Fatalf("bad bounded preview: %q, %v", got.Evidence.TextPreview, err)
+	}
 }

@@ -3,15 +3,18 @@ package report
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/djblackett/bootdev-hackathon/internal/utils"
 	"math"
 	"os"
 	"strings"
+
+	"github.com/djblackett/bootdev-hackathon/internal/evidence"
+	"github.com/djblackett/bootdev-hackathon/internal/utils"
 )
 
 type Entry struct {
-	AIService string `json:"ai_service,omitempty"`
-	AIError   bool   `json:"ai_failure,omitempty"`
+	Observations *evidence.Observations `json:"observations,omitempty"`
+	AIService    string                 `json:"ai_service,omitempty"`
+	AIError      bool                   `json:"ai_failure,omitempty"`
 
 	Status    string   `json:"status,omitempty"`
 	SHA256    string   `json:"sha256,omitempty"`

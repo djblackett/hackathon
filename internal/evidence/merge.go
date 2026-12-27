@@ -13,9 +13,17 @@ func Merge(base FileEvidence, partials ...PartialEvidence) FileEvidence {
 
 	for _, partial := range partials {
 		p := partial.Evidence
+		if p.Observations != nil {
+			base.Observations = p.Observations
+		}
 		source := partial.Source
 		if source == "" {
 			source = p.firstSource()
+		}
+		if base.Observations != nil && source == SourceTika {
+			obs := *base.Observations
+			obs.Fallback = string(source)
+			base.Observations = &obs
 		}
 		if source != "" && !seenSources[source] {
 			base.Sources = append(base.Sources, source)
@@ -46,7 +54,8 @@ func Merge(base FileEvidence, partials ...PartialEvidence) FileEvidence {
 			base.Metadata[key] = value
 		}
 		if strings.TrimSpace(p.TextPreview) != "" {
-			if base.TextPreview == "" || len(p.TextPreview) > len(base.TextPreview) {
+			current, incoming := Meaningful(base.TextPreview), Meaningful(p.TextPreview)
+			if (!current && incoming) || (incoming == current && len(p.TextPreview) > len(base.TextPreview)) {
 				base.TextPreview = p.TextPreview
 			}
 		}

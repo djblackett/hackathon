@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+
+	"github.com/djblackett/bootdev-hackathon/internal/evidence"
 )
 
 type officeExtractor struct{}
@@ -35,11 +37,26 @@ func (officeExtractor) ExtractInfo(path string) (ExtractedFileInfo, error) {
 		return ExtractedFileInfo{}, err
 	}
 	defer zr.Close()
+	if err := validateDocumentZip(zr.File); err != nil {
+		return ExtractedFileInfo{}, err
+	}
 
 	subtype := officeSubtype(zr.File)
 	content := officeText(zr.File, subtype)
 	info := NewExtractedFileInfo(path, "office", content)
 	info.SuggestedExtension = subtype
+	if subtype == "pptx" {
+		count := 0
+		for _, f := range zr.File {
+			if strings.HasPrefix(f.Name, "ppt/slides/slide") && strings.HasSuffix(f.Name, ".xml") {
+				count++
+			}
+		}
+		if count > 16 {
+			info.Observations = &evidence.Observations{Truncated: true}
+			info.Warnings = append(info.Warnings, "presentation preview limited to 16 slides")
+		}
+	}
 	if subtype != "" {
 		info.Metadata["detected_subtype"] = subtype
 	}
@@ -165,6 +182,9 @@ func officeText(files []*zip.File, subtype string) string {
 		paths = []string{"xl/sharedStrings.xml", "xl/workbook.xml"}
 	case "pptx":
 		for _, file := range files {
+			if len(paths) >= 16 {
+				break
+			}
 			if strings.HasPrefix(file.Name, "ppt/slides/slide") && strings.HasSuffix(file.Name, ".xml") {
 				paths = append(paths, file.Name)
 			}
@@ -449,10 +469,15 @@ func parseSharedStringIndex(value string, max int) (int, bool) {
 
 func pptxSlideTitles(files []*zip.File) []string {
 	var titles []string
+	slides := 0
 	for _, file := range files {
+		if slides >= 16 {
+			break
+		}
 		if !strings.HasPrefix(file.Name, "ppt/slides/slide") || !strings.HasSuffix(file.Name, ".xml") {
 			continue
 		}
+		slides++
 		text := xmlText(readZipFile(files, file.Name))
 		if text == "" {
 			continue
@@ -466,6 +491,26 @@ func pptxSlideTitles(files []*zip.File) []string {
 	return titles
 }
 
+// Cap both the number of candidates and the aggregate expansion of
+// document parts. readZipFile also enforces the limit on the actual reader.
+func validateDocumentZip(files []*zip.File) error {
+	if len(files) > 4096 {
+		return fmt.Errorf("document entry budget exceeded")
+	}
+	var total uint64
+	for _, f := range files {
+		name := strings.ToLower(f.Name)
+		if !strings.HasSuffix(name, ".xml") && !strings.HasSuffix(name, ".opf") && !strings.HasSuffix(name, ".html") && !strings.HasSuffix(name, ".xhtml") {
+			continue
+		}
+		if f.UncompressedSize64 > 2<<20 || f.UncompressedSize64 > (12<<20)-total {
+			return fmt.Errorf("document XML budget exceeded")
+		}
+		total += f.UncompressedSize64
+	}
+	return nil
+}
+
 func readZipFile(files []*zip.File, name string) string {
 	for _, file := range files {
 		if file.Name != name {
@@ -476,8 +521,8 @@ func readZipFile(files []*zip.File, name string) string {
 			return ""
 		}
 		defer rc.Close()
-		b, err := io.ReadAll(rc)
-		if err != nil {
+		b, err := io.ReadAll(io.LimitReader(rc, int64(min(file.UncompressedSize64, 2<<20))+1))
+		if err != nil || uint64(len(b)) != file.UncompressedSize64 {
 			return ""
 		}
 		return string(b)

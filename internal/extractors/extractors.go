@@ -2,14 +2,17 @@ package extractors
 
 import (
 	"context"
+	"errors"
 	"fmt"
-	"github.com/djblackett/bootdev-hackathon/internal/utils"
 	"io/fs"
+	"os"
 	"path/filepath"
 	"strings"
 
+	"github.com/djblackett/bootdev-hackathon/internal/evidence"
 	"github.com/djblackett/bootdev-hackathon/internal/filetype"
 	"github.com/djblackett/bootdev-hackathon/internal/tika"
+	"github.com/djblackett/bootdev-hackathon/internal/utils"
 )
 
 type Extractor interface {
@@ -37,26 +40,14 @@ func ConfigureTika(baseURL string) error {
 
 // Walk over dir; for each supported file call fn(path, content)
 func Walk(dir string, types map[string]struct{}, fn func(string, string) error) error {
-	return filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
-		if err != nil || d.IsDir() {
-			return err
+	return WalkInfo(dir, types, func(info ExtractedFileInfo) error {
+		if info.Observations == nil || info.Observations.Status == "unsupported" && info.Observations.Fallback == "" {
+			return nil
 		}
-
-		ext := strings.TrimPrefix(strings.ToLower(filepath.Ext(path)), ".")
-		// fmt.Printf("Processing file: %s, extension: %s\n", path, ext) // Add this debug line
-		if _, ok := types[ext]; !ok {
-			return nil // skip unsupported filetypes
+		if info.Observations.Status == "failed" && info.Observations.Fallback == "" {
+			return errors.New("local extraction failed")
 		}
-		for _, ex := range registered {
-			if ex.CanHandle(path) {
-				content, err := ex.Extract(path)
-				if err != nil {
-					return err
-				}
-				return fn(path, content)
-			}
-		}
-		return nil
+		return fn(info.Path, info.RawContent)
 	})
 }
 
@@ -71,6 +62,9 @@ func WalkInfo(dir string, types map[string]struct{}, fn func(ExtractedFileInfo) 
 		info := NewExtractedFileInfo(path, "unknown", "")
 		if err == nil && d.Type().IsRegular() {
 			info, err = Filtered(path, types)
+			if info.Path != "" && shouldTryTikaFallback(info) {
+				return fn(mergeTikaFallback(info))
+			}
 			if err == nil {
 				return fn(info)
 			}
@@ -83,62 +77,114 @@ func WalkInfo(dir string, types map[string]struct{}, fn func(ExtractedFileInfo) 
 
 func ExtractInfoForPath(path string) (ExtractedFileInfo, error) {
 	detection := filetype.Detect(path)
-	for _, ex := range registered {
-		if !extractorCanHandle(ex, path, detection.Type, detection.Subtype) {
-			continue
-		}
-		if infoEx, ok := ex.(InfoExtractor); ok {
-			info, err := infoEx.ExtractInfo(path)
-			if err != nil {
-				return ExtractedFileInfo{}, err
-			}
-			applyDetection(&info, detection)
-			if shouldTryTikaFallback(info) {
-				info = mergeTikaFallback(info)
-			}
-			return info, nil
-		}
-		content, err := ex.Extract(path)
-		if err != nil {
-			return ExtractedFileInfo{}, err
-		}
-		info := NewExtractedFileInfo(path, detection.Type, content)
-		applyDetection(&info, detection)
-		if shouldTryTikaFallback(info) {
-			info = mergeTikaFallback(info)
-		}
-		return info, nil
-	}
-	if tikaClient != nil {
-		info := NewExtractedFileInfo(path, detection.Type, "")
-		applyDetection(&info, detection)
+	info, err := ExtractDetected(path, detection)
+	if shouldTryTikaFallback(info) {
 		return mergeTikaFallback(info), nil
 	}
-	return ExtractedFileInfo{}, fmt.Errorf("no extractor for %s", path)
+	return info, err
 }
+
+// ExtractDetected performs local extraction only. Tika runs in the caller.
+func ExtractDetected(path string, d filetype.Detection) (info ExtractedFileInfo, err error) {
+	defer func() {
+		if recover() != nil {
+			err = fmt.Errorf("native parser interrupted")
+		}
+		if info.Path == "" {
+			info = NewExtractedFileInfo(path, d.Type, "")
+		}
+		applyDetection(&info, d)
+		if err == ErrNoParser {
+			info.Observations.Status = "unsupported"
+			info.Observations.BodyParser = ""
+		} else if err != nil {
+			info.Observations.Status = "failed"
+			if !info.Observations.Truncated {
+				info.Observations.Validation = "parse-error"
+			}
+			info.Warnings = append(info.Warnings, "local extraction failed")
+		}
+	}()
+	if d.Type == "ole" || d.Subtype == "doc" || d.Subtype == "xls" || d.Subtype == "ppt" {
+		return legacyInfo(path)
+	}
+	// TIFF and WebP have reliable headers but the standard library
+	// cannot decode them. This is a capability gap, not a parser crash.
+	if d.Type == "image" && (d.Subtype == "tiff" || d.Subtype == "webp" || d.Subtype == "avif") {
+		return info, ErrNoParser
+	}
+	if d.Type == "unknown" || d.Type == "office" && d.Subtype == "" {
+		return info, ErrNoParser
+	}
+	if d.BudgetExceeded {
+		info = NewExtractedFileInfo(path, d.Type, "")
+		info.Observations = &evidence.Observations{Truncated: true}
+		return info, ErrNoParser
+	}
+	switch d.Type {
+	case "json", "yaml", "csv", "notebook", "html", "email", "xml":
+		if st, e := os.Stat(path); e != nil || st.Size() > 2<<20 {
+			info = NewExtractedFileInfo(path, d.Type, "")
+			info.Observations = &evidence.Observations{Truncated: true}
+			return info, fmt.Errorf("structured text exceeds local budget")
+		}
+	}
+	for _, ex := range registered {
+		if !extractorCanHandle(ex, path, d.Type, d.Subtype) {
+			continue
+		}
+		if parser, ok := ex.(InfoExtractor); ok {
+			return parser.ExtractInfo(path)
+		}
+		content, err := ex.Extract(path)
+		return NewExtractedFileInfo(path, d.Type, content), err
+	}
+	return info, ErrNoParser
+}
+
+var ErrNoParser = errors.New("no local parser")
 
 func Filtered(path string, types map[string]struct{}) (ExtractedFileInfo, error) {
 	if err := utils.CheckPath(path); err != nil {
 		return ExtractedFileInfo{}, err
 	}
 	d := filetype.Detect(path)
-	if types != nil && !allowedType(types, d.Extension, d.Type, d.Subtype) {
-		return ExtractedFileInfo{}, ErrUnsupported
+	// A reliable content signature takes precedence over a misleading suffix.
+	ext := d.Extension
+	if d.Basis == "signature" && d.CanonicalExtension != "" && ext != d.CanonicalExtension && !(ext == "jpeg" && d.CanonicalExtension == "jpg") {
+		ext = ""
 	}
-	info, err := ExtractInfoForPath(path)
-	if err != nil && strings.HasPrefix(err.Error(), "no extractor") {
+	if types != nil && !allowedType(types, ext, d.Type, d.Subtype, d.CanonicalExtension) {
+		return ExtractedFileInfo{Observations: &evidence.Observations{Format: d.Type, Status: "excluded"}}, ErrUnsupported
+	}
+	info, err := ExtractDetected(path, d)
+	if err == ErrNoParser {
 		return info, ErrUnsupported
 	}
 	return info, err
 }
 
-var ErrUnsupported = fmt.Errorf("unsupported or filtered type")
+var ErrUnsupported = errors.New("unsupported or filtered type")
 
 func Fallback(ctx context.Context, info ExtractedFileInfo, client *tika.Client) ExtractedFileInfo {
-	if client == nil || strings.TrimSpace(info.RawContent) != "" || len(info.TextSamples) > 0 {
+	if client == nil || info.Path == "" || !needsFallback(info) {
 		return info
 	}
 	return mergeWith(ctx, info, client)
+}
+func needsFallback(info ExtractedFileInfo) bool {
+	if info.Observations != nil && info.Observations.NeedsMore() {
+		return true
+	}
+	if info.DetectedType != "image" && info.DetectedType != "media" && evidence.Meaningful(info.RawContent) {
+		return false
+	}
+	for _, sample := range info.TextSamples {
+		if sample.Score >= 0.8 && !strings.Contains(sample.Source, "filename") && evidence.Meaningful(sample.Text) {
+			return false
+		}
+	}
+	return true
 }
 func allowedType(types map[string]struct{}, values ...string) bool {
 	for _, value := range values {
@@ -160,6 +206,50 @@ func extractorCanHandle(ex Extractor, path, detectedType, detectedSubtype string
 }
 
 func applyDetection(info *ExtractedFileInfo, detection filetype.Detection) {
+	if info.Observations == nil {
+		info.Observations = &evidence.Observations{}
+	}
+	obs := info.Observations
+	obs.Format, obs.Subtype, obs.Basis, obs.Encoding = detection.Type, detection.Subtype, detection.Basis, detection.Encoding
+	obs.Warning = detection.Warning
+	if obs.Status != "unsupported" {
+		obs.BodyParser = "native-" + detection.Type
+	}
+	if detection.Type == "ole" || detection.Subtype == "doc" || detection.Subtype == "ppt" || detection.Subtype == "xls" {
+		obs.BodyParser = "unavailable"
+	}
+	if detection.Basis == "partial-signature" {
+		obs.Validation = "incomplete"
+	}
+	if obs.Validation == "" {
+		obs.Validation = "unchecked"
+	}
+	if detection.Type == "pdf" || detection.Type == "office" || detection.Type == "ole" {
+		obs.Properties = map[string]string{}
+		for key, value := range info.Metadata {
+			if key == "detected_subtype" {
+				continue
+			}
+			if len(obs.Properties) >= 32 {
+				obs.Truncated = true
+				break
+			}
+			if len(value) > 512 {
+				obs.Truncated = true
+			}
+			obs.Properties[key] = evidence.Clip(value, 512)
+		}
+	}
+
+	if obs.Status == "" {
+		obs.Status = "weak"
+		if evidence.Meaningful(info.RawContent) && info.DetectedType != "image" && info.DetectedType != "media" && info.DetectedType != "archive" {
+			obs.Status = "text"
+		}
+	}
+	if detection.Basis == "signature" && detection.CanonicalExtension != "" {
+		info.SuggestedExtension = detection.CanonicalExtension
+	}
 	info.DetectedType = detection.Type
 	if info.Extension == "" {
 		info.Extension = detection.Extension
@@ -179,7 +269,7 @@ func applyDetection(info *ExtractedFileInfo, detection filetype.Detection) {
 }
 
 func shouldTryTikaFallback(info ExtractedFileInfo) bool {
-	return tikaClient != nil && strings.TrimSpace(info.RawContent) == "" && len(info.TextSamples) == 0
+	return tikaClient != nil && needsFallback(info)
 }
 
 func mergeTikaFallback(info ExtractedFileInfo) ExtractedFileInfo {
@@ -192,13 +282,16 @@ func mergeTikaFallback(info ExtractedFileInfo) ExtractedFileInfo {
 func mergeWith(ctx context.Context, info ExtractedFileInfo, client *tika.Client) ExtractedFileInfo {
 	extracted, err := client.ExtractFile(ctx, info.Path)
 	if err != nil {
-		info.Warnings = append(info.Warnings, "tika extraction failed: "+err.Error())
+		info.Warnings = append(info.Warnings, "tika extraction failed")
 		return info
 	}
 	info.Warnings = append(info.Warnings, extracted.Warnings...)
+	if info.Observations != nil {
+		info.Observations.Fallback = "tika"
+	}
 
 	text := strings.TrimSpace(extracted.Text)
-	if info.RawContent == "" {
+	if !evidence.Meaningful(info.RawContent) && evidence.Meaningful(text) {
 		info.RawContent = text
 	}
 	for key, value := range extracted.Metadata {
@@ -210,7 +303,7 @@ func mergeWith(ctx context.Context, info ExtractedFileInfo, client *tika.Client)
 		if strings.TrimSpace(value) == "" {
 			continue
 		}
-		info.Metadata["tika:"+key] = value
+		info.Metadata["tika:"+key] = evidence.Clip(value, 1024)
 	}
 	appendTikaMetadataSample := func(keys []string, source string, score float64) {
 		for _, key := range keys {
@@ -225,7 +318,7 @@ func mergeWith(ctx context.Context, info ExtractedFileInfo, client *tika.Client)
 	appendTikaMetadataSample([]string{"subject", "dc:subject", "description", "dc:description"}, "tika-subject", 0.78)
 	appendTikaMetadataSample([]string{"creator", "dc:creator", "author", "meta:author"}, "tika-author", 0.62)
 
-	if text != "" {
+	if evidence.Meaningful(text) {
 		if first := firstMeaningfulLine(text); first != "" {
 			info.TextSamples = append(info.TextSamples, TextSample{
 				Source: "tika-first-text",

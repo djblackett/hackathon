@@ -4,6 +4,7 @@ import (
 	"archive/tar"
 	"archive/zip"
 	"compress/gzip"
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
@@ -78,6 +79,9 @@ func archiveNames(path, ext string) ([]string, error) {
 			return nil, err
 		}
 		defer zr.Close()
+		if len(zr.File) > 4096 {
+			return nil, fmt.Errorf("archive entry budget exceeded")
+		}
 		var names []string
 		for _, file := range zr.File {
 			if !file.FileInfo().IsDir() {
@@ -109,9 +113,9 @@ func tarNames(path string, gzipped bool) ([]string, error) {
 		r = gr
 	}
 
-	tr := tar.NewReader(r)
+	tr := tar.NewReader(io.LimitReader(r, 32<<20))
 	var names []string
-	for {
+	for len(names) < 4096 {
 		header, err := tr.Next()
 		if err == io.EOF {
 			break

@@ -16,14 +16,23 @@ import (
 const sampleSize = 8192
 
 type Detection struct {
+	BudgetExceeded     bool
 	Type               string
 	Subtype            string
 	Extension          string
 	CanonicalExtension string
+	Encoding           string
+	Basis              string
 	Warning            string
 }
 
-func Detect(path string) Detection {
+func Detect(path string) Detection { return detect(path, false) }
+
+// DetectRecovered records the original suffix but never uses it to choose
+// between conflicting document parsers.
+func DetectRecovered(path string) Detection { return detect(path, true) }
+
+func detect(path string, recovery bool) Detection {
 	ext := strings.TrimPrefix(strings.ToLower(filepath.Ext(path)), ".")
 	detection := Detection{
 		Type:      "unknown",
@@ -37,31 +46,90 @@ func Detect(path string) Detection {
 	}
 	defer f.Close()
 
-	buf := make([]byte, sampleSize)
-	n, err := f.Read(buf)
-	if err != nil && err != io.EOF {
+	buf := make([]byte, sampleSize+1)
+	n, err := io.ReadFull(f, buf)
+	if err != nil && err != io.EOF && err != io.ErrUnexpectedEOF {
 		detection.Warning = err.Error()
 		return detection
 	}
-	sample := buf[:n]
+	sample := buf[:min(n, sampleSize)]
+	detection.Basis = "signature"
+	kind, sub := signature(sample)
+	if kind != "" {
+		detection.Type, detection.Subtype, detection.CanonicalExtension = kind, sub, sub
+		return detection
+	}
 
 	switch {
-	case bytes.HasPrefix(sample, []byte("%PDF-")):
+	case validPDFHeader(sample):
 		detection.Type = "pdf"
 		detection.CanonicalExtension = "pdf"
-	case isImageSignature(sample):
-		detection.Type = "image"
-	case bytes.HasPrefix(sample, []byte("PK\x03\x04")):
+	case isImageSignature(sample), bytes.HasPrefix(sample, []byte("%PDF")), bytes.HasPrefix(sample, []byte("ID3")), bytes.HasPrefix(sample, []byte("fLaC")), bytes.HasPrefix(sample, []byte("RIFF")) && len(sample) < 12:
+		detection.Warning = "incomplete signature"
+		return detection
+	case bytes.HasPrefix(sample, []byte("\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1")):
+		sub, damaged := legacySubtype(f)
+		detection.Type, detection.Subtype = "ole", sub
+		if damaged {
+			detection.Warning = "incomplete compound directory"
+			detection.Basis = "partial-signature"
+		}
+		if detection.Subtype != "" {
+			detection.Type = "office"
+		}
+		detection.CanonicalExtension = detection.Subtype
+		return detection
+	case bytes.HasPrefix(sample, []byte("PK\x03\x04")), bytes.HasPrefix(sample, []byte("PK\x05\x06")):
+		if st, e := f.Stat(); e != nil || st.Size() > 128<<20 {
+			detection.Type, detection.Subtype, detection.CanonicalExtension = "archive", "zip", "zip"
+			detection.BudgetExceeded = true
+			detection.Warning = "ZIP container exceeds identification budget"
+			return detection
+		}
 		detection.Type, detection.Subtype = detectZipContainer(path)
+		if detection.Type == "unknown" {
+			detection.Warning = "damaged or incomplete ZIP"
+			return detection
+		}
+
 	case isTarSignature(sample):
 		detection.Type, detection.Subtype = "archive", "tar"
 	case isGzipSignature(sample):
-		detection.Type, detection.Subtype = detectGzipContainer(path, ext)
+		detection.Type, detection.Subtype = detectGzipContainer(path)
 	default:
-		detection.Type, detection.Subtype = detectTextLike(sample, ext)
+		detection.Basis = "content"
+		decoded, enc := Decode(sample, n > sampleSize)
+		detection.Encoding = enc
+		hint := ext
+		if recovery {
+			hint = ""
+		}
+		detection.Type, detection.Subtype = detectTextLike(decoded, hint)
+		prefix := bytes.TrimSpace(decoded)
+		if n > sampleSize && enc != "" && len(prefix) > 0 && (prefix[0] == '{' || prefix[0] == '[') && detection.Type != "rtf" {
+			if data, err := io.ReadAll(io.LimitReader(f, 1<<20)); err == nil {
+				full, _ := Decode(append(buf[:n], data...), false)
+				if json.Valid(full) && detection.Type != "notebook" {
+					detection.Type, detection.Subtype = "json", ""
+				}
+			}
+		}
+		if detection.Type == "unknown" {
+			detection.Basis = "unrecognized"
+		} else if enc == "" || len(decoded) == 0 || detection.Type == "notebook" || detection.Type == "yaml" && !looksYAML(string(decoded)) {
+			detection.Basis = "extension"
+		}
+	}
+
+	if detection.Type == "unknown" && len(sample) > 0 {
+		detection.Warning = "unrecognized content"
 	}
 	if detection.CanonicalExtension == "" {
-		detection.CanonicalExtension = canonicalExtension(detection.Type, detection.Subtype, ext)
+		hint := ext
+		if recovery {
+			hint = ""
+		}
+		detection.CanonicalExtension = canonicalExtension(detection.Type, detection.Subtype, hint)
 	}
 
 	return detection
@@ -70,47 +138,63 @@ func Detect(path string) Detection {
 func detectZipContainer(path string) (string, string) {
 	zr, err := zip.OpenReader(path)
 	if err != nil {
-		return "zip", ""
+		return "unknown", ""
 	}
 	defer zr.Close()
 
+	kind, sub := "", ""
+	markers := 0
+	if len(zr.File) > 4096 {
+		return "archive", "zip"
+	}
 	for _, file := range zr.File {
-		name := strings.ToLower(file.Name)
-		switch {
-		case name == "mimetype" && readZipEntry(zr.File, file.Name) == "application/epub+zip":
-			return "epub", ""
-		case name == "mimetype":
-			if subtype := openDocumentSubtype(readZipEntry(zr.File, file.Name)); subtype != "" {
-				return "opendocument", subtype
+		var k, v string
+		switch strings.ToLower(file.Name) {
+		case "mimetype":
+			if file.UncompressedSize64 > 256 || file.CompressedSize64 > 4096 {
+				return "archive", "zip"
 			}
-		case name == "meta-inf/container.xml":
-			return "epub", ""
-		case name == "content.xml" || name == "meta.xml":
-			if subtype := openDocumentSubtypeByExtension(path); subtype != "" {
-				return "opendocument", subtype
+			m := readZipEntry([]*zip.File{file}, file.Name)
+			if m == "application/epub+zip" {
+				k = "epub"
+			} else if v = openDocumentSubtype(m); v != "" {
+				k = "opendocument"
 			}
-		case name == "word/document.xml":
-			return "office", "docx"
-		case name == "xl/workbook.xml":
-			return "office", "xlsx"
-		case name == "ppt/presentation.xml":
-			return "office", "pptx"
+		case "meta-inf/container.xml":
+			if len(zr.File) > 1 {
+				k = "epub"
+			}
+		case "word/document.xml":
+			k, v = "office", "docx"
+		case "xl/workbook.xml":
+			k, v = "office", "xlsx"
+		case "ppt/presentation.xml", "ppt/slides/slide1.xml":
+			k, v = "office", "pptx"
+		}
+		if k != "" {
+			markers++
+			if markers > 16 {
+				return "archive", "zip"
+			}
+			if kind != "" && (kind != k || sub != v) {
+				return "archive", "zip"
+			}
+			kind, sub = k, v
 		}
 	}
-
+	if kind != "" {
+		return kind, sub
+	}
 	return "archive", "zip"
 }
 
-func detectGzipContainer(path, ext string) (string, string) {
-	if ext == "tgz" || strings.HasSuffix(strings.ToLower(path), ".tar.gz") {
-		return "archive", "tar.gz"
-	}
+func detectGzipContainer(path string) (string, string) {
 	f, err := os.Open(path)
 	if err != nil {
 		return "unknown", ""
 	}
 	defer f.Close()
-	gr, err := gzip.NewReader(f)
+	gr, err := gzip.NewReader(io.LimitReader(f, 64<<10))
 	if err != nil {
 		return "unknown", ""
 	}
@@ -126,22 +210,26 @@ func detectGzipContainer(path, ext string) (string, string) {
 func detectTextLike(sample []byte, ext string) (string, string) {
 	trimmed := bytes.TrimSpace(bytes.TrimPrefix(sample, []byte{0xEF, 0xBB, 0xBF}))
 	if len(trimmed) == 0 {
-		return extensionFallback(ext), ""
+		if isTextExtension(ext) {
+			return "text", ""
+		}
+		return "unknown", ""
 	}
 	if !utf8.Valid(trimmed) || mostlyBinary(trimmed) {
-		return binaryExtensionFallback(ext), ""
+		if ext == "mp3" || ext == "mp4" {
+			return "media", ""
+		}
+		return "unknown", ""
 	}
 
 	lower := strings.ToLower(string(trimmed))
 
 	switch {
-	case ext == "eml" || looksEmail(lower):
+	case looksEmail(lower):
 		return "email", ""
-	case ext == "ipynb":
+	case (ext == "ipynb" || bytes.Contains(trimmed, []byte(`"nbformat"`))) && bytes.Contains(trimmed, []byte(`"cells"`)):
 		return "notebook", "ipynb"
-	case ext == "yaml" || ext == "yml":
-		return "yaml", ""
-	case ext == "rtf" || looksRTF(lower):
+	case looksRTF(lower):
 		return "rtf", ""
 	case json.Valid(trimmed):
 		return "json", ""
@@ -149,17 +237,14 @@ func detectTextLike(sample []byte, ext string) (string, string) {
 		return "html", ""
 	case looksXML(lower):
 		return "xml", xmlSubtype(lower)
-	case ext == "md" || looksMarkdown(lower):
+	case looksMarkdown(lower):
 		return "markdown", ""
-	case ext == "csv" || looksCSV(string(trimmed)):
+	case looksCSV(string(trimmed)):
 		return "csv", ""
-	case looksYAML(string(trimmed)):
+	case looksYAML(string(trimmed)) || ext == "yaml" || ext == "yml":
 		return "yaml", ""
 	default:
-		if ext == "" {
-			return "text", ""
-		}
-		return extensionFallback(ext), ""
+		return "text", ""
 	}
 }
 
@@ -173,60 +258,12 @@ func looksRTF(s string) bool {
 	return strings.HasPrefix(s, "{\\rtf")
 }
 
-func extensionFallback(ext string) string {
+func isTextExtension(ext string) bool {
 	switch ext {
 	case "txt", "log", "cfg", "ini":
-		return "text"
-	case "md":
-		return "markdown"
-	case "csv":
-		return "csv"
-	case "json":
-		return "json"
-	case "yaml", "yml":
-		return "yaml"
-	case "html", "htm":
-		return "html"
-	case "xml", "musicxml":
-		return "xml"
-	case "pdf":
-		return "pdf"
-	case "eml":
-		return "email"
-	case "ipynb":
-		return "notebook"
-	case "rtf":
-		return "rtf"
-	case "epub":
-		return "epub"
-	case "odt", "ods", "odp":
-		return "opendocument"
-	case "zip", "tar", "tgz", "gz":
-		return "archive"
-	case "jpg", "jpeg", "png", "gif":
-		return "image"
-	case "mp3", "mp4", "m4a", "mov", "wav", "flac", "mkv", "avi":
-		return "media"
-	case "docx", "xlsx", "pptx":
-		return "office"
-	default:
-		return "unknown"
+		return true
 	}
-}
-
-func binaryExtensionFallback(ext string) string {
-	switch ext {
-	case "mp3", "mp4", "m4a", "mov", "wav", "flac", "mkv", "avi":
-		return "media"
-	case "docx", "xlsx", "pptx":
-		return "office"
-	case "zip", "tar", "tgz", "gz":
-		return "archive"
-	case "jpg", "jpeg", "png", "gif":
-		return "image"
-	default:
-		return "unknown"
-	}
+	return false
 }
 
 func mostlyBinary(sample []byte) bool {
@@ -304,7 +341,7 @@ func looksYAML(s string) bool {
 
 func looksCSV(s string) bool {
 	reader := csv.NewReader(strings.NewReader(s))
-	reader.FieldsPerRecord = -1
+	reader.FieldsPerRecord = 0
 
 	records := 0
 	for records < 3 {
@@ -318,7 +355,7 @@ func looksCSV(s string) bool {
 		records++
 	}
 
-	return records > 0
+	return records >= 2
 }
 
 func isImageSignature(sample []byte) bool {
@@ -346,7 +383,7 @@ func readZipEntry(files []*zip.File, name string) string {
 			return ""
 		}
 		defer rc.Close()
-		b, err := io.ReadAll(rc)
+		b, err := io.ReadAll(io.LimitReader(rc, 256))
 		if err != nil {
 			return ""
 		}
@@ -365,15 +402,6 @@ func openDocumentSubtype(mimetype string) string {
 		return "odp"
 	default:
 		return ""
-	}
-}
-
-func openDocumentSubtypeByExtension(path string) string {
-	switch strings.TrimPrefix(strings.ToLower(filepath.Ext(path)), ".") {
-	case "odt", "ods", "odp":
-		return strings.TrimPrefix(strings.ToLower(filepath.Ext(path)), ".")
-	default:
-		return "odt"
 	}
 }
 
@@ -435,6 +463,6 @@ func canonicalExtension(detectedType, subtype, originalExt string) string {
 		}
 		return "txt"
 	default:
-		return originalExt
+		return ""
 	}
 }

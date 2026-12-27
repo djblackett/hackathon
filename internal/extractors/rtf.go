@@ -1,10 +1,14 @@
 package extractors
 
 import (
-	"os"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
+
+	"github.com/djblackett/bootdev-hackathon/internal/evidence"
+	"github.com/djblackett/bootdev-hackathon/internal/filetype"
+	"golang.org/x/text/encoding/charmap"
 )
 
 type rtfExtractor struct{}
@@ -24,14 +28,18 @@ func (rtfExtractor) Extract(path string) (string, error) {
 }
 
 func (rtfExtractor) ExtractInfo(path string) (ExtractedFileInfo, error) {
-	b, err := os.ReadFile(path)
+	b, _, truncated, err := filetype.ReadText(path, 128<<10)
 	if err != nil {
 		return ExtractedFileInfo{}, err
 	}
 
-	text := rtfPlainText(string(b))
+	text := rtfPlainText(b)
 	info := NewExtractedFileInfo(path, "rtf", text)
 	info.SuggestedExtension = "rtf"
+	if truncated {
+		info.Observations = &evidence.Observations{Truncated: true}
+		info.Warnings = append(info.Warnings, "RTF preview truncated")
+	}
 	if text == "" {
 		info.Warnings = append(info.Warnings, "no rtf text extracted")
 		return info, nil
@@ -48,8 +56,21 @@ func (rtfExtractor) ExtractInfo(path string) (ExtractedFileInfo, error) {
 }
 
 func rtfPlainText(s string) string {
-	s = strings.ReplaceAll(s, `\par`, "\n")
-	s = regexp.MustCompile(`\\'[0-9a-fA-F]{2}`).ReplaceAllString(s, " ")
+	// Decode signed UTF-16 control values with the default one-byte
+	// fallback. Other code pages and nested rtf destinations are not parsed.
+	s = regexp.MustCompile(`\\u(-?[0-9]{1,5}) ?\?`).ReplaceAllStringFunc(s, func(m string) string {
+		value := strings.TrimSpace(strings.TrimSuffix(m[2:], "?"))
+		n, err := strconv.ParseInt(value, 10, 32)
+		if err != nil || n < -32768 || n > 65535 {
+			return "�"
+		}
+		return string(rune(uint16(n)))
+	})
+	s = regexp.MustCompile(`\\(?:par|line)\b ?`).ReplaceAllString(s, "\n")
+	s = regexp.MustCompile(`\\'[0-9a-fA-F]{2}`).ReplaceAllStringFunc(s, func(m string) string {
+		n, _ := strconv.ParseUint(m[2:], 16, 8)
+		return string(charmap.Windows1252.DecodeByte(byte(n)))
+	})
 	s = regexp.MustCompile(`\\[a-zA-Z]+-?\d* ?`).ReplaceAllString(s, " ")
 	s = strings.NewReplacer("{", " ", "}", " ", "\\", " ").Replace(s)
 

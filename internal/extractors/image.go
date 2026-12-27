@@ -1,13 +1,13 @@
 package extractors
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"image"
 	_ "image/gif"
 	_ "image/jpeg"
 	_ "image/png"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -37,12 +37,13 @@ func (imageExtractor) Extract(path string) (string, error) {
 }
 
 func (imageExtractor) ExtractInfo(path string) (ExtractedFileInfo, error) {
-	b, err := os.ReadFile(path)
+	f, err := os.Open(path)
 	if err != nil {
 		return ExtractedFileInfo{}, err
 	}
 
-	cfg, format, err := image.DecodeConfig(bytes.NewReader(b))
+	defer f.Close()
+	cfg, format, err := image.DecodeConfig(io.LimitReader(f, 2<<20))
 	if err != nil {
 		return ExtractedFileInfo{}, err
 	}

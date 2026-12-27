@@ -1,10 +1,11 @@
 package extractors
 
 import (
-	"os"
-	"path/filepath"
 	"regexp"
 	"strings"
+
+	"github.com/djblackett/bootdev-hackathon/internal/evidence"
+	"github.com/djblackett/bootdev-hackathon/internal/filetype"
 )
 
 type textExtractor struct{}
@@ -20,22 +21,23 @@ func (textExtractor) CanHandleType(detectedType string) bool {
 }
 
 func (textExtractor) Extract(path string) (string, error) {
-	b, err := os.ReadFile(path)
-	return string(b), err
+	text, _, _, err := filetype.ReadText(path, 64<<10)
+	return text, err
 }
 
 func (textExtractor) ExtractInfo(path string) (ExtractedFileInfo, error) {
-	content, err := textExtractor{}.Extract(path)
+	content, _, truncated, err := filetype.ReadText(path, 64<<10)
 	if err != nil {
 		return ExtractedFileInfo{}, err
 	}
 
-	detectedType := strings.TrimPrefix(strings.ToLower(filepath.Ext(path)), ".")
-	if detectedType == "" {
-		detectedType = "text"
-	}
+	detectedType := "text"
 	info := NewExtractedFileInfo(path, detectedType, content)
 
+	if truncated {
+		info.Observations = &evidence.Observations{Truncated: true}
+		info.Warnings = append(info.Warnings, "text preview truncated")
+	}
 	lines := nonEmptyTextLines(content)
 	for _, line := range lines {
 		line = strings.TrimSpace(line)

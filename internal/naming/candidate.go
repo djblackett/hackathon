@@ -131,7 +131,7 @@ func candidatesForEvidence(ev evidence.FileEvidence) []scoredCandidate {
 func strongestTitle(ev evidence.FileEvidence) (string, string) {
 	keys := []string{
 		"title", "dc:title", "pdf:docinfo:title", "subject", "dc:subject",
-		"description", "dc:description", "resourceName", "tika:title",
+		"description", "dc:description", "tika:title",
 	}
 	for _, key := range keys {
 		for gotKey, value := range ev.Metadata {
@@ -481,7 +481,13 @@ func stopWord(word string) bool {
 
 func fallbackBase(ev evidence.FileEvidence, sequence int) string {
 	kind := kindFromEvidence(ev)
-	token := sequenceToken(ev.Path, sequence)
+	// Recovered names can be arbitrary. Only older evidence records used
+	// the original filename for a numeric fallback token.
+	path := ev.Path
+	if ev.Observations != nil {
+		path = ""
+	}
+	token := sequenceToken(path, sequence)
 	if kind == "unidentified" {
 		return "unidentified_" + token
 	}

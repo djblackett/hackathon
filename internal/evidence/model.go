@@ -16,9 +16,10 @@ const (
 )
 
 type FileEvidence struct {
-	Path      string `json:"path"`
-	SizeBytes int64  `json:"sizeBytes"`
-	SHA256    string `json:"sha256,omitempty"`
+	Observations *Observations `json:"observations,omitempty"`
+	Path         string        `json:"path"`
+	SizeBytes    int64         `json:"sizeBytes"`
+	SHA256       string        `json:"sha256,omitempty"`
 
 	DetectedMIME string `json:"detectedMime,omitempty"`
 	Extension    string `json:"extension,omitempty"`

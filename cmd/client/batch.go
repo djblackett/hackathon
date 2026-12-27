@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/djblackett/bootdev-hackathon/internal/tools"
 	"io/fs"
 	"math"
 	"os"
@@ -19,10 +18,12 @@ import (
 	"github.com/djblackett/bootdev-hackathon/internal/ai"
 	"github.com/djblackett/bootdev-hackathon/internal/analysis"
 	"github.com/djblackett/bootdev-hackathon/internal/config"
+	"github.com/djblackett/bootdev-hackathon/internal/evidence"
 	"github.com/djblackett/bootdev-hackathon/internal/extractors"
 	"github.com/djblackett/bootdev-hackathon/internal/privacy"
 	"github.com/djblackett/bootdev-hackathon/internal/report"
 	"github.com/djblackett/bootdev-hackathon/internal/tika"
+	"github.com/djblackett/bootdev-hackathon/internal/tools"
 	"github.com/djblackett/bootdev-hackathon/internal/utils"
 )
 
@@ -54,6 +55,7 @@ func parserMain() {
 	if len(os.Args) != 2 || os.Args[1] != "--internal-extract" {
 		return
 	}
+	tools.WatchParserMemory()
 	in, out := json.NewDecoder(os.Stdin), json.NewEncoder(os.Stdout)
 	for {
 		var req request
@@ -296,12 +298,20 @@ func (o options) process(ctx context.Context, worker *tools.Parser, e *report.En
 	if err != nil {
 		return fmt.Errorf("parser stopped: %w", err)
 	}
-	if r.Unsupported {
+	e.Observations = r.Info.Observations
+	if e.Observations != nil {
+		e.Observations.Blocks = nil
+		e.Observations.Properties = nil
+	}
+	if r.Unsupported && (r.Info.Path == "" || o.tika == nil) {
 		e.Status = "unsupported"
-		e.Reason = "no extractor or excluded by --types"
+		e.Reason = "no local extractor"
+		if r.Info.Path == "" {
+			e.Reason = "excluded by --types"
+		}
 		return nil
 	}
-	if r.Failed {
+	if r.Failed && (r.Info.Path == "" || o.tika == nil) {
 		return errors.New("extraction failed")
 	}
 	if o.tika != nil {
@@ -313,6 +323,14 @@ func (o options) process(ctx context.Context, worker *tools.Parser, e *report.En
 		}
 	}
 	info := extractors.Fallback(ctx, r.Info, o.tika)
+	if r.Failed && !evidence.Meaningful(info.RawContent) && len(info.TextSamples) == 0 {
+		if r.Unsupported {
+			e.Status = "unsupported"
+			e.Reason = "no useful fallback evidence"
+			return nil
+		}
+		return errors.New("extraction failed")
+	}
 	info.Path = path
 	s := analysis.GenerateFilename(info)
 	e.Method, e.Confidence, e.Evidence, e.Reason, e.Warnings = s.Method, s.Confidence, s.Evidence, s.Reason, info.Warnings

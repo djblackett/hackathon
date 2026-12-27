@@ -2,12 +2,7 @@ package app
 
 import (
 	"context"
-	"github.com/djblackett/bootdev-hackathon/internal/tools"
-
 	"fmt"
-
-	"github.com/djblackett/bootdev-hackathon/internal/privacy"
-	"github.com/djblackett/bootdev-hackathon/internal/utils"
 	"os"
 	"path/filepath"
 	"strings"
@@ -23,7 +18,10 @@ import (
 	"github.com/djblackett/bootdev-hackathon/internal/extractors/tesseract"
 	"github.com/djblackett/bootdev-hackathon/internal/extractors/tikaextractor"
 	"github.com/djblackett/bootdev-hackathon/internal/plan"
+	"github.com/djblackett/bootdev-hackathon/internal/privacy"
 	"github.com/djblackett/bootdev-hackathon/internal/tika"
+	"github.com/djblackett/bootdev-hackathon/internal/tools"
+	"github.com/djblackett/bootdev-hackathon/internal/utils"
 	"github.com/djblackett/bootdev-hackathon/internal/walk"
 )
 
@@ -238,7 +236,7 @@ func Scan(ctx context.Context, cfg ScanConfig) (plan.Plan, error) {
 			}
 		}
 
-		if tikaExtractor != nil {
+		if tikaExtractor != nil && (cfg.RequireTika || needsDocumentFallback(ev)) {
 			extractCtx, cancel := context.WithTimeout(ctx, cfg.TikaTimeout)
 			extractCtx = privacy.Audit(extractCtx, func(service string) { sent[path] = true; remote = service })
 			partial, err := tikaExtractor.Extract(extractCtx, path)
@@ -345,11 +343,34 @@ func shouldRunPDFOCR(ev evidence.FileEvidence) bool {
 	return strings.Contains(mime, "pdf") || ext == ".pdf"
 }
 
+func needsDocumentFallback(ev evidence.FileEvidence) bool {
+	if ev.Observations == nil {
+		return true
+	}
+	if ev.Observations.Format == "image" || ev.Observations.Format == "media" {
+		if ev.Observations.Format == "image" && ev.Image != nil && len(ev.Image.Tags) <= 1 {
+			return true
+		}
+		return len(ev.TextSignals) == 0 && ev.Image == nil && ev.Media == nil
+	}
+	if ev.Observations.NeedsMore() {
+		return true
+	}
+	if ev.Observations.Format != "pdf" {
+		for _, field := range []string{"title", "dc:title", "office:title"} {
+			if evidence.Meaningful(ev.Metadata[field]) {
+				return false
+			}
+		}
+	}
+	return !evidence.Meaningful(ev.TextPreview) && !evidence.Meaningful(strings.Join(ev.TextSignals, " "))
+}
+
 func weakPDFText(ev evidence.FileEvidence) bool {
-	if len(ev.TextSignals) > 0 {
+	if evidence.Meaningful(strings.Join(ev.TextSignals, " ")) {
 		return false
 	}
-	return len(strings.Fields(ev.TextPreview)) < 8
+	return !evidence.Meaningful(ev.TextPreview) || len(strings.Fields(ev.TextPreview)) < 8
 }
 
 func shouldRunFFProbe(ev evidence.FileEvidence) bool {
@@ -357,6 +378,11 @@ func shouldRunFFProbe(ev evidence.FileEvidence) bool {
 	ext := strings.ToLower(ev.Extension)
 	if strings.HasPrefix(mime, "audio/") || strings.HasPrefix(mime, "video/") {
 		return true
+	}
+	// A suffix may select an explicitly enabled probe without becoming
+	// affirmative format evidence.
+	if ext == "" && ev.Observations != nil && ev.Observations.Format == "unknown" {
+		ext = strings.ToLower(ev.Metadata["original_extension"])
 	}
 	switch ext {
 	case ".mp3", ".m4a", ".wav", ".flac", ".mp4", ".mov", ".mkv", ".avi":

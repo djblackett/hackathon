@@ -30,6 +30,9 @@ func (epubExtractor) ExtractInfo(path string) (ExtractedFileInfo, error) {
 		return ExtractedFileInfo{}, err
 	}
 	defer zr.Close()
+	if err := validateDocumentZip(zr.File); err != nil {
+		return ExtractedFileInfo{}, err
+	}
 
 	info := NewExtractedFileInfo(path, "epub", "")
 	info.SuggestedExtension = "epub"
@@ -138,11 +141,16 @@ func epubMetadata(data string) epubMeta {
 }
 
 func firstEPUBHeading(files []*zip.File) string {
+	remaining := 16
 	for _, file := range files {
 		name := strings.ToLower(file.Name)
 		if !strings.HasSuffix(name, ".xhtml") && !strings.HasSuffix(name, ".html") {
 			continue
 		}
+		if remaining <= 0 {
+			break
+		}
+		remaining--
 		if heading := firstHTMLHeading(readZipFile(files, file.Name)); heading != "" {
 			return heading
 		}

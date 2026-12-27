@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"os/exec"
+	"runtime/metrics"
 	"time"
 )
 
@@ -79,4 +80,21 @@ func (p *Parser) Call(ctx context.Context, timeout time.Duration, in, out any) e
 		return errors.New("parser exited unexpectedly")
 	}
 	return nil
+}
+
+// WatchParserMemory provides a second line of defense for parsers whose
+// libraries allocate before returning a page. Only call inside parser workers.
+// This is a sampled Go memory watchdog, not a process or OS memory limit.
+func WatchParserMemory() {
+	go func() {
+		samples := []metrics.Sample{{Name: "/memory/classes/total:bytes"}, {Name: "/memory/classes/heap/released:bytes"}}
+		ticker := time.NewTicker(50 * time.Millisecond)
+		defer ticker.Stop()
+		for range ticker.C {
+			metrics.Read(samples)
+			if samples[0].Value.Uint64()-samples[1].Value.Uint64() > 384<<20 {
+				os.Exit(3)
+			}
+		}
+	}()
 }

@@ -2,11 +2,10 @@ package extractors
 
 import (
 	"encoding/json"
-
-	"os"
-
 	"sort"
 	"strings"
+
+	"github.com/djblackett/bootdev-hackathon/internal/filetype"
 )
 
 type jsonExtractor struct{}
@@ -22,7 +21,8 @@ func (jsonExtractor) Extract(path string) (string, error) {
 }
 
 func (jsonExtractor) ExtractInfo(path string) (ExtractedFileInfo, error) {
-	b, err := os.ReadFile(path)
+	decoded, _, _, err := filetype.ReadText(path, 2<<20)
+	b := []byte(decoded)
 	if err != nil {
 		return ExtractedFileInfo{}, err
 	}

@@ -62,6 +62,8 @@ The client detects file types, runs registered extractors in bounded child proce
 - Per-input outcomes, SHA-256 verification, collision handling, cancellation and bounded concurrency.
 - Existing native format extractors and optional analysis tools, including Apache Tika.
 
+See [local extraction, recovery evidence and measured M1 results](docs/m1.md) for format support, parser limits and optional fallback behavior.
+
 ## Quick Start
 
 ### Prerequisites
