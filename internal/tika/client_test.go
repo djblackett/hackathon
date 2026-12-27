@@ -11,7 +11,7 @@ import (
 )
 
 func TestClientExtractFileParsesTextAndMetadata(t *testing.T) {
-	client, err := NewClientWithHTTPClient("http://tika.test", &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+	client, err := NewClientWithHTTPClient("http://127.0.0.1", &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
 		switch r.URL.Path {
 		case "/tika":
 			if r.Method != http.MethodPut {
@@ -53,7 +53,7 @@ func TestClientExtractFileParsesTextAndMetadata(t *testing.T) {
 }
 
 func TestClientExtractFileReturnsPartialTextWhenMetadataFails(t *testing.T) {
-	client, err := NewClientWithHTTPClient("http://tika.test", &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+	client, err := NewClientWithHTTPClient("http://127.0.0.1", &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
 		switch r.URL.Path {
 		case "/tika":
 			return response(http.StatusOK, "Readable content"), nil

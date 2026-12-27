@@ -405,7 +405,7 @@ func TestScanPDFOCRSkipsWhenTikaTextExists(t *testing.T) {
 	writeFakeExecutable(t, binDir, "pdftoppm", "#!/bin/sh\nprintf 'pdftoppm should not run' >&2\nexit 7\n")
 	writeFakeExecutable(t, binDir, "tesseract", "#!/bin/sh\nprintf 'tesseract should not run' >&2\nexit 7\n")
 	t.Setenv("PATH", binDir)
-	client, err := tika.NewClientWithHTTPClient("http://tika.test", &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+	client, err := tika.NewClientWithHTTPClient("http://127.0.0.1", &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
 		switch r.URL.Path {
 		case "/tika":
 			if r.Method == http.MethodGet {
@@ -496,7 +496,7 @@ func TestScanUsesTikaMetadataAndTextEvidence(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	client, err := tika.NewClientWithHTTPClient("http://tika.test", &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+	client, err := tika.NewClientWithHTTPClient("http://127.0.0.1", &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
 		switch r.URL.Path {
 		case "/tika":
 			if r.Method == http.MethodGet {

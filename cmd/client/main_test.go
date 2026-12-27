@@ -3,6 +3,7 @@ package main
 import (
 	"archive/zip"
 	"bytes"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -10,6 +11,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -19,6 +21,15 @@ import (
 	"github.com/djblackett/bootdev-hackathon/internal/report"
 )
 
+func TestMain(m *testing.M) {
+	parserMain()
+	if len(os.Args) > 1 && os.Args[1] == "--test-client" {
+		os.Args = append([]string{"client"}, os.Args[2:]...)
+		main()
+		os.Exit(0)
+	}
+	os.Exit(m.Run())
+}
 func TestClientDryRunReportRecoveredCorpus(t *testing.T) {
 	root := repoRoot(t)
 	outputDir := t.TempDir()
@@ -33,11 +44,11 @@ func TestClientDryRunReportRecoveredCorpus(t *testing.T) {
 	)
 
 	got := readReport(t, reportPath)
-	if len(got.Entries) != 12 {
-		t.Fatalf("report entries = %d, want 12", len(got.Entries))
+	if len(got.Entries) != 13 {
+		t.Fatalf("report entries = %d, want 13", len(got.Entries))
 	}
-	if got.Summary.TotalFiles != 12 {
-		t.Fatalf("summary total = %d, want 12", got.Summary.TotalFiles)
+	if got.Summary.TotalFiles != 13 {
+		t.Fatalf("summary total = %d, want 13", got.Summary.TotalFiles)
 	}
 	if got.Summary.PlannedCount != 12 || got.Summary.CopiedCount != 0 {
 		t.Fatalf("unexpected dry-run summary: %+v", got.Summary)
@@ -46,6 +57,10 @@ func TestClientDryRunReportRecoveredCorpus(t *testing.T) {
 		t.Fatalf("low confidence count = %d, want 1", got.Summary.LowConfidenceCount)
 	}
 
+	if got.Summary.Unsupported != 1 || entriesByBase(got)["blob"].Status != "unsupported" {
+		t.Fatal("missing unsupported input")
+	}
+	got.Entries = slices.DeleteFunc(got.Entries, func(e report.Entry) bool { return e.Status == "unsupported" })
 	bySource := map[string]report.Entry{}
 	destNames := map[string]bool{}
 	for _, entry := range got.Entries {
@@ -217,6 +232,9 @@ func TestClientApplyReportCopiesPlannedFiles(t *testing.T) {
 
 	got := readReport(t, reportPath)
 	for _, entry := range got.Entries {
+		if entry.Status == "unsupported" {
+			continue
+		}
 		if _, err := os.Stat(entry.DestinationPath); err != nil {
 			t.Fatalf("expected copied file %s: %v", entry.DestinationPath, err)
 		}
@@ -297,6 +315,7 @@ func TestApplyReportSkipsReportSkippedEntries(t *testing.T) {
 	}
 	if err := report.Write(reportPath, []report.Entry{{
 		SourcePath:      source,
+		SHA256:          fmt.Sprintf("%x", sha256.Sum256([]byte("source"))),
 		DestinationPath: dest,
 		Skipped:         true,
 		SkipReason:      "low confidence",
@@ -324,6 +343,7 @@ func TestApplyReportIncludesAcceptedSkippedEntries(t *testing.T) {
 	if err := report.Write(reportPath, []report.Entry{
 		{
 			SourcePath:      source,
+			SHA256:          fmt.Sprintf("%x", sha256.Sum256([]byte("source"))),
 			DestinationPath: acceptedDest,
 			Skipped:         true,
 			SkipReason:      "reviewed",
@@ -331,6 +351,7 @@ func TestApplyReportIncludesAcceptedSkippedEntries(t *testing.T) {
 		},
 		{
 			SourcePath:      source,
+			SHA256:          fmt.Sprintf("%x", sha256.Sum256([]byte("source"))),
 			DestinationPath: pendingDest,
 			Skipped:         true,
 			SkipReason:      "not reviewed",
@@ -363,12 +384,14 @@ func TestApplyAcceptedIncludesAcceptedSkippedEntries(t *testing.T) {
 	if err := report.Write(reportPath, []report.Entry{
 		{
 			SourcePath:      source,
+			SHA256:          fmt.Sprintf("%x", sha256.Sum256([]byte("source"))),
 			DestinationPath: acceptedDest,
 			Skipped:         true,
 			ReviewStatus:    "accepted",
 		},
 		{
 			SourcePath:      source,
+			SHA256:          fmt.Sprintf("%x", sha256.Sum256([]byte("source"))),
 			DestinationPath: pendingDest,
 			Skipped:         true,
 			ReviewStatus:    "pending",
@@ -400,13 +423,14 @@ func TestUndoReportRemovesDestinationsInsideWorkdir(t *testing.T) {
 	if err := os.WriteFile("input/source.txt", []byte("source"), 0644); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile("output/copied.txt", []byte("copy"), 0644); err != nil {
+	if err := os.WriteFile("output/copied.txt", []byte("source"), 0644); err != nil {
 		t.Fatal(err)
 	}
 	reportPath := "report.json"
 	if err := report.Write(reportPath, []report.Entry{{
 		SourcePath:      "input/source.txt",
 		DestinationPath: "output/copied.txt",
+		Status:          "copied", Receipt: receipt("output/copied.txt"), SHA256: fmt.Sprintf("%x", sha256.Sum256([]byte("source"))),
 	}}); err != nil {
 		t.Fatal(err)
 	}
@@ -426,7 +450,7 @@ func TestUndoReportRejectsOutsideWorkdir(t *testing.T) {
 	dir := t.TempDir()
 	t.Chdir(dir)
 	outside := filepath.Join(t.TempDir(), "copied.txt")
-	if err := os.WriteFile(outside, []byte("copy"), 0644); err != nil {
+	if err := os.WriteFile(outside, []byte("source"), 0644); err != nil {
 		t.Fatal(err)
 	}
 	reportPath := "report.json"
@@ -460,6 +484,7 @@ func TestApplyReportCanWriteReviewReport(t *testing.T) {
 	}
 	if err := report.Write(reportPath, []report.Entry{{
 		SourcePath:      source,
+		SHA256:          fmt.Sprintf("%x", sha256.Sum256([]byte("source"))),
 		DestinationPath: dest,
 		Skipped:         true,
 		ReviewStatus:    "pending",
@@ -663,7 +688,7 @@ func TestClientProcessesAdditionalFormatsByDefault(t *testing.T) {
 	assertSuggestedName(t, bySource, "bundle.zip", "customer-export.zip")
 }
 
-func TestAutoFallbackUsesFakeAIForLowConfidenceOnly(t *testing.T) {
+func TestAutoFallbackRejectsRandomRecoveryText(t *testing.T) {
 	root := repoRoot(t)
 	outputDir := t.TempDir()
 	reportPath := filepath.Join(t.TempDir(), "report.json")
@@ -684,16 +709,10 @@ func TestAutoFallbackUsesFakeAIForLowConfidenceOnly(t *testing.T) {
 
 	got := readReport(t, reportPath)
 	bySource := entriesByBase(got)
-	assertSuggestedName(t, bySource, "random.txt", "ai-named-random.txt")
+	assertSuggestedName(t, bySource, "random.txt", "random-text-fragment.txt")
 	assertSuggestedName(t, bySource, "markdown-note", "incident-response-runbook.md")
-	if fake.evidenceCalls != 1 {
-		t.Fatalf("fake evidence calls = %d, want 1", fake.evidenceCalls)
-	}
-	if fake.rawCalls != 0 {
-		t.Fatalf("fake raw calls = %d, want 0", fake.rawCalls)
-	}
-	if !strings.Contains(fake.lastEvidence, "detected_type: text") {
-		t.Fatalf("expected compact evidence, got %q", fake.lastEvidence)
+	if fake.evidenceCalls != 0 || fake.rawCalls != 0 || !bySource["random.txt"].Prevented {
+		t.Fatal("random evidence should be blocked")
 	}
 }
 
@@ -749,6 +768,9 @@ func TestClientLargeFixtureSmoke(t *testing.T) {
 		t.Fatalf("report entries = %d, want 250", len(got.Entries))
 	}
 	for _, entry := range got.Entries {
+		if entry.Status == "unsupported" {
+			continue
+		}
 		if _, err := os.Stat(entry.DestinationPath); err != nil {
 			t.Fatalf("expected copied file %s: %v", entry.DestinationPath, err)
 		}
@@ -758,10 +780,10 @@ func TestClientLargeFixtureSmoke(t *testing.T) {
 func runClient(t *testing.T, root string, args ...string) {
 	t.Helper()
 
-	cmdArgs := append([]string{"run", "./cmd/client"}, args...)
-	cmd := exec.Command("go", cmdArgs...)
+	cmdArgs := append([]string{"--test-client"}, args...)
+	cmd := exec.Command(os.Args[0], cmdArgs...)
 	cmd.Dir = root
-	cmd.Env = append(os.Environ(), "GOCACHE="+filepath.Join(t.TempDir(), "go-cache"))
+	cmd.Env = append(os.Environ(), "GORACE=atexit_sleep_ms=0")
 
 	out, err := cmd.CombinedOutput()
 	if err != nil {

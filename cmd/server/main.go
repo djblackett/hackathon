@@ -1,10 +1,16 @@
 package main
 
 import (
+	"context"
+	"crypto/subtle"
 	"encoding/json"
+	"io"
 	"log"
 	"net/http"
 	"os"
+	"strings"
+	"sync"
+	"time"
 
 	"github.com/djblackett/bootdev-hackathon/internal/ai"
 	"github.com/djblackett/bootdev-hackathon/internal/config"
@@ -32,14 +38,6 @@ type BatchFilenameResponse struct {
 
 type clientFactory func(config.Config, bool, string) (ai.Client, error)
 
-var validOpenAIModels = map[string]bool{
-	"gpt-3.5-turbo-0125": true,
-	"gpt-3.5-turbo":      true, // alias for gpt-3.5-turbo-0125
-	"gpt-4":              true,
-	"gpt-4o":             true,
-	"gpt-4-1106-preview": true, // new model
-}
-
 var newAIClient = ai.NewClient
 
 func main() {
@@ -50,7 +48,12 @@ func main() {
 	log.Println("Environment variables loaded")
 
 	cfg := config.FromEnv()
-	log.Printf("Configuration loaded: %+v", cfg)
+	if cfg.OpenAIKey == "" || len(cfg.Token) < 32 || cfg.Model == "" {
+		log.Fatal("set OPENAI_API_KEY, AI_MODEL and AI_SERVER_TOKEN (at least 32 characters)")
+	}
+	cfg.Provider = "openai"
+	cfg.External = true
+	cfg.ServerURL = ""
 
 	mux := http.NewServeMux()
 	registerHandlers(mux, cfg, newAIClient)
@@ -59,17 +62,47 @@ func main() {
 	if port == "" {
 		port = "8080"
 	}
-	log.Printf("Using port: %s", port)
 
-	log.Printf("AI filename server starting on port %s", port)
-	log.Printf("Server binary: relay-server (from cmd/server/main.go)")
-	log.Fatal(http.ListenAndServe(":"+port, mux))
+	server := http.Server{Addr: ":" + port, Handler: mux, ReadTimeout: 10 * time.Second, ReadHeaderTimeout: 5 * time.Second, WriteTimeout: 100 * time.Second, IdleTimeout: 30 * time.Second}
+	log.Fatal(server.ListenAndServe())
 }
 
 func registerHandlers(mux *http.ServeMux, cfg config.Config, factory clientFactory) {
-	mux.HandleFunc("/suggest-filename", func(w http.ResponseWriter, r *http.Request) {
+	slots := make(chan struct{}, 4)
+	var mu sync.Mutex
+	var window time.Time
+	count := 0
+	handle := func(pattern string, next http.HandlerFunc) {
+		mux.HandleFunc(pattern, func(w http.ResponseWriter, r *http.Request) {
+			if len(cfg.Token) < 32 || subtle.ConstantTimeCompare([]byte(r.Header.Get("Authorization")), []byte("Bearer "+cfg.Token)) != 1 {
+				http.Error(w, "unauthorized", http.StatusUnauthorized)
+				return
+			}
+			mu.Lock()
+			if time.Since(window) >= time.Second {
+				window = time.Now()
+				count = 0
+			}
+			count++
+			limited := count > 10
+			mu.Unlock()
+			if limited {
+				http.Error(w, "rate limited", 429)
+				return
+			}
+			select {
+			case slots <- struct{}{}:
+				defer func() { <-slots }()
+			default:
+				http.Error(w, "busy", 429)
+				return
+			}
+			r.Body = http.MaxBytesReader(w, r.Body, 64<<10)
+			next(w, r)
+		})
+	}
+	handle("/suggest-filename", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
-			log.Printf("Method not allowed: %s", r.Method)
 			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 			return
 		}
@@ -78,18 +111,21 @@ func registerHandlers(mux *http.ServeMux, cfg config.Config, factory clientFacto
 		if !decodeJSONRequest(w, r, &req) {
 			return
 		}
-		if !validModel(req.Model) {
+		if req.Model == "" || req.Model != cfg.Model {
 			http.Error(w, "Invalid model", http.StatusBadRequest)
 			return
 		}
 
-		resp := suggestFilename(cfg, factory, req)
+		resp := suggestFilename(r.Context(), cfg, factory, req)
+		if resp.Error != "" {
+			http.Error(w, "analysis failed", 502)
+			return
+		}
 		writeJSON(w, resp)
 	})
 
-	mux.HandleFunc("/suggest-filenames", func(w http.ResponseWriter, r *http.Request) {
+	handle("/suggest-filenames", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
-			log.Printf("Method not allowed: %s", r.Method)
 			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 			return
 		}
@@ -98,40 +134,43 @@ func registerHandlers(mux *http.ServeMux, cfg config.Config, factory clientFacto
 		if !decodeJSONRequest(w, r, &req) {
 			return
 		}
-		if len(req.Requests) == 0 {
-			http.Error(w, "requests must not be empty", http.StatusBadRequest)
+		if len(req.Requests) == 0 || len(req.Requests) > 8 {
+			http.Error(w, "expected 1-8 requests", http.StatusBadRequest)
 			return
 		}
 		responses := make([]FilenameResponse, 0, len(req.Requests))
 		for _, item := range req.Requests {
-			if !validModel(item.Model) {
+			if item.Model == "" || item.Model != cfg.Model {
 				responses = append(responses, FilenameResponse{Error: "invalid model"})
 				continue
 			}
-			responses = append(responses, suggestFilename(cfg, factory, item))
+			responses = append(responses, suggestFilename(r.Context(), cfg, factory, item))
 		}
 		writeJSON(w, BatchFilenameResponse{Responses: responses})
 	})
 }
 
 func decodeJSONRequest(w http.ResponseWriter, r *http.Request, dest any) bool {
-	if err := json.NewDecoder(r.Body).Decode(dest); err != nil {
-		log.Printf("Failed to decode JSON request: %v", err)
+	data, err := io.ReadAll(r.Body)
+	if err != nil {
+		http.Error(w, "request too large", 413)
+		return false
+	}
+	if json.Unmarshal(data, dest) != nil {
 		http.Error(w, "Invalid JSON", http.StatusBadRequest)
 		return false
 	}
 	return true
 }
 
-func validModel(model string) bool {
-	return validOpenAIModels[model]
-}
-
-func suggestFilename(cfg config.Config, factory clientFactory, req FilenameRequest) FilenameResponse {
+func suggestFilename(ctx context.Context, cfg config.Config, factory clientFactory, req FilenameRequest) FilenameResponse {
+	if len(req.Content) > 8192 || strings.TrimSpace(req.Content) == "" {
+		return FilenameResponse{Error: "empty evidence"}
+	}
+	cfg.Context = ctx
 	client, err := factory(cfg, false, req.Model)
 	if err != nil {
-		log.Printf("Failed to create AI client: %v", err)
-		return FilenameResponse{Error: err.Error()}
+		return FilenameResponse{Error: "backend unavailable"}
 	}
 
 	var suggested string
@@ -141,16 +180,14 @@ func suggestFilename(cfg config.Config, factory clientFactory, req FilenameReque
 		suggested, err = client.SuggestFilename(req.Content)
 	}
 	resp := FilenameResponse{Filename: suggested}
-	if err != nil {
-		log.Printf("AI suggestion failed: %v", err)
-		resp.Error = err.Error()
+	if err != nil || !ai.Valid(suggested) {
+		return FilenameResponse{Error: "invalid suggestion"}
+
 	}
 	return resp
 }
 
 func writeJSON(w http.ResponseWriter, value any) {
 	w.Header().Set("Content-Type", "application/json")
-	if err := json.NewEncoder(w).Encode(value); err != nil {
-		log.Printf("Failed to write JSON response: %v", err)
-	}
+	_ = json.NewEncoder(w).Encode(value)
 }

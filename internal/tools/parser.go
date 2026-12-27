@@ -1,0 +1,82 @@
+package tools
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"os"
+	"os/exec"
+	"time"
+)
+
+type Parser struct {
+	Flag    string
+	cmd     *exec.Cmd
+	send    *json.Encoder
+	receive *json.Decoder
+}
+
+func (p *Parser) Close() {
+	if p.cmd != nil {
+		terminate(p.cmd)
+		_ = p.cmd.Wait()
+		p.cmd = nil
+	}
+}
+
+func (p *Parser) start() error {
+	exe, err := os.Executable()
+	if err != nil {
+		return err
+	}
+	cmd := exec.Command(exe, p.Flag)
+	cmd.Env = []string{"PATH=" + os.Getenv("PATH"), "SystemRoot=" + os.Getenv("SystemRoot"), "GORACE=atexit_sleep_ms=0", "GOMEMLIMIT=256MiB"}
+	input, err := cmd.StdinPipe()
+	if err != nil {
+		return err
+	}
+	output, err := cmd.StdoutPipe()
+	if err != nil {
+		input.Close()
+		return err
+	}
+	isolate(cmd)
+	if err := cmd.Start(); err != nil {
+		input.Close()
+		output.Close()
+		return err
+	}
+	p.cmd = cmd
+	p.send = json.NewEncoder(input)
+	p.receive = json.NewDecoder(output)
+	return nil
+}
+
+// Call is serialized by the owning worker. Kill the parser on timeout and
+// reap it synchronously before the next request can start another child.
+func (p *Parser) Call(ctx context.Context, timeout time.Duration, in, out any) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if p.cmd == nil {
+		if err := p.start(); err != nil {
+			return err
+		}
+	}
+	ctx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+	cmd := p.cmd
+	stop := context.AfterFunc(ctx, func() { terminate(cmd) })
+	err := p.send.Encode(in)
+	if err == nil {
+		err = p.receive.Decode(out)
+	}
+	if !stop() || err != nil {
+		p.Close()
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		return errors.New("parser exited unexpectedly")
+	}
+	return nil
+}

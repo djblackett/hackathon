@@ -23,7 +23,7 @@ func (Extractor) Available(ctx context.Context) bool {
 }
 
 func (e Extractor) Extract(ctx context.Context, path string) (evidence.PartialEvidence, error) {
-	result, err := tools.Run(ctx, e.Timeout, "exiftool", "-j", "-G", "-n", path)
+	result, err := tools.Run(ctx, e.Timeout, "exiftool", "-j", "-G", "-n", "--", path)
 	if err != nil {
 		message := strings.TrimSpace(string(result.Stderr))
 		if message == "" {
@@ -54,7 +54,9 @@ func Parse(path string, data []byte) (evidence.FileEvidence, error) {
 	}
 	row := rows[0]
 	for key, value := range row {
-		if key == "SourceFile" {
+		switch key {
+		case "File:MIMEType", "File:FileType", "File:FileTypeExtension", "XMP:Title", "IPTC:ObjectName", "EXIF:ImageDescription", "QuickTime:Title", "ID3:Title", "Title":
+		default:
 			continue
 		}
 		if s := valueString(value); s != "" {
@@ -136,6 +138,11 @@ func mediaEvidence(row map[string]any) *evidence.MediaEvidence {
 func selectedTags(row map[string]any, prefixes ...string) map[string]string {
 	tags := map[string]string{}
 	for key, value := range row {
+		switch key {
+		case "EXIF:ImageDescription", "XMP:Title", "IPTC:ObjectName", "QuickTime:Title", "ID3:Title", "EXIF:ImageWidth", "EXIF:ImageHeight", "ID3:Album", "ID3:Artist":
+		default:
+			continue
+		}
 		for _, prefix := range prefixes {
 			if strings.HasPrefix(key, prefix) {
 				if s := valueString(value); s != "" {

@@ -7,10 +7,12 @@ import (
 )
 
 type ScanConfig struct {
+	IsolateNative    bool
 	Root             string
 	OutPath          string
 	TikaURL          string
 	TikaClient       *tika.Client
+	AllowExternal    bool
 	NoTika           bool
 	RequireTika      bool
 	TikaTimeout      time.Duration

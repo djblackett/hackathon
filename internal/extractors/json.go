@@ -2,9 +2,9 @@ package extractors
 
 import (
 	"encoding/json"
-	"fmt"
+
 	"os"
-	"os/exec"
+
 	"sort"
 	"strings"
 )
@@ -17,19 +17,8 @@ func (jsonExtractor) CanHandle(path string) bool {
 func (jsonExtractor) CanHandleType(detectedType string) bool { return detectedType == "json" }
 
 func (jsonExtractor) Extract(path string) (string, error) {
-	cmd := exec.Command("sh", "-c", fmt.Sprintf(`jq -r '
-		(if type == "array" then .[0] else . end)
-		| paths(scalars)
-		| map(tostring)
-		| join(".")
-	' %q | paste -sd ' ' -`, path)) // %q safely escapes path
-
-	out, err := cmd.Output()
-	if err != nil {
-		return "", fmt.Errorf("failed to run jq: %w", err)
-	}
-
-	return string(out), nil
+	info, err := jsonExtractor{}.ExtractInfo(path)
+	return info.RawContent, err
 }
 
 func (jsonExtractor) ExtractInfo(path string) (ExtractedFileInfo, error) {

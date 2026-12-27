@@ -34,3 +34,12 @@
 fly.toml
 
 output/*
+# Recovery inputs, analysis artifacts, development secrets and repository history
+.env*
+**/.env.*
+**/*.log
+**/report.json
+**/rename-plan.json
+**/review.md
+.git
+files/

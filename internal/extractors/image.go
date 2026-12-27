@@ -91,7 +91,7 @@ func exiftoolMetadata(path string) (map[string]string, string) {
 		return nil, "exiftool not available; image EXIF metadata skipped"
 	}
 
-	out, err := exec.Command("exiftool", "-json", path).Output()
+	out, err := exec.Command("exiftool", "-json", "-Title", "-Description", "-ImageDescription", "-ObjectName", "--", path).Output()
 	if err != nil {
 		return nil, "exiftool failed; image EXIF metadata skipped"
 	}
@@ -102,7 +102,11 @@ func exiftoolMetadata(path string) (map[string]string, string) {
 	}
 
 	meta := map[string]string{}
-	for k, v := range rows[0] {
+	for _, k := range []string{"Title", "Description", "ImageDescription", "ObjectName"} {
+		v, ok := rows[0][k]
+		if !ok {
+			continue
+		}
 		meta[k] = fmt.Sprint(v)
 	}
 	return meta, ""

@@ -5,7 +5,7 @@ WORKDIR /app
 COPY go.mod go.sum ./
 RUN go mod download
 COPY ./ ./
-RUN CGO_ENABLED=0 GOOS=linux go build -o filename-fixer ./cmd/client/main.go
+RUN CGO_ENABLED=0 GOOS=linux go build -o filename-fixer ./cmd/client
 
 # --- Stage 2: Extract runtime dependencies ---
 FROM alpine:3.20 AS deps

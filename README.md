@@ -2,7 +2,7 @@
 
 AI File Renamer is a CLI tool for automatically renaming files based on their content. It was inspired by a real-life need: cleaning up poorly named files, especially files recovered from a broken filesystem.
 
-It supports three backends: the OpenAI API, local Ollama, and a remote Fly.io server.
+The default client analyzes files locally and copies verified results. Start with a dry run and keep a separate backup. An API key or relay URL alone grants no permission to upload files.
 
 ## Table of Contents
 
@@ -54,43 +54,19 @@ The final result exceeded my initial expectations, providing a tool that's not o
 
 ## Architecture
 
-This project provides a unified CLI tool with three different AI backend options:
-
-### CLI Client (`cmd/client/`)
-
-A command-line tool that scans directories for poorly named files and suggests better filenames based on local metadata, content evidence, and optional AI fallback. The CLI can operate in three modes:
-
-1. **Direct OpenAI mode:** When `OPENAI_API_KEY` is provided, the CLI communicates directly with the OpenAI API.
-2. **Local Ollama mode:** Use the `--local` flag to process files with a local Ollama instance.
-3. **Remote server mode:** When no API key is available, the CLI defaults to a remote AI service deployed on Fly.io.
-
-### Server API (`cmd/server/`)
-
-A web server that provides AI filename suggestion services via HTTP API, deployable to cloud platforms like Fly.io. This serves as the backend for the remote server mode.
+The client detects file types, runs registered extractors in bounded child processes and generates a local suggestion. Optional Ollama, OpenAI or relay analysis receives a selected sample only when it passes the evidence gate. The relay uses one explicitly configured OpenAI model. The separate `recovername` command builds local evidence plans and applies them by copying.
 
 ## Features
 
-- **Multi-format support:** Scans text, Markdown, RTF, CSV, PDF, scanned PDF OCR, JSON, YAML, Jupyter notebooks, EPUB, OpenDocument files, archives, HTML, XML, MusicXML, config/log files, Office documents, email files, image metadata, and media metadata.
-- **Metadata-first naming:** Can rename many recovered files without AI by using internal metadata, headings, document properties, CSV headers, XML fields, and other local evidence.
-- **Wrong-extension recovery:** Detects common file types from content, so files such as extensionless PDFs or `.bin` JSON/XML files can still be processed.
-- **Flexible AI backends:** Supports direct OpenAI, local Ollama, and a remote Fly.io server.
-- **Clean naming:** Generates kebab-case filenames based on file content.
-- **Privacy-focused local mode:** Local Ollama mode keeps all file content on your machine.
-- **GPU acceleration:** Supports NVIDIA GPUs for faster local Ollama processing.
-- **Plugin architecture:** The modular extractor system makes adding new file types straightforward.
-- **Easy deployment:** The CLI selects a backend automatically based on configuration.
-- **Concurrent processing:** Batch processing supports configurable concurrency.
-- **Review workflow:** Dry-run and copy reports can be inspected, exported to Markdown for review, edited, and later applied with `--apply-report`.
-- **Safety controls:** Default behavior copies files instead of renaming in place, handles collisions, and can skip low-confidence copies.
+- Copy by default, preview and review with JSON and Markdown, explicitly requested in-place rename.
+- Per-input outcomes, SHA-256 verification, collision handling, cancellation and bounded concurrency.
+- Existing native format extractors and optional analysis tools, including Apache Tika.
 
 ## Quick Start
 
 ### Prerequisites
 
-- [Go](https://go.dev/) 1.24+
-- [Docker](https://docker.com/)
-- [jq](https://jqlang.org/), if Docker is not used
-- [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/index.html), optional for GPU acceleration with an NVIDIA GPU
+Use Go 1.24.4 or newer. The core client needs no model, API key, jq, Docker or service. Build the whole package so both the CLI and its parser worker are included.
 
 ### 1. Clone and Set Up
 
@@ -109,9 +85,9 @@ For the fastest path, put files in `files/input/` and run the client:
 # Put your files here, or use the provided sample files
 cp /path/to/your/files/* files/input/
 
-# Run metadata-only first. This does not call AI.
-go run ./cmd/client/main.go \
-  --strategy metadata-only \
+# Run metadata-only first. Disable Tika when working offline.
+go run ./cmd/client \
+  --strategy metadata-only --disable-tika \
   --dry-run \
   --min-confidence-to-copy 0.75 \
   --report report.json \
@@ -122,9 +98,9 @@ go run ./cmd/client/main.go \
 
 `report.json` is the machine-readable audit trail. `review.md` is the human-readable checklist with confidence bands, evidence sources, OCR quality/confidence details, reasons, warnings, and notes.
 
-### Recovername v0.1 Preview
+### Recovername scan and apply
 
-The newer scan-only workflow is available as `recovername`. It is designed for recovered files where the original names, extensions, or metadata may be unreliable. This command writes a reviewable JSON plan and optional Markdown review, and does not copy, rename, or delete files.
+The newer scan and plan workflow is available as `recovername`. It is designed for recovered files where the original names, extensions, or metadata may be unreliable. This command writes a reviewable JSON plan and optional Markdown review, and does not copy, rename, or delete files.
 
 ```bash
 go run ./cmd/recovername scan ./testdata/recovered \
@@ -156,7 +132,7 @@ Check which optional extractors and services are available before a large scan:
 
 ```bash
 go run ./cmd/recovername doctor
-go run ./cmd/recovername doctor --tika-url http://localhost:9998
+go run ./cmd/recovername doctor --tika-url http://127.0.0.1:9998
 ```
 
 Preview the copy step without writing files:
@@ -290,312 +266,57 @@ brew install exiftool ffmpeg tesseract poppler siegfried
 
 Warnings such as `exiftool not available; image EXIF metadata skipped` mean the scan continued safely, but that evidence source was unavailable. Install the relevant tool or omit that optional flag if the warning is expected.
 
-### 2. Choose Your Backend
-
-#### Option A: Remote Server
+### 2. Choose processing permissions
 
 ```bash
-# Uses remote Fly.io server automatically
-go run ./cmd/client/main.go --input ./files/input --dry-run
+go run ./cmd/client --input recovered --dry-run --report preview.json
+go run ./cmd/client --input recovered --local --model mistral --dry-run
+go run ./cmd/client --input recovered --provider openai --allow-external --model "$AI_MODEL" --dry-run
+go run ./cmd/client --input recovered --provider relay --allow-external --model "$AI_MODEL" --dry-run
 ```
-
-#### Option B: Local Ollama (Privacy-focused)
-
-```bash
-# Start Ollama with Docker Compose
-docker compose -f ollama.docker-compose.yaml up ollama -d
-
-# Pull the model (if not already downloaded)
-docker exec -it ollama ollama pull mistral
-
-# Run with local backend
-go run ./cmd/client/main.go --input ./files/input --local --model mistral --dry-run
-```
-
-For GPU acceleration or a more detailed privacy setup, see [Privacy and Security](#privacy-and-security).
-
-#### Option C: Direct OpenAI
-
-```bash
-# Make sure OPENAI_API_KEY is set in .env
-go run ./cmd/client/main.go --input ./files/input --dry-run
-```
-
-#### Optional: Apache Tika Fallback
-
-Apache Tika can run as a Docker sidecar to broaden document parsing without replacing the app's higher-signal local extractors.
-
-```bash
-# Start the Tika sidecar
-docker compose up tika -d
-
-# Use Tika as fallback extraction for weak or unsupported local parses
-TIKA_URL=http://localhost:9998 go run ./cmd/client/main.go --input ./files/input --strategy metadata-only --dry-run
-```
-
-When running the client through the default Docker Compose file, `TIKA_URL=http://tika:9998` is already configured.
 
 ## CLI Options
 
-| Flag | Description | Default |
-|------|-------------|---------|
-| `--input` | Directory to scan for files | `files/input` |
-| `--output` | Output directory for processed files | `files/output` |
-| `--types` | File extensions or detected content types to process (comma-separated) | `txt,text,md,markdown,rtf,csv,pdf,json,yaml,yml,ipynb,notebook,epub,odt,ods,odp,opendocument,zip,tar,tgz,archive,html,xml,musicxml,log,cfg,ini,docx,xlsx,pptx,office,eml,email,image,media` |
-| `--local` | Use local Ollama instead of OpenAI | `false` |
-| `--model` | AI model name | `gpt-3.5-turbo` (OpenAI) / `mistral` (Ollama) |
-| `--dry-run` | Preview changes without processing | `false` |
-| `--rename` | Rename files in place instead of copying to output | `false` |
-| `--debug` | Return all errors joined together | `false` |
-| `--quiet` | Suppress progress logs and human-readable summaries | `false` |
-| `--json-summary` | Print machine-readable JSON summaries | `false` |
-| `--flatten` | Flatten output directory structure | `false` |
-| `--strategy` | Rename strategy: `auto`, `metadata-only`, or `ai-only` | `auto` |
-| `--confidence-threshold` | Minimum local confidence before `auto` skips AI fallback | `0.75` |
-| `--max-ai-chars` | Maximum compact evidence characters sent to AI in `auto` mode | `2000` |
-| `--min-confidence-to-copy` | Minimum confidence required before copying files; `0` disables copy skipping | `0` |
-| `--report` | Write a JSON report of processed files | none |
-| `--apply-report` | Copy files using destinations from a previous JSON report | none |
-| `--undo-report` | Delete copied destination files listed in a JSON report | none |
-| `--apply-accepted` | Copy planned files and accepted skipped entries from a JSON report | none |
-| `--list-pending` | Print pending review entries from a JSON report | none |
-| `--set-review-status` | Update review status values in a JSON report | none |
-| `--review-entry` | Review update in `source=status` form; repeatable | none |
-| `--review-note` | Review note update in `source=note` form; repeatable | none |
-| `--explain` | Explain the metadata filename suggestion for one file | none |
-| `--include-skipped` | When applying a report, also copy skipped entries marked `review_status=accepted` | `false` |
-| `--review-report` | Write a Markdown review file for all report entries | none |
-| `--tika-url` | Optional Apache Tika server URL for fallback extraction | `TIKA_URL` |
-| `--disable-tika` | Disable Apache Tika fallback even when `TIKA_URL` is set | `false` |
+Use `go run ./cmd/client --help` for every option. The [M0 operating guide](docs/m0.md) covers failure recovery, undo, privacy boundaries and compatibility.
 
-### Examples
+| Option | Effect |
+|---|---|
+| `--input` / `--output` | Read from `files/input` and copy into `files/output` by default. Keep output outside input. |
+| `--dry-run` / `--rename` | Preview only or opt into verified in-place renames. A dry run can still send evidence under the selected network policy. |
+| `--workers` / `--parser-timeout` | Default 4 workers, range 1–32, and 30 seconds per native parse. |
+| `--strategy` | `auto` uses local suggestions first. `metadata-only` disables AI. `ai-only` requests AI on eligible samples and keeps local fallback on failure. |
+| `--local` | Loopback Ollama. `OLLAMA_HOST` must be the complete local `/api/generate` URL. |
+| `--allow-external` | Permits external services. Each remote AI provider also needs `--provider` and an explicit model. Remote Tika receives complete files. |
+| `--disable-tika` | Ignore `TIKA_URL`. Local Tika is optional. A Docker service name counts as external. |
+| `--report` / `--review-report` | Write a new private JSON / Markdown file. Choose a fresh path on every run. |
+| `--quiet` / `--json-summary` / `--debug` | Suppress progress, emit JSON statistics or return per-file failures after writing reports. |
 
 ```bash
-# Mode 1: Direct OpenAI (when OPENAI_API_KEY is set)
-./ai-renamer --input ./documents
-
-# Mode 2: Local Ollama (privacy-focused)
-./ai-renamer --input ./sensitive-docs --local --model mistral
-
-# Mode 3: Remote Fly.io server (default when no API key)
-./ai-renamer --input ./documents
-
-# Preview only, specific file types
-./ai-renamer --input ./logs --types "log,txt" --dry-run
-
-# Use local metadata and text evidence only
-./ai-renamer --input ./documents --strategy metadata-only --dry-run
-
-# Use metadata first, then compact AI fallback for ambiguous files
-./ai-renamer --input ./documents --strategy auto --confidence-threshold 0.8
-
-# Preview changes and write an audit report
-./ai-renamer --input ./documents --strategy metadata-only --dry-run --report report.json
-
-# Apply a reviewed dry-run report
-./ai-renamer --apply-report report.json
-
-# Apply a report with script-friendly output
-./ai-renamer --apply-report report.json --quiet --json-summary
-
-# Copy only confident local matches; weak matches stay in the report as skipped
-./ai-renamer --input ./recovered --strategy metadata-only --min-confidence-to-copy 0.75 --report report.json
-
-# Generate a Markdown review file for all entries
-./ai-renamer --input ./recovered --strategy metadata-only --min-confidence-to-copy 0.75 --report report.json --review-report review.md
-
-# Print pending review entries from a report
-./ai-renamer --list-pending report.json
-
-# Mark a pending entry accepted without hand-editing JSON
-./ai-renamer --set-review-status report.json --review-entry files/input/foo.txt=accepted --review-note "files/input/foo.txt=looks right"
-
-# Explain why one file got its suggested name
-./ai-renamer --explain files/input/foo.txt
-
-# Apply planned entries plus skipped entries marked accepted
-./ai-renamer --apply-accepted report.json
-
-# Undo copied destination files listed in a report
-./ai-renamer --undo-report report.json
-
-# Copy to custom output directory with flattened structure
-./ai-renamer --input ./files --output ./renamed --flatten
-
-# Debug mode to see all errors
-./ai-renamer --input ./documents --debug
-
-# Rename files in place to save space (requires bravery)
-./ai-renamer --input ./documents --rename
+go run ./cmd/client --list-pending preview.json
+go run ./cmd/client --set-review-status preview.json --review-entry 'example.txt=accepted'
+go run ./cmd/client --apply-accepted preview.json
+go run ./cmd/client --undo-report preview.json --dry-run
 ```
 
 ## API Reference
 
-The server provides RESTful endpoints for AI filename suggestions:
-
-### POST `/suggest-filename`
-
-Request filename suggestions based on file content.
-
-**Request Body:**
-
-```json
-{
-  "content": "File content to analyze...",
-  "model": "gpt-4o",
-  "evidence_only": false
-}
-```
-
-Set `evidence_only` to `true` when `content` contains compact metadata and ranked snippets instead of full file contents.
-
-**Response:**
-
-```json
-{
-  "filename": "suggested-filename.txt",
-  "error": ""
-}
-```
-
-### POST `/suggest-filenames`
-
-Request multiple filename suggestions in one HTTP call. Each item uses the same shape as `/suggest-filename`, including `evidence_only`.
-
-**Request Body:**
-
-```json
-{
-  "requests": [
-    {
-      "content": "Meeting notes from quarterly review...",
-      "model": "gpt-4o"
-    },
-    {
-      "content": "detected_type: json\nmetadata:\n- keys: invoice_id total_due",
-      "model": "gpt-4o",
-      "evidence_only": true
-    }
-  ]
-}
-```
-
-**Response:**
-
-```json
-{
-  "responses": [
-    {
-      "filename": "quarterly-review-notes"
-    },
-    {
-      "filename": "invoice-total-due"
-    }
-  ]
-}
-```
-
-**Supported Models:**
-
-The server accepts the model name supplied by the client or environment configuration. Exact model availability depends on the configured backend.
-
-**Example:**
-
-```bash
-curl -X POST https://hackathon-rough-sunset-2856.fly.dev/suggest-filename \
-  -H "Content-Type: application/json" \
-  -d '{"content": "Meeting notes from quarterly review...", "model": "gpt-4o"}'
-```
+The optional relay accepts authenticated POSTs at `/suggest-filename` and `/suggest-filenames`. Use TLS and `Authorization: Bearer <AI_SERVER_TOKEN>`. Send JSON containing `content`, `model` and `evidence_only: true`. The batch endpoint accepts an object with a `requests` array of 1–8 such items. A successful single result includes `filename`. Inspect each batch result in `responses` for errors. Request bodies are limited to 64 KiB. The server admits ten requests per second and four concurrent requests per process.
 
 ## Privacy and Security
 
-### Local Mode for Sensitive Files
-
-When processing confidential documents, use local mode to keep all data on your machine:
-
-```bash
-# Run ollama and client together
-docker compose -f ollama.docker-compose.yaml up
-
-# For NVIDIA GPU acceleration, uncomment the deploy section in ollama.docker-compose.yaml
-
-# For maximum performance, run separately (see note in ollama.docker-compose.yaml)
-docker compose -f ollama.docker-compose.yaml up client-local
-docker compose -f ollama.docker-compose.yaml up ollama
-```
-
-This ensures no file content is sent to external APIs.
-
-For an even stricter local workflow, start with:
-
-```bash
-go run ./cmd/client/main.go --input ./files/input --strategy metadata-only --dry-run --report report.json
-```
-
-This mode does not call OpenAI, Ollama, or the remote server.
-
-## Confidence and Review
-
-Reports include both numeric confidence and a scan-friendly confidence band:
-
-| Band | Numeric Range | Meaning |
-|------|---------------|---------|
-| `high` | `>= 0.85` | Strong local metadata or content evidence. |
-| `medium` | `>= 0.75` and `< 0.85` | Good enough for the default confident-copy threshold. |
-| `review` | `>= 0.40` and `< 0.75` | Plausible but should be checked before copying. |
-| `low` | `< 0.40` | Weak, random, missing, or damaged evidence. |
-
-The default examples use `--min-confidence-to-copy 0.75`, which means `high` and `medium` entries are planned while `review` and `low` entries stay pending unless accepted later.
+Local-only is the default even with configured credentials. Filesystem paths, suggestions and evidence plans are sensitive. Before using an external provider, read the [network policy and owner actions](docs/m0.md#privacy-and-owner-actions). Do not publish local reports.
 
 ## Deployment
 
-### Server Deployment
-
-```bash
-# Deploy to Fly.io
-fly deploy
-```
+The relay requires `AI_MODEL`, `AI_SERVER_TOKEN` and `OPENAI_API_KEY`. Existing deployments require owner intervention. See the operating guide before enabling traffic.
 
 ## DevOps
 
-This project includes comprehensive DevOps configurations:
-
-- **Docker:** Multi-stage Dockerfiles for both client and server components.
-- **GitHub Actions:** Automated Docker Hub publishing on version tags.
-- **Kubernetes:** Ready-to-deploy Kubernetes manifests in `k8s-deployment.yaml`.
-- **Docker Compose:** Local development with Ollama integration.
+Run `go test ./...`, `go test -race ./...` and `go vet ./...`. The HTTP tests use loopback fixtures. The [M0 baseline](docs/m0.md#baseline) records the recovery probes and limitations.
 
 ## Roadmap
 
-### Current Features
-
-- [x] CLI file renaming
-- [x] OpenAI integration
-- [x] Local Ollama support
-- [x] PDF content extraction
-- [x] Optional scanned PDF OCR
-- [x] Metadata-only rename strategy
-- [x] Wrong-extension file detection
-- [x] JSON, YAML, CSV, HTML, XML, MusicXML, Office, email, image metadata, and media metadata extraction
-- [x] Dry-run JSON reports and report application
-- [x] Markdown review reports for client reports and recovername plans
-- [x] Confidence bands and source-specific report reasons
-- [x] Recovername scan, terminal review listing, and copy-apply workflow
-- [x] Exact duplicate listing and duplicate-skipping apply mode
-- [x] Collision-safe non-destructive copying
-- [x] HTTP API server
-- [x] Batch API endpoint
-- [x] Fly.io deployment
-- [x] Kubernetes deployment config
-
-### Planned Enhancements
-
-- [ ] OCR quality improvements and language detection
-- [ ] Whisper integration for parsing voice recordings
-- [ ] Electron desktop app
-- [ ] Automatic language detection
-
-See [Future Extension Plan](docs/future-extension-plan.md) for concrete implementation outlines and acceptance criteria.
+M0 targets operational safety and privacy. Format recognition, OCR improvements and evaluation of naming quality are separate milestones.
 
 ## Contributing
 

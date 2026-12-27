@@ -93,7 +93,7 @@ func ffprobeMetadata(path string) (map[string]string, string) {
 		return nil, "ffprobe not available; media metadata skipped"
 	}
 
-	out, err := exec.Command("ffprobe", "-v", "quiet", "-print_format", "json", "-show_format", path).Output()
+	out, err := exec.Command("ffprobe", "-v", "quiet", "-print_format", "json", "-show_format", "-protocol_whitelist", "file,pipe", "-i", path).Output()
 	if err != nil {
 		return nil, "ffprobe failed; media metadata skipped"
 	}
@@ -121,7 +121,10 @@ func ffprobeMetadata(path string) (map[string]string, string) {
 		meta["duration"] = payload.Format.Duration
 	}
 	for k, v := range payload.Format.Tags {
-		meta[strings.ToLower(k)] = fmt.Sprint(v)
+		switch strings.ToLower(k) {
+		case "title", "artist", "album", "date", "creation_time":
+			meta[strings.ToLower(k)] = fmt.Sprint(v)
+		}
 	}
 	return meta, ""
 }

@@ -3,12 +3,24 @@ package report
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/djblackett/bootdev-hackathon/internal/utils"
 	"math"
 	"os"
 	"strings"
 )
 
 type Entry struct {
+	AIService string `json:"ai_service,omitempty"`
+	AIError   bool   `json:"ai_failure,omitempty"`
+
+	Status    string   `json:"status,omitempty"`
+	SHA256    string   `json:"sha256,omitempty"`
+	Receipt   string   `json:"receipt,omitempty"`
+	Privacy   string   `json:"privacy,omitempty"`
+	External  []string `json:"external_attempts,omitempty"`
+	NeedsAI   bool     `json:"needs_ai"`
+	Prevented bool     `json:"insufficient_evidence,omitempty"`
+
 	SourcePath      string   `json:"source_path"`
 	DestinationPath string   `json:"destination_path"`
 	SuggestedName   string   `json:"suggested_name"`
@@ -31,6 +43,23 @@ type Report struct {
 }
 
 type Summary struct {
+	Counts    map[string]int `json:"outcomes,omitempty"`
+	Attempts  int            `json:"ai_attempts"`
+	InvalidAI int            `json:"ai_failures"`
+
+	Privacy       string         `json:"privacy,omitempty"`
+	External      map[string]int `json:"external_attempts,omitempty"`
+	Duration      int64          `json:"duration_ms"`
+	ExternalFiles int            `json:"external_files"`
+	Identified    int            `json:"identified"`
+	Processed     int            `json:"processed"`
+	Unsupported   int            `json:"unsupported"`
+	Failed        int            `json:"failed"`
+	Cancelled     int            `json:"cancelled"`
+	Renamed       int            `json:"renamed"`
+	NeedsAI       int            `json:"needs_ai"`
+	Prevented     int            `json:"prevented"`
+
 	TotalFiles         int `json:"total_files"`
 	PlannedCount       int `json:"planned_count"`
 	CopiedCount        int `json:"copied_count"`
@@ -43,17 +72,30 @@ type Summary struct {
 	RejectedCount      int `json:"rejected_count"`
 }
 
-func Write(path string, entries []Entry) error {
+func Write(path string, entries []Entry) error { return Save(path, entries, false) }
+func Save(path string, entries []Entry, update bool) error {
+	summary := BuildSummary(entries)
+	if update {
+		previous, err := Read(path)
+		if err != nil {
+			return err
+		}
+		summary.Duration = previous.Summary.Duration
+		summary.Privacy = previous.Summary.Privacy
+	}
+	return WriteRun(path, entries, summary, update)
+}
+func WriteRun(path string, entries []Entry, summary Summary, update bool) error {
 	if path == "" {
 		return nil
 	}
 
 	entries = roundedEntries(entries)
-	data, err := json.MarshalIndent(Report{Summary: BuildSummary(entries), Entries: entries}, "", "  ")
+	data, err := json.MarshalIndent(Report{Summary: summary, Entries: entries}, "", "  ")
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(path, data, 0644)
+	return utils.PrivateWrite(path, data, update)
 }
 
 func roundedEntries(entries []Entry) []Entry {
@@ -86,17 +128,71 @@ func ConfidenceBand(confidence float64) string {
 }
 
 func BuildSummary(entries []Entry) Summary {
-	summary := Summary{TotalFiles: len(entries)}
+	summary := Summary{TotalFiles: len(entries), Counts: map[string]int{}}
 	for _, entry := range entries {
-		if entry.Skipped {
-			summary.SkippedCount++
-		} else {
-			summary.PlannedCount++
-			if !entry.DryRun {
-				summary.CopiedCount++
+		if entry.Status != "" {
+			summary.Counts[entry.Status]++
+		}
+		if entry.AIService != "" {
+			summary.Attempts++
+		}
+		if entry.AIError {
+			summary.InvalidAI++
+		}
+		if entry.Privacy != "" {
+			summary.Privacy = entry.Privacy
+		}
+
+		if len(entry.External) > 0 {
+			summary.ExternalFiles++
+			if summary.External == nil {
+				summary.External = map[string]int{}
+			}
+			for _, service := range entry.External {
+				summary.External[service]++
 			}
 		}
-		if entry.Confidence < 0.4 {
+		if entry.NeedsAI {
+			summary.NeedsAI++
+		}
+		if entry.Prevented {
+			summary.Prevented++
+		}
+		switch entry.Status {
+		case "unsupported":
+			summary.Unsupported++
+		case "failed":
+			summary.Failed++
+		case "cancelled":
+			summary.Cancelled++
+		case "copied", "renamed", "planned", "skipped", "unidentified", "undone":
+			summary.Processed++
+			if entry.Status != "unidentified" {
+				summary.Identified++
+			}
+			if !entry.Skipped && entry.Status != "undone" {
+				summary.PlannedCount++
+			}
+			if entry.Status == "copied" {
+				summary.CopiedCount++
+			}
+			if entry.Status == "renamed" {
+				summary.Renamed++
+			}
+			if entry.Skipped {
+				summary.SkippedCount++
+			}
+		case "":
+			if entry.Skipped {
+				summary.SkippedCount++
+			} else {
+				summary.PlannedCount++
+				if !entry.DryRun {
+					summary.CopiedCount++
+				}
+			}
+		}
+		if entry.Method != "" && entry.Confidence < 0.4 {
 			summary.LowConfidenceCount++
 		}
 		if entry.Method == "ai-fallback" || entry.Method == "ai-only" {
@@ -122,6 +218,9 @@ func BuildSummary(entries []Entry) Summary {
 }
 
 func Read(path string) (Report, error) {
+	if err := utils.CheckPath(path); err != nil {
+		return Report{}, err
+	}
 	var report Report
 	data, err := os.ReadFile(path)
 	if err != nil {
@@ -140,6 +239,7 @@ func WriteReviewMarkdown(path string, report Report) error {
 
 	var b strings.Builder
 	b.WriteString("# File Rename Review\n\n")
+	fmt.Fprintf(&b, "- Privacy: %s\n- External files: %d\n- Outcomes: %v\n", report.Summary.Privacy, report.Summary.ExternalFiles, report.Summary.Counts)
 	fmt.Fprintf(&b, "- Total files: %d\n", report.Summary.TotalFiles)
 	fmt.Fprintf(&b, "- Planned/copied files: %d\n", report.Summary.PlannedCount)
 	fmt.Fprintf(&b, "- Skipped files: %d\n", report.Summary.SkippedCount)
@@ -168,7 +268,7 @@ func WriteReviewMarkdown(path string, report Report) error {
 		)
 	}
 
-	return os.WriteFile(path, []byte(b.String()), 0644)
+	return utils.PrivateWrite(path, []byte(b.String()), false)
 }
 
 func confidenceBandForReview(entry Entry) string {
@@ -179,6 +279,9 @@ func confidenceBandForReview(entry Entry) string {
 }
 
 func reviewDisplayStatus(entry Entry) string {
+	if entry.Status != "" && !entry.Skipped {
+		return entry.Status
+	}
 	status := NormalizeReviewStatus(entry.ReviewStatus)
 	switch {
 	case entry.Skipped:

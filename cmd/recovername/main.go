@@ -2,12 +2,14 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
+	"github.com/djblackett/bootdev-hackathon/internal/extractors/native"
 	"io"
 	"log"
-	"net/http"
 	"os"
 	"os/exec"
+	"os/signal"
 	"path/filepath"
 	"sort"
 	"strconv"
@@ -24,7 +26,25 @@ import (
 	"github.com/djblackett/bootdev-hackathon/internal/utils"
 )
 
+func nativeWorker() {
+	if len(os.Args) != 2 || os.Args[1] != "--internal-native" {
+		return
+	}
+	dec, enc := json.NewDecoder(os.Stdin), json.NewEncoder(os.Stdout)
+	for {
+		var in app.NativeRequest
+		if dec.Decode(&in) != nil {
+			os.Exit(0)
+		}
+		out, err := (native.Extractor{MaxTextPreview: in.Limit}).Extract(context.Background(), in.Path)
+		if err != nil || enc.Encode(out) != nil {
+			os.Exit(2)
+		}
+	}
+}
+
 func main() {
+	nativeWorker()
 	if err := runApp(os.Args); err != nil {
 		log.Fatal(err)
 	}
@@ -49,6 +69,7 @@ func runApp(args []string) error {
 						Name:  "review-out",
 						Usage: "optional path to write a Markdown review of the rename plan",
 					},
+					&cli.BoolFlag{Name: "allow-external", Usage: "allow remote HTTPS Tika uploads of complete files"},
 					&cli.StringFlag{
 						Name:  "tika-url",
 						Usage: "optional Apache Tika server URL",
@@ -133,7 +154,7 @@ func runApp(args []string) error {
 					&cli.BoolFlag{
 						Name:  "hash",
 						Value: true,
-						Usage: "compute SHA-256 hashes",
+						Usage: "deprecated; source verification always requires SHA-256",
 					},
 					&cli.IntFlag{
 						Name:  "max-text-preview",
@@ -150,7 +171,7 @@ func runApp(args []string) error {
 					if root == "" {
 						return fmt.Errorf("scan requires a directory")
 					}
-					cfg := app.ScanConfig{
+					cfg := app.ScanConfig{IsolateNative: true, AllowExternal: c.Bool("allow-external"),
 						Root:             root,
 						OutPath:          c.String("out"),
 						TikaURL:          c.String("tika-url"),
@@ -183,7 +204,11 @@ func runApp(args []string) error {
 					if err := applyTrailingScanFlags(trailingArgs, &cfg); err != nil {
 						return err
 					}
-					p, err := app.Scan(context.Background(), cfg)
+					ctx, stop := signal.NotifyContext(c.Context, os.Interrupt)
+					defer stop()
+					fmt.Fprintf(os.Stderr, "privacy: allow-external=%t\n", cfg.AllowExternal)
+					p, err := app.Scan(ctx, cfg)
+					fmt.Fprintf(os.Stderr, "external Tika files: %d, outcomes: %v\n", p.ExternalTikaFiles, p.Outcomes)
 					if err != nil {
 						return err
 					}
@@ -421,14 +446,14 @@ func checkDoctorTika(ctx context.Context, timeout time.Duration, tikaURL string)
 	if strings.TrimSpace(tikaURL) == "" {
 		return doctorResult{Status: "skipped", Detail: "set --tika-url or TIKA_URL to check"}
 	}
-	client, err := tika.NewClientWithHTTPClient(tikaURL, &http.Client{Timeout: timeout})
+	client, err := tika.WithPolicy(tikaURL, false, timeout)
 	if err != nil {
 		return doctorResult{Status: "failed", Detail: err.Error()}
 	}
 	checkCtx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	if err := client.Health(checkCtx); err != nil {
-		return doctorResult{Status: "failed", Detail: "server unavailable at " + tikaURL + ": " + err.Error()}
+		return doctorResult{Status: "failed", Detail: "Tika unavailable"}
 	}
 	return doctorResult{Status: "ok", Detail: tikaURL}
 }
@@ -507,6 +532,10 @@ func applyPlan(cfg ApplyConfig) (ApplySummary, error) {
 	reserved := map[string]struct{}{}
 	seenHashes := map[string]struct{}{}
 	for i, item := range p.Items {
+		if item.Status == "cancelled" || item.Status == "failed" || item.Status == "unsupported" {
+			summary.Skipped++
+			continue
+		}
 		if !shouldApplyConfidence(item.Confidence, cfg.IncludeLow, cfg.IncludeNone) {
 			summary.Skipped++
 			continue
@@ -526,6 +555,9 @@ func applyPlan(cfg ApplyConfig) (ApplySummary, error) {
 		if strings.TrimSpace(item.SuggestedPath) == "" {
 			return summary, fmt.Errorf("plan item %d has empty suggestedPath", i)
 		}
+		if err := utils.CheckPath(item.OldPath); err != nil {
+			return summary, err
+		}
 		if _, err := os.Stat(item.OldPath); err != nil {
 			return summary, fmt.Errorf("plan item %d source file could not be checked: %s: %w", i, item.OldPath, err)
 		}
@@ -534,14 +566,28 @@ func applyPlan(cfg ApplyConfig) (ApplySummary, error) {
 		if err != nil {
 			return summary, fmt.Errorf("plan item %d destination could not be built: %w", i, err)
 		}
+		if _, err := applyDestinationPath(p.Root, item.OldPath, cfg.Output); err != nil {
+			return summary, err
+		}
+		if hash == "" {
+			return summary, fmt.Errorf("missing source hash, regenerate plan")
+		}
+		if err := utils.CheckDestination(destPath); err != nil {
+			return summary, err
+		}
+		if _, exists := reserved[destPath]; exists {
+			return summary, fmt.Errorf("duplicate destination")
+		}
+		reserved[destPath] = struct{}{}
 		if cfg.DryRun {
-			destPath = utils.UniquePlannedPath(destPath, reserved)
+			if sum, err := utils.Digest(context.Background(), item.OldPath); err != nil || sum != hash {
+				return summary, fmt.Errorf("changed or unreadable source")
+			}
 			summary.Planned++
 			log.Printf("[DRY] %s  ->  %s confidence=%s\n", item.OldPath, destPath, item.Confidence)
 			continue
 		}
-		destPath = utils.UniquePath(destPath, reserved)
-		if err := utils.CopyFileToPath(item.OldPath, destPath); err != nil {
+		if _, err := utils.Publish(context.Background(), item.OldPath, destPath, hash, false); err != nil {
 			return summary, fmt.Errorf("plan item %d copy failed: %w", i, err)
 		}
 		summary.Copied++
@@ -858,6 +904,8 @@ func applyTrailingScanFlags(args []string, cfg *app.ScanConfig) error {
 				return err
 			}
 			cfg.MaxTextPreview = value
+		case arg == "--allow-external":
+			cfg.AllowExternal = true
 		case arg == "--no-tika":
 			cfg.NoTika = true
 		case arg == "--require-tika":

@@ -2,11 +2,12 @@ package app
 
 import (
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
+	"github.com/djblackett/bootdev-hackathon/internal/tools"
+
 	"fmt"
-	"io"
-	"net/http"
+
+	"github.com/djblackett/bootdev-hackathon/internal/privacy"
+	"github.com/djblackett/bootdev-hackathon/internal/utils"
 	"os"
 	"path/filepath"
 	"strings"
@@ -26,9 +27,18 @@ import (
 	"github.com/djblackett/bootdev-hackathon/internal/walk"
 )
 
+type NativeRequest struct {
+	Path  string
+	Limit int
+}
+
 func Scan(ctx context.Context, cfg ScanConfig) (plan.Plan, error) {
+	start := time.Now()
 	if cfg.Root == "" {
 		return plan.Plan{}, fmt.Errorf("scan root is required")
+	}
+	if err := utils.CheckPath(cfg.Root); err != nil {
+		return plan.Plan{}, err
 	}
 	if cfg.OutPath == "" {
 		cfg.OutPath = "rename-plan.json"
@@ -69,6 +79,8 @@ func Scan(ctx context.Context, cfg ScanConfig) (plan.Plan, error) {
 		return plan.Plan{}, err
 	}
 
+	parser := tools.Parser{Flag: "--internal-native"}
+	defer parser.Close()
 	nativeExtractor := native.Extractor{MaxTextPreview: cfg.MaxTextPreview}
 	exifToolExtractor := exiftool.Extractor{Timeout: cfg.ExifToolTimeout}
 	exifToolUnavailable := cfg.UseExifTool && !exifToolExtractor.Available(ctx)
@@ -88,13 +100,18 @@ func Scan(ctx context.Context, cfg ScanConfig) (plan.Plan, error) {
 	if cfg.UseSiegfried && !siegfriedExtractor.Available(ctx) {
 		siegfriedUnavailableWarning = "siegfried unavailable; extraction skipped"
 	}
+	if cfg.TikaURL != "" && !cfg.NoTika {
+		if _, err := privacy.Endpoint(cfg.TikaURL, cfg.AllowExternal); err != nil {
+			return plan.Plan{}, err
+		}
+	}
 	var tikaExtractor *tikaextractor.Extractor
 	tikaUnavailableWarning := ""
 	if !cfg.NoTika && (cfg.TikaURL != "" || cfg.TikaClient != nil) {
 		client := cfg.TikaClient
 		var err error
 		if client == nil {
-			client, err = tika.NewClientWithHTTPClient(cfg.TikaURL, &http.Client{Timeout: cfg.TikaTimeout})
+			client, err = tika.WithPolicy(cfg.TikaURL, cfg.AllowExternal, cfg.TikaTimeout)
 		}
 		if err != nil {
 			if cfg.RequireTika {
@@ -108,7 +125,7 @@ func Scan(ctx context.Context, cfg ScanConfig) (plan.Plan, error) {
 			cancel()
 			if !available {
 				if cfg.RequireTika {
-					return plan.Plan{}, fmt.Errorf("tika server is not available at %s", cfg.TikaURL)
+					return plan.Plan{}, fmt.Errorf("tika server is not available")
 				}
 				tikaUnavailableWarning = "tika unavailable; extraction skipped"
 				tikaExtractor = nil
@@ -117,11 +134,21 @@ func Scan(ctx context.Context, cfg ScanConfig) (plan.Plan, error) {
 	}
 
 	files := make([]evidence.FileEvidence, 0, len(paths))
+	sent := map[string]bool{}
+	var remote string
 	for _, path := range paths {
+		st, err := os.Lstat(path)
+		if err != nil || !st.Mode().IsRegular() || utils.CheckPath(path) != nil || ctx.Err() != nil {
+			ev := evidence.FileEvidence{Path: path, Errors: []evidence.ToolError{{Source: evidence.SourceNativeMIME, Message: "cancelled or unsafe input"}}}
+			files = append(files, ev)
+			continue
+		}
 		ev := baseEvidence(path)
-		if cfg.Hash {
-			if hash, err := sha256File(path); err != nil {
-				ev.Errors = append(ev.Errors, evidence.ToolError{Source: evidence.SourceNativeMIME, Message: "sha256 failed: " + err.Error()})
+		{
+			if hash, err := utils.Digest(ctx, path); err != nil {
+				ev.Errors = append(ev.Errors, evidence.ToolError{Source: evidence.SourceNativeMIME, Message: "sha256 failed"})
+				files = append(files, ev)
+				continue
 			} else {
 				ev.SHA256 = hash
 			}
@@ -137,20 +164,30 @@ func Scan(ctx context.Context, cfg ScanConfig) (plan.Plan, error) {
 		}
 
 		if nativeExtractor.Available(ctx) {
-			partial, err := nativeExtractor.Extract(ctx, path)
+			var partial evidence.PartialEvidence
+			var err error
+			if cfg.IsolateNative {
+				err = parser.Call(ctx, 30*time.Second, NativeRequest{path, cfg.MaxTextPreview}, &partial)
+			} else {
+				partial, err = nativeExtractor.Extract(ctx, path)
+			}
 			if err != nil {
-				ev.Errors = append(ev.Errors, evidence.ToolError{Source: evidence.SourceNativeMIME, Message: err.Error()})
+				ev.Errors = append(ev.Errors, evidence.ToolError{Source: evidence.SourceNativeMIME, Message: "analysis failed or timed out"})
 			} else {
 				ev = evidence.Merge(ev, partial)
 			}
 		}
 
+		if ctx.Err() != nil {
+			files = append(files, ev)
+			continue
+		}
 		if cfg.UseSiegfried && siegfriedUnavailableWarning == "" {
 			extractCtx, cancel := context.WithTimeout(ctx, cfg.SiegfriedTimeout)
 			partial, err := siegfriedExtractor.Extract(extractCtx, path)
 			cancel()
 			if err != nil {
-				ev.Errors = append(ev.Errors, evidence.ToolError{Source: evidence.SourceSiegfried, Message: err.Error()})
+				ev.Errors = append(ev.Errors, evidence.ToolError{Source: evidence.SourceSiegfried, Message: "analysis failed or timed out"})
 			} else {
 				ev = evidence.Merge(ev, partial)
 			}
@@ -164,7 +201,7 @@ func Scan(ctx context.Context, cfg ScanConfig) (plan.Plan, error) {
 				partial, err := exifToolExtractor.Extract(extractCtx, path)
 				cancel()
 				if err != nil {
-					ev.Errors = append(ev.Errors, evidence.ToolError{Source: evidence.SourceExifTool, Message: err.Error()})
+					ev.Errors = append(ev.Errors, evidence.ToolError{Source: evidence.SourceExifTool, Message: "analysis failed or timed out"})
 				} else {
 					ev = evidence.Merge(ev, partial)
 				}
@@ -179,7 +216,7 @@ func Scan(ctx context.Context, cfg ScanConfig) (plan.Plan, error) {
 				partial, err := ffprobeExtractor.Extract(extractCtx, path)
 				cancel()
 				if err != nil {
-					ev.Errors = append(ev.Errors, evidence.ToolError{Source: evidence.SourceFFProbe, Message: err.Error()})
+					ev.Errors = append(ev.Errors, evidence.ToolError{Source: evidence.SourceFFProbe, Message: "analysis failed or timed out"})
 				} else {
 					ev = evidence.Merge(ev, partial)
 				}
@@ -194,7 +231,7 @@ func Scan(ctx context.Context, cfg ScanConfig) (plan.Plan, error) {
 				partial, err := tesseractExtractor.Extract(extractCtx, path)
 				cancel()
 				if err != nil {
-					ev.Errors = append(ev.Errors, evidence.ToolError{Source: evidence.SourceTesseract, Message: err.Error()})
+					ev.Errors = append(ev.Errors, evidence.ToolError{Source: evidence.SourceTesseract, Message: "analysis failed or timed out"})
 				} else {
 					ev = evidence.Merge(ev, partial)
 				}
@@ -203,10 +240,11 @@ func Scan(ctx context.Context, cfg ScanConfig) (plan.Plan, error) {
 
 		if tikaExtractor != nil {
 			extractCtx, cancel := context.WithTimeout(ctx, cfg.TikaTimeout)
+			extractCtx = privacy.Audit(extractCtx, func(service string) { sent[path] = true; remote = service })
 			partial, err := tikaExtractor.Extract(extractCtx, path)
 			cancel()
 			if err != nil {
-				ev.Errors = append(ev.Errors, evidence.ToolError{Source: evidence.SourceTika, Message: err.Error()})
+				ev.Errors = append(ev.Errors, evidence.ToolError{Source: evidence.SourceTika, Message: "analysis failed or timed out"})
 			} else {
 				ev = evidence.Merge(ev, partial)
 			}
@@ -222,7 +260,7 @@ func Scan(ctx context.Context, cfg ScanConfig) (plan.Plan, error) {
 				partial, err := pdfOCRExtractor.Extract(extractCtx, path)
 				cancel()
 				if err != nil {
-					ev.Errors = append(ev.Errors, evidence.ToolError{Source: evidence.SourcePDFOCR, Message: err.Error()})
+					ev.Errors = append(ev.Errors, evidence.ToolError{Source: evidence.SourcePDFOCR, Message: "analysis failed or timed out"})
 				} else {
 					ev = evidence.Merge(ev, partial)
 				}
@@ -234,7 +272,7 @@ func Scan(ctx context.Context, cfg ScanConfig) (plan.Plan, error) {
 			partial, err := jhoveExtractor.Extract(extractCtx, path)
 			cancel()
 			if err != nil {
-				ev.Errors = append(ev.Errors, evidence.ToolError{Source: evidence.SourceJHOVE, Message: err.Error()})
+				ev.Errors = append(ev.Errors, evidence.ToolError{Source: evidence.SourceJHOVE, Message: "analysis failed or timed out"})
 			} else {
 				ev = evidence.Merge(ev, partial)
 			}
@@ -248,13 +286,43 @@ func Scan(ctx context.Context, cfg ScanConfig) (plan.Plan, error) {
 		generatedAt = time.Time{}
 	}
 	p := plan.Build(cfg.Root, files, generatedAt)
-	if err := os.MkdirAll(filepath.Dir(cfg.OutPath), 0755); err != nil && filepath.Dir(cfg.OutPath) != "." {
+	p.Privacy = "local-only"
+	if cfg.AllowExternal {
+		p.Privacy = "external-enabled"
+	}
+	p.ExternalTikaFiles = len(sent)
+	p.ExternalTikaService = remote
+	if !cfg.NoTimestamp {
+		p.Duration = time.Since(start).Milliseconds()
+	}
+	for i := range p.Items {
+		item := &p.Items[i]
+		item.ExternalTika = sent[item.OldPath]
+		item.Status = "planned"
+		if item.Evidence.DetectedMIME == "" || item.Evidence.DetectedMIME == "application/octet-stream" {
+			item.Status = "unsupported"
+		}
+		if item.Evidence.SHA256 == "" || len(item.Evidence.Errors) > 0 {
+			item.Status = "failed"
+		}
+		if ctx.Err() != nil && item.Evidence.SHA256 == "" {
+			item.Status = "cancelled"
+		}
+	}
+	p.Outcomes = map[string]int{}
+	for _, item := range p.Items {
+		p.Outcomes[item.Status]++
+	}
+	if err := utils.CheckPath(cfg.OutPath); err != nil {
+		return plan.Plan{}, err
+	}
+	if err := os.MkdirAll(filepath.Dir(cfg.OutPath), 0700); err != nil && filepath.Dir(cfg.OutPath) != "." {
 		return plan.Plan{}, err
 	}
 	if err := plan.Write(cfg.OutPath, p); err != nil {
 		return plan.Plan{}, err
 	}
-	return p, nil
+	return p, ctx.Err()
 }
 
 func shouldRunOCR(ev evidence.FileEvidence) bool {
@@ -309,20 +377,6 @@ func baseEvidence(path string) evidence.FileEvidence {
 		ev.Errors = append(ev.Errors, evidence.ToolError{Source: evidence.SourceNativeMIME, Message: "stat failed: " + err.Error()})
 	}
 	return ev
-}
-
-func sha256File(path string) (string, error) {
-	f, err := os.Open(path)
-	if err != nil {
-		return "", err
-	}
-	defer f.Close()
-
-	h := sha256.New()
-	if _, err := io.Copy(h, f); err != nil {
-		return "", err
-	}
-	return hex.EncodeToString(h.Sum(nil)), nil
 }
 
 func shouldRunExifTool(ev evidence.FileEvidence) bool {

@@ -23,7 +23,7 @@ func (Extractor) Available(ctx context.Context) bool {
 }
 
 func (e Extractor) Extract(ctx context.Context, path string) (evidence.PartialEvidence, error) {
-	result, err := tools.Run(ctx, e.Timeout, "ffprobe", "-v", "error", "-print_format", "json", "-show_format", "-show_streams", path)
+	result, err := tools.Run(ctx, e.Timeout, "ffprobe", "-v", "error", "-print_format", "json", "-show_format", "-show_streams", "-protocol_whitelist", "file,pipe", "-i", path)
 	if err != nil {
 		message := strings.TrimSpace(string(result.Stderr))
 		if message == "" {
@@ -54,7 +54,7 @@ func Parse(path string, data []byte) (evidence.FileEvidence, error) {
 	if payload.Format.FormatLongName != "" {
 		ev.Metadata["ffprobe:format_long_name"] = payload.Format.FormatLongName
 	}
-	for key, value := range payload.Format.Tags {
+	for key, value := range mergedTags(payload.Format.Tags) {
 		ev.Metadata[strings.ToLower(key)] = value
 	}
 	if payload.Format.FormatName != "" || payload.Format.FormatLongName != "" {
@@ -127,6 +127,11 @@ func mergedTags(maps ...map[string]string) map[string]string {
 	out := map[string]string{}
 	for _, values := range maps {
 		for key, value := range values {
+			switch strings.ToLower(key) {
+			case "title", "artist", "album", "date", "creation_time":
+			default:
+				continue
+			}
 			if strings.TrimSpace(value) == "" {
 				continue
 			}

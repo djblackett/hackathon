@@ -207,6 +207,7 @@ func containsBoilerplate(s string) bool {
 	return false
 }
 
+func RandomEvidence(text string) bool { return looksRandom(text) }
 func looksRandom(s string) bool {
 	letters := 0
 	vowels := 0

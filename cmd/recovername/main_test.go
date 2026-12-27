@@ -3,6 +3,8 @@ package main
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
@@ -17,6 +19,7 @@ import (
 	"github.com/djblackett/bootdev-hackathon/internal/plan"
 )
 
+func TestMain(m *testing.M) { nativeWorker(); os.Exit(m.Run()) }
 func TestScanAcceptsFlagsAfterDirectory(t *testing.T) {
 	root := t.TempDir()
 	if err := os.WriteFile(filepath.Join(root, "file000421"), []byte("%PDF-1.7\nbody"), 0644); err != nil {
@@ -182,6 +185,9 @@ func TestApplyPlanCanSkipDuplicates(t *testing.T) {
 	mustWriteFile(t, filepath.Join(root, "a.txt"), "same")
 	mustWriteFile(t, filepath.Join(root, "b.txt"), "same")
 	mustWriteFile(t, filepath.Join(root, "c.txt"), "different")
+	mustWriteFile(t, filepath.Join(root, "a.txt"), "same")
+	mustWriteFile(t, filepath.Join(root, "b.txt"), "same")
+	mustWriteFile(t, filepath.Join(root, "c.txt"), "different")
 	planPath := writeDuplicateTestPlan(t, root)
 	output := t.TempDir()
 
@@ -201,6 +207,9 @@ func TestApplyPlanCanSkipDuplicates(t *testing.T) {
 
 func TestDuplicateGroupsAndListDuplicates(t *testing.T) {
 	root := t.TempDir()
+	mustWriteFile(t, filepath.Join(root, "a.txt"), "same")
+	mustWriteFile(t, filepath.Join(root, "b.txt"), "same")
+	mustWriteFile(t, filepath.Join(root, "c.txt"), "different")
 	planPath := writeDuplicateTestPlan(t, root)
 	p, err := plan.Read(planPath)
 	if err != nil {
@@ -208,7 +217,7 @@ func TestDuplicateGroupsAndListDuplicates(t *testing.T) {
 	}
 
 	groups := duplicateGroups(p)
-	if len(groups) != 1 || groups[0].Hash != "hash-same" || len(groups[0].Items) != 2 {
+	if len(groups) != 1 || groups[0].Hash != fmt.Sprintf("%x", sha256.Sum256([]byte("same"))) || len(groups[0].Items) != 2 {
 		t.Fatalf("groups = %+v", groups)
 	}
 	var out bytes.Buffer
@@ -216,7 +225,7 @@ func TestDuplicateGroupsAndListDuplicates(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := out.String()
-	for _, want := range []string{"Duplicate groups: 1", "sha256: hash-same", "a.txt", "b.txt"} {
+	for _, want := range []string{"Duplicate groups: 1", "sha256: " + fmt.Sprintf("%x", sha256.Sum256([]byte("same"))), "a.txt", "b.txt"} {
 		if !strings.Contains(got, want) {
 			t.Fatalf("duplicates output missing %q:\n%s", want, got)
 		}
@@ -331,6 +340,13 @@ func writeApplyTestPlan(t *testing.T, root string) string {
 			{OldPath: filepath.Join(root, "c.txt"), SuggestedPath: filepath.Join(root, "renamed", "charlie.txt"), Confidence: naming.ConfidenceLow},
 		},
 	}
+	for i := range p.Items {
+		data, err := os.ReadFile(p.Items[i].OldPath)
+		if err != nil {
+			t.Fatal(err)
+		}
+		p.Items[i].Evidence.SHA256 = fmt.Sprintf("%x", sha256.Sum256(data))
+	}
 	planPath := filepath.Join(t.TempDir(), "rename-plan.json")
 	if err := plan.Write(planPath, p); err != nil {
 		t.Fatal(err)
@@ -363,6 +379,13 @@ func writeDuplicateTestPlan(t *testing.T, root string) string {
 				Evidence:      evidence.FileEvidence{SHA256: "hash-different"},
 			},
 		},
+	}
+	for i := range p.Items {
+		data, err := os.ReadFile(p.Items[i].OldPath)
+		if err != nil {
+			t.Fatal(err)
+		}
+		p.Items[i].Evidence.SHA256 = fmt.Sprintf("%x", sha256.Sum256(data))
 	}
 	planPath := filepath.Join(t.TempDir(), "rename-plan.json")
 	if err := plan.Write(planPath, p); err != nil {

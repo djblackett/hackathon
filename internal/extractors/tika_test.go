@@ -114,7 +114,7 @@ func configureTikaClientForTest(client *tika.Client) {
 
 func newTestTikaClient(t *testing.T, fn func(*http.Request) (*http.Response, error)) *tika.Client {
 	t.Helper()
-	client, err := tika.NewClientWithHTTPClient("http://tika.test", &http.Client{Transport: testRoundTripFunc(fn)})
+	client, err := tika.NewClientWithHTTPClient("http://127.0.0.1", &http.Client{Transport: testRoundTripFunc(fn)})
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -5,9 +5,10 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/djblackett/bootdev-hackathon/internal/privacy"
+	"github.com/djblackett/bootdev-hackathon/internal/utils"
 	"io"
 	"net/http"
-	"net/url"
 	"os"
 	"strings"
 	"time"
@@ -27,7 +28,14 @@ type Extraction struct {
 }
 
 func NewClient(baseURL string) (*Client, error) {
-	return NewClientWithHTTPClient(baseURL, &http.Client{Timeout: defaultTimeout})
+	return WithPolicy(baseURL, false, defaultTimeout)
+}
+
+func WithPolicy(baseURL string, allow bool, timeout time.Duration) (*Client, error) {
+	if _, err := privacy.Endpoint(baseURL, allow); err != nil {
+		return nil, err
+	}
+	return &Client{baseURL: strings.TrimRight(baseURL, "/"), httpClient: privacy.Client("tika", allow, timeout)}, nil
 }
 
 func NewClientWithHTTPClient(baseURL string, httpClient *http.Client) (*Client, error) {
@@ -35,20 +43,36 @@ func NewClientWithHTTPClient(baseURL string, httpClient *http.Client) (*Client, 
 	if baseURL == "" {
 		return nil, fmt.Errorf("empty tika url")
 	}
-	if _, err := url.ParseRequestURI(baseURL); err != nil {
-		return nil, fmt.Errorf("invalid tika url %q: %w", baseURL, err)
-	}
-	if httpClient == nil {
-		httpClient = &http.Client{Timeout: defaultTimeout}
+	if httpClient == nil || httpClient.Transport == nil {
+		return WithPolicy(baseURL, false, defaultTimeout)
 	}
 	return &Client{
 		baseURL:    baseURL,
-		httpClient: httpClient,
+		httpClient: privacy.Protect(httpClient, "tika", false),
 	}, nil
 }
 
 func (c *Client) ExtractFile(ctx context.Context, path string) (Extraction, error) {
-	data, err := os.ReadFile(path)
+	if err := utils.CheckPath(path); err != nil {
+		return Extraction{}, err
+	}
+	st, err := os.Lstat(path)
+	if err != nil || !st.Mode().IsRegular() || st.Size() > 64<<20 {
+		return Extraction{}, fmt.Errorf("Tika requires a regular input up to 64 MiB")
+	}
+	f, err := os.Open(path)
+	if err != nil {
+		return Extraction{}, err
+	}
+	defer f.Close()
+	actual, err := f.Stat()
+	if err != nil || !os.SameFile(st, actual) {
+		return Extraction{}, fmt.Errorf("Tika input changed")
+	}
+	data, err := io.ReadAll(io.LimitReader(f, (64<<20)+1))
+	if len(data) > 64<<20 {
+		return Extraction{}, fmt.Errorf("Tika upload exceeds 64 MiB")
+	}
 	if err != nil {
 		return Extraction{}, err
 	}
@@ -88,7 +112,7 @@ func (c *Client) Health(ctx context.Context) error {
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return fmt.Errorf("tika health returned %s", resp.Status)
+		return fmt.Errorf("tika health returned %d", resp.StatusCode)
 	}
 	return nil
 }
@@ -127,11 +151,13 @@ func (c *Client) put(ctx context.Context, endpoint string, data []byte, accept s
 	defer resp.Body.Close()
 
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		limited, _ := io.ReadAll(io.LimitReader(resp.Body, 512))
-		return "", fmt.Errorf("tika %s returned %s: %s", endpoint, resp.Status, strings.TrimSpace(string(limited)))
+		return "", fmt.Errorf("tika failed with HTTP %d", resp.StatusCode)
 	}
 
-	limited, err := io.ReadAll(io.LimitReader(resp.Body, 1024*1024))
+	limited, err := io.ReadAll(io.LimitReader(resp.Body, (1<<20)+1))
+	if len(limited) > 1<<20 {
+		return "", fmt.Errorf("Tika output too large")
+	}
 	if err != nil {
 		return "", err
 	}

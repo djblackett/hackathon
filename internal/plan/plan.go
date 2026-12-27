@@ -3,6 +3,7 @@ package plan
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/djblackett/bootdev-hackathon/internal/utils"
 	"os"
 	"path/filepath"
 	"strings"
@@ -13,13 +14,21 @@ import (
 )
 
 type Plan struct {
-	Version     int    `json:"version"`
-	Root        string `json:"root"`
-	GeneratedAt string `json:"generatedAt,omitempty"`
-	Items       []Item `json:"items"`
+	Outcomes            map[string]int `json:"outcomes,omitempty"`
+	ExternalTikaService string         `json:"external_tika_service,omitempty"`
+
+	Privacy           string `json:"privacy,omitempty"`
+	ExternalTikaFiles int    `json:"external_tika_files"`
+	Duration          int64  `json:"duration_ms,omitempty"`
+	Version           int    `json:"version"`
+	Root              string `json:"root"`
+	GeneratedAt       string `json:"generatedAt,omitempty"`
+	Items             []Item `json:"items"`
 }
 
 type Item struct {
+	Status        string                `json:"status,omitempty"`
+	ExternalTika  bool                  `json:"external_tika,omitempty"`
 	OldPath       string                `json:"oldPath"`
 	SuggestedPath string                `json:"suggestedPath"`
 	Confidence    naming.Confidence     `json:"confidence"`
@@ -78,10 +87,13 @@ func Write(path string, p Plan) error {
 		return err
 	}
 	data = append(data, '\n')
-	return os.WriteFile(path, data, 0644)
+	return utils.PrivateWrite(path, data, false)
 }
 
 func Read(path string) (Plan, error) {
+	if err := utils.CheckPath(path); err != nil {
+		return Plan{}, err
+	}
 	var p Plan
 	data, err := os.ReadFile(path)
 	if err != nil {
@@ -125,7 +137,7 @@ func WriteReviewMarkdown(path string, p Plan) error {
 		)
 	}
 
-	return os.WriteFile(path, []byte(b.String()), 0644)
+	return utils.PrivateWrite(path, []byte(b.String()), false)
 }
 
 func OCRSummary(ev evidence.FileEvidence) string {
@@ -203,8 +215,8 @@ func pathAvailable(oldPath, candidate string, reserved map[string]struct{}) bool
 	if sameCleanPath(oldPath, candidate) {
 		return true
 	}
-	_, err := os.Stat(candidate)
-	return os.IsNotExist(err)
+	_, err := os.Lstat(candidate)
+	return err != nil
 }
 
 func sameCleanPath(a, b string) bool {

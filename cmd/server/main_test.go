@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/djblackett/bootdev-hackathon/internal/ai"
@@ -17,6 +18,7 @@ func TestSuggestFilenameHandler(t *testing.T) {
 	req := httptest.NewRequest(http.MethodPost, "/suggest-filename", bytes.NewReader(body))
 	rec := httptest.NewRecorder()
 
+	req.Header.Set("Authorization", "Bearer "+testToken)
 	mux.ServeHTTP(rec, req)
 
 	if rec.Code != http.StatusOK {
@@ -41,6 +43,7 @@ func TestSuggestFilenamesHandler(t *testing.T) {
 	req := httptest.NewRequest(http.MethodPost, "/suggest-filenames", bytes.NewReader(body))
 	rec := httptest.NewRecorder()
 
+	req.Header.Set("Authorization", "Bearer "+testToken)
 	mux.ServeHTTP(rec, req)
 
 	if rec.Code != http.StatusOK {
@@ -69,6 +72,7 @@ func TestSuggestFilenamesRejectsEmptyBatch(t *testing.T) {
 	req := httptest.NewRequest(http.MethodPost, "/suggest-filenames", bytes.NewReader([]byte(`{"requests":[]}`)))
 	rec := httptest.NewRecorder()
 
+	req.Header.Set("Authorization", "Bearer "+testToken)
 	mux.ServeHTTP(rec, req)
 
 	if rec.Code != http.StatusBadRequest {
@@ -76,9 +80,11 @@ func TestSuggestFilenamesRejectsEmptyBatch(t *testing.T) {
 	}
 }
 
+const testToken = "test-only-token-with-at-least-32-bytes"
+
 func testServerMux() *http.ServeMux {
 	mux := http.NewServeMux()
-	registerHandlers(mux, config.Config{}, func(config.Config, bool, string) (ai.Client, error) {
+	registerHandlers(mux, config.Config{Token: testToken, Model: "gpt-4o"}, func(config.Config, bool, string) (ai.Client, error) {
 		return fakeServerClient{}, nil
 	})
 	return mux
@@ -116,4 +122,27 @@ func slug(value string) string {
 		out = out[:len(out)-1]
 	}
 	return string(out)
+}
+func TestRelayBoundary(t *testing.T) {
+	mux := testServerMux()
+	for _, status := range []int{401, 413, 429} {
+		for i := 0; i < 12; i++ {
+			body := "{}"
+			if status == 413 {
+				body = strings.Repeat("a", 65537)
+			}
+			r := httptest.NewRequest(http.MethodPost, "/suggest-filename", strings.NewReader(body))
+			if status != 401 {
+				r.Header.Set("Authorization", "Bearer "+testToken)
+			}
+			w := httptest.NewRecorder()
+			mux.ServeHTTP(w, r)
+			if w.Code == status {
+				break
+			}
+			if status != 429 || i == 11 {
+				t.Fatal(status, w.Code)
+			}
+		}
+	}
 }

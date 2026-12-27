@@ -1,16 +1,20 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/djblackett/bootdev-hackathon/internal/privacy"
 	"io"
 	"log"
 	"os"
+	"os/signal"
 	"path/filepath"
 	"sort"
 	"strings"
-	"sync"
+	"syscall"
+	"time"
 
 	"github.com/joho/godotenv"
 	"github.com/urfave/cli/v2"
@@ -18,14 +22,15 @@ import (
 	"github.com/djblackett/bootdev-hackathon/internal/ai"
 	"github.com/djblackett/bootdev-hackathon/internal/analysis"
 	"github.com/djblackett/bootdev-hackathon/internal/config"
-	"github.com/djblackett/bootdev-hackathon/internal/extractors"
 	"github.com/djblackett/bootdev-hackathon/internal/report"
+	"github.com/djblackett/bootdev-hackathon/internal/tools"
 	"github.com/djblackett/bootdev-hackathon/internal/utils"
 )
 
 var newAIClient = ai.NewClient
 
 func main() {
+	parserMain()
 	if err := runApp(os.Args); err != nil {
 		log.Fatal(err)
 	}
@@ -44,8 +49,12 @@ func runApp(args []string) error {
 	// Define CLI application.
 	app := &cli.App{
 		Name:  "ai-file-renamer",
-		Usage: "rename recovered docs via AI",
+		Usage: "verified copy by default; local analysis unless explicitly authorized",
 		Flags: []cli.Flag{
+			&cli.IntFlag{Name: "workers", Value: 4, Usage: "parallel file workers (1-32)"},
+			&cli.DurationFlag{Name: "parser-timeout", Value: 30 * time.Second, Usage: "hard native parser deadline per file"},
+			&cli.BoolFlag{Name: "allow-external", Usage: "permit external processing including remote Tika uploads"},
+			&cli.StringFlag{Name: "provider", Usage: "explicit AI provider: openai or relay (requires --allow-external)"},
 			&cli.StringFlag{ // where to start scanning; required.
 				Name:  "input",
 				Value: "files/input", // default input directory
@@ -62,7 +71,7 @@ func runApp(args []string) error {
 			},
 			&cli.StringFlag{ // e.g. "mistral", "gpt-4o".
 				Name:  "model",
-				Usage: "model name (ollama or openai)",
+				Usage: "AI model ID (AI_MODEL or explicit flag required for paid services)",
 			},
 			&cli.BoolFlag{ // dry‑run means log only.
 				Name:  "dry-run",
@@ -74,7 +83,7 @@ func runApp(args []string) error {
 			},
 			&cli.BoolFlag{
 				Name:  "debug",
-				Usage: "return all errors joined together",
+				Usage: "return joined file failures after writing the report",
 			},
 			&cli.BoolFlag{
 				Name:  "quiet",
@@ -102,12 +111,12 @@ func runApp(args []string) error {
 			&cli.IntFlag{
 				Name:  "max-ai-chars",
 				Value: 2000,
-				Usage: "maximum compact evidence characters sent to AI in auto mode",
+				Usage: "maximum selected evidence bytes in all AI strategies (0 blocks requests)",
 			},
 			&cli.Float64Flag{
 				Name:  "min-confidence-to-copy",
 				Value: 0,
-				Usage: "minimum confidence required before copying files; 0 disables copy skipping",
+				Usage: "copy threshold; unidentified files are held for review",
 			},
 			&cli.StringFlag{
 				Name:  "report",
@@ -119,7 +128,7 @@ func runApp(args []string) error {
 			},
 			&cli.StringFlag{
 				Name:  "undo-report",
-				Usage: "delete copied destination files listed in a JSON report",
+				Usage: "remove verified copies with matching original, digest and receipt",
 			},
 			&cli.StringFlag{
 				Name:  "apply-accepted",
@@ -154,8 +163,8 @@ func runApp(args []string) error {
 				Usage: "write a Markdown review file for skipped or reviewed report entries",
 			},
 			&cli.StringFlag{
-				Name:  "tika-url",
-				Value: cfg.TikaURL,
+				Name: "tika-url",
+
 				Usage: "optional Apache Tika server URL for fallback extraction",
 			},
 			&cli.BoolFlag{
@@ -176,7 +185,7 @@ func runApp(args []string) error {
 			model := c.String("model")
 			dry := c.Bool("dry-run")
 			renameMode := c.Bool("rename")
-			debug := c.Bool("debug")
+
 			quiet := c.Bool("quiet")
 			jsonSummary := c.Bool("json-summary")
 			flatten := c.Bool("flatten")
@@ -196,12 +205,42 @@ func runApp(args []string) error {
 			includeSkipped := c.Bool("include-skipped")
 			reviewReportPath := c.String("review-report")
 			tikaURL := c.String("tika-url")
+			if !c.IsSet("tika-url") {
+				tikaURL = cfg.TikaURL
+			}
 			if c.Bool("disable-tika") {
 				tikaURL = ""
 			}
 
-			if err := extractors.ConfigureTika(tikaURL); err != nil {
-				return err
+			cfg.External = c.Bool("allow-external")
+			cfg.Provider = c.String("provider")
+			if local && cfg.Provider != "" {
+				return errors.New("choose either --local or --provider")
+			}
+			if cfg.Provider != "" && (!cfg.External || (cfg.Provider != "openai" && cfg.Provider != "relay")) {
+				return errors.New("choose openai or relay with --allow-external")
+			}
+			if model == "" && !local {
+				model = cfg.Model
+			}
+			if local && model == "" {
+				model = config.DefaultLocalModel
+			}
+			if cfg.Provider != "" && model == "" {
+				return errors.New("explicit --model or AI_MODEL required")
+			}
+			if c.String("strategy") == "ai-only" && !local && cfg.Provider == "" {
+				return errors.New("--strategy ai-only requires --local or an explicitly enabled provider")
+			}
+			if local || cfg.Provider != "" {
+				if _, err := ai.NewClient(cfg, local, model); err != nil {
+					return err
+				}
+			}
+			if tikaURL != "" {
+				if _, err := privacy.Endpoint(tikaURL, cfg.External); err != nil {
+					return err
+				}
 			}
 
 			if quiet {
@@ -210,7 +249,7 @@ func runApp(args []string) error {
 				defer log.SetOutput(previous)
 			}
 			if explainPath != "" {
-				return explainFile(explainPath, os.Stdout)
+				return explainIsolated(c.Context, explainPath, os.Stdout, c.Duration("parser-timeout"))
 			}
 			if setReviewStatusPath != "" {
 				return updateReviewStatus(setReviewStatusPath, reviewEntries, reviewNotes)
@@ -240,207 +279,17 @@ func runApp(args []string) error {
 				types[t] = struct{}{}
 			}
 
-			defaultModel := model
-			// set different default models based on local flag.
-			if model == "" && local {
-				defaultModel = "mistral"
-			} else if model == "" && !local {
-				defaultModel = "gpt-3.5-turbo"
-			}
-
-			var (
-				client     ai.Client
-				clientErr  error
-				clientOnce sync.Once
-			)
-			getAIClient := func() (ai.Client, error) {
-				clientOnce.Do(func() {
-					// Spin up LLM client once; reused by all goroutines.
-					client, clientErr = newAIClient(cfg, local, defaultModel)
-				})
-				return client, clientErr
-			}
-
-			// Concurrency helpers.
-			var wg sync.WaitGroup
-			errChan := make(chan error, 100) // buffered to avoid blocking goroutines.
-			var outputMu sync.Mutex
-			reservedPaths := map[string]struct{}{}
-			var reportMu sync.Mutex
-			reportEntries := []report.Entry{}
-
-			// processFile runs in its own goroutine per file.
-			processFile := func(info extractors.ExtractedFileInfo) {
-				defer wg.Done()
-
-				path := info.Path
-				suggestion := analysis.GenerateFilename(info)
-				suggested := suggestion.Filename
-				method := suggestion.Method
-				confidence := suggestion.Confidence
-				evidence := append([]string(nil), suggestion.Evidence...)
-				reason := suggestion.Reason
-
-				if strategy == "ai-only" || (strategy == "auto" && confidence < confidenceThreshold) {
-					client, err := getAIClient()
-					if err != nil {
-						errChan <- err
-						return
-					}
-
-					content := info.RawContent
-					if strategy == "auto" {
-						content = analysis.CompactEvidence(info, maxAIChars)
-						method = "ai-fallback"
-						log.Printf("[AI] %s local confidence %.2f below threshold %.2f; sending %d compact evidence chars\n", path, confidence, confidenceThreshold, len(content))
-					} else {
-						method = "ai-only"
-					}
-
-					var aiSuggested string
-					if strategy == "auto" {
-						aiSuggested, err = client.SuggestFilenameFromEvidence(content)
-					} else {
-						aiSuggested, err = client.SuggestFilename(content)
-					}
-					if err != nil {
-						errChan <- err
-						return
-					}
-					suggested = aiSuggested
-					confidence = 1
-					reason = "generated by AI from compact local evidence"
-				}
-
-				// Sanitize to avoid invalid characters.
-				sanitized := utils.Sanitize(suggested)
-
-				ext := filepath.Ext(path)
-				if info.SuggestedExtension != "" {
-					ext = "." + info.SuggestedExtension
-				}
-
-				var destPath string
-				if renameMode {
-					planned := filepath.Join(filepath.Dir(path), sanitized+ext)
-					outputMu.Lock()
-					if dry {
-						destPath = utils.UniquePlannedPath(planned, reservedPaths)
-					} else {
-						destPath = utils.UniquePath(planned, reservedPaths)
-					}
-					outputMu.Unlock()
-				} else {
-					planned, err := utils.DestinationPath(input, path, output, sanitized, ext, flatten)
-					if err != nil {
-						errChan <- err
-						return
-					}
-					outputMu.Lock()
-					if dry {
-						destPath = utils.UniquePlannedPath(planned, reservedPaths)
-					} else {
-						destPath = utils.UniquePath(planned, reservedPaths)
-					}
-					outputMu.Unlock()
-				}
-
-				skipped := false
-				skipReason := ""
-				reviewStatus := ""
-				if !renameMode && minConfidenceToCopy > 0 && confidence < minConfidenceToCopy {
-					skipped = true
-					skipReason = fmt.Sprintf("confidence %.2f below copy threshold %.2f", confidence, minConfidenceToCopy)
-					reviewStatus = "pending"
-				}
-
-				reportMu.Lock()
-				reportEntries = append(reportEntries, report.Entry{
-					SourcePath:      path,
-					DestinationPath: destPath,
-					SuggestedName:   sanitized + ext,
-					Method:          method,
-					Confidence:      confidence,
-					Evidence:        evidence,
-					Reason:          reason,
-					Warnings:        append([]string(nil), info.Warnings...),
-					DryRun:          dry,
-					Skipped:         skipped,
-					SkipReason:      skipReason,
-					ReviewStatus:    reviewStatus,
-				})
-				reportMu.Unlock()
-
-				// Depending on flags, perform or log the operation.
-				switch {
-				case dry && !renameMode:
-					log.Printf("[DRY] %s  →  %s method=%s confidence=%.2f\n", path, destPath, method, confidence)
-				case dry && renameMode:
-					log.Printf("[DRY] %s  →  %s method=%s confidence=%.2f\n", path, destPath, method, confidence)
-				case skipped:
-					log.Printf("[SKIP] %s  →  %s method=%s confidence=%.2f reason=%s\n", path, destPath, method, confidence, skipReason)
-				case !renameMode:
-					if err := utils.CopyFileToPath(path, destPath); err != nil {
-						errChan <- err
-					}
-				default: // rename in place
-					if err := utils.RenameFileWithExtension(input, path, sanitized, ext); err != nil {
-						errChan <- err
-					}
-				}
-			}
-
-			// Walk the directory tree and dispatch work.
-			if err := extractors.WalkInfo(input, types, func(info extractors.ExtractedFileInfo) error {
-				wg.Add(1)
-				go processFile(info)
-				return nil // continue walking
-			}); err != nil {
-				return err
-			}
-
-			// Wait for all processing to complete, then close channel so range terminates.
-			wg.Wait()
-			close(errChan)
-			sort.Slice(reportEntries, func(i, j int) bool {
-				return reportEntries[i].SourcePath < reportEntries[j].SourcePath
+			return batch(c.Context, options{
+				debug: c.Bool("debug"), input: input, output: output, types: types, dry: dry, move: renameMode, flatten: flatten, quiet: quiet, jsonSummary: jsonSummary,
+				strategy: strategy, threshold: confidenceThreshold, minimum: minConfidenceToCopy, limit: maxAIChars,
+				reportPath: reportPath, review: reviewReportPath, tikaURL: tikaURL, cfg: cfg, local: local, model: model,
+				workers: c.Int("workers"), timeout: c.Duration("parser-timeout"),
 			})
-
-			if err := report.Write(reportPath, reportEntries); err != nil {
-				return err
-			}
-			if reviewReportPath != "" {
-				if err := writeReviewFromEntries(reviewReportPath, reportEntries); err != nil {
-					return err
-				}
-			}
-			printRunSummary(report.BuildSummary(reportEntries), quiet, jsonSummary)
-
-			var (
-				firstErr error   // keeps behaviour for non‑debug
-				allErrs  []error // collects when debug
-			)
-
-			for e := range errChan {
-				if firstErr == nil {
-					firstErr = e
-				}
-				if debug {
-					allErrs = append(allErrs, e)
-				}
-			}
-
-			switch {
-			case debug && len(allErrs) > 0:
-				return errors.Join(allErrs...)
-			default:
-				return firstErr
-			}
 		},
 	}
-
-	// Kick everything off.
-	return app.Run(args)
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	return app.RunContext(ctx, args)
 }
 
 func applyReport(path string, dry bool, includeSkipped bool, reviewReportPath string, quiet bool, jsonSummary bool) error {
@@ -458,7 +307,12 @@ func applyReport(path string, dry bool, includeSkipped bool, reviewReportPath st
 	dryRunCount := 0
 	skippedCount := 0
 	for i, entry := range planned.Entries {
+		if entry.Status != "" && entry.Status != "planned" && entry.Status != "skipped" && !(entry.Status == "unidentified" && entry.ReviewStatus == "accepted") {
+			skippedCount++
+			continue
+		}
 		if entry.SourcePath == "" && entry.DestinationPath == "" {
+			skippedCount++
 			continue
 		}
 		if entry.SourcePath == "" {
@@ -467,31 +321,55 @@ func applyReport(path string, dry bool, includeSkipped bool, reviewReportPath st
 		if entry.DestinationPath == "" {
 			return fmt.Errorf("report entry %d has empty destination path", i)
 		}
+		if err := utils.CheckPath(entry.SourcePath); err != nil {
+			return err
+		}
 		if _, err := os.Stat(entry.SourcePath); err != nil {
 			if errors.Is(err, os.ErrNotExist) {
 				return fmt.Errorf("report entry %d source file does not exist: %s", i, entry.SourcePath)
 			}
 			return fmt.Errorf("report entry %d source file could not be checked: %s: %w", i, entry.SourcePath, err)
 		}
+		if report.NormalizeReviewStatus(entry.ReviewStatus) == "rejected" {
+			skippedCount++
+			continue
+		}
+
 		if entry.Skipped {
 			status := report.NormalizeReviewStatus(entry.ReviewStatus)
 			if !includeSkipped || status != "accepted" {
 				skippedCount++
-				log.Printf("[SKIP] %s  →  %s method=apply-report status=%s reason=%s\n", entry.SourcePath, entry.DestinationPath, status, entry.SkipReason)
+				log.Printf("[SKIP] %q", entry.DestinationPath)
 				continue
 			}
 		}
+		if entry.SHA256 == "" {
+			return errors.New("missing source digest; regenerate report")
+		}
+		if err := utils.CheckDestination(entry.DestinationPath); err != nil {
+			return err
+		}
 		if dry {
 			dryRunCount++
-			log.Printf("[DRY] %s  →  %s method=apply-report confidence=%.2f\n", entry.SourcePath, entry.DestinationPath, entry.Confidence)
+			sum, err := utils.Digest(context.Background(), entry.SourcePath)
+			if err != nil || sum != entry.SHA256 {
+				return errors.New("missing or changed source")
+			}
+			log.Printf("[DRY] %q", entry.DestinationPath)
 			continue
 		}
-		if err := utils.CopyFileToPath(entry.SourcePath, entry.DestinationPath); err != nil {
+
+		if _, err := utils.Publish(context.Background(), entry.SourcePath, entry.DestinationPath, entry.SHA256, false); err != nil {
+			return err
+		}
+		recordCopy(&planned.Entries[i])
+		if err := report.Save(path, planned.Entries, true); err != nil {
 			return err
 		}
 		applied++
-		log.Printf("[APPLY] %s  →  %s\n", entry.SourcePath, entry.DestinationPath)
+		log.Printf("[APPLY] %q", entry.DestinationPath)
 	}
+
 	printOperationSummary("apply_summary", operationSummary{Total: len(planned.Entries), Applied: applied, DryRun: dryRunCount, Skipped: skippedCount}, quiet, jsonSummary)
 	return nil
 }
@@ -505,11 +383,15 @@ func undoReport(path string, dry bool, quiet bool, jsonSummary bool) error {
 	dryRunCount := 0
 	skipped := 0
 	for i, entry := range planned.Entries {
-		if entry.DestinationPath == "" {
+		if entry.DestinationPath == "" || entry.Status != "" && entry.Status != "copied" {
+			skipped++
 			continue
 		}
 		if entry.SourcePath != "" && samePath(entry.SourcePath, entry.DestinationPath) {
 			return fmt.Errorf("report entry %d destination matches source path: %s", i, entry.DestinationPath)
+		}
+		if err := utils.CheckPath(entry.DestinationPath); err != nil {
+			return err
 		}
 		if err := validateUndoDestination(entry.DestinationPath); err != nil {
 			return fmt.Errorf("report entry %d cannot be undone safely: %w", i, err)
@@ -521,16 +403,23 @@ func undoReport(path string, dry bool, quiet bool, jsonSummary bool) error {
 			}
 			return fmt.Errorf("report entry %d destination could not be checked: %s: %w", i, entry.DestinationPath, err)
 		}
+		if err := verifyCopy(entry, entry.DestinationPath); err != nil {
+			return err
+		}
 		if dry {
 			dryRunCount++
-			log.Printf("[DRY-UNDO] %s\n", entry.DestinationPath)
+			log.Printf("[DRY-UNDO] %q", entry.DestinationPath)
 			continue
 		}
-		if err := os.Remove(entry.DestinationPath); err != nil {
+		if err := undoCopy(entry); err != nil {
 			return fmt.Errorf("report entry %d destination could not be removed: %s: %w", i, entry.DestinationPath, err)
 		}
+		planned.Entries[i].Status = "undone"
+		if err := report.Save(path, planned.Entries, true); err != nil {
+			return err
+		}
 		removed++
-		log.Printf("[UNDO] %s\n", entry.DestinationPath)
+		log.Printf("[UNDO] %q", entry.DestinationPath)
 	}
 	printOperationSummary("undo_summary", operationSummary{Total: len(planned.Entries), Removed: removed, DryRun: dryRunCount, Skipped: skipped}, quiet, jsonSummary)
 	return nil
@@ -623,7 +512,7 @@ func updateReviewStatus(path string, updates []string, notes []string) error {
 		planned.Entries = n.entries
 		changed += n.count
 	}
-	if err := report.Write(path, planned.Entries); err != nil {
+	if err := report.Save(path, planned.Entries, true); err != nil {
 		return err
 	}
 	fmt.Fprintf(os.Stdout, "Updated review entries: %d\n", changed)
@@ -662,16 +551,33 @@ func reportEntryMatches(entry report.Entry, selector string) bool {
 }
 
 func explainFile(path string, out io.Writer) error {
-	info, err := extractors.ExtractInfoForPath(path)
+	return explainIsolated(context.Background(), path, out, 30*time.Second)
+}
+func explainIsolated(ctx context.Context, path string, out io.Writer, timeout time.Duration) error {
+	if err := utils.CheckPath(path); err != nil {
+		return err
+	}
+	abs, err := filepath.Abs(path)
 	if err != nil {
 		return err
 	}
+	worker := tools.Parser{Flag: "--internal-extract"}
+	defer worker.Close()
+	var parsed result
+	if err := worker.Call(ctx, timeout, request{Path: abs}, &parsed); err != nil {
+		return err
+	}
+	if parsed.Failed {
+		return errors.New("no extractor or extraction failed")
+	}
+	info := parsed.Info
+	info.Path = path
 	suggestion := analysis.GenerateFilename(info)
 	ext := filepath.Ext(path)
 	if info.SuggestedExtension != "" {
 		ext = "." + info.SuggestedExtension
 	}
-	fmt.Fprintf(out, "source: %s\n", path)
+	fmt.Fprintf(out, "privacy: local-only\nsource: %s\n", path)
 	fmt.Fprintf(out, "detected_type: %s\n", info.DetectedType)
 	if info.SuggestedExtension != "" {
 		fmt.Fprintf(out, "suggested_extension: %s\n", info.SuggestedExtension)
@@ -708,14 +614,14 @@ func trimExplain(s string, max int) string {
 
 func formatSummary(summary report.Summary) string {
 	return fmt.Sprintf(
-		"summary: total=%d planned=%d copied=%d skipped=%d pending_review=%d warnings=%d ai_fallback=%d",
+		"summary: total=%d planned=%d copied=%d skipped=%d pending_review=%d warnings=%d ai_fallback=%d renamed=%d unsupported=%d failed=%d cancelled=%d privacy=%s external_files=%d services=%v",
 		summary.TotalFiles,
 		summary.PlannedCount,
 		summary.CopiedCount,
 		summary.SkippedCount,
 		summary.PendingReviewCount,
 		summary.WarningsCount,
-		summary.AIFallbackCount,
+		summary.AIFallbackCount, summary.Renamed, summary.Unsupported, summary.Failed, summary.Cancelled, summary.Privacy, summary.ExternalFiles, summary.External,
 	)
 }
 
@@ -762,7 +668,51 @@ func jsonLine(kind string, payload any) string {
 	return string(b)
 }
 
+func verifyCopy(entry report.Entry, path string) error {
+	if entry.Status != "copied" || entry.SHA256 == "" || entry.Receipt == "" {
+		return errors.New("missing verified copy receipt")
+	}
+	src, err := utils.Digest(context.Background(), entry.SourcePath)
+	if err != nil || src != entry.SHA256 {
+		return errors.New("original missing or changed")
+	}
+	dst, err := utils.Digest(context.Background(), path)
+	if err != nil || dst != src {
+		return errors.New("destination changed")
+	}
+	a, err := os.Lstat(entry.SourcePath)
+	b, e := os.Lstat(path)
+	if err != nil || e != nil || os.SameFile(a, b) || receipt(path) != entry.Receipt {
+		return errors.New("destination identity changed")
+	}
+	return nil
+}
+
+// Recheck the exact object moved into a private directory before unlinking it.
+func undoCopy(entry report.Entry) error {
+	path := entry.DestinationPath
+	dir, err := os.MkdirTemp(filepath.Dir(path), ".undo-*")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(dir)
+	held := filepath.Join(dir, "copy")
+	if err = os.Rename(path, held); err != nil {
+		return err
+	}
+	if err = verifyCopy(entry, held); err != nil {
+		if os.Link(held, path) == nil {
+			_ = os.Remove(held)
+		}
+		return fmt.Errorf("concurrent change, inspect %s: %w", dir, err)
+	}
+	return os.Remove(held)
+}
+
 func validateUndoDestination(path string) error {
+	if err := utils.CheckPath(path); err != nil {
+		return err
+	}
 	abs, err := filepath.Abs(path)
 	if err != nil {
 		return err
