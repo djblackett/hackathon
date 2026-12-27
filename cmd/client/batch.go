@@ -18,6 +18,7 @@ import (
 	"github.com/djblackett/bootdev-hackathon/internal/config"
 	"github.com/djblackett/bootdev-hackathon/internal/evidence"
 	"github.com/djblackett/bootdev-hackathon/internal/extractors"
+	"github.com/djblackett/bootdev-hackathon/internal/imaging"
 	"github.com/djblackett/bootdev-hackathon/internal/privacy"
 	"github.com/djblackett/bootdev-hackathon/internal/report"
 	"github.com/djblackett/bootdev-hackathon/internal/tika"
@@ -41,12 +42,14 @@ type result struct {
 	Info        extractors.ExtractedFileInfo
 	Unsupported bool
 	Failed      bool
+	Image       *evidence.ImageAnalysis `json:",omitempty"` // only when requested
 }
 
 // Run parsers in a disposable process. The parent owns networking and publication.
 type request struct {
-	Path  string
-	Types map[string]struct{}
+	Path   string
+	Types  map[string]struct{}
+	Images bool `json:",omitempty"`
 }
 
 func parserMain() {
@@ -61,7 +64,13 @@ func parserMain() {
 			os.Exit(0)
 		}
 		info, err := extractors.Filtered(req.Path, req.Types)
-		if out.Encode(result{info, errors.Is(err, extractors.ErrUnsupported), err != nil}) != nil {
+		r := result{Info: info, Unsupported: errors.Is(err, extractors.ErrUnsupported), Failed: err != nil}
+		if req.Images {
+			if a, err := imaging.AnalyzeFile(context.Background(), req.Path, imaging.Defaults); err == nil && a.Format != "" {
+				r.Image = &a
+			}
+		}
+		if out.Encode(r) != nil {
 			os.Exit(2)
 		}
 	}
@@ -233,7 +242,7 @@ func (o options) process(ctx context.Context, worker *tools.Parser, e *report.En
 		return err
 	}
 	var r result
-	err = worker.Call(ctx, o.timeout, request{absolute, o.types}, &r)
+	err = worker.Call(ctx, o.timeout, request{Path: absolute, Types: o.types}, &r)
 	if err != nil {
 		return fmt.Errorf("parser stopped: %w", err)
 	}

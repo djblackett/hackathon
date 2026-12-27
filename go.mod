@@ -9,6 +9,7 @@ require (
 	github.com/richardlehane/mscfb v1.0.10
 	github.com/richardlehane/msoleps v1.0.6
 	github.com/urfave/cli/v2 v2.27.7
+	golang.org/x/image v0.49.0
 	golang.org/x/text v0.45.0
 )
 

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
+	"encoding/json"
 	"fmt"
 	"io"
 	"os"
@@ -15,11 +16,12 @@ import (
 
 	"github.com/djblackett/bootdev-hackathon/internal/app"
 	"github.com/djblackett/bootdev-hackathon/internal/evidence"
+	"github.com/djblackett/bootdev-hackathon/internal/imaging"
 	"github.com/djblackett/bootdev-hackathon/internal/naming"
 	"github.com/djblackett/bootdev-hackathon/internal/plan"
 )
 
-func TestMain(m *testing.M) { nativeWorker(); os.Exit(m.Run()) }
+func TestMain(m *testing.M) { nativeWorker(); imaging.WorkerMain(); os.Exit(m.Run()) }
 func TestScanAcceptsFlagsAfterDirectory(t *testing.T) {
 	root := t.TempDir()
 	if err := os.WriteFile(filepath.Join(root, "file000421"), []byte("%PDF-1.7\nbody"), 0644); err != nil {
@@ -461,5 +463,36 @@ func TestUnifiedReviewIsOptIn(t *testing.T) {
 	}
 	if after, _ := os.ReadFile(path); !bytes.Equal(before, after) {
 		t.Fatal("preview changed the plan")
+	}
+}
+
+func TestImagesCommandReportsWithoutWriting(t *testing.T) {
+	dir := t.TempDir()
+	for from, to := range map[string]string{"text.png": "a.png", "progressive.jpg": "b", "lossy.webp": "c.webp"} {
+		b, err := os.ReadFile(filepath.Join("..", "..", "internal", "imaging", "testdata", from))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, to), b, 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var text, data bytes.Buffer
+	if err := listImages(t.Context(), &text, []string{dir}, 2, 20*time.Second, false); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(text.String(), "near duplicates") || !strings.Contains(text.String(), "suggest .jpg") {
+		t.Fatal(text.String())
+	}
+	if err := listImages(t.Context(), &data, []string{dir}, 2, 20*time.Second, true); err != nil {
+		t.Fatal(err)
+	}
+	var r imaging.Report
+	if err := json.Unmarshal(data.Bytes(), &r); err != nil || r.Summary.Files != 3 || len(r.Near) != 1 {
+		t.Fatalf("%v %+v", err, r.Summary)
+	}
+	left, err := os.ReadDir(dir)
+	if err != nil || len(left) != 3 {
+		t.Fatalf("directory changed: %v %v", left, err)
 	}
 }

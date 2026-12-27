@@ -394,7 +394,7 @@ var declaredName = regexp.MustCompile(`^\pL[\pL\pN]+(?: [\pL\pN]+)*$`)
 var linkLike = regexp.MustCompile(`(?i)\bhttps?\b|\bwww\b|\bdoi\b`)
 
 // technical text describes software or containers, not content.
-var technical = regexp.MustCompile(`(?i)microsoft (?:office|word|excel|powerpoint)|^(?:word|excel|powerpoint) (?:document|presentation)$|normal\.dot|python-docx|^doctype\b|^begin:?\s?v[a-z]+$|^\d+ ?x ?\d+$`)
+var technical = regexp.MustCompile(`(?i)microsoft (?:office|word|excel|powerpoint)|^(?:word|excel|powerpoint) (?:document|presentation)$|normal\.dot|python-docx|^doctype\b|^begin:?\s?v[a-z]+$|^(?:\w+ image )?\d+ ?x ?\d+$`)
 var boilerplate = regexp.MustCompile(`(?i)copyright|all rights reserved|©|licen[cs]ed? under|governed by|\bissn\b|\bvol(?:ume)?\b.*\b(?:issue|no|pages?)\b|^old draft`)
 
 // usable rejects text that cannot support a name at all.

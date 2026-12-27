@@ -44,3 +44,4 @@ output/*
 .git
 files/
 .m3*/
+evaluation/image/rust/target/

@@ -16,7 +16,9 @@ import (
 	"time"
 
 	"github.com/djblackett/bootdev-hackathon/internal/app"
+	"github.com/djblackett/bootdev-hackathon/internal/evidence"
 	"github.com/djblackett/bootdev-hackathon/internal/extractors/native"
+	"github.com/djblackett/bootdev-hackathon/internal/imaging"
 	"github.com/djblackett/bootdev-hackathon/internal/naming"
 	"github.com/djblackett/bootdev-hackathon/internal/plan"
 	"github.com/djblackett/bootdev-hackathon/internal/tika"
@@ -45,6 +47,7 @@ func nativeWorker() {
 
 func main() {
 	nativeWorker()
+	imaging.WorkerMain()
 	if err := runApp(os.Args); err != nil {
 		log.Fatal(err)
 	}
@@ -306,6 +309,24 @@ func runApp(args []string) error {
 						return err
 					}
 					return listDuplicates(p, os.Stdout)
+				},
+			},
+			{
+				Name:      "images",
+				Usage:     "describe pictures and group duplicates using local analysis only; writes nothing",
+				ArgsUsage: "<file or directory>...",
+				Flags: []cli.Flag{
+					&cli.BoolFlag{Name: "json", Usage: "print the full report as JSON"},
+					&cli.IntFlag{Name: "workers", Value: 4, Usage: "parallel parser processes (1-32), each limited to about 400 MB"},
+					&cli.DurationFlag{Name: "timeout", Value: 30 * time.Second, Usage: "hard deadline per file"},
+				},
+				Action: func(c *cli.Context) error {
+					if c.NArg() == 0 {
+						return fmt.Errorf("images requires a file or directory")
+					}
+					ctx, stop := signal.NotifyContext(c.Context, os.Interrupt)
+					defer stop()
+					return listImages(ctx, os.Stdout, c.Args().Slice(), c.Int("workers"), c.Duration("timeout"), c.Bool("json"))
 				},
 			},
 			{
@@ -733,6 +754,37 @@ func trailingStringFlag(args []string, name string) string {
 		}
 	}
 	return ""
+}
+
+func listImages(ctx context.Context, out io.Writer, roots []string, workers int, timeout time.Duration, asJSON bool) error {
+	r, err := imaging.Scan(ctx, roots, imaging.Options{Workers: workers, Timeout: timeout})
+	if err != nil {
+		return err
+	}
+	if asJSON {
+		enc := json.NewEncoder(out)
+		enc.SetIndent("", " ")
+		return enc.Encode(r)
+	}
+	for _, e := range r.Files {
+		if e.Analysis.Status == evidence.ImageUnknown {
+			continue
+		}
+		fmt.Fprintf(out, "%q", e.Path)
+		if e.ExtensionMismatch {
+			fmt.Fprintf(out, " suggest .%s", e.Extension)
+		}
+		fmt.Fprintln(out)
+		imaging.Describe(out, e.Analysis)
+	}
+	for _, g := range r.Exact {
+		fmt.Fprintf(out, "exact duplicates: %q\n", g)
+	}
+	for _, g := range r.Near {
+		fmt.Fprintf(out, "near duplicates: %q\n", g)
+	}
+	fmt.Fprintf(out, "files=%d status=%v next=%v\n", r.Summary.Files, r.Summary.Status, r.Summary.Next)
+	return nil
 }
 
 func trailingBoolFlag(args []string, name string) bool {

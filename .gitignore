@@ -33,3 +33,4 @@ go.work.sum
 # .vscode/
 /.m3*/
 /evaluation/**/__pycache__/
+/evaluation/image/rust/target/

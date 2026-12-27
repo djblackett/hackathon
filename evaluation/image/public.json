@@ -1,0 +1,5 @@
+[
+ {"name": "JPG-from-web-tiny.zip", "url": "https://s3.eu-north-1.amazonaws.com/napierone.com/NapierOne/Data/JPG/JPG-from-web-tiny.zip", "size": 11018983, "sha256": "6a4644b5a8bed0f56d750e9329aa0d9b588705dd9985affe256e1a3ccb71bc3d"},
+ {"name": "PNG-FROM-WEB-tiny.zip", "url": "https://s3.eu-north-1.amazonaws.com/napierone.com/NapierOne/Data/PNG/PNG-FROM-WEB-tiny.zip", "size": 39599222, "sha256": "60cae78b72d233f1335b0247ca0dc71531f20b0a0e2c25953c369cd218ddced2"},
+ {"name": "GIF-FROM-WEB-tiny.zip", "url": "https://s3.eu-north-1.amazonaws.com/napierone.com/NapierOne/Data/GIF/GIF-FROM-WEB-tiny.zip", "size": 10085778, "sha256": "2ec74a8c854c4d056a6afbfb88803edf64557d97becb5d7ba27b39940baeb4ff"}
+]

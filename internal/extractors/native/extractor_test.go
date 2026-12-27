@@ -7,6 +7,8 @@ import (
 	"strings"
 	"testing"
 	"unicode/utf8"
+
+	"github.com/djblackett/bootdev-hackathon/internal/imaging"
 )
 
 func TestExtractorUsesCSVHeadersAsSignal(t *testing.T) {
@@ -108,5 +110,18 @@ func TestBigRecoveredTextIsBounded(t *testing.T) {
 	got, err := (Extractor{MaxTextPreview: 20}).Extract(context.Background(), path)
 	if err != nil || !got.Evidence.Observations.Truncated || len(got.Evidence.TextPreview) > 20 || !utf8.ValidString(got.Evidence.TextPreview) {
 		t.Fatalf("bad bounded preview: %q, %v", got.Evidence.TextPreview, err)
+	}
+}
+
+// internal/imaging registers more decoders with package image. Default scans
+// must keep reporting what they did before those decoders were linked in.
+func TestScanIgnoresDecodersLinkedForImageAnalysis(t *testing.T) {
+	_ = imaging.Version
+	got, err := (Extractor{}).Extract(context.Background(), filepath.Join("..", "..", "imaging", "testdata", "lossy.webp"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Evidence.Image != nil || got.Evidence.DetectedMIME != "image/webp" || got.Evidence.Extension != ".webp" {
+		t.Fatalf("default evidence changed: %+v", got.Evidence)
 	}
 }

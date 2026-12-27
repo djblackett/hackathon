@@ -339,7 +339,9 @@ func imageEvidence(path string) *evidence.ImageEvidence {
 	}
 	defer f.Close()
 	cfg, format, err := image.DecodeConfig(io.LimitReader(f, 2<<20))
-	if err != nil {
+	// Other packages can register more decoders. Saved plans must not depend
+	// on which of them happen to be linked in.
+	if err != nil || format != "jpeg" && format != "png" && format != "gif" {
 		return nil
 	}
 	return &evidence.ImageEvidence{

@@ -985,3 +985,42 @@ func TestUnifiedNamingIsOptIn(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestImageAnalysisIsAnOptInPreview(t *testing.T) {
+	fixture := func(name string) string { return filepath.Join("..", "..", "internal", "imaging", "testdata", name) }
+	explain := func(path string, show previews) (string, error) {
+		var b bytes.Buffer
+		err := explainNames(t.Context(), path, &b, 30*time.Second, show, 80, false)
+		return b.String(), err
+	}
+	// A stored title names a format the default client cannot read.
+	got, err := explain(fixture("lossy.webp"), previews{unified: true, images: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"lighthouse-at-cape-winter class=informative", "image: webp 160x120", "status=decoded", "xmp:title"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("missing %q in %s", want, got)
+		}
+	}
+	if strings.Contains(got, "2021:07") || strings.Contains(got, "12.0") {
+		t.Errorf("coordinates printed: %s", got)
+	}
+	// Without the flag nothing changes, including the failure.
+	if _, err := explain(fixture("lossy.webp"), previews{unified: true}); err == nil {
+		t.Error("default explain now accepts WebP")
+	}
+	// Measurements alone must not name a picture.
+	got, err = explain(fixture("lossless.webp"), previews{unified: true, images: true})
+	if err != nil || !strings.Contains(got, "identity=unidentified") {
+		t.Errorf("%v %s", err, got)
+	}
+	plain, _ := explain(fixture("text.png"), previews{})
+	with, _ := explain(fixture("text.png"), previews{images: true})
+	if strings.Contains(plain, "image: ") || !strings.HasSuffix(with, plain) {
+		t.Errorf("default text changed\n%s\n%s", plain, with)
+	}
+	if err := runApp([]string{"client", "--image-analysis"}); err == nil || !strings.Contains(err.Error(), "--explain") {
+		t.Fatal(err)
+	}
+}

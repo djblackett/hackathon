@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"syscall"
@@ -18,6 +19,9 @@ import (
 	"github.com/djblackett/bootdev-hackathon/internal/ai"
 	"github.com/djblackett/bootdev-hackathon/internal/analysis"
 	"github.com/djblackett/bootdev-hackathon/internal/config"
+	"github.com/djblackett/bootdev-hackathon/internal/evidence"
+	"github.com/djblackett/bootdev-hackathon/internal/extractors"
+	"github.com/djblackett/bootdev-hackathon/internal/imaging"
 	"github.com/djblackett/bootdev-hackathon/internal/naming"
 	"github.com/djblackett/bootdev-hackathon/internal/privacy"
 	"github.com/djblackett/bootdev-hackathon/internal/report"
@@ -152,6 +156,7 @@ func runApp(args []string) error {
 			},
 			&cli.BoolFlag{Name: "experimental-naming", Usage: "include local M2 alternatives in --explain"},
 			&cli.BoolFlag{Name: "unified-naming", Usage: "include unified local proposals and their evidence in --explain"},
+			&cli.BoolFlag{Name: "image-analysis", Usage: "include local picture measurements and stored titles in --explain"},
 			&cli.BoolFlag{Name: "ascii-names", Usage: "restrict preview bases to ASCII"},
 			&cli.IntFlag{Name: "name-bytes", Value: 80, Usage: "preview base limit (1-80 bytes)"},
 			&cli.StringFlag{
@@ -258,11 +263,14 @@ func runApp(args []string) error {
 			if c.Bool("unified-naming") && explainPath == "" {
 				return errors.New("--unified-naming requires --explain")
 			}
+			if c.Bool("image-analysis") && explainPath == "" {
+				return errors.New("--image-analysis requires --explain")
+			}
 			if explainPath != "" {
 				if c.Int("name-bytes") < 1 || c.Int("name-bytes") > 80 {
 					return errors.New("--name-bytes must be 1-80")
 				}
-				return explainNames(c.Context, explainPath, os.Stdout, c.Duration("parser-timeout"), previews{m2: c.Bool("experimental-naming"), unified: c.Bool("unified-naming")}, c.Int("name-bytes"), c.Bool("ascii-names"))
+				return explainNames(c.Context, explainPath, os.Stdout, c.Duration("parser-timeout"), previews{m2: c.Bool("experimental-naming"), unified: c.Bool("unified-naming"), images: c.Bool("image-analysis")}, c.Int("name-bytes"), c.Bool("ascii-names"))
 			}
 			if setReviewStatusPath != "" {
 				return updateReviewStatus(setReviewStatusPath, reviewEntries, reviewNotes)
@@ -573,8 +581,8 @@ func explainIsolated(ctx context.Context, path string, out io.Writer, timeout ti
 	return explainNames(ctx, path, out, timeout, previews{m2: experimental}, limit, ascii)
 }
 
-// previews selects optional naming output. Neither changes a suggested name.
-type previews struct{ m2, unified bool }
+// previews selects optional output. None of it changes a suggested name.
+type previews struct{ m2, unified, images bool }
 
 func explainNames(ctx context.Context, path string, out io.Writer, timeout time.Duration, show previews, limit int, ascii bool) error {
 	if err := utils.CheckPath(path); err != nil {
@@ -587,8 +595,11 @@ func explainNames(ctx context.Context, path string, out io.Writer, timeout time.
 	worker := tools.Parser{Flag: "--internal-extract"}
 	defer worker.Close()
 	var parsed result
-	if err := worker.Call(ctx, timeout, request{Path: abs}, &parsed); err != nil {
+	if err := worker.Call(ctx, timeout, request{Path: abs, Images: show.images}, &parsed); err != nil {
 		return err
+	}
+	if parsed.Image != nil {
+		imaging.Describe(out, *parsed.Image)
 	}
 	if show.m2 {
 		doc := naming.Client(parsed.Info)
@@ -596,9 +607,13 @@ func explainNames(ctx context.Context, path string, out io.Writer, timeout time.
 		naming.Explain(out, doc, limit, ascii)
 	}
 	if show.unified {
-		naming.ExplainUnified(out, naming.FromClient(parsed.Info, parsed.Failed), limit, ascii)
+		info, failed := withImage(parsed)
+		naming.ExplainUnified(out, naming.FromClient(info, failed), limit, ascii)
 	}
 	if parsed.Failed {
+		if parsed.Image != nil {
+			return nil // described above, and the default client has no name for it
+		}
 		return errors.New("no extractor or extraction failed")
 	}
 	info := parsed.Info
@@ -633,6 +648,25 @@ func explainNames(ctx context.Context, path string, out io.Writer, timeout time.
 		}
 	}
 	return nil
+}
+
+// withImage adds picture evidence for the unified preview. A decoded picture
+// is complete even when the default client has no parser for its format.
+func withImage(r result) (extractors.ExtractedFileInfo, bool) {
+	info, failed := r.Info, r.Failed
+	if r.Image == nil {
+		return info, failed
+	}
+	info.Facts = append(slices.Clone(info.Facts), imaging.Facts(*r.Image)...)
+	if r.Image.Status == evidence.ImageDecoded {
+		failed = false
+		if info.Observations != nil {
+			o := *info.Observations
+			o.Status = "weak"
+			info.Observations = &o
+		}
+	}
+	return info, failed
 }
 
 func trimExplain(s string, max int) string {

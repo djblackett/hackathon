@@ -404,3 +404,18 @@ func TestHeuristicIsLastResort(t *testing.T) {
 		t.Fatalf("%s %s", p.Base, r.Name)
 	}
 }
+
+// The client summarises a picture as text. That summary is not its subject.
+func TestPictureDimensionsNeverNameAFile(t *testing.T) {
+	for _, text := range []string{"png image 1024x1024", "jpeg image 640x480", "gif image 12x9", "webp image 1232x816"} {
+		info := extractors.NewExtractedFileInfo("f0001", "image", text)
+		info.Observations = &evidence.Observations{Format: "image", Status: "weak"}
+		if r := Unify(FromClient(info, false), 80, false); len(r.Pool) != 0 || r.Identity != Unidentified {
+			t.Errorf("%q named a file: %+v", text, r.Pool)
+		}
+	}
+	info := extractors.NewExtractedFileInfo("f0001", "text", "Best image 4x5 prints of 2019")
+	if r := Unify(FromClient(info, false), 80, false); len(r.Pool) == 0 {
+		t.Error("ordinary text was rejected")
+	}
+}
