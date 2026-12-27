@@ -15,6 +15,7 @@ import (
 	"sort"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/djblackett/bootdev-hackathon/internal/ai"
 	"github.com/djblackett/bootdev-hackathon/internal/config"
@@ -589,6 +590,16 @@ func TestExplainFile(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	if strings.Contains(out.String(), "M2 type=") {
+		t.Fatal("preview rendered without opt-in")
+	}
+	var preview bytes.Buffer
+	if err := explainIsolated(t.Context(), path, &preview, 30*time.Second, true, 17, false); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(preview.String(), "M2 type=") || !strings.Contains(preview.String(), "incident-response source=") || !strings.Contains(preview.String(), out.String()) {
+		t.Fatalf("unexpected preview: %s", preview.String())
+	}
 	got := out.String()
 	for _, want := range []string{"source:", "detected_type: markdown", "suggested_name: incident-response-runbook.md", "evidence: markdown-heading", "top_evidence:"} {
 		if !strings.Contains(got, want) {

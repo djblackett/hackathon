@@ -83,3 +83,25 @@ def write_summary(report, stream):
                 pct("false_confidence"),
                 "|",
             )
+
+
+def baseline_curve(method, rows, records):
+    """Rank-only diagnostics. Tied scores move together."""
+    key = "confidence" if method == "client" else "recovery_score"
+    samples = [(o[key], x["good"]) for x, (r, o) in zip(rows, records, strict=True)]
+    assert all(x["id"] == r["id"] for x, (r, o) in zip(rows, records, strict=True))
+    curve = []
+    for floor in sorted(
+        {value for value, y in samples} | {0.55, 0.75, 0.85}, reverse=True
+    ):
+        chosen = [good for value, good in samples if value >= floor]
+        curve.append(
+            dict(
+                threshold=floor,
+                accepted=len(chosen),
+                coverage=len(chosen) / len(rows),
+                mistakes=chosen.count(False),
+                risk=chosen.count(False) / len(chosen) if chosen else None,
+            )
+        )
+    return curve

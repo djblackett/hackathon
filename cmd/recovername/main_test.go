@@ -275,6 +275,17 @@ func TestListReviewAllIncludesEveryItem(t *testing.T) {
 	if err := listReview(p, &out, true); err != nil {
 		t.Fatal(err)
 	}
+	if strings.Contains(out.String(), "M2 type=") {
+		t.Fatal("private details shown by default")
+	}
+	p.Items[0].Evidence.TextPreview = "Project: Café Renovation"
+	var review bytes.Buffer
+	if err := reviewWithNames(p, &review, true, true); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Count(review.String(), "M2 type=") != 2 || !strings.Contains(review.String(), "café-renovation") || p.Items[0].SuggestedPath != "recovered/high-name.txt" {
+		t.Fatalf("unexpected M2 review: %s", review.String())
+	}
 	got := out.String()
 	for _, want := range []string{"Review entries: 2 of 2", "recovered/high.txt", "recovered/low.txt"} {
 		if !strings.Contains(got, want) {

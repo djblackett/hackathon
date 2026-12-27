@@ -68,7 +68,7 @@ See [local extraction, recovery evidence and measured M1 results](docs/m1.md) fo
 
 ### Prerequisites
 
-Use Go 1.24.4 or newer. The core client needs no model, API key, jq, Docker or service. Build the whole package so both the CLI and its parser worker are included.
+Use Go 1.27.5 or newer. The core client needs no model, API key, jq, Docker or service. Build the whole package so both the CLI and its parser worker are included.
 
 ### 1. Clone and Set Up
 
@@ -160,6 +160,17 @@ go run ./cmd/recovername apply rename-plan.json \
   --output recovered-output \
   --skip-duplicates
 ```
+
+### Experimental local naming
+
+Preview M2 ranked alternatives, supporting signals and review decisions on a trusted terminal. Treat this output as private. Both commands use local evidence and leave the report or plan and publication decisions intact.
+
+```sh
+go run ./cmd/client --experimental-naming --explain README.md
+go run ./cmd/recovername list-review --experimental-naming --all rename-plan.json
+```
+
+The client also accepts `--ascii-names` and `--name-bytes 60` for M2 previews. See the [M2 comparison and limitations](docs/m2.md) before interpreting acceptance bands.
 
 Use `cmd/client` when you want AI fallback or the older report-review workflow. Use `recovername scan` and `recovername apply` when you want the safer recovered-files workflow: scan first, inspect the plan, then copy reviewed names into a new output directory.
 

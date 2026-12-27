@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-AI File Renamer: a Go CLI + HTTP server that renames poorly-named files based on their content. Built for the Boot.dev July 2025 hackathon. Go 1.24.
+AI File Renamer: a Go CLI + HTTP server that renames poorly-named files based on their content. Built for the Boot.dev July 2025 hackathon. Go 1.27.5.
 
 ## Commands
 

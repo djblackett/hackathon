@@ -140,6 +140,8 @@ def cases(private):
         if not r["group"].strip() or r["split"] not in ("dev", "cal", "test"):
             raise ValueError("missing family or invalid split")
         if private:
+            if not r["required"].strip():
+                raise ValueError("use - for an unnameable document")
             path = (private / r["content"]).resolve()
             if not (
                 path.is_relative_to(private)
@@ -156,16 +158,34 @@ def cases(private):
             ):
                 raise ValueError("invalid provenance")
         elif r["group"] == "filters":
-            data = next(
-                modules.glob(
-                    "github.com/ledongthuc/pdf@*/testdata/" + r["content"] + ".pdf"
-                )
+            module, version = re.search(
+                r"^\s*(github.com/[^ ]+/pdf) (v\S+)",
+                (here.parents[1] / "go.mod").read_text(),
+                re.M,
+            ).groups()
+            data = (
+                modules
+                / (module + "@" + version)
+                / "testdata"
+                / (r["content"] + ".pdf")
             ).read_bytes()
         else:
             data = fixture(r)
         digest = hashlib.sha256(data).hexdigest()
-        template = re.sub(r"\d+", "#", " ".join(r["content"].lower().split()))
-        for key in (digest, r["group"], template):
+        # Private content holds a path. Opaque numeric paths reveal no layout.
+        keys = [("hash", digest), ("family", r["group"])]
+        text = r["content"]
+        if private:
+            text = ""
+            if b"\x00" not in data[:16384]:
+                try:
+                    text = data[:16384].decode("utf-8-sig")
+                except UnicodeDecodeError:
+                    pass
+        if text.strip():
+            normalized = re.sub(r"\d+", "#", " ".join(text.casefold().split()))
+            keys.append(("template", normalized))
+        for key in keys:
             if seen.setdefault(key, r["split"]) != r["split"]:
                 raise ValueError("split leakage")
         r.update(
@@ -256,6 +276,8 @@ def evaluate(records, weights):
 
 if __name__ == "__main__":
     split = sys.argv[2] if len(sys.argv) > 2 else "dev"
+    if split not in ("dev", "cal", "test", "all"):
+        raise ValueError("unknown split")
     private = Path(sys.argv[3]).resolve() if len(sys.argv) > 3 else None
     records = observe(Path(sys.argv[1]).resolve(), split, private)
     report = dict(version=1, seed=None, provisional=True)
@@ -278,6 +300,12 @@ if __name__ == "__main__":
                     for k in ("accept", "more", "false_confidence"):
                         row[k] = None
             results[method] = dict(total=summarize(rows))
+            if method in ("client", "native"):
+                results[method]["thresholds"] = metrics.baseline_curve(
+                    method, rows, subset
+                )
+            if method.startswith("drop_"):
+                continue
             for key in ("category", "format"):
                 results[method][key] = {
                     v: summarize([x for x in rows if x[key] == v])
@@ -294,5 +322,5 @@ if __name__ == "__main__":
                 for r, o in subset
             ],
         )
-    print(json.dumps(report, sort_keys=True, separators=(",", ":")))
+    print(json.dumps(report, sort_keys=True, indent=2))
     metrics.write_summary(report, sys.stderr)
