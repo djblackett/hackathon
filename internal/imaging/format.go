@@ -8,6 +8,7 @@ import (
 	"image/jpeg"
 	"image/png"
 	"io"
+	"math"
 	"strings"
 
 	"golang.org/x/image/bmp"
@@ -25,7 +26,7 @@ var codecs = map[string]codec{
 	"jpeg": {jpeg.DecodeConfig, jpeg.Decode},
 	"png":  {png.DecodeConfig, png.Decode},
 	"gif":  {gif.DecodeConfig, gif.Decode},
-	"webp": {webp.DecodeConfig, webp.Decode},
+	"webp": {webp.DecodeConfig, decodeWebP},
 	"tiff": {tiff.DecodeConfig, tiff.Decode},
 	"bmp":  {bmp.DecodeConfig, bmp.Decode},
 }
@@ -108,6 +109,41 @@ func chunk(id string, body []byte) []byte {
 	}
 	return out
 }
+
+// decodeWebP expands lossy WebP to the full range that image.YCbCr implies.
+// The library returns luma as stored, 16-235, which would read as grey.
+func decodeWebP(r io.Reader) (image.Image, error) {
+	m, err := webp.Decode(r)
+	if err != nil {
+		return m, err
+	}
+	var planes *image.YCbCr
+	switch m := m.(type) {
+	case *image.YCbCr:
+		planes = m
+	case *image.NYCbCrA:
+		planes = &m.YCbCr
+	default:
+		return m, nil
+	}
+	for i, v := range planes.Y {
+		planes.Y[i] = fullLuma[v]
+	}
+	for _, plane := range [][]uint8{planes.Cb, planes.Cr} {
+		for i, v := range plane {
+			plane[i] = fullChroma[v]
+		}
+	}
+	return m, nil
+}
+
+var fullLuma, fullChroma = func() (luma, chroma [256]uint8) {
+	for i := range 256 {
+		luma[i] = uint8(min(255, max(0, math.Round(float64(i-16)*255/219))))
+		chroma[i] = uint8(min(255, max(0, math.Round(128+float64(i-128)*255/224))))
+	}
+	return
+}()
 
 // webpFrame rewraps the first frame of an animation as a still picture.
 func webpFrame(b []byte) (still []byte, frames int) {

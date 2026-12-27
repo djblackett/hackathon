@@ -101,37 +101,25 @@ func Analyze(ctx context.Context, b []byte, lim Limits) (a evidence.ImageAnalysi
 	}
 	d.o.Frames = max(1, d.o.Frames)
 	d.shape()
-	c, ok := codecs[format]
-	if !ok {
-		a.Status, a.Problem = evidence.ImageUnsupported, "no local decoder"
-		if a.Format == "ico" {
-			a.Problem = "icon entry is damaged or uncommon"
+	cfg, decode, err := prepare(ctx, format, data, lim)
+	if cfg.Width > 0 && cfg.Height > 0 {
+		d.o.Width, d.o.Height = cfg.Width, cfg.Height
+		d.shape()
+	}
+	if err != nil {
+		a.Problem = err.Error()
+		switch err {
+		case errNoDecoder:
+			a.Status = evidence.ImageUnsupported
+			if a.Format == "ico" {
+				a.Problem = "icon entry is damaged or uncommon"
+			}
+		case errBudget:
+			a.Status = evidence.ImageLimited
+		default:
+			a.Status = evidence.ImageDamaged
 		}
 		return a
-	}
-	cfg, err := c.config(bytes.NewReader(data))
-	if err != nil || cfg.Width <= 0 || cfg.Height <= 0 {
-		a.Status, a.Problem = evidence.ImageDamaged, "header cannot be read"
-		return a
-	}
-	d.o.Width, d.o.Height = cfg.Width, cfg.Height
-	d.shape()
-	layout := jpegLayout{}
-	if format == "jpeg" {
-		layout = segments(data, func(byte, []byte) {})
-	}
-	area := int64(cfg.Width) * int64(cfg.Height)
-	if area > lim.Pixels || float64(area)*bytesPerPixel(format, cfg, layout) > float64(lim.DecodeBytes) {
-		a.Status, a.Problem = evidence.ImageLimited, "picture exceeds the decoding budget"
-		return a
-	}
-	// Decoders read while they work, so this also stops a long decode.
-	decode := func(r io.Reader) (image.Image, error) {
-		m, err := c.decode(cancellable{ctx, r})
-		if err == nil && (m.Bounds().Dx() != cfg.Width || m.Bounds().Dy() != cfg.Height) {
-			err = errors.New("size changed after the header")
-		}
-		return m, err
 	}
 	m, err := decode(bytes.NewReader(data))
 	rows := 0
@@ -152,6 +140,60 @@ func Analyze(ctx context.Context, b []byte, lim Limits) (a evidence.ImageAnalysi
 		d.o.Pixels.RecoveredRows = rows
 	}
 	return a
+}
+
+var (
+	errNoDecoder = errors.New("no local decoder")
+	errHeader    = errors.New("header cannot be read")
+	errBudget    = errors.New("picture exceeds the decoding budget")
+)
+
+type decoder = func(io.Reader) (image.Image, error)
+
+// prepare reads the header and checks the budget before any pixel is decoded.
+func prepare(ctx context.Context, format string, data []byte, lim Limits) (image.Config, decoder, error) {
+	c, ok := codecs[format]
+	if !ok {
+		return image.Config{}, nil, errNoDecoder
+	}
+	cfg, err := c.config(bytes.NewReader(data))
+	if err != nil || cfg.Width <= 0 || cfg.Height <= 0 {
+		return image.Config{}, nil, errHeader
+	}
+	layout := jpegLayout{}
+	if format == "jpeg" {
+		layout = segments(data, func(byte, []byte) {})
+	}
+	area := int64(cfg.Width) * int64(cfg.Height)
+	if area > lim.Pixels || float64(area)*bytesPerPixel(format, cfg, layout) > float64(lim.DecodeBytes) {
+		return cfg, nil, errBudget
+	}
+	return cfg, func(r io.Reader) (image.Image, error) {
+		// Decoders read while they work, so this also stops a long decode.
+		m, err := c.decode(cancellable{ctx, r})
+		if err == nil && (m.Bounds().Dx() != cfg.Width || m.Bounds().Dy() != cfg.Height) {
+			err = errors.New("size changed after the header")
+		}
+		return m, err
+	}, nil
+}
+
+// Decode returns the first frame of an undamaged picture within the budget.
+func Decode(b []byte, lim Limits) (image.Image, error) {
+	format := Sniff(b)
+	switch format {
+	case "webp":
+		if still, frames := webpFrame(b); frames > 0 {
+			b = still
+		}
+	case "ico":
+		b, format, _, _, _ = iconPicture(b)
+	}
+	_, decode, err := prepare(context.Background(), format, b, lim)
+	if err != nil {
+		return nil, err
+	}
+	return decode(bytes.NewReader(b))
 }
 
 type cancellable struct {

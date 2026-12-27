@@ -312,6 +312,23 @@ func TestFilesOverTheReadLimitAreStillIdentified(t *testing.T) {
 	}
 }
 
+// WebP stores luma as 16-235. Reading it as JPEG's 0-255 greys black and white.
+func TestWebPColoursUseTheirFullRange(t *testing.T) {
+	m, err := Decode(fixture(t, "range.webp"), Defaults)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for x, want := range map[int][3]int{16: {0, 0, 0}, 48: {255, 255, 255}, 80: {255, 0, 0}} {
+		r, g, b, _ := m.At(x, 16).RGBA()
+		for i, v := range [3]int{int(r >> 8), int(g >> 8), int(b >> 8)} {
+			if v < want[i]-4 || v > want[i]+4 {
+				t.Errorf("x=%d: got %d %d %d, want %v", x, r>>8, g>>8, b>>8, want)
+				break
+			}
+		}
+	}
+}
+
 func TestHashesMatchAcrossFormatsAndSizes(t *testing.T) {
 	a, b := analyse(t, fixture(t, "progressive.jpg")), analyse(t, fixture(t, "lossy.webp"))
 	if !Similar(a, b) {

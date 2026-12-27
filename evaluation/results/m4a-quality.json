@@ -1,0 +1,321 @@
+{
+ "category_by_known_truth": {
+  "camera photo, pixels only": {
+   "photographic": 11
+  },
+  "document-page": {
+   "document-page": 10
+  },
+  "icon": {
+   "none": 20
+  },
+  "scanned-document": {
+   "scanned-document": 20
+  },
+  "screenshot": {
+   "screenshot": 20
+  }
+ },
+ "damaged": {
+  "bmp cut10": {
+   "partial": 6
+  },
+  "bmp cut50": {
+   "partial": 6
+  },
+  "bmp cut90": {
+   "partial": 6
+  },
+  "bmp flipped": {
+   "decoded": 6
+  },
+  "bmp zeroed": {
+   "decoded": 6
+  },
+  "gif cut10": {
+   "damaged": 6
+  },
+  "gif cut50": {
+   "partial": 6
+  },
+  "gif cut90": {
+   "partial": 6
+  },
+  "gif flipped": {
+   "damaged": 6
+  },
+  "gif zeroed": {
+   "partial": 6
+  },
+  "jpeg cut10": {
+   "damaged": 1,
+   "partial": 11
+  },
+  "jpeg cut50": {
+   "partial": 12
+  },
+  "jpeg cut90": {
+   "partial": 12
+  },
+  "jpeg flipped": {
+   "damaged": 2,
+   "decoded": 2,
+   "partial": 8
+  },
+  "jpeg zeroed": {
+   "partial": 12
+  },
+  "png cut10": {
+   "partial": 6
+  },
+  "png cut50": {
+   "partial": 6
+  },
+  "png cut90": {
+   "partial": 6
+  },
+  "png flipped": {
+   "partial": 6
+  },
+  "png zeroed": {
+   "partial": 6
+  },
+  "tiff cut10": {
+   "damaged": 6
+  },
+  "tiff cut50": {
+   "damaged": 6
+  },
+  "tiff cut90": {
+   "damaged": 6
+  },
+  "tiff flipped": {
+   "damaged": 6
+  },
+  "tiff zeroed": {
+   "damaged": 6
+  },
+  "webp cut10": {
+   "damaged": 6,
+   "partial": 6
+  },
+  "webp cut50": {
+   "damaged": 2,
+   "partial": 10
+  },
+  "webp cut90": {
+   "damaged": 2,
+   "partial": 10
+  },
+  "webp flipped": {
+   "damaged": 8,
+   "decoded": 4
+  },
+  "webp zeroed": {
+   "damaged": 5,
+   "decoded": 7
+  }
+ },
+ "files": 1090,
+ "hostile": {
+  "bomb.gif": {
+   "expected": "limited",
+   "got": "limited"
+  },
+  "bomb.png": {
+   "expected": "limited",
+   "got": "limited"
+  },
+  "empty.png": {
+   "expected": "unknown",
+   "got": "unknown"
+  },
+  "header.jpg": {
+   "expected": "damaged",
+   "got": "damaged"
+  },
+  "line-bomb.png": {
+   "expected": "limited",
+   "got": "limited"
+  },
+  "noext": {
+   "expected": "decoded",
+   "got": "decoded"
+  },
+  "random.webp": {
+   "expected": "damaged",
+   "got": "damaged"
+  },
+  "scene.avif": {
+   "expected": "unsupported",
+   "got": "unsupported"
+  },
+  "short-data.png": {
+   "expected": "partial",
+   "got": "partial"
+  },
+  "swapped.png": {
+   "expected": "decoded",
+   "got": "decoded"
+  },
+  "text.jpg": {
+   "expected": "unknown",
+   "got": "unknown"
+  }
+ },
+ "independent": {
+  "category_unverified": {
+   "document-page": 6,
+   "none": 248,
+   "photographic": 85,
+   "screenshot": 1
+  },
+  "next": {
+   "none": 7,
+   "ocr": 133,
+   "recover": 13,
+   "semantic": 187
+  },
+  "status": {
+   "gif decoded": 100,
+   "jpeg decoded": 100,
+   "png decoded": 87,
+   "png partial": 13,
+   "webp decoded": 40
+  },
+  "stored_text_fields": {
+   "exif:ImageDescription": 6,
+   "gif:comment": 8,
+   "iptc:title": 1,
+   "jpeg:comment": 10,
+   "xmp:title": 4
+  },
+  "truncated_upstream": 13,
+  "truncated_upstream_partly_recovered": 13
+ },
+ "kinds": {
+  "damaged": 240,
+  "highres": 12,
+  "hostile": 11,
+  "icon": 20,
+  "large": 5,
+  "page": 10,
+  "scan": 20,
+  "screenshot": 20,
+  "transparent": 12,
+  "variant": 400,
+  "web": 340
+ },
+ "m3a_webp": {
+  "category_unverified": {
+   "none": 29,
+   "photographic": 11
+  },
+  "files": 40,
+  "next": {
+   "ocr": 6,
+   "semantic": 34
+  },
+  "status": {
+   "decoded": 40
+  },
+  "with_stored_text": 0
+ },
+ "near_duplicates": {
+  "at_shipped_limits": {
+   "brighter": {
+    "matched": 40
+   },
+   "crop5": {
+    "matched": 9,
+    "missed": 31
+   },
+   "gray": {
+    "matched": 40
+   },
+   "half": {
+    "matched": 40
+   },
+   "low_quality": {
+    "matched": 40
+   },
+   "mirrored": {
+    "missed": 40
+   },
+   "png": {
+    "matched": 40
+   },
+   "rotated": {
+    "missed": 40
+   },
+   "webp": {
+    "matched": 40
+   }
+  },
+  "families": 40,
+  "independent_files": 320,
+  "independent_pairs": 51040,
+  "limits": {
+   "phash<=10 dhash<=12": {
+    "matching_independent_pairs": 65,
+    "recall": 0.9143
+   },
+   "phash<=12 dhash<=16": {
+    "matching_independent_pairs": 67,
+    "recall": 0.9714
+   },
+   "phash<=4 dhash<=6": {
+    "matching_independent_pairs": 63,
+    "recall": 0.8464
+   },
+   "phash<=6 dhash<=8": {
+    "matching_independent_pairs": 64,
+    "recall": 0.8536
+   },
+   "phash<=8 dhash<=10": {
+    "matching_independent_pairs": 65,
+    "recall": 0.8893
+   }
+  }
+ },
+ "origins": {
+  "derived": 672,
+  "generated": 78,
+  "independent": 340
+ },
+ "recovered_rows_median": {
+  "bmp cut10": 0.098,
+  "bmp cut50": 0.498,
+  "bmp cut90": 0.898,
+  "jpeg cut10": 0.107,
+  "jpeg cut50": 0.533,
+  "jpeg cut90": 0.88,
+  "jpeg flipped": 0.64,
+  "jpeg zeroed": 0.907,
+  "png cut10": 0.143,
+  "png cut50": 0.518,
+  "png cut90": 0.902,
+  "png flipped": 0.008,
+  "png zeroed": 0.522,
+  "webp cut10": 0.103,
+  "webp cut50": 0.47,
+  "webp cut90": 0.87
+ },
+ "route_by_kind": {
+  "icon": {
+   "ocr": 4,
+   "semantic": 16
+  },
+  "page": {
+   "ocr": 10
+  },
+  "scan": {
+   "ocr": 20
+  },
+  "screenshot": {
+   "ocr": 20
+  }
+ },
+ "scan_seconds_8_workers": 4.5,
+ "version": "image-1"
+}

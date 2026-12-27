@@ -48,6 +48,11 @@ def main():
     im.save(OUT / "metadata.jpg", quality=80, exif=exif, xmp=XMP, comment=b"plain comment")
     im.save(OUT / "progressive.jpg", quality=80, progressive=True)
     im.save(OUT / "lossy.webp", quality=70, exif=exif, xmp=XMP)
+    # Known colours: WebP stores a narrower range than JPEG and must be expanded.
+    range_ = Image.new("RGB", (96, 32), (0, 0, 0))
+    range_.paste((255, 255, 255), (32, 0, 64, 32))
+    range_.paste((255, 0, 0), (64, 0, 96, 32))
+    range_.save(OUT / "range.webp", quality=95)
     clear = im.convert("RGBA")
     clear.paste((0, 0, 0, 0), (0, 0, 40, 120))
     clear.save(OUT / "lossless.webp", lossless=True)

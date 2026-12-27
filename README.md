@@ -181,6 +181,18 @@ go run ./cmd/recovername list-review --unified-naming --all rename-plan.json
 
 It is also local, private and preview-only. See the [M3.5 comparison and limitations](docs/m3.5.md).
 
+### Local image analysis
+
+`images` reads picture files without changing them. It reports format, size, stored details, colours, sharpness, damage, near-duplicates and a cautious category where the evidence allows one:
+
+```sh
+go run ./cmd/recovername images ./recovered-pictures
+go run ./cmd/recovername images --json ./recovered-pictures > images.json
+go run ./cmd/client --image-analysis --explain photo.webp
+```
+
+No model is involved and nothing is sent anywhere. It rarely suggests a name, because pixels alone do not say what a picture shows. JSON output can contain embedded text, so treat it as private. See [M4a](docs/m4a.md) for supported formats, accuracy and limits.
+
 Use `cmd/client` when you want AI fallback or the older report-review workflow. Use `recovername scan` and `recovername apply` when you want the safer recovered-files workflow: scan first, inspect the plan, then copy reviewed names into a new output directory.
 
 Optional Tika evidence can be added without making Tika mandatory:
