@@ -1,5 +1,5 @@
 # --- Stage 1: Go builder ---
-FROM golang:1.24.5-alpine AS builder
+FROM golang:1.27.5-alpine AS builder
 
 WORKDIR /app
 COPY go.mod go.sum ./
