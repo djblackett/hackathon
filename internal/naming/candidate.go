@@ -553,3 +553,12 @@ func firstNonEmpty(values ...string) string {
 	}
 	return ""
 }
+
+// LocalNames exposes all M1 bases before extension handling.
+func LocalNames(ev evidence.FileEvidence) []string {
+	var names []string
+	for _, c := range candidatesForEvidence(ev) {
+		names = append(names, SanitizeBase(c.Base))
+	}
+	return names
+}

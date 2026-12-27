@@ -1,0 +1,268 @@
+"""Local only. Run with python3 -B evaluation/names/run_names.py PROBE [split] [private]."""
+
+import csv, hashlib, io, json, os, re, subprocess, sys, tempfile, time, zipfile
+from pathlib import Path
+
+here = Path(__file__).resolve().parent
+sys.path.insert(0, str(here.parent))
+from run import pdf, modules
+
+
+def fixture(r):
+    s = r["content"]
+    lines = s.split("|")
+    ext = r["format"]
+    if ext == "html":
+        return f"<html><head><title>{lines[0]}</title></head><body><h1>{lines[1]}</h1><p>{lines[2]}</p></body></html>".encode()
+    if ext == "pdf":
+        if s == "SCAN":
+            return pdf(
+                [
+                    "q 50 0 0 50 120 540 cm BI /W 1 /H 1 /BPC 8 /CS /RGB /F /AHx ID 00ff00> EI Q"
+                ]
+            )
+        return pdf(
+            [
+                f"BT /F1 22 Tf 22 680 Td ({lines[0]}) Tj ET BT /F1 10 Tf 22 500 Td ({lines[1]}) Tj ET"
+            ]
+        )
+    if ext in ("docx", "pptx"):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            if ext == "docx":
+                z.writestr(
+                    zipfile.ZipInfo("word/document.xml"),
+                    f"<document><p><t>{s}</t></p></document>",
+                )
+            else:
+                z.writestr(zipfile.ZipInfo("ppt/presentation.xml"), "<presentation/>")
+                z.writestr(
+                    zipfile.ZipInfo("ppt/slides/slide1.xml"),
+                    f"<slide><t>{s}</t></slide>",
+                )
+        return buf.getvalue()
+    if ext == "bin":
+        return bytes.fromhex(s)
+    return "\n".join(lines).encode()
+
+
+def tokens(s):
+    return set(re.findall(r"[^\W_]+", s.casefold()))
+
+
+def score(r, name):
+    words = tokens(name)
+    core = tokens(r["required"])
+    allowed = core | tokens(r["optional"])
+    coverage = len(core & words) / max(1, len(core))
+    precision = len(words & allowed) / max(1, len(words))
+    bad = bool(words & tokens(r["forbidden"]))
+    verbose = len(name.encode()) > 70 or len(words - allowed) > 2
+    good = bool(
+        core and coverage == 1 and precision >= 0.65 and not bad and not verbose
+    )
+    return dict(
+        good=good,
+        coverage=coverage,
+        precision=precision,
+        bad=bad,
+        verbose=verbose,
+        consistent=bool(
+            name and len(name.encode()) <= 80 and re.fullmatch(r"[\w-]+", name)
+        ),
+    )
+
+
+def mean(vals):
+    a = [x for x in vals if x is not None]
+    return round(sum(a) / len(a), 4) if a else None
+
+
+def summarize(rows):
+    accepted = [x for x in rows if x["accept"]]
+    possible = [x for x in rows if x["possible"]]
+    impossible = [x for x in rows if not x["possible"]]
+    return dict(
+        n=len(rows),
+        possible=len(possible),
+        accepted=len(accepted),
+        accuracy=mean(x["good"] for x in accepted),
+        correct_abstention=mean(x["abstain"] for x in impossible),
+        unnecessary_abstention=mean(x["abstain"] for x in possible),
+        missed_accept=mean(not x["accept"] and x["good"] for x in rows),
+        **{
+            k: mean(x[k] for x in rows)
+            for k in (
+                "good",
+                "coverage",
+                "precision",
+                "bad",
+                "verbose",
+                "consistent",
+                "ceiling",
+                "accept",
+                "false_confidence",
+                "more",
+                "llm",
+                "extracted",
+                "subject",
+                "selected",
+            )
+        },
+    )
+
+
+def cases(private):
+    seen = {}
+    with open(private / "cases.tsv" if private else here / "cases.tsv") as f:
+        rows = list(csv.DictReader(f, delimiter="\t"))
+    if not private:
+        for file, required in [
+            ("ascii85_flate_chain", "hello chained filters"),
+            ("ascii85_zero_group", "hello ascii85"),
+        ]:
+            rows.append(
+                dict(
+                    split="dev",
+                    category="parser",
+                    group="filters",
+                    format="pdf",
+                    required=required,
+                    optional="",
+                    forbidden="draft",
+                    content=file,
+                    provenance="synthetic-public",
+                )
+            )
+    for i, r in enumerate(rows):
+        if private:
+            path = (private / r["content"]).resolve()
+            assert (
+                path.is_relative_to(private)
+                and path.is_file()
+                and path.stat().st_size <= 16000000
+            )
+            data = path.read_bytes()
+            assert r["provenance"] in (
+                "human-authored",
+                "human-verified",
+                "synthetic",
+                "LLM-generated",
+            )
+        elif r["group"] == "filters":
+            data = next(
+                modules.glob(
+                    "github.com/ledongthuc/pdf@*/testdata/" + r["content"] + ".pdf"
+                )
+            ).read_bytes()
+        else:
+            data = fixture(r)
+        digest = hashlib.sha256(data).hexdigest()
+        template = re.sub(r"\d+", "#", " ".join(r["content"].lower().split()))
+        for key in (digest, r["group"], template):
+            if seen.setdefault(key, r["split"]) != r["split"]:
+                raise ValueError("split leakage")
+        r.update(
+            id=i,
+            sha=digest,
+            possible=r["required"] != "-",
+            provenance=r.get("provenance", "synthetic"),
+            example=r.get(
+                "example",
+                (
+                    r["required"].replace(" ", "-") + "." + r["format"]
+                    if r["required"] != "-"
+                    else ""
+                ),
+            ),
+        )
+        yield r, data
+
+
+def observe(probe, split, private):
+    records = []
+    with tempfile.TemporaryDirectory() as d:
+        for r, data in cases(private):
+            if r["split"] not in ("dev", split) and split != "all":
+                continue
+            assert re.fullmatch("[a-z0-9]+", r["format"])
+            path = Path(d) / ("000000." + r["format"])
+            path.write_bytes(data)
+            env = dict(os.environ, PATH="", M2_PROBE="1")
+            if not private and r["content"] in ("OCR", "ImageDescription"):
+                env["M2_REPLAY"] = r["content"]
+            start = time.perf_counter()
+            result = subprocess.run(
+                [probe, path], capture_output=True, timeout=12, check=True, env=env
+            )
+            r["ms"] = 1000 * (time.perf_counter() - start)
+            records.append((r, json.loads(result.stdout)))
+            path.unlink()
+    return records
+
+
+def evaluate(records):
+    methods = {}
+    for r, o in records:
+        for method, name, scorekey, names in [
+            (
+                "client",
+                o["name"],
+                "confidence",
+                [x["Filename"] for x in o["legacyCandidates"] or []],
+            ),
+            (
+                "native",
+                os.path.splitext(o["recovery"])[0],
+                "recovery_score",
+                o["nativeCandidates"] or [],
+            ),
+        ]:
+            accept = o[scorekey] >= 0.75
+            row = score(r, name)
+            row.update(
+                id=r["id"],
+                category=r["category"],
+                format=r["format"],
+                possible=r["possible"],
+                accept=accept,
+                abstain=not names,
+                more=not accept,
+                llm=None,
+                false_confidence=accept and not row["good"],
+                extracted=(
+                    o["extracted"]
+                    if method == "client"
+                    else bool(o["preview"] or o["signals"] or o["metadata"])
+                ),
+                subject=row["coverage"] >= 0.5,
+                selected=row["good"],
+                ceiling=any(score(r, n)["good"] for n in names),
+            )
+            methods.setdefault(method, []).append(row)
+    return methods
+
+
+if __name__ == "__main__":
+    split = sys.argv[2] if len(sys.argv) > 2 else "dev"
+    private = Path(sys.argv[3]).resolve() if len(sys.argv) > 3 else None
+    records = observe(Path(sys.argv[1]).resolve(), split, private)
+    report = dict(version=1, seed=None, provisional=True)
+    for group in sorted(set(r["split"] for r, o in records)):
+        subset = [(r, o) for r, o in records if r["split"] == group]
+        results = {}
+        for method, rows in evaluate(subset).items():
+            results[method] = dict(total=summarize(rows))
+            for key in ("category", "format"):
+                results[method][key] = {
+                    v: summarize([x for x in rows if x[key] == v])
+                    for v in sorted(set(x[key] for x in rows))
+                }
+        report[group] = dict(
+            results=results,
+            ms=sum(r["ms"] for r, o in subset),
+            manifest=[
+                {k: r[k] for k in ("id", "sha", "provenance")} for r, o in subset
+            ],
+        )
+    print(json.dumps(report, indent=2))

@@ -37,6 +37,20 @@ var genericWords = map[string]struct{}{
 }
 
 func GenerateFilename(info extractors.ExtractedFileInfo) FilenameSuggestion {
+	names := localNames(info, true)
+	if len(names) > 0 {
+		return names[0]
+	}
+	return FilenameSuggestion{Filename: unidentifiedFallback(info), Confidence: 0.1, Method: "metadata", Reason: "no strong local evidence found"}
+}
+
+// LocalNames exposes the ordered M1 candidates for evaluation.
+func LocalNames(info extractors.ExtractedFileInfo) []FilenameSuggestion {
+	return localNames(info, false)
+}
+
+func localNames(info extractors.ExtractedFileInfo, first bool) []FilenameSuggestion {
+	var names []FilenameSuggestion
 	samples := RankEvidence(info)
 
 	for _, sample := range samples {
@@ -70,21 +84,18 @@ func GenerateFilename(info extractors.ExtractedFileInfo) FilenameSuggestion {
 			confidence = 0.95
 		}
 
-		return FilenameSuggestion{
+		names = append(names, FilenameSuggestion{
 			Filename:   filename,
 			Confidence: confidence,
 			Method:     "metadata",
 			Evidence:   []string{sample.Source},
 			Reason:     "generated from local evidence source: " + sample.Source,
+		})
+		if first {
+			break
 		}
 	}
-
-	return FilenameSuggestion{
-		Filename:   unidentifiedFallback(info),
-		Confidence: 0.1,
-		Method:     "metadata",
-		Reason:     "no strong local evidence found",
-	}
+	return names
 }
 
 func unidentifiedFallback(info extractors.ExtractedFileInfo) string {

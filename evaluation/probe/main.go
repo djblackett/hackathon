@@ -27,6 +27,19 @@ func main() {
 	p, e := (native.Extractor{}).Extract(context.Background(), path)
 	ev := p.Evidence
 	native := time.Since(start) - client - detect
+	// Replay already extracted image samples without invoking optional tools.
+	if os.Getenv("M2_PROBE") == "1" {
+		switch os.Getenv("M2_REPLAY") {
+		case "OCR":
+			info.RawContent = "Orchard Safety Rules"
+			info.TextSamples = []extractors.TextSample{{Source: "ocr", Text: info.RawContent}}
+			ev.TextPreview = info.RawContent
+			ev.Metadata = map[string]string{"ocr": "true", "ocr_quality": "usable"}
+		case "ImageDescription":
+			info.TextSamples = []extractors.TextSample{{Source: "image-exif-imagedescription", Text: "Winter Beacon Ridge Trail"}}
+			ev.Metadata = map[string]string{"description": "Winter Beacon Ridge Trail"}
+		}
+	}
 	clientName := analysis.GenerateFilename(info)
 	recoveryName := naming.Generate(ev, 1)
 	out := map[string]any{
@@ -47,6 +60,11 @@ func main() {
 		"recovery":  recoveryName.Filename}
 	// Remove this line to compile the adapter against M0.
 	out["observations"] = ev.Observations
+	if os.Getenv("M2_PROBE") == "1" {
+		out["extracted"] = info.RawContent != "" || len(info.TextSamples) > 0
+		out["legacyCandidates"] = analysis.LocalNames(info)
+		out["nativeCandidates"] = naming.LocalNames(ev)
+	}
 
 	out["confidence"] = clientName.Confidence
 	out["recovery_score"] = recoveryName.Score
