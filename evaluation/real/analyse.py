@@ -98,12 +98,13 @@ def provisional(manifest, observed, splits):
 
 def judgement(row, item, answer):
     decision = answer["decision"]
-    if decision == "inspect":
+    # An individual unspecified grade cannot support whole-file paired metrics.
+    if decision == "inspect" or (decision == "rated" and 5 in answer["grades"]):
         return None
     ratings = (
         dict(zip(item["options"], answer["grades"], strict=True)) if decision == "rated" else {}
     )
-    valid = {k for k, v in ratings.items() if v >= 3}
+    valid = {k for k, v in ratings.items() if v in (3, 4)}
     preferred = (
         item["options"][answer["best"]]
         if decision == "rated" and answer.get("best") is not None
@@ -117,7 +118,7 @@ def judgement(row, item, answer):
         useful={m: n in valid for m, n in row["names"].items()},
         preferred=preferred,
         possible=bool(valid & pool),
-        complete=pool <= set(ratings),
+        complete=pool <= {k for k, v in ratings.items() if v != 5},
     )
 
 
@@ -263,7 +264,7 @@ def human(queue, key, exports):
             pairs=len(pairs),
             identifiability=rate(a["unknown"] == b["unknown"] for a, b in pairs),
             binary=rate(
-                a["grades"][n] >= 3 if b["grades"][n] >= 3 else a["grades"][n] < 3
+                (a["grades"][n] in (3, 4)) == (b["grades"][n] in (3, 4))
                 for a, b in pairs
                 for n in a["grades"].keys() & b["grades"].keys()
             ),

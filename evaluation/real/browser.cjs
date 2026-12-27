@@ -50,6 +50,14 @@ with tempfile.TemporaryDirectory() as t:
     await p.waitForSelector("article");
     assert.equal(await p.inputValue("#note"), "Sûreté 東京");
     assert.equal(await p.locator("button[aria-pressed=true]").count(), 4);
+    await p.locator("select").first().selectOption("5");
+    await p.waitForFunction(() =>
+      document.querySelector("#status").textContent.startsWith("Saved"),
+    );
+    await p.reload();
+    await p.waitForSelector("article");
+    assert.equal(await p.locator("select").first().inputValue(), "5");
+    assert.equal(await p.locator("button[aria-pressed=true]").count(), 2);
     await p.click("#next");
     await p.waitForSelector("text=No readable preview available.");
     await p.click("#skip");

@@ -18,8 +18,10 @@ def validate(review, queue, complete=False):
         raise ValueError("unknown case")
     for item in queue["items"]:
         a = answers.get(item["token"])
-        if not a:
+        if item["token"] not in answers:
             continue
+        if not isinstance(a, dict) or type(a.get("done", False)) is not bool:
+            raise ValueError("invalid answer")
         if (
             a["hashes"] != item["hashes"]
             or not isinstance(a["seconds"], (float, int))
@@ -32,11 +34,19 @@ def validate(review, queue, complete=False):
                 item["options"]
             ):
                 raise ValueError("invalid decision")
+            if a["decision"] != "rated" and (any(grades) or a.get("best") is not None):
+                raise ValueError("contradictory decision")
             if a["decision"] == "rated":
-                if not all(type(g) == int and 0 <= g <= 4 for g in grades):
+                # Zero is the explicit "None useful" shortcut. Individual
+                # unknowns (5) are distinct from a document-wide unknown.
+                if not all(type(g) == int and 0 <= g <= 5 for g in grades) or (
+                    0 in grades and any(grades)
+                ):
                     raise ValueError("incomplete")
                 if a.get("best") is not None and (
-                    a["best"] not in range(len(grades)) or grades[a["best"]] < 3
+                    type(a["best"]) != int
+                    or a["best"] not in range(len(grades))
+                    or grades[a["best"]] not in (3, 4)
                 ):
                     raise ValueError("invalid preference")
     if complete:
@@ -51,10 +61,27 @@ def validate(review, queue, complete=False):
             raise ValueError("missing answers")
 
 
+def unfinished(directory, queue):
+    """Select a single draft without printing the alias or opening a new session."""
+    files = [p for p in directory.glob("*.json") if not p.name.endswith(".export.json")]
+    if len(files) != 1 or list(directory.glob("*.export.json")):
+        raise ValueError("resume requires one unfinished session")
+    state = json.loads(files[0].read_text())
+    if state["count"] not in (30, 60, 80):
+        raise ValueError("invalid queue length")
+    validate(state, dict(queue, items=queue["items"][: state["count"]]))
+    if state.get("final") or files[0].stem != state["reviewer"]:
+        raise ValueError("session already final or mismatched")
+    return state["reviewer"], state["count"]
+
+
 def serve(reviewer, count, port=8765):
+    queue = json.loads((ROOT / "queue.json").read_text())
+    resume = reviewer == "--resume"
+    if resume:
+        reviewer, count = unfinished(ROOT / queue["version"], queue)
     if not re.fullmatch("[A-Za-z0-9_-]{1,40}", reviewer) or count not in (30, 60, 80):
         raise ValueError("use reviewer ID and 30, 60 or 80")
-    queue = json.loads((ROOT / "queue.json").read_text())
     queue["items"] = queue["items"][:count]
     if not queue["items"]:
         raise ValueError("empty queue")
@@ -97,6 +124,15 @@ def serve(reviewer, count, port=8765):
                 return self.reply(html, 200, "text/html; charset=utf-8")
             if self.path == secret + "/data":
                 saved = json.loads(path.read_text()) if path.exists() else state
+                if resume and not saved.get("final"):
+                    saved["index"] = next(
+                        (
+                            i
+                            for i, x in enumerate(queue["items"])
+                            if not saved["answers"].get(x["token"], {}).get("done")
+                        ),
+                        saved["index"],
+                    )
                 if saved["count"] > count:
                     return self.reply(b"", 409)
                 if saved["count"] < count:

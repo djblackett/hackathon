@@ -90,7 +90,7 @@ function decide(decision){
 }
 function rate(i,g){
   a.grades[i]=g;
-  if(g<3 && a.best===i)a.best=null;
+  if((g<3||g===5) && a.best===i)a.best=null;
   a.decision="rated";
   a.done=a.grades.every(Boolean);
   render();
@@ -111,9 +111,9 @@ function render(){
       title.textContent=(i+1)+"  "+name;
       card.append(title);
       const tools=document.createElement("section");
-      button(tools,"Accept",()=>rate(i,4),a.grades[i]>=3);
+      button(tools,"Accept",()=>rate(i,4),[3,4].includes(a.grades[i]));
       button(tools,"Reject",()=>rate(i,1),a.grades[i]===1||a.grades[i]===2);
-      button(tools,"Preferred",()=>{a.best=a.best===i?null:i;rate(i,a.grades[i]>=3?a.grades[i]:4)},a.best===i);
+      button(tools,"Preferred",()=>{a.best=a.best===i?null:i;rate(i,[3,4].includes(a.grades[i])?a.grades[i]:4)},a.best===i);
       const select=document.createElement("select");
       select.setAttribute("aria-label","Rating "+(i+1));
       labels.forEach((v,j)=>select.add(new Option(v,j)));
@@ -123,7 +123,7 @@ function render(){
       card.append(tools);
       $("list").append(card);
     });
-    button($("actions"),"None useful",()=>decide("rated"),a.decision==="rated"&&!a.grades.some(g=>g>=3)&&a.done);
+    button($("actions"),"None useful",()=>decide("rated"),a.decision==="rated"&&!a.grades.some(g=>[3,4].includes(g))&&a.done);
   }
   button($("actions"),"Unidentifiable",()=>decide("unknown"),a.decision==="unknown");
   button($("actions"),"Further inspection",()=>decide("inspect"),a.decision==="inspect");
@@ -156,7 +156,7 @@ document.addEventListener("keydown",e=>{
   if(k==="arrowleft")$("prev").click();
   if(k==="arrowright")$("next").click();
   const i=Number(k)-1;
-  if(a.revealed&&item.options[i])rate(i,a.grades[i]>=3?1:4);
+  if(a.revealed&&item.options[i])rate(i,[3,4].includes(a.grades[i])?1:4);
 });
 fetch(api("data")).then(r=>r.json()).then(data=>{
   items=data.items;
