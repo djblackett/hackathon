@@ -1,43 +1,56 @@
 split	group	category	format	required	optional	forbidden	content
-dev	polar	article	pdf	polar ice dynamics	the of	old draft	The Dynamics of Polar Ice|Polar ice dynamics over time
-dev	coast	report	html	coastal erosion survey	annual	budget	Annual Budget Archive|Coastal Erosion Survey|Coastal erosion survey findings
-dev	elm	invoice	txt	elm pottery invoice	2025 03 20	paid	Elm Pottery Invoice 2025-03-20|Total 80
+dev	typeset	article	pdf	polar ice dynamics	the of	old draft	The Dynamics of Polar Ice|Polar ice dynamics over time
+test	html	report	html	coastal erosion survey	annual	budget	Annual Budget Archive|Coastal Erosion Survey|Coastal erosion survey findings
+test	totals	invoice	txt	elm pottery invoice	2025 03 20	paid	Elm Pottery Invoice 2025-03-20|Total 80
 dev	piano	correspondence	eml	piano lesson schedule	revised	urgent	From: info@example.org|Subject: Revised Piano Lesson Schedule||Hello everyone
-dev	maps	education	md	maps rivers	grade 4	ofsted	# Maps of Rivers Grade 4|Draw a map
-dev	packages	code	go	forest metrics	package	foo	package forest_metrics||func Count() {}
-dev	orchid	data	json	orchid census	2024	test	{"title":"Orchid Census 2024","count":20}
-dev	sound	slides	pptx	sound waves	in water	draft	Sound Waves in Water
-dev	empty	unknown	bin	-		secret	0000
+test	md	education	md	maps rivers	grade 4	ofsted	# Maps of Rivers Grade 4|Draw a map
+test	go	code	go	forest metrics	package	foo	package forest_metrics||func Count() {}
+test	json	data	json	orchid census	2024	test	{"title":"Orchid Census 2024","count":20}
+test	pptx	slides	pptx	sound waves	in water	draft	Sound Waves in Water
+test	bin	unknown	bin	-		secret	0000
 dev	noise	unknown	txt	-		test	12345 67890
 dev	red	report	txt	red planet geology		ocean	Subject: Red Planet Geology|Field observations
-dev	zones	sheet	csv	climate zone rainfall	mm	units	Climate Zone,Rainfall mm|West,10
+test	csv	sheet	csv	climate zone rainfall	mm	units	Climate Zone,Rainfall mm|West,10
 cal	oak	minutes	txt	oak council minutes	2023 11 01	draft	Oak Council Minutes|Date: 2023-11-01
-cal	lakes	report	md	lake salinity	changes	archive	# Changes in Lake Salinity|Lake salinity fell
+test	md	report	md	lake salinity	changes	archive	# Changes in Lake Salinity|Lake salinity fell
 cal	bridge	contract	txt	bridge maintenance agreement		lease	Bridge Maintenance Agreement|Signed by both parties
-cal	fruit	receipt	txt	berry farm receipt		paid	Berry Farm Receipt|Total 32
-cal	night	log	log	nightwatch timeout	error	critical	Nightwatch ERROR timeout|Nightwatch restarted
+test	totals	receipt	txt	berry farm receipt		paid	Berry Farm Receipt|Total 32
+test	log	log	log	nightwatch timeout	error	critical	Nightwatch ERROR timeout|Nightwatch restarted
 cal	book	data	xml	book inventory	title	stockholm	<root><title>Book Inventory</title></root>
-cal	preferences	config	yaml	weather station	name	secret	name: Weather Station|mode: daily
+test	yaml	config	yaml	weather station	name	secret	name: Weather Station|mode: daily
 cal	fire	unknown	txt	-		fire	Confidential|Page 1 of 1
 cal	missing	scan	pdf	-		old draft	SCAN
-cal	neige	education	html	école neige	de la	summer	École de la neige|École de la neige|La neige
+test	html	education	html	école neige	de la	summer	École de la neige|École de la neige|La neige
 test	honey	article	txt	honey bees navigation	of	grant	The Navigation of Honey Bees|Research abstract
-test	harbor	report	pdf	harbor water quality	annual	old draft	Annual Harbor Water Quality|Water quality at the harbor
+dev	typeset	report	pdf	harbor water quality	annual	old draft	Annual Harbor Water Quality|Water quality at the harbor
 test	train	correspondence	eml	rail strike timetable		draft	Subject: Rail Strike Timetable|To: a@example.com||Travel update
-test	moss	education	md	moss gardens	guide to	lesson	# A Guide to Moss Gardens|Planting instructions
-test	clinic	minutes	html	clinic board minutes		meals	Weekly Meals|Clinic Board Minutes|Clinic board minutes approved
+test	md	education	md	moss gardens	guide to	lesson	# A Guide to Moss Gardens|Planting instructions
+test	html	minutes	html	clinic board minutes		meals	Weekly Meals|Clinic Board Minutes|Clinic board minutes approved
 test	lamp	invoice	txt	copper lamps invoice	42	refund	Invoice 42 Copper Lamps|Amount due 51
-test	bookshop	receipt	txt	books receipt	central	contract	Central Books Receipt|Tax 9
+test	totals	receipt	txt	books receipt	central	contract	Central Books Receipt|Tax 9
 test	sale	contract	docx	land sale contract		for rent	Contract for Land Sale
-test	wind	slides	pptx	wind energy	future of	coal	The Future of Wind Energy
-test	cargo	sheet	csv	freight costs	port	total	Port,Freight Costs|Doha,5
-test	server	config	yaml	backup scheduler	title	auth	title: Backup Scheduler|interval: hourly
-test	ledger	code	go	ledger sync	package	owner	package ledger_sync||const limit = 5
-test	river	log	log	riverdb failure	login	success	RiverDB Login Failure|service stopped
-test	bats	data	json	bat migration	paths	nesting	{"title":"Bat Migration Paths","entries":[]}
+test	pptx	slides	pptx	wind energy	future of	coal	The Future of Wind Energy
+test	csv	sheet	csv	freight costs	port	total	Port,Freight Costs|Doha,5
+test	yaml	config	yaml	backup scheduler	title	auth	title: Backup Scheduler|interval: hourly
+test	go	code	go	ledger sync	package	owner	package ledger_sync||const limit = 5
+test	log	log	log	riverdb failure	login	success	RiverDB Login Failure|service stopped
+test	json	data	json	bat migration	paths	nesting	{"title":"Bat Migration Paths","entries":[]}
 test	japan	report	txt	東京の交通調査		大阪	東京の交通調査|令和六年
 test	snow	image	jpg	beacon ridge trail	winter	beach	ImageDescription
 test	scanned	scan	png	orchard safety rules		workshop	OCR
-test	broken	unknown	bin	-		report	ffff
-test	blank	unknown	txt	-		document	Untitled Document
-test	conflict	report	html	-		cement	Port Repairs|Cement Imports|Unrelated topics
+test	bin	unknown	bin	-		report	ffff
+test	blank	unknown	txt	-		untitled document	Untitled Document
+test	html	report	html	-		port repairs cement imports	Port Repairs|Cement Imports|Unrelated topics
+dev	forge	contract	txt	forge services agreement	consulting	lease	FORGE CONSULTING SERVICES AGREEMENT|1. Scope|Services will begin in June
+dev	reef	report	txt	reef recovery evaluation	report	rejected	Report: Reef Recovery Evaluation|Summary|Recovery monitoring
+dev	moon	education	txt	lunar phases	understanding	lecture	UNDERSTANDING LUNAR PHASES|Activity 7|What do you see?
+dev	wild	article	txt	wild oats growth	under stress	seed	Growth of Wild Oats under Stress|Authors|Summary of experiment
+dev	steam	config	ini	steam controller	project	debug	[options]|project=Steam Controller|debug=false
+dev	raw	unknown	txt	-		contact	contact@example.com
+dev	notice	unknown	txt	-		copyright	Copyright 2011|All rights reserved
+dev	mine	code	rs	tunnel support	module	data	module: Tunnel Support|/* implementation */
+cal	grid	sheet	tsv	station elevation	meters	weight	Station,Elevation meters
+cal	audit	report	txt	internal audit findings		external	Title: Internal Audit Findings|Appendix A
+cal	arts	education	txt	clay workshop	pottery	weaving	Pottery and Clay Workshop|Materials required
+cal	air	data	txt	air pollution index	temperature	annual	Air Pollution Index|Temperature 12
+cal	desk	unknown	txt	-		template	Template|Slide 1

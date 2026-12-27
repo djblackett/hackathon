@@ -272,6 +272,7 @@ func runApp(args []string) error {
 				Usage:     "print plan entries that need review",
 				ArgsUsage: "<rename-plan.json>",
 				Flags: []cli.Flag{
+					&cli.BoolFlag{Name: "experimental-naming", Usage: "show M2 alternatives from saved local evidence"},
 					&cli.BoolFlag{
 						Name:  "all",
 						Usage: "print every plan entry, not only review candidates",
@@ -286,7 +287,7 @@ func runApp(args []string) error {
 					if err != nil {
 						return err
 					}
-					return listReview(p, os.Stdout, c.Bool("all") || trailingBoolFlag(c.Args().Slice()[1:], "all"))
+					return reviewWithNames(p, os.Stdout, c.Bool("experimental-naming"), c.Bool("all") || trailingBoolFlag(c.Args().Slice()[1:], "all"))
 				},
 			},
 			{
@@ -637,12 +638,18 @@ func duplicateGroups(p plan.Plan) []duplicateGroup {
 }
 
 func listReview(p plan.Plan, out io.Writer, includeAll bool) error {
+	return reviewWithNames(p, out, false, includeAll)
+}
+func reviewWithNames(p plan.Plan, out io.Writer, experimental, includeAll bool) error {
 	items := reviewItems(p, includeAll)
 	fmt.Fprintf(out, "Review entries: %d of %d\n", len(items), len(p.Items))
 	for _, item := range items {
 		fmt.Fprintf(out, "\n%s\n", item.OldPath)
 		fmt.Fprintf(out, "  suggested: %s\n", item.SuggestedPath)
 		fmt.Fprintf(out, "  confidence: %s score=%.2f\n", item.Confidence, item.Score)
+		if experimental {
+			naming.Explain(out, naming.Recovery(item.Evidence), 80, false)
+		}
 		if len(item.Reasons) > 0 {
 			fmt.Fprintf(out, "  reasons: %s\n", strings.Join(item.Reasons, "; "))
 		}

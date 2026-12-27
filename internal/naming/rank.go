@@ -24,6 +24,12 @@ type Document struct {
 func Client(i extractors.ExtractedFileInfo) Document {
 	d := Document{Format: i.DetectedType, Body: i.RawContent, Observations: i.Observations, Samples: slices.Clone(i.TextSamples)}
 	d.properties(i.Metadata)
+	for _, s := range d.Samples {
+		if s.Source == "ocr" {
+			d.OCR = "unverified"
+			break
+		}
+	}
 	if i.DetectedType == "html" {
 		// RawContent contains head and body flattened together. Never count head copies as votes.
 		d.Body = ""
@@ -117,6 +123,9 @@ func (d Document) Candidates(limit int, ascii bool) []Candidate {
 			return
 		}
 		f := map[string]float64{"structure": weight}
+		if len([]rune(text)) > 100 || strings.Count(text, "/") > 1 {
+			return
+		}
 		if m := field.FindStringSubmatch(text); m != nil {
 			f["field"] = 1
 			if !strings.EqualFold(m[1], "invoice") {
@@ -169,6 +178,8 @@ func (d Document) Candidates(limit int, ascii bool) []Candidate {
 		switch {
 		case strings.Contains(src, "filename"), strings.Contains(src, "properties"), src == "content", src == "text-summary":
 			continue
+		case src == "office-slide-title":
+			add(s.Text, src, "structure", 1)
 		case strings.Contains(src, "title"), strings.HasPrefix(src, "property-"), strings.Contains(src, "exif"), src == "media-tags":
 			add(s.Text, src, "metadata", .85)
 		case strings.Contains(src, "heading"), src == "email-subject", src == "html-h1", src == "office-sheet-name", src == "csv-headers", src == "office-headers":

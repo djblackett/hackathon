@@ -85,11 +85,13 @@ def summarize(rows):
     return dict(
         n=len(rows),
         possible=len(possible),
-        accepted=len(accepted),
+        accepted=len(accepted) if rows[0]["accept"] is not None else None,
         accuracy=mean(x["good"] for x in accepted),
         correct_abstention=mean(x["abstain"] for x in impossible),
         unnecessary_abstention=mean(x["abstain"] for x in possible),
-        missed_accept=mean(not x["accept"] and x["good"] for x in rows),
+        missed_accept=mean(
+            not x["accept"] and x["good"] for x in rows if x["accept"] is not None
+        ),
         **{
             k: mean(x[k] for x in rows)
             for k in (
@@ -135,20 +137,24 @@ def cases(private):
                 )
             )
     for i, r in enumerate(rows):
+        if not r["group"].strip() or r["split"] not in ("dev", "cal", "test"):
+            raise ValueError("missing family or invalid split")
         if private:
             path = (private / r["content"]).resolve()
-            assert (
+            if not (
                 path.is_relative_to(private)
                 and path.is_file()
                 and path.stat().st_size <= 16000000
-            )
+            ):
+                raise ValueError("invalid private path")
             data = path.read_bytes()
-            assert r["provenance"] in (
+            if r["provenance"] not in (
                 "human-authored",
                 "human-verified",
                 "synthetic",
                 "LLM-generated",
-            )
+            ):
+                raise ValueError("invalid provenance")
         elif r["group"] == "filters":
             data = next(
                 modules.glob(
@@ -185,10 +191,11 @@ def observe(probe, split, private):
         for r, data in cases(private):
             if r["split"] not in ("dev", split) and split != "all":
                 continue
-            assert re.fullmatch("[a-z0-9]+", r["format"])
+            if not re.fullmatch("[a-z0-9]+", r["format"]):
+                raise ValueError("bad extension")
             path = Path(d) / ("000000." + r["format"])
             path.write_bytes(data)
-            env = dict(os.environ, PATH="", M2_PROBE="1")
+            env = dict(PATH="", HOME=d, M2_PROBE="1")
             if not private and r["content"] in ("OCR", "ImageDescription"):
                 env["M2_REPLAY"] = r["content"]
             start = time.perf_counter()
@@ -220,7 +227,7 @@ def evaluate(records, weights):
                 o["nativeCandidates"] or [],
             ),
         ]:
-            accept = o[scorekey] >= 0.75
+            accept = o[scorekey] >= (0.75 if method == "client" else 0.85)
             row = score(r, name)
             row.update(
                 id=r["id"],
@@ -230,7 +237,7 @@ def evaluate(records, weights):
                 accept=accept,
                 abstain=not names,
                 more=not accept,
-                llm=None,
+                llm=o["eligible"] if method == "client" and not accept else None,
                 false_confidence=accept and not row["good"],
                 extracted=(
                     o["extracted"]
@@ -256,10 +263,20 @@ if __name__ == "__main__":
 
     weights = model.fit(records, score)
     report["weights"] = weights
+    import metrics
+
     for group in sorted(set(r["split"] for r, o in records)):
         subset = [(r, o) for r, o in records if r["split"] == group]
         results = {}
         for method, rows in evaluate(subset, weights).items():
+            if method == "rules":
+                policy = metrics.policy(rows, subset)
+                report[group + "_policy"] = policy
+                report[group + "_cost"] = metrics.costs(subset)
+            elif method not in ("client", "native"):
+                for row in rows:
+                    for k in ("accept", "more", "false_confidence"):
+                        row[k] = None
             results[method] = dict(total=summarize(rows))
             for key in ("category", "format"):
                 results[method][key] = {
@@ -270,7 +287,12 @@ if __name__ == "__main__":
             results=results,
             ms=sum(r["ms"] for r, o in subset),
             manifest=[
-                {k: r[k] for k in ("id", "sha", "provenance")} for r, o in subset
+                {
+                    k: r[k]
+                    for k in ("id", "sha", "provenance", "format", "group", "category")
+                }
+                for r, o in subset
             ],
         )
-    print(json.dumps(report, indent=2))
+    print(json.dumps(report, sort_keys=True, separators=(",", ":")))
+    metrics.write_summary(report, sys.stderr)

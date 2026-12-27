@@ -65,6 +65,12 @@ func main() {
 		out["legacyCandidates"] = analysis.LocalNames(info)
 		out["nativeCandidates"] = naming.LocalNames(ev)
 		doc := naming.Client(info)
+		doc.Failed = err != nil
+		if os.Getenv("M2_REPLAY") != "" {
+			doc.Format = "image"
+			doc.Failed = false
+			doc.Observations = nil
+		}
 		t := time.Now()
 		raw := doc.Candidates(80, false)
 		out["generate_ns"] = time.Since(t).Nanoseconds()
@@ -73,6 +79,8 @@ func main() {
 		out["rank_ns"] = time.Since(t).Nanoseconds()
 		out["raw"] = raw
 		out["weights"] = naming.FeatureWeights()
+		out["eligible"] = doc.Eligible()
+		out["policy"] = naming.Assess(doc, out["ranked"].([]naming.Candidate), doc.Eligible())
 	}
 
 	out["confidence"] = clientName.Confidence

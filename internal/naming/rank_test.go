@@ -44,3 +44,40 @@ func BenchmarkNames(b *testing.B) {
 		Rank(d, d.Candidates(80, false))
 	}
 }
+
+func TestActions(t *testing.T) {
+	for _, tc := range []struct {
+		doc  Document
+		want string
+	}{
+		{Document{Format: "unknown"}, "abstain"},
+		{Document{Format: "pdf"}, "ocr"},
+		{Document{Format: "pdf", Failed: true}, "extract"},
+		{Document{Format: "text", Body: "Subject: Harbour Transit"}, "accept"},
+		{Document{Format: "text", OCR: "poor", Body: "Subject: Harbour Transit"}, "review"},
+		{Document{Format: "text", Body: "Topic of the week and today we will see how to make a drawing with a giant pile of paper"}, "consider-llm"},
+	} {
+		d := tc.doc
+		a := Assess(d, Rank(d, d.Candidates(80, false)), true)
+		if a.Action != tc.want {
+			t.Errorf("%+v expected %s", a, tc.want)
+		}
+	}
+}
+
+func TestDependentTitles(t *testing.T) {
+	d := Document{Format: "html"}
+	for _, source := range []string{"html-title", "html-og-title", "html-h1"} {
+		d.Samples = append(d.Samples, extractors.TextSample{Source: source, Text: "Weekly Schedule"})
+	}
+	if a := Assess(d, Rank(d, d.Candidates(80, false)), false); a.Action == "accept" {
+		t.Fatal(a)
+	}
+}
+
+func TestInvalidCalendar(t *testing.T) {
+	d := Document{Body: "Invoice 2024-02-31"}
+	if len(d.Candidates(80, false)) != 0 {
+		t.Fatal("invalid date")
+	}
+}
