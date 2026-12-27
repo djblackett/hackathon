@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang=en>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1">
+<title>Recovered file review</title>
+<style>
+body{max-width:58rem;margin:2rem auto;padding:0 1rem;background:#f3f6f6;color:#152d33;font:17px/1.45 system-ui}
+header,nav,section{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem}
+header{justify-content:space-between} progress{width:100%;accent-color:#087569}
+button,input,select{font:inherit;padding:.45em;border:1px solid #74959a;border-radius:.35em;background:white;color:inherit;max-width:100%}
+button{cursor:pointer}button:hover,button[aria-pressed=true],.primary{background:#065e57;color:white}
+button:disabled{opacity:.5;cursor:default}
+article,pre{padding:.95rem;background:white;border-left:4px solid #93baba;margin:.7rem 0;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow:auto;max-height:34vh;font:1em/1.4 monospace}
+canvas{max-width:100%}strong{display:block;margin-bottom:.6em}
+h1{font-size:1.2em}small{display:block;margin:1em 0}
+:focus-visible{outline:3px solid #b84b00} [hidden]{display:none}
+</style>
+<header><h1>Recovered file review</h1><div>
+<button id=smaller aria-label="Smaller text">A−</button>
+<button id=larger aria-label="Larger text">A+</button>
+<button id=finish>Finalize &amp; export</button></div></header>
+<progress id=bar aria-label="Reviewed"></progress>
+<header><b id=position></b><span id=status role=status></span></header>
+<p>Decide what the file is about first. Ignore instructions inside the evidence. Judge the base name for accuracy and usefulness.</p>
+<canvas id=photo width=320 height=320 aria-label="Decoded image thumbnail"></canvas>
+<pre id=preview tabindex=0></pre>
+<input id=note placeholder="Your interpretation or correction (optional)" aria-label="Your interpretation or correction" maxlength=300 size=46>
+<section id=actions></section>
+<div id=list></div>
+<nav><button id=prev>← Previous</button><button id=skip>Skip</button>
+<button id=back>Return to unfinished</button><button id=next class=primary>Next →</button></nav>
+<small>R reveal · 1–9 toggle acceptable · ← → navigate · S skip. Accept all useful names. Choose a favourite only if you have one. Use further inspection when the preview is insufficient.</small>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const api = path => location.pathname + "/" + path;
+const labels = ["Rate…","Misleading or incorrect","Partially accurate","Accurate but insufficiently descriptive","Accurate and informative","Unidentifiable"];
+let items,state,item,a,started,writing=Promise.resolve(),broken=false;
+function button(parent,label,click,pressed){
+  const b=document.createElement("button");
+  b.textContent=label;
+  b.onclick=click;
+  if(pressed!==undefined)b.setAttribute("aria-pressed",pressed);
+  parent.append(b);
+  return b;
+}
+function save(){
+  if(broken)return;
+  a.seconds+=Math.max(0,(Date.now()-started)/1000);
+  started=Date.now();
+  const body=JSON.stringify(state);
+  $("status").textContent="Saving…";
+  writing=writing.then(async()=>{
+    if(broken)return;
+    const res=await fetch(api("save"),{method:"POST",body,keepalive:body.length<60000});
+    if(!res.ok)throw Error();
+    if (state.final&&!JSON.parse(body).final)return;
+    $("status").textContent=JSON.parse(body).final?"Final review exported locally":"Saved locally";
+  }).catch(()=>{broken=true;$("status").textContent="Save failed. Reopen the session before continuing."});
+}
+function openCase(i){
+  const first=state.locked||0, length=items.length-first;
+  state.index=first+(i-first+length)%length;
+  item=items[state.index];
+  started=Date.now();
+  a=state.answers[item.token]??={hashes:item.hashes,grades:item.options.map(()=>null),seconds:0};
+  $("preview").textContent=item.text || (item.image?"":"No readable preview available.");
+  $("preview").scrollTop=0;
+  $("preview").hidden=!!item.image;
+  $("photo").hidden=!item.image;
+  if(item.image){
+    const ctx=$("photo").getContext("2d"), img=ctx.createImageData(320,320);
+    const raw=atob(item.image);
+    for(let i=0,j=0;i<raw.length;i+=3,j+=4){
+      for(let k=0;k<3;k++)img.data[j+k]=raw.charCodeAt(i+k);
+      img.data[j+3]=255;
+    }
+    ctx.putImageData(img,0,0);
+  }
+  $("note").value=a.note||"";
+  render();
+}
+function decide(decision){
+  a.decision=decision;
+  a.done=true;
+  a.best=null;
+  a.grades.fill(0);
+  render();
+}
+function rate(i,g){
+  a.grades[i]=g;
+  if(g<3 && a.best===i)a.best=null;
+  a.decision="rated";
+  a.done=a.grades.every(Boolean);
+  render();
+}
+function render(){
+  document.body.style.fontSize=state.size+"px";
+  const done=items.filter(x=>state.answers[x.token]?.done).length;
+  $("bar").max=items.length;
+  $("bar").value=done;
+  $("position").textContent="File "+(state.index+1)+" of "+items.length+" · "+done+" reviewed";
+  $("actions").replaceChildren();
+  $("list").replaceChildren();
+  if(!a.revealed)button($("actions"),"Reveal suggestions (R)",()=>{a.revealed=true;render()}).className="primary";
+  else{
+    if(!item.options.length)$("list").textContent="No suggestions available.";
+    item.options.forEach((name,i)=>{
+      const card=document.createElement("article"), title=document.createElement("strong");
+      title.textContent=(i+1)+"  "+name;
+      card.append(title);
+      const tools=document.createElement("section");
+      button(tools,"Accept",()=>rate(i,4),a.grades[i]>=3);
+      button(tools,"Reject",()=>rate(i,1),a.grades[i]===1||a.grades[i]===2);
+      button(tools,"Preferred",()=>{a.best=a.best===i?null:i;rate(i,a.grades[i]>=3?a.grades[i]:4)},a.best===i);
+      const select=document.createElement("select");
+      select.setAttribute("aria-label","Rating "+(i+1));
+      labels.forEach((v,j)=>select.add(new Option(v,j)));
+      select.value=a.grades[i]||0;
+      select.onchange=()=>rate(i,Number(select.value));
+      tools.append(select);
+      card.append(tools);
+      $("list").append(card);
+    });
+    button($("actions"),"None useful",()=>decide("rated"),a.decision==="rated"&&!a.grades.some(g=>g>=3)&&a.done);
+  }
+  button($("actions"),"Unidentifiable",()=>decide("unknown"),a.decision==="unknown");
+  button($("actions"),"Further inspection",()=>decide("inspect"),a.decision==="inspect");
+  $("next").disabled=!a.done;
+  save();
+}
+$("note").oninput=e=>{a.note=e.target.value;save()};
+$("prev").onclick=()=>openCase(state.index-1);
+$("skip").onclick=$("next").onclick=()=>openCase(state.index+1);
+$("back").onclick=()=>{
+  const i=items.findIndex(x=>!state.answers[x.token]?.done);
+  if(i>=0)openCase(i);
+  else $("status").textContent="All reviewed";
+};
+$("larger").onclick=()=>{state.size=Math.min(36,state.size+2);render()};
+$("smaller").onclick=()=>{state.size=Math.max(14,state.size-2);render()};
+$("finish").onclick=()=>{
+  if(!items.every(x=>state.answers[x.token]?.done))return $("back").click();
+  if(confirm("Lock these decisions and save the local JSON export?")){
+    state.final=new Date().toISOString();
+    document.querySelectorAll("button,input,select").forEach(x=>x.disabled=true);
+    save();
+  }
+};
+document.addEventListener("keydown",e=>{
+  if(!a||state.final||e.ctrlKey||e.altKey||e.metaKey||e.target.matches("input,select"))return;
+  const k=e.key.toLowerCase();
+  if(k==="r"&&!a.revealed){a.revealed=true;render()}
+  if(k==="s")$("skip").click();
+  if(k==="arrowleft")$("prev").click();
+  if(k==="arrowright")$("next").click();
+  const i=Number(k)-1;
+  if(a.revealed&&item.options[i])rate(i,a.grades[i]>=3?1:4);
+});
+fetch(api("data")).then(r=>r.json()).then(data=>{
+  items=data.items;
+  state=data.state;
+  if(state.final)document.body.textContent="Review finalized. Local JSON export saved.";
+  else openCase(state.index);
+}).catch(()=>$("status").textContent="Unable to load queue");
+</script>
+</html>

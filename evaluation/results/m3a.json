@@ -1,0 +1,407 @@
+{
+  "freeze": "1d9aa62b6e36dd13e507d40bcf8c1aa9c3289ded",
+  "corpus": "m3a-1",
+  "human": "pending",
+  "originals": 250,
+  "cases": 723,
+  "bytes": 33671486,
+  "categories": {
+    "office": 63,
+    "data": 30,
+    "text": 52,
+    "image": 40,
+    "pdf": 32,
+    "source": 33
+  },
+  "formats": {
+    "doc": 14,
+    "docx": 26,
+    "xls": 10,
+    "xlsx": 13,
+    "json": 12,
+    "csv": 18,
+    "txt": 15,
+    "html": 20,
+    "xml": 10,
+    "ics": 7,
+    "webp": 40,
+    "pdf": 32,
+    "go": 33
+  },
+  "primary": {
+    "n": 250,
+    "worker_errors": 0,
+    "client": {
+      "proposed": 117,
+      "accepted": 108
+    },
+    "native": {
+      "proposed": 187,
+      "accepted": 0
+    },
+    "rules": {
+      "proposed": 156,
+      "accepted": 8
+    },
+    "logit": {
+      "proposed": 156,
+      "accepted": null
+    },
+    "pairs": {
+      "client-native": 132,
+      "client-rules": 150,
+      "client-logit": 149,
+      "native-rules": 176,
+      "native-logit": 173,
+      "rules-logit": 16
+    }
+  },
+  "variants": {
+    "damage": {
+      "n": 70,
+      "worker_errors": 0,
+      "client": {
+        "proposed": 18,
+        "accepted": 15
+      },
+      "native": {
+        "proposed": 31,
+        "accepted": 0
+      },
+      "rules": {
+        "proposed": 24,
+        "accepted": 2
+      },
+      "logit": {
+        "proposed": 24,
+        "accepted": null
+      },
+      "pairs": {
+        "client-native": 20,
+        "client-rules": 25,
+        "client-logit": 25,
+        "native-rules": 30,
+        "native-logit": 30,
+        "rules-logit": 1
+      }
+    },
+    "missing": {
+      "n": 250,
+      "worker_errors": 0,
+      "client": {
+        "proposed": 117,
+        "accepted": 108
+      },
+      "native": {
+        "proposed": 187,
+        "accepted": 0
+      },
+      "rules": {
+        "proposed": 156,
+        "accepted": 8
+      },
+      "logit": {
+        "proposed": 156,
+        "accepted": null
+      },
+      "pairs": {
+        "client-native": 132,
+        "client-rules": 150,
+        "client-logit": 149,
+        "native-rules": 176,
+        "native-logit": 173,
+        "rules-logit": 16
+      }
+    },
+    "nominal": {
+      "n": 250,
+      "worker_errors": 0,
+      "client": {
+        "proposed": 117,
+        "accepted": 108
+      },
+      "native": {
+        "proposed": 187,
+        "accepted": 0
+      },
+      "rules": {
+        "proposed": 156,
+        "accepted": 8
+      },
+      "logit": {
+        "proposed": 156,
+        "accepted": null
+      },
+      "pairs": {
+        "client-native": 132,
+        "client-rules": 150,
+        "client-logit": 149,
+        "native-rules": 176,
+        "native-logit": 173,
+        "rules-logit": 16
+      }
+    },
+    "stale": {
+      "n": 18,
+      "worker_errors": 0,
+      "client": {
+        "proposed": 17,
+        "accepted": 17
+      },
+      "native": {
+        "proposed": 18,
+        "accepted": 0
+      },
+      "rules": {
+        "proposed": 18,
+        "accepted": 0
+      },
+      "logit": {
+        "proposed": 18,
+        "accepted": null
+      },
+      "pairs": {
+        "client-native": 6,
+        "client-rules": 18,
+        "client-logit": 6,
+        "native-rules": 18,
+        "native-logit": 6,
+        "rules-logit": 12
+      }
+    },
+    "stripped": {
+      "n": 18,
+      "worker_errors": 0,
+      "client": {
+        "proposed": 17,
+        "accepted": 17
+      },
+      "native": {
+        "proposed": 18,
+        "accepted": 0
+      },
+      "rules": {
+        "proposed": 17,
+        "accepted": 0
+      },
+      "logit": {
+        "proposed": 17,
+        "accepted": null
+      },
+      "pairs": {
+        "client-native": 18,
+        "client-rules": 18,
+        "client-logit": 18,
+        "native-rules": 18,
+        "native-logit": 18,
+        "rules-logit": 4
+      }
+    },
+    "truncated": {
+      "n": 63,
+      "worker_errors": 0,
+      "client": {
+        "proposed": 24,
+        "accepted": 24
+      },
+      "native": {
+        "proposed": 36,
+        "accepted": 0
+      },
+      "rules": {
+        "proposed": 23,
+        "accepted": 0
+      },
+      "logit": {
+        "proposed": 23,
+        "accepted": null
+      },
+      "pairs": {
+        "client-native": 27,
+        "client-rules": 31,
+        "client-logit": 31,
+        "native-rules": 35,
+        "native-logit": 34,
+        "rules-logit": 5
+      }
+    },
+    "wrong": {
+      "n": 54,
+      "worker_errors": 0,
+      "client": {
+        "proposed": 23,
+        "accepted": 20
+      },
+      "native": {
+        "proposed": 41,
+        "accepted": 0
+      },
+      "rules": {
+        "proposed": 31,
+        "accepted": 1
+      },
+      "logit": {
+        "proposed": 31,
+        "accepted": null
+      },
+      "pairs": {
+        "client-native": 29,
+        "client-rules": 31,
+        "client-logit": 30,
+        "native-rules": 38,
+        "native-logit": 36,
+        "rules-logit": 3
+      }
+    }
+  },
+  "splits": {
+    "dev": {
+      "n": 20,
+      "worker_errors": 0,
+      "client": {
+        "proposed": 17,
+        "accepted": 17
+      },
+      "native": {
+        "proposed": 20,
+        "accepted": 0
+      },
+      "rules": {
+        "proposed": 19,
+        "accepted": 0
+      },
+      "logit": {
+        "proposed": 19,
+        "accepted": null
+      },
+      "pairs": {
+        "client-native": 20,
+        "client-rules": 11,
+        "client-logit": 11,
+        "native-rules": 20,
+        "native-logit": 20,
+        "rules-logit": 2
+      }
+    },
+    "cal": {
+      "n": 43,
+      "worker_errors": 0,
+      "client": {
+        "proposed": 19,
+        "accepted": 19
+      },
+      "native": {
+        "proposed": 31,
+        "accepted": 0
+      },
+      "rules": {
+        "proposed": 21,
+        "accepted": 2
+      },
+      "logit": {
+        "proposed": 21,
+        "accepted": null
+      },
+      "pairs": {
+        "client-native": 23,
+        "client-rules": 21,
+        "client-logit": 21,
+        "native-rules": 24,
+        "native-logit": 23,
+        "rules-logit": 4
+      }
+    },
+    "test": {
+      "n": 187,
+      "worker_errors": 0,
+      "client": {
+        "proposed": 81,
+        "accepted": 72
+      },
+      "native": {
+        "proposed": 136,
+        "accepted": 0
+      },
+      "rules": {
+        "proposed": 116,
+        "accepted": 6
+      },
+      "logit": {
+        "proposed": 116,
+        "accepted": null
+      },
+      "pairs": {
+        "client-native": 89,
+        "client-rules": 118,
+        "client-logit": 117,
+        "native-rules": 132,
+        "native-logit": 130,
+        "rules-logit": 10
+      }
+    }
+  },
+  "cli": {
+    "client": {
+      "status": {
+        "unidentified": 91,
+        "planned": 117,
+        "failed": 2,
+        "unsupported": 40
+      },
+      "planned_same_base": 113
+    },
+    "recovername": {
+      "status": {
+        "planned": 239,
+        "failed": 2,
+        "unsupported": 9
+      },
+      "planned_same_base": 178
+    }
+  },
+  "proxy": {
+    "dev": {
+      "n": 2,
+      "any_reference_word": {
+        "client": 0,
+        "native": 0.5,
+        "rules": 1,
+        "logit": 1
+      }
+    },
+    "cal": {
+      "n": 3,
+      "any_reference_word": {
+        "client": 0.3333,
+        "native": 0.6667,
+        "rules": 0.6667,
+        "logit": 0.3333
+      }
+    },
+    "test": {
+      "n": 76,
+      "any_reference_word": {
+        "client": 0.2368,
+        "native": 0.4079,
+        "rules": 0.3026,
+        "logit": 0.2632
+      }
+    }
+  },
+  "parsed": 208,
+  "native_ok": 248,
+  "source_count": {
+    "NapierOne": 168,
+    "Canada": 14,
+    "Zenodo": 35,
+    "Go": 33
+  },
+  "queue": {
+    "pilot": 30,
+    "full": 30,
+    "diagnostic": 20
+  },
+  "download_bytes": 166086872,
+  "protocol": "docs/m3a.md",
+  "outcome": "Counts and lexical overlap only. No human accuracy observations. Hold for M3b."
+}

@@ -31,3 +31,5 @@ go.work.sum
 # Editor/IDE
 # .idea/
 # .vscode/
+/.m3*/
+/evaluation/**/__pycache__/
