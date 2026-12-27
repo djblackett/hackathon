@@ -960,3 +960,28 @@ func withFakeAI(t *testing.T, fake *fakeClient) {
 	}
 	t.Cleanup(func() { newAIClient = ai.NewClient })
 }
+
+func TestUnifiedNamingIsOptIn(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "f0001.txt")
+	source := "// Copyright 2009 The Example Authors. All rights reserved.\n\n// Package tides predicts harbour water levels.\npackage tides\n"
+	if err := os.WriteFile(path, []byte(source), 0600); err != nil {
+		t.Fatal(err)
+	}
+	var plain, unified bytes.Buffer
+	if err := explainIsolated(t.Context(), path, &plain, 30*time.Second, false, 80, false); err != nil {
+		t.Fatal(err)
+	}
+	if err := explainNames(t.Context(), path, &unified, 30*time.Second, previews{unified: true}, 80, false); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(unified.String(), "tides-predicts-harbour-water-levels class=informative") || strings.Contains(unified.String(), "M2 type=") {
+		t.Fatal(unified.String())
+	}
+	// Everything after the preview is the unchanged default explanation.
+	if strings.Contains(plain.String(), "M3.5") || !strings.HasSuffix(unified.String(), plain.String()) {
+		t.Fatalf("default output changed:\n%s", plain.String())
+	}
+	if err := runApp([]string{"client", "--unified-naming"}); err == nil || !strings.Contains(err.Error(), "--explain") {
+		t.Fatal(err)
+	}
+}

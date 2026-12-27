@@ -434,3 +434,32 @@ func assertFileContent(t *testing.T, path string, want string) {
 		t.Fatalf("%s = %q, want %q", path, string(data), want)
 	}
 }
+
+func TestUnifiedReviewIsOptIn(t *testing.T) {
+	p := plan.Plan{Root: "recovered", Items: []plan.Item{{OldPath: "recovered/f1.csv", SuggestedPath: "recovered/old-name.csv", Confidence: naming.ConfidenceLow,
+		Evidence: evidence.FileEvidence{DetectedMIME: "text/csv", TextPreview: "Harbour,Berth,Vessel Name\nA,1,B\n"}}}}
+	var plain, unified bytes.Buffer
+	if err := reviewWithNames(p, &plain, false, true); err != nil {
+		t.Fatal(err)
+	}
+	if err := reviewNames(p, &unified, previews{unified: true}, true); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(plain.String(), "M3.5") || !strings.Contains(unified.String(), "harbour-berth-vessel-name class=informative") || strings.Contains(unified.String(), "M2 type=") {
+		t.Fatal(unified.String())
+	}
+	path := filepath.Join(t.TempDir(), "plan.json")
+	if err := plan.Write(path, p); err != nil {
+		t.Fatal(err)
+	}
+	before, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := runApp([]string{"recovername", "list-review", "--unified-naming", "--all", path}); err != nil {
+		t.Fatal(err)
+	}
+	if after, _ := os.ReadFile(path); !bytes.Equal(before, after) {
+		t.Fatal("preview changed the plan")
+	}
+}

@@ -42,6 +42,7 @@ Tests live beside the packages in `*_test.go` files. Run `go test ./...`, `go ve
 
 - `cmd/client/batch.go` snapshots paths, dispatches bounded workers and writes the final report. A process per active parser worker allows the parent to kill a hung parser. Output publication uses `internal/utils.Publish`.
 - `internal/extractors` owns the client registry and structured evidence. `internal/app` coordinates the separate recovername scan, which has its own evidence model and native worker.
+- `internal/naming` holds the frozen M1/M2 naming paths and the opt-in unified pipeline (`Unify`). New local evidence producers should emit `evidence.Fact` values instead of adding naming rules. See [M3.5](docs/m3.5.md).
 - `internal/privacy` enforces HTTP destination policy for AI and Tika. `internal/ai` uses the configured model and provider. Credentials and URLs alone must never authorize cloud processing.
 - `internal/report` and `internal/plan` persist private review artifacts. Treat plans as sensitive. See [M0](docs/m0.md) for flags and invariants.
 

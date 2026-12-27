@@ -273,6 +273,7 @@ func runApp(args []string) error {
 				ArgsUsage: "<rename-plan.json>",
 				Flags: []cli.Flag{
 					&cli.BoolFlag{Name: "experimental-naming", Usage: "show M2 alternatives from saved local evidence"},
+					&cli.BoolFlag{Name: "unified-naming", Usage: "show unified proposals and their evidence from saved local evidence"},
 					&cli.BoolFlag{
 						Name:  "all",
 						Usage: "print every plan entry, not only review candidates",
@@ -287,7 +288,8 @@ func runApp(args []string) error {
 					if err != nil {
 						return err
 					}
-					return reviewWithNames(p, os.Stdout, c.Bool("experimental-naming"), c.Bool("all") || trailingBoolFlag(c.Args().Slice()[1:], "all"))
+					show := previews{m2: c.Bool("experimental-naming"), unified: c.Bool("unified-naming")}
+					return reviewNames(p, os.Stdout, show, c.Bool("all") || trailingBoolFlag(c.Args().Slice()[1:], "all"))
 				},
 			},
 			{
@@ -641,14 +643,24 @@ func listReview(p plan.Plan, out io.Writer, includeAll bool) error {
 	return reviewWithNames(p, out, false, includeAll)
 }
 func reviewWithNames(p plan.Plan, out io.Writer, experimental, includeAll bool) error {
+	return reviewNames(p, out, previews{m2: experimental}, includeAll)
+}
+
+// previews selects optional naming output. Neither changes the plan.
+type previews struct{ m2, unified bool }
+
+func reviewNames(p plan.Plan, out io.Writer, show previews, includeAll bool) error {
 	items := reviewItems(p, includeAll)
 	fmt.Fprintf(out, "Review entries: %d of %d\n", len(items), len(p.Items))
 	for _, item := range items {
 		fmt.Fprintf(out, "\n%s\n", item.OldPath)
 		fmt.Fprintf(out, "  suggested: %s\n", item.SuggestedPath)
 		fmt.Fprintf(out, "  confidence: %s score=%.2f\n", item.Confidence, item.Score)
-		if experimental {
+		if show.m2 {
 			naming.Explain(out, naming.Recovery(item.Evidence), 80, false)
+		}
+		if show.unified {
+			naming.ExplainUnified(out, naming.FromRecovery(item.Evidence), 80, false)
 		}
 		if len(item.Reasons) > 0 {
 			fmt.Fprintf(out, "  reasons: %s\n", strings.Join(item.Reasons, "; "))

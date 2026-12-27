@@ -1,9 +1,11 @@
 package analysis
 
 import (
+	"reflect"
 	"strings"
 	"testing"
 
+	"github.com/djblackett/bootdev-hackathon/internal/evidence"
 	"github.com/djblackett/bootdev-hackathon/internal/extractors"
 )
 
@@ -483,5 +485,14 @@ func TestGenerateFilenameUsesMediaKindFallbacks(t *testing.T) {
 		if got.Filename != tc.want {
 			t.Fatalf("ext %q filename = %q, want %q", tc.ext, got.Filename, tc.want)
 		}
+	}
+}
+
+func TestNamingFactsStayLocal(t *testing.T) {
+	info := extractors.ExtractedFileInfo{DetectedType: "text", TextSamples: []extractors.TextSample{{Source: "first-meaningful-line", Text: "Harbour tide tables"}}}
+	name, ai, compact := GenerateFilename(info), EvidenceForAI(info, 2000), CompactEvidence(info, 2000)
+	info.Facts = []evidence.Fact{{Producer: "ocr", Role: evidence.RoleTitle, Origin: evidence.OriginInferred, Text: "Private passport scan", Reliability: 1}}
+	if !reflect.DeepEqual(GenerateFilename(info), name) || EvidenceForAI(info, 2000) != ai || CompactEvidence(info, 2000) != compact || ai == "" {
+		t.Fatal("facts changed the default name or an AI payload")
 	}
 }

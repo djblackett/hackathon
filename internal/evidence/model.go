@@ -28,6 +28,7 @@ type FileEvidence struct {
 	Metadata    map[string]string `json:"metadata,omitempty"`
 	TextPreview string            `json:"textPreview,omitempty"`
 	TextSignals []string          `json:"textSignals,omitempty"`
+	Facts       []Fact            `json:"facts,omitempty"`
 
 	Media      *MediaEvidence    `json:"media,omitempty"`
 	Image      *ImageEvidence    `json:"image,omitempty"`

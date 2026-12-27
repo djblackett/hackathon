@@ -60,6 +60,7 @@ func Merge(base FileEvidence, partials ...PartialEvidence) FileEvidence {
 			}
 		}
 		base.TextSignals = appendUniqueStrings(base.TextSignals, p.TextSignals...)
+		base.Facts = append(base.Facts, p.Facts...)
 		if p.Media != nil {
 			base.Media = p.Media
 		}

@@ -151,8 +151,9 @@ func runApp(args []string) error {
 				Usage: "review note update in source=note form",
 			},
 			&cli.BoolFlag{Name: "experimental-naming", Usage: "include local M2 alternatives in --explain"},
-			&cli.BoolFlag{Name: "ascii-names", Usage: "restrict M2 bases to ASCII"},
-			&cli.IntFlag{Name: "name-bytes", Value: 80, Usage: "M2 base limit (1-80 bytes)"},
+			&cli.BoolFlag{Name: "unified-naming", Usage: "include unified local proposals and their evidence in --explain"},
+			&cli.BoolFlag{Name: "ascii-names", Usage: "restrict preview bases to ASCII"},
+			&cli.IntFlag{Name: "name-bytes", Value: 80, Usage: "preview base limit (1-80 bytes)"},
 			&cli.StringFlag{
 				Name:  "explain",
 				Usage: "explain the metadata filename suggestion for one file",
@@ -254,11 +255,14 @@ func runApp(args []string) error {
 			if c.Bool("experimental-naming") && explainPath == "" {
 				return errors.New("--experimental-naming requires --explain")
 			}
+			if c.Bool("unified-naming") && explainPath == "" {
+				return errors.New("--unified-naming requires --explain")
+			}
 			if explainPath != "" {
 				if c.Int("name-bytes") < 1 || c.Int("name-bytes") > 80 {
 					return errors.New("--name-bytes must be 1-80")
 				}
-				return explainIsolated(c.Context, explainPath, os.Stdout, c.Duration("parser-timeout"), c.Bool("experimental-naming"), c.Int("name-bytes"), c.Bool("ascii-names"))
+				return explainNames(c.Context, explainPath, os.Stdout, c.Duration("parser-timeout"), previews{m2: c.Bool("experimental-naming"), unified: c.Bool("unified-naming")}, c.Int("name-bytes"), c.Bool("ascii-names"))
 			}
 			if setReviewStatusPath != "" {
 				return updateReviewStatus(setReviewStatusPath, reviewEntries, reviewNotes)
@@ -566,6 +570,13 @@ func explainFile(path string, out io.Writer) error {
 	return explainIsolated(context.Background(), path, out, 30*time.Second, false, 80, false)
 }
 func explainIsolated(ctx context.Context, path string, out io.Writer, timeout time.Duration, experimental bool, limit int, ascii bool) error {
+	return explainNames(ctx, path, out, timeout, previews{m2: experimental}, limit, ascii)
+}
+
+// previews selects optional naming output. Neither changes a suggested name.
+type previews struct{ m2, unified bool }
+
+func explainNames(ctx context.Context, path string, out io.Writer, timeout time.Duration, show previews, limit int, ascii bool) error {
 	if err := utils.CheckPath(path); err != nil {
 		return err
 	}
@@ -579,10 +590,13 @@ func explainIsolated(ctx context.Context, path string, out io.Writer, timeout ti
 	if err := worker.Call(ctx, timeout, request{Path: abs}, &parsed); err != nil {
 		return err
 	}
-	if experimental {
+	if show.m2 {
 		doc := naming.Client(parsed.Info)
 		doc.Failed = parsed.Failed
 		naming.Explain(out, doc, limit, ascii)
+	}
+	if show.unified {
+		naming.ExplainUnified(out, naming.FromClient(parsed.Info, parsed.Failed), limit, ascii)
 	}
 	if parsed.Failed {
 		return errors.New("no extractor or extraction failed")

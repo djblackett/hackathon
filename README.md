@@ -172,6 +172,15 @@ go run ./cmd/recovername list-review --experimental-naming --all rename-plan.jso
 
 The client also accepts `--ascii-names` and `--name-bytes 60` for M2 previews. See the [M2 comparison and limitations](docs/m2.md) before interpreting acceptance bands.
 
+`--unified-naming` previews the newer shared pipeline, which combines the recovery heuristics, M2 candidates and embedded metadata. It shows the evidence behind each name and marks it as informative or generic:
+
+```sh
+go run ./cmd/client --unified-naming --explain README.md
+go run ./cmd/recovername list-review --unified-naming --all rename-plan.json
+```
+
+It is also local, private and preview-only. See the [M3.5 comparison and limitations](docs/m3.5.md).
+
 Use `cmd/client` when you want AI fallback or the older report-review workflow. Use `recovername scan` and `recovername apply` when you want the safer recovered-files workflow: scan first, inspect the plan, then copy reviewed names into a new output directory.
 
 Optional Tika evidence can be added without making Tika mandatory:

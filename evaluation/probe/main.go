@@ -80,6 +80,14 @@ func main() {
 		out["raw"] = raw
 		out["weights"] = naming.FeatureWeights()
 		out["eligible"] = doc.Eligible()
+		t = time.Now()
+		in := naming.FromClient(info, doc.Failed)
+		if os.Getenv("M2_REPLAY") != "" {
+			in = naming.FromRecovery(ev)
+		}
+		out["unified"] = naming.Unify(in, 80, false)
+		out["unify_ns"] = time.Since(t).Nanoseconds()
+		out["unifiedRecovery"] = naming.Unify(naming.FromRecovery(ev), 80, false)
 		out["policy"] = naming.Assess(doc, out["ranked"].([]naming.Candidate), doc.Eligible())
 	}
 

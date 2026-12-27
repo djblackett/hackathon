@@ -1,0 +1,695 @@
+{
+ "methods": [
+  "m1_recovery",
+  "m2_rules",
+  "fallback",
+  "unified",
+  "unified_recovery"
+ ],
+ "real": {
+  "automated": {
+   "accept_only_where_m2_accepts_the_same_name": true,
+   "fallback": {
+    "coverage": 0.756,
+    "distinct_names": 141,
+    "incidental_timestamp_prefix": 1,
+    "pool_entries": 563,
+    "pools_with_choice": 103,
+    "proposed": 189,
+    "reference": {
+     "any_word": 0.4074,
+     "files": 81,
+     "half_the_words": 0.3086
+    },
+    "screened_coverage": 0.564,
+    "shares_name_with_another_file": 63,
+    "silent_with_readable_text": 3,
+    "single_word": 34,
+    "technical_or_boilerplate": 48
+   },
+   "m1_recovery": {
+    "coverage": 0.748,
+    "distinct_names": 134,
+    "incidental_timestamp_prefix": 19,
+    "pool_entries": 208,
+    "pools_with_choice": 21,
+    "proposed": 187,
+    "reference": {
+     "any_word": 0.4198,
+     "files": 81,
+     "half_the_words": 0.2716
+    },
+    "screened_coverage": 0.492,
+    "shares_name_with_another_file": 64,
+    "silent_with_readable_text": 5,
+    "single_word": 0,
+    "technical_or_boilerplate": 64
+   },
+   "m2_rules": {
+    "actions": {
+     "abstain": 24,
+     "accept": 8,
+     "consider-llm": 11,
+     "extract": 101,
+     "review": 106
+    },
+    "bands": {
+     "high": 8,
+     "low": 47,
+     "medium": 101,
+     "none": 94
+    },
+    "coverage": 0.624,
+    "distinct_names": 116,
+    "incidental_timestamp_prefix": 0,
+    "pool_entries": 529,
+    "pools_with_choice": 102,
+    "proposed": 156,
+    "reference": {
+     "any_word": 0.3333,
+     "files": 81,
+     "half_the_words": 0.2469
+    },
+    "screened_coverage": 0.504,
+    "shares_name_with_another_file": 53,
+    "silent_with_readable_text": 35,
+    "single_word": 34,
+    "technical_or_boilerplate": 30
+   },
+   "readable_files_with_empty_m2_pool": {
+    "files": 35,
+    "filled": {
+     "fallback": 32,
+     "m1_recovery": 32,
+     "m2_rules": 0,
+     "unified": 22,
+     "unified_recovery": 22
+    },
+    "filled_after_screen": {
+     "fallback": 15,
+     "m1_recovery": 15,
+     "m2_rules": 0,
+     "unified": 22,
+     "unified_recovery": 22
+    }
+   },
+   "unified": {
+    "actions": {
+     "abstain": 10,
+     "accept": 6,
+     "consider-llm": 3,
+     "extract": 101,
+     "review": 130
+    },
+    "bands": {
+     "high": 6,
+     "low": 7,
+     "medium": 164,
+     "none": 73
+    },
+    "coverage": 0.708,
+    "distinct_names": 157,
+    "identity": {
+     "generic": 3,
+     "informative": 174,
+     "unidentified": 73
+    },
+    "incidental_timestamp_prefix": 0,
+    "pool_entries": 675,
+    "pools_with_choice": 130,
+    "proposed": 177,
+    "reference": {
+     "any_word": 0.7531,
+     "files": 81,
+     "half_the_words": 0.6914
+    },
+    "screened_coverage": 0.708,
+    "shares_name_with_another_file": 27,
+    "silent_with_readable_text": 15,
+    "single_word": 2,
+    "technical_or_boilerplate": 0
+   },
+   "unified_against_fallback": {
+    "different": 120,
+    "gained": 1,
+    "lost": 13,
+    "lost_only_technical_text": 11,
+    "same": 116
+   },
+   "unified_recovery": {
+    "actions": {
+     "abstain": 10,
+     "extract": 184,
+     "ocr": 40,
+     "review": 16
+    },
+    "bands": {
+     "low": 6,
+     "medium": 171,
+     "none": 73
+    },
+    "coverage": 0.708,
+    "distinct_names": 157,
+    "identity": {
+     "generic": 3,
+     "informative": 174,
+     "unidentified": 73
+    },
+    "incidental_timestamp_prefix": 0,
+    "pool_entries": 622,
+    "pools_with_choice": 107,
+    "proposed": 177,
+    "reference": {
+     "any_word": 0.7407,
+     "files": 81,
+     "half_the_words": 0.679
+    },
+    "screened_coverage": 0.708,
+    "shares_name_with_another_file": 27,
+    "silent_with_readable_text": 15,
+    "single_word": 3,
+    "technical_or_boilerplate": 0
+   }
+  },
+  "cost": {
+   "m2_us_median": 234.6,
+   "note": "measured under parallel load; use the Go benchmarks for comparison",
+   "unified_us_max": 17330.8,
+   "unified_us_median": 1783.7
+  },
+  "frozen_baselines_reproduced": 250,
+  "mutations": {
+   "damage": {
+    "fallback": {
+     "n": 70,
+     "proposed": 32,
+     "technical_or_boilerplate": 6,
+     "used_planted_title": 0
+    },
+    "m1_recovery": {
+     "n": 70,
+     "proposed": 31,
+     "technical_or_boilerplate": 8,
+     "used_planted_title": 0
+    },
+    "m2_rules": {
+     "accepted": 2,
+     "n": 70,
+     "proposed": 24,
+     "technical_or_boilerplate": 2,
+     "used_planted_title": 0
+    },
+    "unified": {
+     "accepted": 2,
+     "n": 70,
+     "proposed": 25,
+     "technical_or_boilerplate": 0,
+     "used_planted_title": 0
+    },
+    "unified_recovery": {
+     "accepted": 0,
+     "n": 70,
+     "proposed": 31,
+     "technical_or_boilerplate": 0,
+     "used_planted_title": 0
+    }
+   },
+   "stale": {
+    "fallback": {
+     "n": 18,
+     "proposed": 18,
+     "technical_or_boilerplate": 8,
+     "used_planted_title": 4
+    },
+    "m1_recovery": {
+     "n": 18,
+     "proposed": 18,
+     "technical_or_boilerplate": 1,
+     "used_planted_title": 12
+    },
+    "m2_rules": {
+     "accepted": 0,
+     "n": 18,
+     "proposed": 18,
+     "technical_or_boilerplate": 8,
+     "used_planted_title": 4
+    },
+    "unified": {
+     "accepted": 0,
+     "n": 18,
+     "proposed": 18,
+     "technical_or_boilerplate": 0,
+     "used_planted_title": 0
+    },
+    "unified_recovery": {
+     "accepted": 0,
+     "n": 18,
+     "proposed": 18,
+     "technical_or_boilerplate": 0,
+     "used_planted_title": 17
+    }
+   },
+   "stripped": {
+    "fallback": {
+     "n": 18,
+     "proposed": 18,
+     "technical_or_boilerplate": 8,
+     "used_planted_title": 0
+    },
+    "m1_recovery": {
+     "n": 18,
+     "proposed": 18,
+     "technical_or_boilerplate": 13,
+     "used_planted_title": 0
+    },
+    "m2_rules": {
+     "accepted": 0,
+     "n": 18,
+     "proposed": 17,
+     "technical_or_boilerplate": 8,
+     "used_planted_title": 0
+    },
+    "unified": {
+     "accepted": 0,
+     "n": 18,
+     "proposed": 18,
+     "technical_or_boilerplate": 0,
+     "used_planted_title": 0
+    },
+    "unified_recovery": {
+     "accepted": 0,
+     "n": 18,
+     "proposed": 1,
+     "technical_or_boilerplate": 0,
+     "used_planted_title": 0
+    }
+   },
+   "truncated": {
+    "fallback": {
+     "n": 63,
+     "proposed": 36,
+     "technical_or_boilerplate": 11,
+     "used_planted_title": 0
+    },
+    "m1_recovery": {
+     "n": 63,
+     "proposed": 36,
+     "technical_or_boilerplate": 17,
+     "used_planted_title": 0
+    },
+    "m2_rules": {
+     "accepted": 0,
+     "n": 63,
+     "proposed": 23,
+     "technical_or_boilerplate": 7,
+     "used_planted_title": 0
+    },
+    "unified": {
+     "accepted": 0,
+     "n": 63,
+     "proposed": 27,
+     "technical_or_boilerplate": 0,
+     "used_planted_title": 0
+    },
+    "unified_recovery": {
+     "accepted": 0,
+     "n": 63,
+     "proposed": 28,
+     "technical_or_boilerplate": 0,
+     "used_planted_title": 0
+    }
+   },
+   "wrong": {
+    "fallback": {
+     "n": 54,
+     "proposed": 42,
+     "technical_or_boilerplate": 13,
+     "used_planted_title": 0
+    },
+    "m1_recovery": {
+     "n": 54,
+     "proposed": 41,
+     "technical_or_boilerplate": 14,
+     "used_planted_title": 0
+    },
+    "m2_rules": {
+     "accepted": 1,
+     "n": 54,
+     "proposed": 31,
+     "technical_or_boilerplate": 8,
+     "used_planted_title": 0
+    },
+    "unified": {
+     "accepted": 1,
+     "n": 54,
+     "proposed": 38,
+     "technical_or_boilerplate": 0,
+     "used_planted_title": 0
+    },
+    "unified_recovery": {
+     "accepted": 0,
+     "n": 54,
+     "proposed": 38,
+     "technical_or_boilerplate": 0,
+     "used_planted_title": 0
+    }
+   }
+  },
+  "originals": 250,
+  "pilot": {
+   "engine_class_by_human_grade": {
+    "3": {
+     "informative": 3
+    },
+    "4": {
+     "informative": 12
+    }
+   },
+   "five_missing_pools": {
+    "csv": {
+     "fallback": {
+      "informative": 1
+     },
+     "m1_recovery": {
+      "informative": 1
+     },
+     "m2_rules": {
+      "silent": 1
+     },
+     "unified": {
+      "unverified": 1
+     },
+     "unified_recovery": {
+      "unverified": 1
+     }
+    },
+    "go": {
+     "fallback": {
+      "generic": 2
+     },
+     "m1_recovery": {
+      "generic": 2
+     },
+     "m2_rules": {
+      "silent": 2
+     },
+     "unified": {
+      "unverified": 2
+     },
+     "unified_recovery": {
+      "unverified": 2
+     }
+    },
+    "pdf": {
+     "fallback": {
+      "informative": 2
+     },
+     "m1_recovery": {
+      "informative": 2
+     },
+     "m2_rules": {
+      "silent": 2
+     },
+     "unified": {
+      "unverified": 2
+     },
+     "unified_recovery": {
+      "unverified": 2
+     }
+    }
+   },
+   "m2_grade_to_new_status": {
+    "fallback": {
+     "3->generic": 2,
+     "4->informative": 14,
+     "silent->generic": 2,
+     "silent->informative": 3,
+     "silent->silent": 6
+    },
+    "m1_recovery": {
+     "3->generic": 1,
+     "3->informative": 1,
+     "4->generic": 5,
+     "4->informative": 9,
+     "silent->generic": 2,
+     "silent->informative": 3,
+     "silent->silent": 6
+    },
+    "m2_rules": {
+     "3->generic": 2,
+     "4->informative": 14,
+     "silent->silent": 11
+    },
+    "unified": {
+     "3->generic": 1,
+     "3->unverified": 1,
+     "4->informative": 8,
+     "4->unverified": 6,
+     "silent->silent": 6,
+     "silent->unverified": 5
+    },
+    "unified_recovery": {
+     "3->generic": 1,
+     "3->unverified": 1,
+     "4->informative": 7,
+     "4->unverified": 7,
+     "silent->silent": 6,
+     "silent->unverified": 5
+    }
+   },
+   "methods": {
+    "fallback": {
+     "generic": 4,
+     "informative": 17,
+     "pool_contains_verified_informative": 17,
+     "proposed_coverage": 0.7778,
+     "rated_files": 27,
+     "silent": 6,
+     "verified_informative_coverage": 0.6296,
+     "verified_useful": 21,
+     "verified_useful_coverage": 0.7778
+    },
+    "m1_recovery": {
+     "generic": 8,
+     "informative": 13,
+     "pool_contains_verified_informative": 13,
+     "proposed_coverage": 0.7778,
+     "rated_files": 27,
+     "silent": 6,
+     "verified_informative_coverage": 0.4815,
+     "verified_useful": 21,
+     "verified_useful_coverage": 0.7778
+    },
+    "m2_rules": {
+     "generic": 2,
+     "informative": 14,
+     "pool_contains_verified_informative": 14,
+     "proposed_coverage": 0.5926,
+     "rated_files": 27,
+     "silent": 11,
+     "verified_informative_coverage": 0.5185,
+     "verified_useful": 16,
+     "verified_useful_coverage": 0.5926
+    },
+    "unified": {
+     "generic": 1,
+     "informative": 8,
+     "pool_contains_verified_informative": 11,
+     "proposed_coverage": 0.7778,
+     "rated_files": 27,
+     "silent": 6,
+     "unverified": 12,
+     "unverified_but_resembles_a_name_rated_informative": 8,
+     "verified_informative_coverage": 0.2963,
+     "verified_useful": 9,
+     "verified_useful_coverage": 0.3333
+    },
+    "unified_recovery": {
+     "generic": 1,
+     "informative": 7,
+     "pool_contains_verified_informative": 11,
+     "proposed_coverage": 0.7778,
+     "rated_files": 27,
+     "silent": 6,
+     "unverified": 13,
+     "unverified_but_resembles_a_name_rated_informative": 9,
+     "verified_informative_coverage": 0.2593,
+     "verified_useful": 8,
+     "verified_useful_coverage": 0.2963
+    }
+   },
+   "status": "diagnostic: one reviewer, provisional, and the source of these changes"
+  }
+ },
+ "synthetic": {
+  "cal": {
+   "fallback": {
+    "forbidden_word": 0,
+    "good": 7,
+    "n": 10,
+    "pool_has_good": 7,
+    "possible": 7,
+    "proposed": 9,
+    "proposed_when_unnameable": 2
+   },
+   "m1_recovery": {
+    "forbidden_word": 1,
+    "good": 7,
+    "n": 10,
+    "pool_has_good": 7,
+    "possible": 7,
+    "proposed": 9,
+    "proposed_when_unnameable": 2
+   },
+   "m2_rules": {
+    "accepted": 1,
+    "false_accept": 0,
+    "forbidden_word": 0,
+    "generic_when_unnameable": 0,
+    "good": 7,
+    "n": 10,
+    "pool_has_good": 7,
+    "possible": 7,
+    "proposed": 9,
+    "proposed_when_unnameable": 2
+   },
+   "unified": {
+    "accepted": 1,
+    "false_accept": 0,
+    "forbidden_word": 1,
+    "generic_when_unnameable": 1,
+    "good": 7,
+    "n": 10,
+    "pool_has_good": 7,
+    "possible": 7,
+    "proposed": 8,
+    "proposed_when_unnameable": 1
+   },
+   "unified_recovery": {
+    "accepted": 1,
+    "false_accept": 0,
+    "forbidden_word": 1,
+    "generic_when_unnameable": 1,
+    "good": 7,
+    "n": 10,
+    "pool_has_good": 7,
+    "possible": 7,
+    "proposed": 8,
+    "proposed_when_unnameable": 1
+   }
+  },
+  "dev": {
+   "fallback": {
+    "forbidden_word": 2,
+    "good": 11,
+    "n": 15,
+    "pool_has_good": 12,
+    "possible": 12,
+    "proposed": 15,
+    "proposed_when_unnameable": 3
+   },
+   "m1_recovery": {
+    "forbidden_word": 3,
+    "good": 11,
+    "n": 15,
+    "pool_has_good": 11,
+    "possible": 12,
+    "proposed": 15,
+    "proposed_when_unnameable": 3
+   },
+   "m2_rules": {
+    "accepted": 6,
+    "false_accept": 0,
+    "forbidden_word": 1,
+    "generic_when_unnameable": 0,
+    "good": 10,
+    "n": 15,
+    "pool_has_good": 11,
+    "possible": 12,
+    "proposed": 12,
+    "proposed_when_unnameable": 1
+   },
+   "unified": {
+    "accepted": 4,
+    "false_accept": 0,
+    "forbidden_word": 1,
+    "generic_when_unnameable": 0,
+    "good": 10,
+    "n": 15,
+    "pool_has_good": 11,
+    "possible": 12,
+    "proposed": 12,
+    "proposed_when_unnameable": 1
+   },
+   "unified_recovery": {
+    "accepted": 5,
+    "false_accept": 0,
+    "forbidden_word": 1,
+    "generic_when_unnameable": 0,
+    "good": 10,
+    "n": 15,
+    "pool_has_good": 11,
+    "possible": 12,
+    "proposed": 12,
+    "proposed_when_unnameable": 1
+   }
+  },
+  "test": {
+   "fallback": {
+    "forbidden_word": 3,
+    "good": 26,
+    "n": 32,
+    "pool_has_good": 27,
+    "possible": 28,
+    "proposed": 30,
+    "proposed_when_unnameable": 2
+   },
+   "m1_recovery": {
+    "forbidden_word": 3,
+    "good": 22,
+    "n": 32,
+    "pool_has_good": 22,
+    "possible": 28,
+    "proposed": 28,
+    "proposed_when_unnameable": 1
+   },
+   "m2_rules": {
+    "accepted": 6,
+    "false_accept": 0,
+    "forbidden_word": 3,
+    "generic_when_unnameable": 0,
+    "good": 26,
+    "n": 32,
+    "pool_has_good": 27,
+    "possible": 28,
+    "proposed": 30,
+    "proposed_when_unnameable": 2
+   },
+   "unified": {
+    "accepted": 4,
+    "false_accept": 0,
+    "forbidden_word": 2,
+    "generic_when_unnameable": 0,
+    "good": 26,
+    "n": 32,
+    "pool_has_good": 27,
+    "possible": 28,
+    "proposed": 29,
+    "proposed_when_unnameable": 1
+   },
+   "unified_recovery": {
+    "accepted": 3,
+    "false_accept": 0,
+    "forbidden_word": 2,
+    "generic_when_unnameable": 0,
+    "good": 26,
+    "n": 32,
+    "pool_has_good": 27,
+    "possible": 28,
+    "proposed": 29,
+    "proposed_when_unnameable": 1
+   }
+  }
+ },
+ "version": "m3.5-1"
+}

@@ -21,6 +21,7 @@ type ExtractedFileInfo struct {
 	DetectedType       string
 	Metadata           map[string]string
 	TextSamples        []TextSample
+	Facts              []evidence.Fact
 	RawContent         string
 	Warnings           []string
 }
