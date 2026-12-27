@@ -20,7 +20,7 @@ base="$stage/baseline"
 mkdir "$base"
 git archive 250b5b65cc18ee30d32617b7222a1857dfd8a008 cmd internal go.mod go.sum | tar -xf - -C "$base"
 mkdir "$base/probe"
-sed '/ev.Observations/d' evaluation/probe/main.go > "$base/probe/main.go"
+sed '/ev.Observations/d; /Replay already/,/^	}/d; /if os.Getenv("M2_PROBE")/,/^	}/d' evaluation/probe/main.go > "$base/probe/main.go"
 build() {
  go build -buildvcs=false -o "$stage/$1-client" ./cmd/client
  go build -buildvcs=false -o "$stage/$1-recovery" ./cmd/recovername

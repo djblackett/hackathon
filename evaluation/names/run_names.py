@@ -201,7 +201,9 @@ def observe(probe, split, private):
     return records
 
 
-def evaluate(records):
+def evaluate(records, weights):
+    import model
+
     methods = {}
     for r, o in records:
         for method, name, scorekey, names in [
@@ -240,6 +242,8 @@ def evaluate(records):
                 ceiling=any(score(r, n)["good"] for n in names),
             )
             methods.setdefault(method, []).append(row)
+    for method, row in model.compare(records, weights, score):
+        methods.setdefault(method, []).append(row)
     return methods
 
 
@@ -248,10 +252,14 @@ if __name__ == "__main__":
     private = Path(sys.argv[3]).resolve() if len(sys.argv) > 3 else None
     records = observe(Path(sys.argv[1]).resolve(), split, private)
     report = dict(version=1, seed=None, provisional=True)
+    import model
+
+    weights = model.fit(records, score)
+    report["weights"] = weights
     for group in sorted(set(r["split"] for r, o in records)):
         subset = [(r, o) for r, o in records if r["split"] == group]
         results = {}
-        for method, rows in evaluate(subset).items():
+        for method, rows in evaluate(subset, weights).items():
             results[method] = dict(total=summarize(rows))
             for key in ("category", "format"):
                 results[method][key] = {

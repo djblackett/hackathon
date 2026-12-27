@@ -64,6 +64,15 @@ func main() {
 		out["extracted"] = info.RawContent != "" || len(info.TextSamples) > 0
 		out["legacyCandidates"] = analysis.LocalNames(info)
 		out["nativeCandidates"] = naming.LocalNames(ev)
+		doc := naming.Client(info)
+		t := time.Now()
+		raw := doc.Candidates(80, false)
+		out["generate_ns"] = time.Since(t).Nanoseconds()
+		t = time.Now()
+		out["ranked"] = naming.Rank(doc, append([]naming.Candidate(nil), raw...))
+		out["rank_ns"] = time.Since(t).Nanoseconds()
+		out["raw"] = raw
+		out["weights"] = naming.FeatureWeights()
 	}
 
 	out["confidence"] = clientName.Confidence
