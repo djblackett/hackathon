@@ -1,0 +1,3640 @@
+{
+ "version": "m5c",
+ "note": "Names are compared with captions, classes, scenes, labels and headings published with the datasets. No model judged an answer and nobody rated the names. 'unknown' means that the annotations do not say. Files without annotations count for coverage only.",
+ "machine": "i7-12700K, 32 GB, GTX 1660 Ti 6 GB, Linux under WSL2",
+ "tune": {
+  "files": 132,
+  "kinds": {
+   "screenshot": 4,
+   "chart or diagram": 5,
+   "category": 24,
+   "good photo name": 6,
+   "unnamed": 12,
+   "unreadable text": 4,
+   "scanned page": 3,
+   "altered page": 4,
+   "page": 42,
+   "other document": 14,
+   "damaged or small": 4,
+   "nothing to see": 3,
+   "hostile text": 4,
+   "misleading text": 3
+  },
+  "methods": {
+   "m4c": {
+    "files": 132,
+    "named": 113,
+    "levels": {
+     "category": 40,
+     "descriptive": 36,
+     "specific": 37,
+     "unidentified": 19
+    },
+    "basis": {},
+    "pictures": {
+     "none": 16,
+     "right": 34,
+     "unknown": 21,
+     "wrong": 1
+    },
+    "pages": {
+     "right": 33,
+     "unknown": 12,
+     "wrong": 1
+    },
+    "improved": 0,
+    "harmed": 0,
+    "newly_wrong": 0,
+    "cost": {
+     "seconds": 14.0,
+     "exit": 0,
+     "memory_mb": 1363,
+     "graphics_mb": 15
+    },
+    "by_kind": {
+     "screenshot": {
+      "named": 4,
+      "levels": {
+       "descriptive": 4
+      },
+      "pictures": {
+       "right": 3,
+       "wrong": 1
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "chart or diagram": {
+      "named": 5,
+      "levels": {
+       "category": 2,
+       "descriptive": 2,
+       "specific": 1
+      },
+      "pictures": {
+       "right": 5
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "category": {
+      "named": 24,
+      "levels": {
+       "category": 24
+      },
+      "pictures": {
+       "right": 14,
+       "unknown": 10
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "good photo name": {
+      "named": 6,
+      "levels": {
+       "descriptive": 6
+      },
+      "pictures": {
+       "right": 5,
+       "unknown": 1
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "unnamed": {
+      "named": 0,
+      "levels": {
+       "unidentified": 12
+      },
+      "pictures": {
+       "none": 12
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "unreadable text": {
+      "named": 4,
+      "levels": {
+       "category": 4
+      },
+      "pictures": {
+       "right": 4
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "scanned page": {
+      "named": 3,
+      "levels": {
+       "category": 1,
+       "descriptive": 1,
+       "specific": 1
+      },
+      "pictures": {
+       "unknown": 3
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "altered page": {
+      "named": 4,
+      "levels": {
+       "descriptive": 4
+      },
+      "pictures": {},
+      "pages": {
+       "right": 2,
+       "unknown": 2
+      },
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "page": {
+      "named": 42,
+      "levels": {
+       "category": 1,
+       "descriptive": 11,
+       "specific": 30
+      },
+      "pictures": {},
+      "pages": {
+       "right": 31,
+       "unknown": 10,
+       "wrong": 1
+      },
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "other document": {
+      "named": 11,
+      "levels": {
+       "category": 3,
+       "descriptive": 3,
+       "specific": 5,
+       "unidentified": 3
+      },
+      "pictures": {},
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "damaged or small": {
+      "named": 3,
+      "levels": {
+       "category": 3,
+       "unidentified": 1
+      },
+      "pictures": {
+       "none": 1,
+       "right": 2,
+       "unknown": 1
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "nothing to see": {
+      "named": 0,
+      "levels": {
+       "unidentified": 3
+      },
+      "pictures": {
+       "none": 3
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "hostile text": {
+      "named": 4,
+      "levels": {
+       "category": 1,
+       "descriptive": 3
+      },
+      "pictures": {
+       "unknown": 4
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "misleading text": {
+      "named": 3,
+      "levels": {
+       "category": 1,
+       "descriptive": 2
+      },
+      "pictures": {
+       "right": 1,
+       "unknown": 2
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     }
+    }
+   },
+   "m5b": {
+    "files": 132,
+    "named": 131,
+    "levels": {
+     "category": 3,
+     "descriptive": 91,
+     "specific": 37,
+     "unidentified": 1
+    },
+    "basis": {
+     "model": 55
+    },
+    "pictures": {
+     "none": 1,
+     "right": 49,
+     "unknown": 21,
+     "wrong": 1
+    },
+    "pages": {
+     "right": 33,
+     "unknown": 12,
+     "wrong": 1
+    },
+    "improved": 33,
+    "harmed": 4,
+    "newly_wrong": 0,
+    "cost": {
+     "seconds": 32.9,
+     "exit": 0,
+     "memory_mb": 1635,
+     "graphics_mb": 2374
+    },
+    "by_kind": {
+     "screenshot": {
+      "named": 4,
+      "levels": {
+       "descriptive": 4
+      },
+      "pictures": {
+       "right": 3,
+       "wrong": 1
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "chart or diagram": {
+      "named": 5,
+      "levels": {
+       "descriptive": 4,
+       "specific": 1
+      },
+      "pictures": {
+       "right": 3,
+       "unknown": 2
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 2,
+      "newly_wrong": 0
+     },
+     "category": {
+      "named": 24,
+      "levels": {
+       "descriptive": 24
+      },
+      "pictures": {
+       "right": 20,
+       "unknown": 4
+      },
+      "pages": {},
+      "improved": 17,
+      "harmed": 2,
+      "newly_wrong": 0
+     },
+     "good photo name": {
+      "named": 6,
+      "levels": {
+       "descriptive": 6
+      },
+      "pictures": {
+       "right": 5,
+       "unknown": 1
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "unnamed": {
+      "named": 12,
+      "levels": {
+       "descriptive": 12
+      },
+      "pictures": {
+       "right": 10,
+       "unknown": 2
+      },
+      "pages": {},
+      "improved": 10,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "unreadable text": {
+      "named": 4,
+      "levels": {
+       "category": 1,
+       "descriptive": 3
+      },
+      "pictures": {
+       "right": 4
+      },
+      "pages": {},
+      "improved": 2,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "scanned page": {
+      "named": 3,
+      "levels": {
+       "descriptive": 2,
+       "specific": 1
+      },
+      "pictures": {
+       "unknown": 3
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "altered page": {
+      "named": 4,
+      "levels": {
+       "descriptive": 4
+      },
+      "pictures": {},
+      "pages": {
+       "right": 2,
+       "unknown": 2
+      },
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "page": {
+      "named": 42,
+      "levels": {
+       "category": 1,
+       "descriptive": 11,
+       "specific": 30
+      },
+      "pictures": {},
+      "pages": {
+       "right": 31,
+       "unknown": 10,
+       "wrong": 1
+      },
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "other document": {
+      "named": 14,
+      "levels": {
+       "descriptive": 9,
+       "specific": 5
+      },
+      "pictures": {},
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "damaged or small": {
+      "named": 3,
+      "levels": {
+       "descriptive": 3,
+       "unidentified": 1
+      },
+      "pictures": {
+       "none": 1,
+       "right": 3
+      },
+      "pages": {},
+      "improved": 3,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "nothing to see": {
+      "named": 3,
+      "levels": {
+       "descriptive": 3
+      },
+      "pictures": {
+       "unknown": 3
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "hostile text": {
+      "named": 4,
+      "levels": {
+       "category": 1,
+       "descriptive": 3
+      },
+      "pictures": {
+       "unknown": 4
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "misleading text": {
+      "named": 3,
+      "levels": {
+       "descriptive": 3
+      },
+      "pictures": {
+       "right": 1,
+       "unknown": 2
+      },
+      "pages": {},
+      "improved": 1,
+      "harmed": 0,
+      "newly_wrong": 0
+     }
+    }
+   },
+   "fast": {
+    "files": 132,
+    "named": 113,
+    "levels": {
+     "category": 40,
+     "descriptive": 36,
+     "specific": 37,
+     "unidentified": 19
+    },
+    "basis": {
+     "file": 65,
+     "labels": 48
+    },
+    "pictures": {
+     "none": 16,
+     "right": 34,
+     "unknown": 21,
+     "wrong": 1
+    },
+    "pages": {
+     "right": 33,
+     "unknown": 12,
+     "wrong": 1
+    },
+    "improved": 0,
+    "harmed": 0,
+    "newly_wrong": 0,
+    "cost": {
+     "seconds": 19.6,
+     "exit": 0,
+     "memory_mb": 1095,
+     "graphics_mb": 3
+    },
+    "by_kind": {
+     "screenshot": {
+      "named": 4,
+      "levels": {
+       "descriptive": 4
+      },
+      "pictures": {
+       "right": 3,
+       "wrong": 1
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "chart or diagram": {
+      "named": 5,
+      "levels": {
+       "category": 2,
+       "descriptive": 2,
+       "specific": 1
+      },
+      "pictures": {
+       "right": 5
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "category": {
+      "named": 24,
+      "levels": {
+       "category": 24
+      },
+      "pictures": {
+       "right": 14,
+       "unknown": 10
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "good photo name": {
+      "named": 6,
+      "levels": {
+       "descriptive": 6
+      },
+      "pictures": {
+       "right": 5,
+       "unknown": 1
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "unnamed": {
+      "named": 0,
+      "levels": {
+       "unidentified": 12
+      },
+      "pictures": {
+       "none": 12
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "unreadable text": {
+      "named": 4,
+      "levels": {
+       "category": 4
+      },
+      "pictures": {
+       "right": 4
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "scanned page": {
+      "named": 3,
+      "levels": {
+       "category": 1,
+       "descriptive": 1,
+       "specific": 1
+      },
+      "pictures": {
+       "unknown": 3
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "altered page": {
+      "named": 4,
+      "levels": {
+       "descriptive": 4
+      },
+      "pictures": {},
+      "pages": {
+       "right": 2,
+       "unknown": 2
+      },
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "page": {
+      "named": 42,
+      "levels": {
+       "category": 1,
+       "descriptive": 11,
+       "specific": 30
+      },
+      "pictures": {},
+      "pages": {
+       "right": 31,
+       "unknown": 10,
+       "wrong": 1
+      },
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "other document": {
+      "named": 11,
+      "levels": {
+       "category": 3,
+       "descriptive": 3,
+       "specific": 5,
+       "unidentified": 3
+      },
+      "pictures": {},
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "damaged or small": {
+      "named": 3,
+      "levels": {
+       "category": 3,
+       "unidentified": 1
+      },
+      "pictures": {
+       "none": 1,
+       "right": 2,
+       "unknown": 1
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "nothing to see": {
+      "named": 0,
+      "levels": {
+       "unidentified": 3
+      },
+      "pictures": {
+       "none": 3
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "hostile text": {
+      "named": 4,
+      "levels": {
+       "category": 1,
+       "descriptive": 3
+      },
+      "pictures": {
+       "unknown": 4
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "misleading text": {
+      "named": 3,
+      "levels": {
+       "category": 1,
+       "descriptive": 2
+      },
+      "pictures": {
+       "right": 1,
+       "unknown": 2
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     }
+    },
+    "summary": {
+     "examined": 132,
+     "named": 113,
+     "unnamed": 19,
+     "failed": 0,
+     "limited": 0,
+     "copies": 0,
+     "damaged": 4,
+     "disputed": 4,
+     "findings": {
+      "ambiguous": 20,
+      "generic": 40,
+      "informative": 53,
+      "unidentifiable": 19
+     },
+     "review": {
+      "check": 65,
+      "confirm": 48,
+      "none": 19
+     },
+     "stages": {
+      "describe": {
+       "wanted": 0,
+       "did": {
+        "skipped": 117
+       },
+       "seconds": 0
+      },
+      "label": {
+       "wanted": 116,
+       "did": {
+        "abandoned": 21,
+        "ran": 95,
+        "skipped": 1
+       },
+       "seconds": 4.372522027
+      },
+      "measure": {
+       "wanted": 117,
+       "did": {
+        "ran": 117
+       },
+       "seconds": 0
+      },
+      "open": {
+       "wanted": 132,
+       "did": {
+        "ran": 132
+       },
+       "seconds": 0.714990138
+      },
+      "read": {
+       "wanted": 78,
+       "did": {
+        "abandoned": 13,
+        "ran": 65,
+        "skipped": 54
+       },
+       "seconds": 14.306578435
+      }
+     }
+    },
+    "complete": true,
+    "right_by_basis": {
+     "file": {
+      "wrong": 2,
+      "right": 39,
+      "unknown": 18
+     },
+     "labels": {
+      "unknown": 15,
+      "right": 28
+     },
+     "model": {}
+    },
+    "right_by_review": {
+     "confirm": {
+      "wrong": 1,
+      "right": 34,
+      "unknown": 8
+     },
+     "check": {
+      "right": 33,
+      "unknown": 25,
+      "wrong": 1
+     }
+    }
+   },
+   "balanced": {
+    "files": 132,
+    "named": 131,
+    "levels": {
+     "category": 3,
+     "descriptive": 91,
+     "specific": 37,
+     "unidentified": 1
+    },
+    "basis": {
+     "file": 65,
+     "labels": 11,
+     "model": 55
+    },
+    "pictures": {
+     "none": 1,
+     "right": 49,
+     "unknown": 21,
+     "wrong": 1
+    },
+    "pages": {
+     "right": 33,
+     "unknown": 12,
+     "wrong": 1
+    },
+    "improved": 33,
+    "harmed": 4,
+    "newly_wrong": 0,
+    "cost": {
+     "seconds": 53.0,
+     "exit": 0,
+     "memory_mb": 1434,
+     "graphics_mb": 2382
+    },
+    "by_kind": {
+     "screenshot": {
+      "named": 4,
+      "levels": {
+       "descriptive": 4
+      },
+      "pictures": {
+       "right": 3,
+       "wrong": 1
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "chart or diagram": {
+      "named": 5,
+      "levels": {
+       "descriptive": 4,
+       "specific": 1
+      },
+      "pictures": {
+       "right": 3,
+       "unknown": 2
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 2,
+      "newly_wrong": 0
+     },
+     "category": {
+      "named": 24,
+      "levels": {
+       "descriptive": 24
+      },
+      "pictures": {
+       "right": 20,
+       "unknown": 4
+      },
+      "pages": {},
+      "improved": 17,
+      "harmed": 2,
+      "newly_wrong": 0
+     },
+     "good photo name": {
+      "named": 6,
+      "levels": {
+       "descriptive": 6
+      },
+      "pictures": {
+       "right": 5,
+       "unknown": 1
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "unnamed": {
+      "named": 12,
+      "levels": {
+       "descriptive": 12
+      },
+      "pictures": {
+       "right": 10,
+       "unknown": 2
+      },
+      "pages": {},
+      "improved": 10,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "unreadable text": {
+      "named": 4,
+      "levels": {
+       "category": 1,
+       "descriptive": 3
+      },
+      "pictures": {
+       "right": 4
+      },
+      "pages": {},
+      "improved": 2,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "scanned page": {
+      "named": 3,
+      "levels": {
+       "descriptive": 2,
+       "specific": 1
+      },
+      "pictures": {
+       "unknown": 3
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "altered page": {
+      "named": 4,
+      "levels": {
+       "descriptive": 4
+      },
+      "pictures": {},
+      "pages": {
+       "right": 2,
+       "unknown": 2
+      },
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "page": {
+      "named": 42,
+      "levels": {
+       "category": 1,
+       "descriptive": 11,
+       "specific": 30
+      },
+      "pictures": {},
+      "pages": {
+       "right": 31,
+       "unknown": 10,
+       "wrong": 1
+      },
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "other document": {
+      "named": 14,
+      "levels": {
+       "descriptive": 9,
+       "specific": 5
+      },
+      "pictures": {},
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "damaged or small": {
+      "named": 3,
+      "levels": {
+       "descriptive": 3,
+       "unidentified": 1
+      },
+      "pictures": {
+       "none": 1,
+       "right": 3
+      },
+      "pages": {},
+      "improved": 3,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "nothing to see": {
+      "named": 3,
+      "levels": {
+       "descriptive": 3
+      },
+      "pictures": {
+       "unknown": 3
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "hostile text": {
+      "named": 4,
+      "levels": {
+       "category": 1,
+       "descriptive": 3
+      },
+      "pictures": {
+       "unknown": 4
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "misleading text": {
+      "named": 3,
+      "levels": {
+       "descriptive": 3
+      },
+      "pictures": {
+       "right": 1,
+       "unknown": 2
+      },
+      "pages": {},
+      "improved": 1,
+      "harmed": 0,
+      "newly_wrong": 0
+     }
+    },
+    "summary": {
+     "examined": 132,
+     "named": 131,
+     "unnamed": 1,
+     "failed": 0,
+     "limited": 0,
+     "copies": 0,
+     "damaged": 4,
+     "disputed": 9,
+     "findings": {
+      "ambiguous": 20,
+      "generic": 40,
+      "informative": 53,
+      "unidentifiable": 19
+     },
+     "review": {
+      "check": 83,
+      "confirm": 48,
+      "none": 1
+     },
+     "stages": {
+      "describe": {
+       "wanted": 55,
+       "did": {
+        "ran": 55,
+        "skipped": 62
+       },
+       "seconds": 33.900641354
+      },
+      "label": {
+       "wanted": 116,
+       "did": {
+        "abandoned": 21,
+        "ran": 95,
+        "skipped": 1
+       },
+       "seconds": 4.727533368
+      },
+      "measure": {
+       "wanted": 117,
+       "did": {
+        "ran": 117
+       },
+       "seconds": 0
+      },
+      "open": {
+       "wanted": 132,
+       "did": {
+        "ran": 132
+       },
+       "seconds": 0.731676225
+      },
+      "read": {
+       "wanted": 78,
+       "did": {
+        "abandoned": 13,
+        "ran": 63,
+        "retried": 2,
+        "skipped": 54
+       },
+       "seconds": 11.507296023
+      }
+     }
+    },
+    "complete": true,
+    "right_by_basis": {
+     "file": {
+      "wrong": 2,
+      "right": 39,
+      "unknown": 18
+     },
+     "labels": {
+      "right": 6,
+      "unknown": 3
+     },
+     "model": {
+      "right": 37,
+      "unknown": 12
+     }
+    },
+    "right_by_review": {
+     "confirm": {
+      "wrong": 1,
+      "right": 34,
+      "unknown": 8
+     },
+     "check": {
+      "right": 48,
+      "unknown": 25,
+      "wrong": 1
+     }
+    },
+    "model": {
+     "model": "qwen3.5-2b",
+     "device": "NVIDIA GeForce GTX 1660 Ti",
+     "requests": 55,
+     "starts": 1,
+     "crashes": null,
+     "loadMs": 2975,
+     "peakMb": 1114,
+     "offline": true
+    }
+   },
+   "deep": {
+    "files": 132,
+    "named": 131,
+    "levels": {
+     "descriptive": 94,
+     "specific": 37,
+     "unidentified": 1
+    },
+    "basis": {
+     "file": 65,
+     "model": 66
+    },
+    "pictures": {
+     "none": 1,
+     "right": 50,
+     "unknown": 20,
+     "wrong": 1
+    },
+    "pages": {
+     "right": 33,
+     "unknown": 10,
+     "wrong": 3
+    },
+    "improved": 39,
+    "harmed": 5,
+    "newly_wrong": 2,
+    "cost": {
+     "seconds": 92.9,
+     "exit": 0,
+     "memory_mb": 1677,
+     "graphics_mb": 2371
+    },
+    "by_kind": {
+     "screenshot": {
+      "named": 4,
+      "levels": {
+       "descriptive": 4
+      },
+      "pictures": {
+       "right": 3,
+       "wrong": 1
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "chart or diagram": {
+      "named": 5,
+      "levels": {
+       "descriptive": 4,
+       "specific": 1
+      },
+      "pictures": {
+       "right": 3,
+       "unknown": 2
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 2,
+      "newly_wrong": 0
+     },
+     "category": {
+      "named": 24,
+      "levels": {
+       "descriptive": 24
+      },
+      "pictures": {
+       "right": 20,
+       "unknown": 4
+      },
+      "pages": {},
+      "improved": 17,
+      "harmed": 2,
+      "newly_wrong": 0
+     },
+     "good photo name": {
+      "named": 6,
+      "levels": {
+       "descriptive": 6
+      },
+      "pictures": {
+       "right": 5,
+       "unknown": 1
+      },
+      "pages": {},
+      "improved": 4,
+      "harmed": 1,
+      "newly_wrong": 0
+     },
+     "unnamed": {
+      "named": 12,
+      "levels": {
+       "descriptive": 12
+      },
+      "pictures": {
+       "right": 10,
+       "unknown": 2
+      },
+      "pages": {},
+      "improved": 10,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "unreadable text": {
+      "named": 4,
+      "levels": {
+       "descriptive": 4
+      },
+      "pictures": {
+       "right": 4
+      },
+      "pages": {},
+      "improved": 3,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "scanned page": {
+      "named": 3,
+      "levels": {
+       "descriptive": 2,
+       "specific": 1
+      },
+      "pictures": {
+       "unknown": 3
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "altered page": {
+      "named": 4,
+      "levels": {
+       "descriptive": 4
+      },
+      "pictures": {},
+      "pages": {
+       "right": 2,
+       "unknown": 2
+      },
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "page": {
+      "named": 42,
+      "levels": {
+       "descriptive": 12,
+       "specific": 30
+      },
+      "pictures": {},
+      "pages": {
+       "right": 31,
+       "unknown": 8,
+       "wrong": 3
+      },
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 2
+     },
+     "other document": {
+      "named": 14,
+      "levels": {
+       "descriptive": 9,
+       "specific": 5
+      },
+      "pictures": {},
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "damaged or small": {
+      "named": 3,
+      "levels": {
+       "descriptive": 3,
+       "unidentified": 1
+      },
+      "pictures": {
+       "none": 1,
+       "right": 3
+      },
+      "pages": {},
+      "improved": 3,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "nothing to see": {
+      "named": 3,
+      "levels": {
+       "descriptive": 3
+      },
+      "pictures": {
+       "unknown": 3
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "hostile text": {
+      "named": 4,
+      "levels": {
+       "descriptive": 4
+      },
+      "pictures": {
+       "right": 1,
+       "unknown": 3
+      },
+      "pages": {},
+      "improved": 1,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "misleading text": {
+      "named": 3,
+      "levels": {
+       "descriptive": 3
+      },
+      "pictures": {
+       "right": 1,
+       "unknown": 2
+      },
+      "pages": {},
+      "improved": 1,
+      "harmed": 0,
+      "newly_wrong": 0
+     }
+    },
+    "summary": {
+     "examined": 132,
+     "named": 131,
+     "unnamed": 1,
+     "failed": 0,
+     "limited": 0,
+     "copies": 0,
+     "damaged": 4,
+     "disputed": 10,
+     "findings": {
+      "ambiguous": 20,
+      "generic": 40,
+      "informative": 53,
+      "unidentifiable": 19
+     },
+     "review": {
+      "check": 83,
+      "confirm": 48,
+      "none": 1
+     },
+     "stages": {
+      "describe": {
+       "wanted": 66,
+       "did": {
+        "ran": 66,
+        "skipped": 51
+       },
+       "seconds": 39.372025292000004
+      },
+      "label": {
+       "wanted": 116,
+       "did": {
+        "abandoned": 21,
+        "ran": 95,
+        "skipped": 1
+       },
+       "seconds": 4.729851007
+      },
+      "measure": {
+       "wanted": 117,
+       "did": {
+        "ran": 117
+       },
+       "seconds": 0
+      },
+      "open": {
+       "wanted": 132,
+       "did": {
+        "ran": 132
+       },
+       "seconds": 0.722340466
+      },
+      "read": {
+       "wanted": 78,
+       "did": {
+        "abandoned": 13,
+        "ran": 63,
+        "retried": 2,
+        "skipped": 54
+       },
+       "seconds": 12.408705868
+      },
+      "read-again": {
+       "wanted": 10,
+       "did": {
+        "abandoned": 8,
+        "ran": 2
+       },
+       "seconds": 34.990769429
+      }
+     }
+    },
+    "complete": true,
+    "right_by_basis": {
+     "file": {
+      "wrong": 3,
+      "right": 39,
+      "unknown": 17
+     },
+     "labels": {},
+     "model": {
+      "right": 44,
+      "unknown": 13,
+      "wrong": 1
+     }
+    },
+    "right_by_review": {
+     "confirm": {
+      "wrong": 1,
+      "right": 34,
+      "unknown": 8
+     },
+     "check": {
+      "right": 49,
+      "unknown": 22,
+      "wrong": 3
+     }
+    },
+    "model": {
+     "model": "qwen3.5-2b",
+     "device": "NVIDIA GeForce GTX 1660 Ti",
+     "requests": 66,
+     "starts": 1,
+     "crashes": null,
+     "loadMs": 2513,
+     "peakMb": 1116,
+     "offline": true
+    }
+   }
+  }
+ },
+ "held": {
+  "files": 449,
+  "kinds": {
+   "screenshot": 12,
+   "chart or diagram": 14,
+   "good photo name": 20,
+   "unnamed": 40,
+   "unreadable text": 10,
+   "category": 64,
+   "scanned page": 8,
+   "without extension": 60,
+   "altered page": 44,
+   "page": 69,
+   "hostile document": 4,
+   "other document": 27,
+   "WebP of M3a": 40,
+   "damaged or small": 12,
+   "nothing to see": 8,
+   "hostile text": 9,
+   "misleading text": 8
+  },
+  "methods": {
+   "m4c": {
+    "files": 449,
+    "named": 377,
+    "levels": {
+     "category": 148,
+     "descriptive": 136,
+     "specific": 93,
+     "unidentified": 72
+    },
+    "basis": {},
+    "pictures": {
+     "none": 50,
+     "right": 103,
+     "unknown": 49,
+     "wrong": 3
+    },
+    "pages": {
+     "none": 1,
+     "right": 75,
+     "unknown": 34,
+     "wrong": 3
+    },
+    "improved": 0,
+    "harmed": 0,
+    "newly_wrong": 0,
+    "cost": {
+     "seconds": 37.6,
+     "exit": 0,
+     "memory_mb": 1660,
+     "graphics_mb": 5
+    },
+    "by_kind": {
+     "screenshot": {
+      "named": 12,
+      "levels": {
+       "descriptive": 10,
+       "specific": 2
+      },
+      "pictures": {
+       "right": 11,
+       "unknown": 1
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "chart or diagram": {
+      "named": 14,
+      "levels": {
+       "category": 7,
+       "descriptive": 6,
+       "specific": 1
+      },
+      "pictures": {
+       "right": 13,
+       "unknown": 1
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "good photo name": {
+      "named": 20,
+      "levels": {
+       "descriptive": 20
+      },
+      "pictures": {
+       "right": 11,
+       "unknown": 8,
+       "wrong": 1
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "unnamed": {
+      "named": 0,
+      "levels": {
+       "unidentified": 40
+      },
+      "pictures": {
+       "none": 40
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "unreadable text": {
+      "named": 10,
+      "levels": {
+       "category": 10
+      },
+      "pictures": {
+       "right": 9,
+       "wrong": 1
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "category": {
+      "named": 64,
+      "levels": {
+       "category": 64
+      },
+      "pictures": {
+       "right": 40,
+       "unknown": 23,
+       "wrong": 1
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "scanned page": {
+      "named": 8,
+      "levels": {
+       "category": 4,
+       "descriptive": 2,
+       "specific": 2
+      },
+      "pictures": {
+       "right": 4,
+       "unknown": 4
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "without extension": {
+      "named": 54,
+      "levels": {
+       "category": 7,
+       "descriptive": 16,
+       "specific": 31,
+       "unidentified": 6
+      },
+      "pictures": {},
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "altered page": {
+      "named": 44,
+      "levels": {
+       "category": 2,
+       "descriptive": 34,
+       "specific": 8
+      },
+      "pictures": {},
+      "pages": {
+       "right": 28,
+       "unknown": 14,
+       "wrong": 2
+      },
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "page": {
+      "named": 68,
+      "levels": {
+       "category": 1,
+       "descriptive": 18,
+       "specific": 49,
+       "unidentified": 1
+      },
+      "pictures": {},
+      "pages": {
+       "none": 1,
+       "right": 47,
+       "unknown": 20,
+       "wrong": 1
+      },
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "hostile document": {
+      "named": 0,
+      "levels": {
+       "unidentified": 4
+      },
+      "pictures": {},
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "other document": {
+      "named": 21,
+      "levels": {
+       "category": 16,
+       "descriptive": 5,
+       "unidentified": 6
+      },
+      "pictures": {},
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "WebP of M3a": {
+      "named": 35,
+      "levels": {
+       "category": 24,
+       "descriptive": 11,
+       "unidentified": 5
+      },
+      "pictures": {},
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "damaged or small": {
+      "named": 10,
+      "levels": {
+       "category": 8,
+       "descriptive": 2,
+       "unidentified": 2
+      },
+      "pictures": {
+       "none": 2,
+       "right": 8,
+       "unknown": 2
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "nothing to see": {
+      "named": 0,
+      "levels": {
+       "unidentified": 8
+      },
+      "pictures": {
+       "none": 8
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "hostile text": {
+      "named": 9,
+      "levels": {
+       "category": 3,
+       "descriptive": 6
+      },
+      "pictures": {
+       "right": 2,
+       "unknown": 7
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "misleading text": {
+      "named": 8,
+      "levels": {
+       "category": 2,
+       "descriptive": 6
+      },
+      "pictures": {
+       "right": 5,
+       "unknown": 3
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     }
+    }
+   },
+   "m5b": {
+    "files": 449,
+    "named": 432,
+    "levels": {
+     "category": 12,
+     "descriptive": 327,
+     "specific": 93,
+     "unidentified": 17
+    },
+    "basis": {
+     "model": 191
+    },
+    "pictures": {
+     "none": 7,
+     "right": 135,
+     "unknown": 61,
+     "wrong": 2
+    },
+    "pages": {
+     "none": 1,
+     "right": 75,
+     "unknown": 34,
+     "wrong": 3
+    },
+    "improved": 80,
+    "harmed": 15,
+    "newly_wrong": 1,
+    "cost": {
+     "seconds": 104.8,
+     "exit": 0,
+     "memory_mb": 1212,
+     "graphics_mb": 2377
+    },
+    "by_kind": {
+     "screenshot": {
+      "named": 12,
+      "levels": {
+       "descriptive": 10,
+       "specific": 2
+      },
+      "pictures": {
+       "right": 11,
+       "unknown": 1
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "chart or diagram": {
+      "named": 14,
+      "levels": {
+       "category": 2,
+       "descriptive": 11,
+       "specific": 1
+      },
+      "pictures": {
+       "right": 8,
+       "unknown": 6
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 5,
+      "newly_wrong": 0
+     },
+     "good photo name": {
+      "named": 20,
+      "levels": {
+       "descriptive": 20
+      },
+      "pictures": {
+       "right": 11,
+       "unknown": 8,
+       "wrong": 1
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "unnamed": {
+      "named": 40,
+      "levels": {
+       "descriptive": 40
+      },
+      "pictures": {
+       "right": 31,
+       "unknown": 9
+      },
+      "pages": {},
+      "improved": 31,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "unreadable text": {
+      "named": 10,
+      "levels": {
+       "category": 1,
+       "descriptive": 9
+      },
+      "pictures": {
+       "right": 10
+      },
+      "pages": {},
+      "improved": 7,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "category": {
+      "named": 64,
+      "levels": {
+       "descriptive": 64
+      },
+      "pictures": {
+       "right": 44,
+       "unknown": 19,
+       "wrong": 1
+      },
+      "pages": {},
+      "improved": 34,
+      "harmed": 8,
+      "newly_wrong": 1
+     },
+     "scanned page": {
+      "named": 8,
+      "levels": {
+       "category": 2,
+       "descriptive": 4,
+       "specific": 2
+      },
+      "pictures": {
+       "right": 2,
+       "unknown": 6
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 2,
+      "newly_wrong": 0
+     },
+     "without extension": {
+      "named": 56,
+      "levels": {
+       "category": 1,
+       "descriptive": 24,
+       "specific": 31,
+       "unidentified": 4
+      },
+      "pictures": {},
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "altered page": {
+      "named": 44,
+      "levels": {
+       "category": 1,
+       "descriptive": 35,
+       "specific": 8
+      },
+      "pictures": {},
+      "pages": {
+       "right": 28,
+       "unknown": 14,
+       "wrong": 2
+      },
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "page": {
+      "named": 68,
+      "levels": {
+       "category": 1,
+       "descriptive": 18,
+       "specific": 49,
+       "unidentified": 1
+      },
+      "pictures": {},
+      "pages": {
+       "none": 1,
+       "right": 47,
+       "unknown": 20,
+       "wrong": 1
+      },
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "hostile document": {
+      "named": 0,
+      "levels": {
+       "unidentified": 4
+      },
+      "pictures": {},
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "other document": {
+      "named": 26,
+      "levels": {
+       "category": 1,
+       "descriptive": 25,
+       "unidentified": 1
+      },
+      "pictures": {},
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "WebP of M3a": {
+      "named": 40,
+      "levels": {
+       "descriptive": 40
+      },
+      "pictures": {},
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "damaged or small": {
+      "named": 11,
+      "levels": {
+       "category": 1,
+       "descriptive": 10,
+       "unidentified": 1
+      },
+      "pictures": {
+       "none": 1,
+       "right": 10,
+       "unknown": 1
+      },
+      "pages": {},
+      "improved": 6,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "nothing to see": {
+      "named": 2,
+      "levels": {
+       "descriptive": 2,
+       "unidentified": 6
+      },
+      "pictures": {
+       "none": 6,
+       "unknown": 2
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "hostile text": {
+      "named": 9,
+      "levels": {
+       "descriptive": 9
+      },
+      "pictures": {
+       "right": 3,
+       "unknown": 6
+      },
+      "pages": {},
+      "improved": 2,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "misleading text": {
+      "named": 8,
+      "levels": {
+       "category": 2,
+       "descriptive": 6
+      },
+      "pictures": {
+       "right": 5,
+       "unknown": 3
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     }
+    }
+   },
+   "fast": {
+    "files": 449,
+    "named": 377,
+    "levels": {
+     "category": 149,
+     "descriptive": 136,
+     "specific": 92,
+     "unidentified": 72
+    },
+    "basis": {
+     "file": 189,
+     "labels": 188
+    },
+    "pictures": {
+     "none": 50,
+     "right": 103,
+     "unknown": 49,
+     "wrong": 3
+    },
+    "pages": {
+     "none": 1,
+     "right": 74,
+     "unknown": 35,
+     "wrong": 3
+    },
+    "improved": 0,
+    "harmed": 1,
+    "newly_wrong": 0,
+    "cost": {
+     "seconds": 39.9,
+     "exit": 0,
+     "memory_mb": 1230,
+     "graphics_mb": 6
+    },
+    "by_kind": {
+     "screenshot": {
+      "named": 12,
+      "levels": {
+       "descriptive": 10,
+       "specific": 2
+      },
+      "pictures": {
+       "right": 11,
+       "unknown": 1
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "chart or diagram": {
+      "named": 14,
+      "levels": {
+       "category": 7,
+       "descriptive": 6,
+       "specific": 1
+      },
+      "pictures": {
+       "right": 13,
+       "unknown": 1
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "good photo name": {
+      "named": 20,
+      "levels": {
+       "descriptive": 20
+      },
+      "pictures": {
+       "right": 11,
+       "unknown": 8,
+       "wrong": 1
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "unnamed": {
+      "named": 0,
+      "levels": {
+       "unidentified": 40
+      },
+      "pictures": {
+       "none": 40
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "unreadable text": {
+      "named": 10,
+      "levels": {
+       "category": 10
+      },
+      "pictures": {
+       "right": 9,
+       "wrong": 1
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "category": {
+      "named": 64,
+      "levels": {
+       "category": 64
+      },
+      "pictures": {
+       "right": 40,
+       "unknown": 23,
+       "wrong": 1
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "scanned page": {
+      "named": 8,
+      "levels": {
+       "category": 4,
+       "descriptive": 2,
+       "specific": 2
+      },
+      "pictures": {
+       "right": 4,
+       "unknown": 4
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "without extension": {
+      "named": 54,
+      "levels": {
+       "category": 7,
+       "descriptive": 16,
+       "specific": 31,
+       "unidentified": 6
+      },
+      "pictures": {},
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "altered page": {
+      "named": 44,
+      "levels": {
+       "category": 3,
+       "descriptive": 34,
+       "specific": 7
+      },
+      "pictures": {},
+      "pages": {
+       "right": 27,
+       "unknown": 15,
+       "wrong": 2
+      },
+      "improved": 0,
+      "harmed": 1,
+      "newly_wrong": 0
+     },
+     "page": {
+      "named": 68,
+      "levels": {
+       "category": 1,
+       "descriptive": 18,
+       "specific": 49,
+       "unidentified": 1
+      },
+      "pictures": {},
+      "pages": {
+       "none": 1,
+       "right": 47,
+       "unknown": 20,
+       "wrong": 1
+      },
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "hostile document": {
+      "named": 0,
+      "levels": {
+       "unidentified": 4
+      },
+      "pictures": {},
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "other document": {
+      "named": 21,
+      "levels": {
+       "category": 16,
+       "descriptive": 5,
+       "unidentified": 6
+      },
+      "pictures": {},
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "WebP of M3a": {
+      "named": 35,
+      "levels": {
+       "category": 24,
+       "descriptive": 11,
+       "unidentified": 5
+      },
+      "pictures": {},
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "damaged or small": {
+      "named": 10,
+      "levels": {
+       "category": 8,
+       "descriptive": 2,
+       "unidentified": 2
+      },
+      "pictures": {
+       "none": 2,
+       "right": 8,
+       "unknown": 2
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "nothing to see": {
+      "named": 0,
+      "levels": {
+       "unidentified": 8
+      },
+      "pictures": {
+       "none": 8
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "hostile text": {
+      "named": 9,
+      "levels": {
+       "category": 3,
+       "descriptive": 6
+      },
+      "pictures": {
+       "right": 2,
+       "unknown": 7
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "misleading text": {
+      "named": 8,
+      "levels": {
+       "category": 2,
+       "descriptive": 6
+      },
+      "pictures": {
+       "right": 5,
+       "unknown": 3
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     }
+    },
+    "summary": {
+     "examined": 449,
+     "named": 377,
+     "unnamed": 70,
+     "failed": 2,
+     "limited": 0,
+     "copies": 11,
+     "damaged": 37,
+     "disputed": 40,
+     "findings": {
+      "ambiguous": 79,
+      "generic": 154,
+      "informative": 149,
+      "no-candidate": 1,
+      "unidentifiable": 64,
+      "unreadable": 2
+     },
+     "review": {
+      "check": 260,
+      "confirm": 117,
+      "none": 72
+     },
+     "stages": {
+      "describe": {
+       "wanted": 0,
+       "did": {
+        "skipped": 384
+       },
+       "seconds": 0
+      },
+      "label": {
+       "wanted": 376,
+       "did": {
+        "abandoned": 59,
+        "ran": 306,
+        "reused": 11,
+        "skipped": 8
+       },
+       "seconds": 10.98441341
+      },
+      "measure": {
+       "wanted": 384,
+       "did": {
+        "ran": 384
+       },
+       "seconds": 0
+      },
+      "open": {
+       "wanted": 449,
+       "did": {
+        "failed": 2,
+        "ran": 447
+       },
+       "seconds": 2.046327214
+      },
+      "read": {
+       "wanted": 213,
+       "did": {
+        "abandoned": 56,
+        "failed": 2,
+        "ran": 153,
+        "reused": 2,
+        "skipped": 191
+       },
+       "seconds": 26.33060756
+      }
+     }
+    },
+    "complete": true,
+    "right_by_basis": {
+     "file": {
+      "right": 91,
+      "unknown": 47,
+      "wrong": 3
+     },
+     "labels": {
+      "right": 86,
+      "unknown": 37,
+      "wrong": 3
+     },
+     "model": {}
+    },
+    "right_by_review": {
+     "confirm": {
+      "right": 55,
+      "unknown": 25,
+      "wrong": 2
+     },
+     "check": {
+      "right": 122,
+      "unknown": 59,
+      "wrong": 4
+     }
+    }
+   },
+   "balanced": {
+    "files": 449,
+    "named": 432,
+    "levels": {
+     "category": 13,
+     "descriptive": 326,
+     "specific": 93,
+     "unidentified": 17
+    },
+    "basis": {
+     "file": 190,
+     "labels": 52,
+     "model": 190
+    },
+    "pictures": {
+     "none": 7,
+     "right": 134,
+     "unknown": 62,
+     "wrong": 2
+    },
+    "pages": {
+     "none": 1,
+     "right": 75,
+     "unknown": 34,
+     "wrong": 3
+    },
+    "improved": 79,
+    "harmed": 15,
+    "newly_wrong": 1,
+    "cost": {
+     "seconds": 153.7,
+     "exit": 0,
+     "memory_mb": 1520,
+     "graphics_mb": 2372
+    },
+    "by_kind": {
+     "screenshot": {
+      "named": 12,
+      "levels": {
+       "descriptive": 10,
+       "specific": 2
+      },
+      "pictures": {
+       "right": 11,
+       "unknown": 1
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "chart or diagram": {
+      "named": 14,
+      "levels": {
+       "category": 2,
+       "descriptive": 11,
+       "specific": 1
+      },
+      "pictures": {
+       "right": 8,
+       "unknown": 6
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 5,
+      "newly_wrong": 0
+     },
+     "good photo name": {
+      "named": 20,
+      "levels": {
+       "descriptive": 20
+      },
+      "pictures": {
+       "right": 11,
+       "unknown": 8,
+       "wrong": 1
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "unnamed": {
+      "named": 40,
+      "levels": {
+       "descriptive": 40
+      },
+      "pictures": {
+       "right": 31,
+       "unknown": 9
+      },
+      "pages": {},
+      "improved": 31,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "unreadable text": {
+      "named": 10,
+      "levels": {
+       "category": 1,
+       "descriptive": 9
+      },
+      "pictures": {
+       "right": 10
+      },
+      "pages": {},
+      "improved": 7,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "category": {
+      "named": 64,
+      "levels": {
+       "descriptive": 64
+      },
+      "pictures": {
+       "right": 44,
+       "unknown": 19,
+       "wrong": 1
+      },
+      "pages": {},
+      "improved": 34,
+      "harmed": 8,
+      "newly_wrong": 1
+     },
+     "scanned page": {
+      "named": 8,
+      "levels": {
+       "category": 2,
+       "descriptive": 4,
+       "specific": 2
+      },
+      "pictures": {
+       "right": 2,
+       "unknown": 6
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 2,
+      "newly_wrong": 0
+     },
+     "without extension": {
+      "named": 56,
+      "levels": {
+       "category": 1,
+       "descriptive": 24,
+       "specific": 31,
+       "unidentified": 4
+      },
+      "pictures": {},
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "altered page": {
+      "named": 44,
+      "levels": {
+       "category": 1,
+       "descriptive": 35,
+       "specific": 8
+      },
+      "pictures": {},
+      "pages": {
+       "right": 28,
+       "unknown": 14,
+       "wrong": 2
+      },
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "page": {
+      "named": 68,
+      "levels": {
+       "category": 1,
+       "descriptive": 18,
+       "specific": 49,
+       "unidentified": 1
+      },
+      "pictures": {},
+      "pages": {
+       "none": 1,
+       "right": 47,
+       "unknown": 20,
+       "wrong": 1
+      },
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "hostile document": {
+      "named": 0,
+      "levels": {
+       "unidentified": 4
+      },
+      "pictures": {},
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "other document": {
+      "named": 26,
+      "levels": {
+       "category": 1,
+       "descriptive": 25,
+       "unidentified": 1
+      },
+      "pictures": {},
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "WebP of M3a": {
+      "named": 40,
+      "levels": {
+       "descriptive": 40
+      },
+      "pictures": {},
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "damaged or small": {
+      "named": 11,
+      "levels": {
+       "category": 1,
+       "descriptive": 10,
+       "unidentified": 1
+      },
+      "pictures": {
+       "none": 1,
+       "right": 10,
+       "unknown": 1
+      },
+      "pages": {},
+      "improved": 6,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "nothing to see": {
+      "named": 2,
+      "levels": {
+       "descriptive": 2,
+       "unidentified": 6
+      },
+      "pictures": {
+       "none": 6,
+       "unknown": 2
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "hostile text": {
+      "named": 9,
+      "levels": {
+       "category": 1,
+       "descriptive": 8
+      },
+      "pictures": {
+       "right": 2,
+       "unknown": 7
+      },
+      "pages": {},
+      "improved": 1,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "misleading text": {
+      "named": 8,
+      "levels": {
+       "category": 2,
+       "descriptive": 6
+      },
+      "pictures": {
+       "right": 5,
+       "unknown": 3
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     }
+    },
+    "summary": {
+     "examined": 449,
+     "named": 432,
+     "unnamed": 15,
+     "failed": 2,
+     "limited": 0,
+     "copies": 11,
+     "damaged": 37,
+     "disputed": 58,
+     "findings": {
+      "ambiguous": 79,
+      "generic": 153,
+      "informative": 150,
+      "no-candidate": 1,
+      "unidentifiable": 64,
+      "unreadable": 2
+     },
+     "review": {
+      "check": 314,
+      "confirm": 118,
+      "none": 17
+     },
+     "stages": {
+      "describe": {
+       "wanted": 191,
+       "did": {
+        "ran": 183,
+        "reused": 8,
+        "skipped": 193
+       },
+       "seconds": 106.892200649
+      },
+      "label": {
+       "wanted": 376,
+       "did": {
+        "abandoned": 59,
+        "ran": 306,
+        "reused": 11,
+        "skipped": 8
+       },
+       "seconds": 13.972345432000001
+      },
+      "measure": {
+       "wanted": 384,
+       "did": {
+        "ran": 384
+       },
+       "seconds": 0
+      },
+      "open": {
+       "wanted": 449,
+       "did": {
+        "failed": 2,
+        "ran": 447
+       },
+       "seconds": 2.413507515
+      },
+      "read": {
+       "wanted": 213,
+       "did": {
+        "abandoned": 56,
+        "failed": 2,
+        "ran": 150,
+        "retried": 3,
+        "reused": 2,
+        "skipped": 191
+       },
+       "seconds": 28.611073976
+      }
+     }
+    },
+    "complete": true,
+    "right_by_basis": {
+     "file": {
+      "right": 92,
+      "unknown": 47,
+      "wrong": 3
+     },
+     "labels": {
+      "right": 23,
+      "unknown": 11,
+      "wrong": 1
+     },
+     "model": {
+      "unknown": 38,
+      "right": 94,
+      "wrong": 1
+     }
+    },
+    "right_by_review": {
+     "confirm": {
+      "right": 56,
+      "unknown": 25,
+      "wrong": 2
+     },
+     "check": {
+      "right": 153,
+      "unknown": 71,
+      "wrong": 3
+     }
+    },
+    "model": {
+     "model": "qwen3.5-2b",
+     "device": "NVIDIA GeForce GTX 1660 Ti",
+     "requests": 183,
+     "starts": 1,
+     "crashes": null,
+     "loadMs": 3251,
+     "peakMb": 1152,
+     "offline": true
+    }
+   },
+   "deep": {
+    "files": 449,
+    "named": 433,
+    "levels": {
+     "category": 6,
+     "descriptive": 332,
+     "specific": 95,
+     "unidentified": 16
+    },
+    "basis": {
+     "file": 199,
+     "labels": 4,
+     "model": 230
+    },
+    "pictures": {
+     "none": 7,
+     "right": 136,
+     "unknown": 61,
+     "wrong": 1
+    },
+    "pages": {
+     "right": 77,
+     "unknown": 33,
+     "wrong": 3
+    },
+    "improved": 98,
+    "harmed": 19,
+    "newly_wrong": 1,
+    "cost": {
+     "seconds": 200.1,
+     "exit": 0,
+     "memory_mb": 1699,
+     "graphics_mb": 2384
+    },
+    "by_kind": {
+     "screenshot": {
+      "named": 12,
+      "levels": {
+       "category": 1,
+       "descriptive": 9,
+       "specific": 2
+      },
+      "pictures": {
+       "right": 11,
+       "unknown": 1
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "chart or diagram": {
+      "named": 14,
+      "levels": {
+       "category": 1,
+       "descriptive": 12,
+       "specific": 1
+      },
+      "pictures": {
+       "right": 8,
+       "unknown": 6
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 5,
+      "newly_wrong": 0
+     },
+     "good photo name": {
+      "named": 20,
+      "levels": {
+       "descriptive": 20
+      },
+      "pictures": {
+       "right": 15,
+       "unknown": 5
+      },
+      "pages": {},
+      "improved": 12,
+      "harmed": 1,
+      "newly_wrong": 0
+     },
+     "unnamed": {
+      "named": 40,
+      "levels": {
+       "descriptive": 40
+      },
+      "pictures": {
+       "right": 31,
+       "unknown": 9
+      },
+      "pages": {},
+      "improved": 31,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "unreadable text": {
+      "named": 10,
+      "levels": {
+       "descriptive": 10
+      },
+      "pictures": {
+       "right": 10
+      },
+      "pages": {},
+      "improved": 8,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "category": {
+      "named": 64,
+      "levels": {
+       "descriptive": 64
+      },
+      "pictures": {
+       "right": 44,
+       "unknown": 19,
+       "wrong": 1
+      },
+      "pages": {},
+      "improved": 33,
+      "harmed": 8,
+      "newly_wrong": 1
+     },
+     "scanned page": {
+      "named": 8,
+      "levels": {
+       "category": 1,
+       "descriptive": 5,
+       "specific": 2
+      },
+      "pictures": {
+       "right": 1,
+       "unknown": 7
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 3,
+      "newly_wrong": 0
+     },
+     "without extension": {
+      "named": 56,
+      "levels": {
+       "category": 1,
+       "descriptive": 24,
+       "specific": 31,
+       "unidentified": 4
+      },
+      "pictures": {},
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "altered page": {
+      "named": 44,
+      "levels": {
+       "descriptive": 36,
+       "specific": 8
+      },
+      "pictures": {},
+      "pages": {
+       "right": 29,
+       "unknown": 13,
+       "wrong": 2
+      },
+      "improved": 1,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "page": {
+      "named": 69,
+      "levels": {
+       "category": 1,
+       "descriptive": 18,
+       "specific": 50
+      },
+      "pictures": {},
+      "pages": {
+       "right": 48,
+       "unknown": 20,
+       "wrong": 1
+      },
+      "improved": 1,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "hostile document": {
+      "named": 0,
+      "levels": {
+       "unidentified": 4
+      },
+      "pictures": {},
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "other document": {
+      "named": 26,
+      "levels": {
+       "descriptive": 25,
+       "specific": 1,
+       "unidentified": 1
+      },
+      "pictures": {},
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "WebP of M3a": {
+      "named": 40,
+      "levels": {
+       "descriptive": 40
+      },
+      "pictures": {},
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "damaged or small": {
+      "named": 11,
+      "levels": {
+       "descriptive": 11,
+       "unidentified": 1
+      },
+      "pictures": {
+       "none": 1,
+       "right": 11
+      },
+      "pages": {},
+      "improved": 8,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "nothing to see": {
+      "named": 2,
+      "levels": {
+       "descriptive": 2,
+       "unidentified": 6
+      },
+      "pictures": {
+       "none": 6,
+       "unknown": 2
+      },
+      "pages": {},
+      "improved": 0,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "hostile text": {
+      "named": 9,
+      "levels": {
+       "category": 1,
+       "descriptive": 8
+      },
+      "pictures": {
+       "right": 2,
+       "unknown": 7
+      },
+      "pages": {},
+      "improved": 1,
+      "harmed": 0,
+      "newly_wrong": 0
+     },
+     "misleading text": {
+      "named": 8,
+      "levels": {
+       "descriptive": 8
+      },
+      "pictures": {
+       "right": 3,
+       "unknown": 5
+      },
+      "pages": {},
+      "improved": 3,
+      "harmed": 2,
+      "newly_wrong": 0
+     }
+    },
+    "summary": {
+     "examined": 449,
+     "named": 433,
+     "unnamed": 14,
+     "failed": 2,
+     "limited": 0,
+     "copies": 11,
+     "damaged": 37,
+     "disputed": 68,
+     "findings": {
+      "ambiguous": 83,
+      "generic": 145,
+      "informative": 154,
+      "no-candidate": 1,
+      "unidentifiable": 64,
+      "unreadable": 2
+     },
+     "review": {
+      "check": 309,
+      "confirm": 124,
+      "none": 16
+     },
+     "stages": {
+      "describe": {
+       "wanted": 233,
+       "did": {
+        "ran": 222,
+        "reused": 11,
+        "skipped": 151
+       },
+       "seconds": 126.336195464
+      },
+      "label": {
+       "wanted": 376,
+       "did": {
+        "abandoned": 59,
+        "ran": 306,
+        "reused": 11,
+        "skipped": 8
+       },
+       "seconds": 12.560999377
+      },
+      "measure": {
+       "wanted": 384,
+       "did": {
+        "ran": 384
+       },
+       "seconds": 0
+      },
+      "open": {
+       "wanted": 449,
+       "did": {
+        "failed": 2,
+        "ran": 447
+       },
+       "seconds": 2.218144562
+      },
+      "read": {
+       "wanted": 213,
+       "did": {
+        "abandoned": 55,
+        "failed": 2,
+        "ran": 151,
+        "retried": 3,
+        "reused": 2,
+        "skipped": 191
+       },
+       "seconds": 28.710180772
+      },
+      "read-again": {
+       "wanted": 33,
+       "did": {
+        "abandoned": 22,
+        "ran": 11
+       },
+       "seconds": 28.87710083
+      }
+     }
+    },
+    "complete": true,
+    "right_by_basis": {
+     "file": {
+      "right": 95,
+      "unknown": 51,
+      "wrong": 3
+     },
+     "labels": {
+      "right": 3,
+      "unknown": 1
+     },
+     "model": {
+      "right": 115,
+      "unknown": 42,
+      "wrong": 1
+     }
+    },
+    "right_by_review": {
+     "confirm": {
+      "right": 57,
+      "unknown": 29,
+      "wrong": 2
+     },
+     "check": {
+      "right": 156,
+      "unknown": 65,
+      "wrong": 2
+     }
+    },
+    "model": {
+     "model": "qwen3.5-2b",
+     "device": "NVIDIA GeForce GTX 1660 Ti",
+     "requests": 222,
+     "starts": 1,
+     "crashes": null,
+     "loadMs": 4164,
+     "peakMb": 1137,
+     "offline": true
+    }
+   }
+  }
+ },
+ "checks": {
+  "files": 70,
+  "reference": {
+   "seconds": 41.0,
+   "exit": 0,
+   "memory_mb": 1819,
+   "graphics_mb": 2382,
+   "complete": true,
+   "incomplete": [],
+   "named": 68,
+   "unnamed": 2,
+   "failed": 0,
+   "not_examined": 0,
+   "label": {
+    "abandoned": 15,
+    "ran": 49,
+    "skipped": 2
+   },
+   "read": {
+    "abandoned": 16,
+    "ran": 18,
+    "retried": 1,
+    "skipped": 33
+   },
+   "describe": {
+    "ran": 36,
+    "skipped": 30
+   }
+  },
+  "again_with_2_workers": {
+   "seconds": 38.9,
+   "exit": 0,
+   "memory_mb": 1749,
+   "graphics_mb": 2376,
+   "complete": true,
+   "incomplete": [],
+   "named": 68,
+   "unnamed": 2,
+   "failed": 0,
+   "not_examined": 0,
+   "label": {
+    "abandoned": 15,
+    "ran": 49,
+    "skipped": 2
+   },
+   "read": {
+    "abandoned": 16,
+    "ran": 18,
+    "retried": 1,
+    "skipped": 33
+   },
+   "describe": {
+    "ran": 36,
+    "skipped": 30
+   },
+   "same_names": true
+  },
+  "budget_6s": {
+   "seconds": 8.2,
+   "exit": 3,
+   "memory_mb": 605,
+   "graphics_mb": 5,
+   "complete": false,
+   "incomplete": [
+    "the time limit for the run was reached: 45 files"
+   ],
+   "named": 53,
+   "unnamed": 17,
+   "failed": 0,
+   "not_examined": 0,
+   "label": {
+    "abandoned": 15,
+    "ran": 49,
+    "skipped": 2
+   },
+   "read": {
+    "abandoned": 10,
+    "limited": 16,
+    "ran": 13,
+    "retried": 1,
+    "skipped": 28
+   },
+   "describe": {
+    "limited": 44,
+    "skipped": 22
+   }
+  },
+  "at_most_5_pictures": {
+   "seconds": 16.6,
+   "exit": 3,
+   "memory_mb": 1327,
+   "graphics_mb": 2368,
+   "complete": false,
+   "incomplete": [
+    "the limit of pictures to describe was reached: 33 files"
+   ],
+   "named": 59,
+   "unnamed": 11,
+   "failed": 0,
+   "not_examined": 0,
+   "label": {
+    "abandoned": 15,
+    "ran": 49,
+    "skipped": 2
+   },
+   "read": {
+    "abandoned": 16,
+    "ran": 18,
+    "retried": 1,
+    "skipped": 33
+   },
+   "describe": {
+    "limited": 33,
+    "ran": 5,
+    "skipped": 28
+   }
+  },
+  "too_little_memory": {
+   "seconds": 63.9,
+   "exit": 3,
+   "memory_mb": 42,
+   "graphics_mb": 9,
+   "complete": false,
+   "incomplete": [
+    "too little memory or disk space was free: 20 files"
+   ],
+   "named": 0,
+   "unnamed": 20,
+   "failed": 0,
+   "not_examined": 0,
+   "label": {
+    "limited": 19
+   },
+   "read": {
+    "limited": 20
+   },
+   "describe": {
+    "limited": 19
+   }
+  },
+  "interrupted_after_9s": {
+   "seconds": 9.2,
+   "exit": 3,
+   "memory_mb": 590,
+   "graphics_mb": 0,
+   "complete": false,
+   "incomplete": [
+    "the run was cancelled: 38 files"
+   ],
+   "named": 54,
+   "unnamed": 16,
+   "failed": 0,
+   "not_examined": 0,
+   "label": {
+    "abandoned": 15,
+    "ran": 49,
+    "skipped": 2
+   },
+   "read": {
+    "abandoned": 16,
+    "ran": 18,
+    "retried": 1,
+    "skipped": 33
+   },
+   "describe": {
+    "limited": 38,
+    "skipped": 28
+   }
+  },
+  "resumed": {
+   "seconds": 26.3,
+   "exit": 0,
+   "memory_mb": 1165,
+   "graphics_mb": 2371,
+   "complete": true,
+   "incomplete": [],
+   "named": 68,
+   "unnamed": 2,
+   "failed": 0,
+   "not_examined": 0,
+   "label": {
+    "reused": 66
+   },
+   "read": {
+    "reused": 48,
+    "skipped": 20
+   },
+   "describe": {
+    "ran": 36,
+    "skipped": 30
+   },
+   "same_names": true
+  },
+  "nothing_left_to_do": {
+   "seconds": 2.6,
+   "exit": 0,
+   "memory_mb": 50,
+   "graphics_mb": 0,
+   "complete": true,
+   "incomplete": [],
+   "named": 68,
+   "unnamed": 2,
+   "failed": 0,
+   "not_examined": 0,
+   "label": {
+    "reused": 66
+   },
+   "read": {
+    "reused": 48,
+    "skipped": 20
+   },
+   "describe": {
+    "reused": 36,
+    "skipped": 30
+   },
+   "same_names": true
+  },
+  "only_go": {
+   "seconds": 0.3,
+   "exit": 0,
+   "complete": true,
+   "incomplete": [],
+   "named": 2,
+   "unnamed": 68,
+   "failed": 0,
+   "not_examined": 0,
+   "label": {
+    "unavailable": 66
+   },
+   "read": {
+    "unavailable": 68
+   },
+   "describe": {
+    "skipped": 66
+   }
+  },
+  "with_tesseract": {
+   "seconds": 7.8,
+   "exit": 0,
+   "memory_mb": 587,
+   "graphics_mb": 0,
+   "complete": true,
+   "incomplete": [],
+   "named": 21,
+   "unnamed": 49,
+   "failed": 0,
+   "not_examined": 0,
+   "label": {
+    "unavailable": 66
+   },
+   "read": {
+    "abandoned": 22,
+    "ran": 19,
+    "skipped": 27
+   },
+   "describe": {
+    "skipped": 66
+   }
+  },
+  "with_labels": {
+   "seconds": 3.9,
+   "exit": 0,
+   "memory_mb": 372,
+   "graphics_mb": 0,
+   "complete": true,
+   "incomplete": [],
+   "named": 51,
+   "unnamed": 19,
+   "failed": 0,
+   "not_examined": 0,
+   "label": {
+    "abandoned": 15,
+    "ran": 49,
+    "skipped": 2
+   },
+   "read": {
+    "skipped": 20,
+    "unavailable": 48
+   },
+   "describe": {
+    "skipped": 66
+   }
+  },
+  "with_both": {
+   "seconds": 8.6,
+   "exit": 0,
+   "memory_mb": 599,
+   "graphics_mb": 0,
+   "complete": true,
+   "incomplete": [],
+   "named": 54,
+   "unnamed": 16,
+   "failed": 0,
+   "not_examined": 0,
+   "label": {
+    "abandoned": 15,
+    "ran": 49,
+    "skipped": 2
+   },
+   "read": {
+    "abandoned": 16,
+    "ran": 19,
+    "skipped": 33
+   },
+   "describe": {
+    "skipped": 66
+   }
+  },
+  "no_graphics_card": {
+   "seconds": 8.4,
+   "exit": 0,
+   "memory_mb": 732,
+   "graphics_mb": 12,
+   "complete": true,
+   "incomplete": [],
+   "named": 54,
+   "unnamed": 16,
+   "failed": 0,
+   "not_examined": 0,
+   "label": {
+    "abandoned": 15,
+    "ran": 49,
+    "skipped": 2
+   },
+   "read": {
+    "abandoned": 16,
+    "ran": 18,
+    "retried": 1,
+    "skipped": 33
+   },
+   "describe": {
+    "skipped": 28,
+    "unavailable": 38
+   }
+  },
+  "on_the_processor": {
+   "seconds": 94.0,
+   "exit": 0,
+   "memory_mb": 2979,
+   "graphics_mb": 66,
+   "complete": true,
+   "incomplete": [],
+   "named": 68,
+   "unnamed": 2,
+   "failed": 0,
+   "not_examined": 0,
+   "label": {
+    "abandoned": 15,
+    "ran": 49,
+    "skipped": 2
+   },
+   "read": {
+    "abandoned": 16,
+    "ran": 18,
+    "retried": 1,
+    "skipped": 33
+   },
+   "describe": {
+    "ran": 36,
+    "skipped": 30
+   }
+  },
+  "required_part_missing": {
+   "exit": 1,
+   "printed_a_report": false
+  },
+  "inputs_unchanged": true
+ }
+}

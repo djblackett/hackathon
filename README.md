@@ -226,6 +226,32 @@ go run ./cmd/recovername vision --ocr ./recovered   # read text first, look only
 
 The program never downloads anything and sends nothing anywhere. **Every suggestion is unverified and needs review.** Between one in eight and one in four is wrong at least in part, depending on the pictures. `--local-vision` adds the same evidence to `recovername scan` and `client --explain`. Suggested names in the plan do not change. See [M4b.2](docs/m4b-2.md) for setup, GPU use, accuracy and limits.
 
+### Analyze with a chosen amount of work
+
+`analyze` is the shortest way to good names for a folder. It runs the local steps below in a sensible order, each only where it could still help, and prints a proposed name with its reasons for every file. Both programs have the same command:
+
+```sh
+go run ./cmd/recovername analyze ./recovered                                  # fast: no generative model
+go run ./cmd/recovername analyze --check --profile balanced ./recovered       # what is installed, and how much work
+go run ./cmd/recovername analyze --profile balanced --device gpu ./recovered
+go run ./cmd/recovername analyze --profile deep --device gpu --budget 2h --journal work.journal --report names.json ./recovered
+go run ./cmd/client analyze ./recovered                                       # the same command
+```
+
+| Profile | What it adds |
+|---|---|
+| `fast` (default) | stored content and details, damage and copies, Tesseract, labels from the small picture model |
+| `balanced` | descriptions from a local vision-language model for pictures without a good name; a second reading attempt |
+| `deep` | descriptions for photos that were only labelled; more pages; one more reading of difficult pages |
+
+The profile sets the amount of work. Which names you want is a separate choice: `--goal descriptive`, `--no-categories`, or `--propose supported` for names from the file's own words only.
+
+- **Nothing is renamed, sent or downloaded.** Every name is a proposal, marked `confirm` or `check`. Names from a picture model are always `check`.
+- **Every optional part may be missing.** The report says what was skipped for that reason. `--require describe` refuses to start instead.
+- **Limits end a run cleanly.** After `--budget`, `--max-pictures` or Ctrl+C you still get a valid report that says what is missing, with exit status 3. With `--journal`, the same command goes on where it stopped.
+
+Put options before the files. Reports and journals hold private text. See [M5c](docs/m5c.md) for accuracy, times and limits of each profile.
+
 ### Names from all local evidence
 
 `suggest` combines stored titles, page text and what a picture shows. It starts with the cheapest evidence and stops when a name is good enough:
@@ -338,7 +364,7 @@ OCR is disabled by default and is treated as cautious evidence because recognize
 
 ### Optional Tool Setup
 
-The app works without external metadata tools, but recovered media, image, and scanned-document batches improve when these are installed:
+**None of these is required.** The app works without external tools, but recovered media, image, and scanned-document batches improve when these are installed:
 
 | Tool | Used For | Enables | Typical package |
 |------|----------|---------|-----------------|
@@ -347,9 +373,10 @@ The app works without external metadata tools, but recovered media, image, and s
 | ffprobe | Audio/video technical metadata and tags | media duration, codecs, title/date tags | `ffmpeg` |
 | Siegfried | Format identification for recovered files | PRONOM-style format IDs | `siegfried` / `sf` |
 | JHOVE | Preservation validation | validation status and warnings | `jhove` |
-| Tesseract | OCR for image-like files | `ocr`, `--local-ocr`, `--ocr` | `tesseract-ocr`, plus `tesseract-ocr-fra` for French |
-| Poppler `pdftoppm` | PDF page rasterization | scanned PDFs in `ocr`, `--local-ocr` and `--ocr-pdf` | `poppler-utils` / `poppler` |
-| SigLIP 2 with ONNX Runtime | labels for pictures | `vision`, `--local-vision` | see `recovername vision --setup` |
+| Tesseract | OCR for image-like files | `analyze`, `ocr`, `--local-ocr`, `--ocr` | `tesseract-ocr`, plus `tesseract-ocr-fra` for French |
+| Poppler `pdftoppm` | PDF page rasterization | scanned PDFs in `analyze`, `ocr`, `--local-ocr` and `--ocr-pdf` | `poppler-utils` / `poppler` |
+| SigLIP 2 with ONNX Runtime | labels for pictures | `analyze`, `vision`, `--local-vision` | see `recovername vision --setup` |
+| Qwen3.5 2B with llama.cpp | descriptions of pictures | `analyze` with `balanced` or `deep`, `escalate --look` | see `recovername escalate --setup` |
 
 On Debian/Ubuntu-style systems, the common local tools are usually:
 
@@ -362,6 +389,8 @@ On macOS with Homebrew:
 ```bash
 brew install exiftool ffmpeg tesseract poppler siegfried
 ```
+
+`recovername doctor` and `analyze --check` show which of them were found. The two models take about 0.1 GB and 2 GB; the program explains how to install them and never downloads them itself.
 
 Warnings such as `exiftool not available; image EXIF metadata skipped` mean the scan continued safely, but that evidence source was unavailable. Install the relevant tool or omit that optional flag if the warning is expected.
 
