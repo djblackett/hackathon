@@ -36,6 +36,15 @@ type Input struct {
 
 // FromClient adapts the client's isolated parser output.
 func FromClient(info extractors.ExtractedFileInfo, failed bool) Input {
+	return FromClientReading(info, failed, nil)
+}
+
+// FromClientReading also considers how text recognition went. The recognised
+// evidence itself is in the file's facts.
+func FromClientReading(info extractors.ExtractedFileInfo, failed bool, r *evidence.Reading) Input {
+	if r != nil && r.UnreadableText {
+		info.RawContent, info.TextSamples, info.Observations = "", nil, withoutBlocks(info.Observations)
+	}
 	in := Input{Document: Client(info), Kind: kindOf(info.Observations, info.DetectedType)}
 	in.Failed = failed
 	in.ends = lineEnds(info.RawContent)
@@ -49,13 +58,37 @@ func FromClient(info extractors.ExtractedFileInfo, failed bool) Input {
 	in.samples(info.TextSamples)
 	in.content()
 	in.recovery(evidence.FileEvidence{Metadata: map[string]string{}, DetectedMIME: info.DetectedType})
+	in.behindCover(r, info.Facts)
 	in.external(info.Facts)
 	return in
+}
+
+// withoutBlocks forgets page text that does not match what the page shows.
+func withoutBlocks(o *evidence.Observations) *evidence.Observations {
+	if o == nil {
+		return nil
+	}
+	c := *o
+	c.Blocks = nil
+	return &c
+}
+
+// behindCover drops ordinary lines of stored text that starts after a scanned
+// cover, when the cover shows a title. They come from the middle of the
+// document, however often their words recur.
+func (in *Input) behindCover(r *evidence.Reading, facts []evidence.Fact) {
+	if r == nil || r.TextFrom < 2 || !slices.ContainsFunc(facts, func(f evidence.Fact) bool { return f.Role == evidence.RoleTitle }) {
+		return
+	}
+	in.Facts = slices.DeleteFunc(in.Facts, func(f evidence.Fact) bool { return f.Role == evidence.RoleLine })
 }
 
 // FromRecovery adapts saved recovery evidence, which has shorter previews and
 // no source labels on its text signals.
 func FromRecovery(ev evidence.FileEvidence) Input {
+	if ev.Reading != nil && ev.Reading.UnreadableText {
+		ev.TextPreview, ev.TextSignals, ev.Observations = "", nil, withoutBlocks(ev.Observations)
+	}
 	in := Input{Document: Recovery(ev), Kind: kindOf(ev.Observations, ev.DetectedMIME)}
 	in.ends = lineEnds(ev.TextPreview)
 	in.Text = tidy(ev.TextPreview, in.ends)
@@ -87,6 +120,7 @@ func FromRecovery(ev evidence.FileEvidence) Input {
 	}
 	in.content()
 	in.recovery(ev)
+	in.behindCover(ev.Reading, ev.Facts)
 	in.external(ev.Facts)
 	return in
 }

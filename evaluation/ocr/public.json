@@ -1,0 +1,2252 @@
+{
+ "seed": 41001,
+ "terms": {
+  "FUNSD": "Non-commercial research and education (guillaumejaume.github.io/FUNSD/work)",
+  "XFUND": "CC BY-NC-SA 4.0 (github.com/doc-analysis/XFUND)",
+  "SROIE": "ICDAR 2019 challenge data, republished as CC BY 4.0 by some mirrors; treated as evaluation only",
+  "TextOCR": "Annotations CC BY 4.0; Open Images pictures CC BY 2.0",
+  "COCO-Text": "Annotations CC BY 4.0; pictures under their Flickr terms"
+ },
+ "files": [
+  {
+   "source": "funsd",
+   "name": "funsd.zip",
+   "url": "https://guillaumejaume.github.io/FUNSD/dataset.zip",
+   "sha256": "c31735649e4f441bcbb4fd0f379574f7520b42286e80b01d80b445649d54761f",
+   "size": 16838830
+  },
+  {
+   "source": "xfund-fr",
+   "name": "xfund-fr.val.zip",
+   "url": "https://github.com/doc-analysis/XFUND/releases/download/v1.0/fr.val.zip",
+   "sha256": "596857f8b51ed827b0c7ef2160eeb05bfd3cf15de9edc9e53ef547834e8f39b0",
+   "size": 28773556
+  },
+  {
+   "source": "xfund-fr",
+   "name": "xfund-fr.val.json",
+   "url": "https://github.com/doc-analysis/XFUND/releases/download/v1.0/fr.val.json",
+   "sha256": "67f031aff9be4df9563dd3ef820e95ef9e62a25b8a6b1a22b4f247c60ea2356c",
+   "size": 1198655
+  },
+  {
+   "source": "textocr",
+   "name": "textocr.val.json",
+   "url": "https://dl.fbaipublicfiles.com/textvqa/data/textocr/TextOCR_0.1_val.json",
+   "sha256": "0d04c1c9f5ba99e90be5b0df9ab34f6237b3fbc55443f263133d5c49b6435918",
+   "size": 40028022
+  },
+  {
+   "source": "cocotext",
+   "name": "cocotext.v2.zip",
+   "url": "https://github.com/bgshih/cocotext/releases/download/dl/cocotext.v2.zip",
+   "sha256": "1444893ce7dbcd8419b2ec9be6beb0dba9cf8a43bf36cab4293d5ba6cecb7fb1",
+   "size": 12173449
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/024.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/024.jpg",
+   "sha256": "69cc44f0278b6917ffe1c3ca23e3595e74d33d179e8ec3485d91eb4c52077790",
+   "size": 615358
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/024.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/024.csv",
+   "sha256": "ac214c22fed11dd213db74e619aff8ff276c35bbfb0a943ee2055300c0d54fbf",
+   "size": 3010
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/024.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/024.json",
+   "sha256": "ba396e59e0b526234a9a294745872439f91936bb16e27bea44babbeb1e2115cd",
+   "size": 177
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/041.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/041.jpg",
+   "sha256": "7b2c7c65a8f8fd07f07d42123390c4e872d9b9807a527e0a2706e85b3cf7ecf5",
+   "size": 184383
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/041.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/041.csv",
+   "sha256": "bb76f597076b8bd364e593d108d82e16e2db3ac89c409640da8794717eb145d8",
+   "size": 1738
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/041.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/041.json",
+   "sha256": "13bcc57cef030caa86fa1b1fd58eae792992b211208d94a2e94cf1089854abdc",
+   "size": 131
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/044.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/044.jpg",
+   "sha256": "9413db2433e85c150526004d5158c9dfee66be124f344296c7e8d29e6e184f73",
+   "size": 142357
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/044.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/044.csv",
+   "sha256": "448a2562ec354344f3f4f79f89dc9468c286987e07c98a430aed4dbe96513b2e",
+   "size": 1992
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/044.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/044.json",
+   "sha256": "10c386114c531d279f14c5eeb8d676e25c1191ec9e3067b4c820821f587c3729",
+   "size": 192
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/068.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/068.jpg",
+   "sha256": "402c29c5a71c853f4f337bc39c06f6fce10a7e08af5a7d668e7f3dbc50118aca",
+   "size": 282048
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/068.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/068.csv",
+   "sha256": "76695f835f9c9caa89c38906a82667749ab430216fe7568d5d823ca2a3dcbf8d",
+   "size": 2005
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/068.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/068.json",
+   "sha256": "f8030e9fc8d65d46cd339ee8093c70abaf0fbf2ee2df53b4b3a5c7606360a206",
+   "size": 179
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/075.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/075.jpg",
+   "sha256": "25da7080734abf41cb17d4cf97ac3966b9f7c5591e54e9e344726547a7545f54",
+   "size": 173326
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/075.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/075.csv",
+   "sha256": "9af13b53737b91db02c83dc4152e85634dcb361061f7052f4189fcdeeb5ab665",
+   "size": 2123
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/075.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/075.json",
+   "sha256": "a1d4b1fe7e93bcc1b8988c499be0e5cbcef6ec588d6ef5714754b565fada0db6",
+   "size": 216
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/096.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/096.jpg",
+   "sha256": "1892c47fbc10af53071e2d14a2e32b8d86b6804b0f9590b18ee7b5b255213302",
+   "size": 620139
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/096.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/096.csv",
+   "sha256": "591abb1d17456a7cdd79f21cfdd1fcfbb8d1e15fbaa6ca354a8e51fde50deab4",
+   "size": 1995
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/096.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/096.json",
+   "sha256": "1635c1d0e140edd5ab17e7b49822cee2340348873f1fd7458971da8a819871f0",
+   "size": 176
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/122.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/122.jpg",
+   "sha256": "69f0ac05640746713f1c346a4a6cdd2d01927ae328bcf34819a67833f99a71ad",
+   "size": 373178
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/122.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/122.csv",
+   "sha256": "550ea52ec9ed6a51aae21841c10f2d65ee7b96cd3406e5fb7e27245837f0c554",
+   "size": 2622
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/122.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/122.json",
+   "sha256": "07381fe4fb508d614481e92455c38894a769cbf8c53262f4120d51f39f53792d",
+   "size": 169
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/139.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/139.jpg",
+   "sha256": "c9508b189c6a8508165b0fa16683ab5c5a18068deca2ada76dc4deb6790e243f",
+   "size": 251861
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/139.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/139.csv",
+   "sha256": "2a4996f80141227356c53d92cf2d6324f4749b96550caa893b41359c507c1a16",
+   "size": 2138
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/139.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/139.json",
+   "sha256": "fc1043ebc1574c5e22c41099388b417816936151d1a71f3856bf2ba1597b30cc",
+   "size": 190
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/167.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/167.jpg",
+   "sha256": "c16794e1e3458599bf61adf83b0d3c154483e3e8a51e123c8ef12860cb7795a6",
+   "size": 249998
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/167.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/167.csv",
+   "sha256": "2656ec4401006baab24e333d20dc5f865efe48b6015dbe7f1c7806a56979a3b4",
+   "size": 1966
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/167.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/167.json",
+   "sha256": "7c5550bcb1bd099dd54cdbef96cd8e742bd8630e7b178cab9ea0336f08cc57f3",
+   "size": 141
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/182.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/182.jpg",
+   "sha256": "51475a47b6e174712f082697fc4869d4fedb6e6a8dbe2401bc94dd0205e00e91",
+   "size": 328832
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/182.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/182.csv",
+   "sha256": "107ad7d87ba507ed3181cd761d7721c46f1934b95cde3b9ab5eb21c5fdd17222",
+   "size": 1846
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/182.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/182.json",
+   "sha256": "e048510040ec9e999ad47cbf7b6df6c5deac0c8e8f6d7fec75cadfcc6fab656d",
+   "size": 167
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/185.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/185.jpg",
+   "sha256": "c15da7fe2ddb8c31c7ab92fdb51ad7cd6857ca8b7f2b3e185af67906d6d21f3d",
+   "size": 549382
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/185.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/185.csv",
+   "sha256": "4180f071324e8a45ca80544269d24523d10775dd60dda2cacb912e22d66aa876",
+   "size": 3373
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/185.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/185.json",
+   "sha256": "c549bab53fa35eb82d3c2a708f30e2c54afdc9012d0811f28bab9df203358225",
+   "size": 202
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/198.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/198.jpg",
+   "sha256": "d32659dce95f70f21e9f6d16f47fcebd57cb15a0a4f2e97bc49e69adc8151e36",
+   "size": 402307
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/198.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/198.csv",
+   "sha256": "5fd128dac2142b9079bdcb11bce8a8d5f7b068097d92fb91909c7de55f3f8075",
+   "size": 1600
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/198.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/198.json",
+   "sha256": "01cf317ed38da532c38a3d35f31321eede69b0780825d23df208585b3533b117",
+   "size": 209
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/201.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/201.jpg",
+   "sha256": "7e0b3be4e305e8fa9675b7baf24fa47cd1f5541e204abe3f27d1ecb7cbc7341d",
+   "size": 382353
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/201.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/201.csv",
+   "sha256": "f92d8b1f87ef2b7df7964e6761d89831e20ebf52126150e4c233d46ad0f7891c",
+   "size": 1485
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/201.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/201.json",
+   "sha256": "f6308d10c3b8c1dd7a62a1424ff9f97eee884e8d178ba545ede8c0ed5ae0c3ea",
+   "size": 204
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/218.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/218.jpg",
+   "sha256": "8f58678c4a9bff7b1f0c409c7d4ae7490345829a3d9b816ab0f22b0357774f8d",
+   "size": 557115
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/218.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/218.csv",
+   "sha256": "7f5dc279009111d2ec79e84e6ce4a154b96a55d66a0c4e34f0099dc9f262ef50",
+   "size": 3607
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/218.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/218.json",
+   "sha256": "11db46e271b12d7ae62ac6690f56d8fb53d63801595ccd39738446d06f4d5f64",
+   "size": 195
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/219.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/219.jpg",
+   "sha256": "bcd1d2861b332f2fb2e9a03d856d78a362d204ca1ba7d577fa7dab076ec1dc87",
+   "size": 504326
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/219.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/219.csv",
+   "sha256": "f2720b7304509ea2997406185144392d18b0c147525114bcbb91088d9d32b840",
+   "size": 2667
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/219.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/219.json",
+   "sha256": "c5a2b79db70eb6d4fb49bfd3e01137e9d092da828de9729b4c779e16a7da9b6c",
+   "size": 180
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/224.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/224.jpg",
+   "sha256": "0c9f94faa20bfe343279a81b5456fd076d599c6e02f6392654ed5a5e1b323d54",
+   "size": 394812
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/224.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/224.csv",
+   "sha256": "0b272f25e4c862e37441e8c9086546e70515552d7180983873eb72eabe1f2a58",
+   "size": 1906
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/224.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/224.json",
+   "sha256": "d0a6738d05ac7677323125f24e3ad4827901e1a4bb901aabfa8c7f68d7b25939",
+   "size": 175
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/236.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/236.jpg",
+   "sha256": "e8b9c99dda46bae00aaa12b6aedee28fcf046883404a138db656e5255f38b83d",
+   "size": 181937
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/236.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/236.csv",
+   "sha256": "3abcd4a07cddf0d66646bd665a1256772f79d22206c458e30f65201a9052f437",
+   "size": 1470
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/236.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/236.json",
+   "sha256": "fb2e8e10efccc3e162b245a85e4f1a3d7eac4a77d9ffa7049eb695d5e5dcedeb",
+   "size": 166
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/246.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/246.jpg",
+   "sha256": "a6178f6e0774e8ca29ffb29745d49be551055768884095873c3ef6c261fa354a",
+   "size": 334330
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/246.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/246.csv",
+   "sha256": "1e35ecdb9b3487563b617a65bfe6ae2b46a3b02dffbceb52b3ea04463e8f2132",
+   "size": 1804
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/246.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/246.json",
+   "sha256": "2400f1d9e93b20d8f9fdc85124d3d6acc502831cffad2723b5edc1670479b5eb",
+   "size": 207
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/249.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/249.jpg",
+   "sha256": "11568abb2da6b1dd9c7fe3de8be017cb91c6301fc1fba29f2577a8b2425b2581",
+   "size": 365046
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/249.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/249.csv",
+   "sha256": "a24e9079a3c99602b552125fc6699a20970586b50870ea2975db0f9cc917e983",
+   "size": 1988
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/249.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/249.json",
+   "sha256": "82b5e6e7855537bf5f87cc06e900f151efb5306fc8b5ce0eb8a6d0442cea037a",
+   "size": 181
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/253.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/253.jpg",
+   "sha256": "7ab9e147e59ba3db60a499750c57ded221131f9dd20378675740f750edd5d250",
+   "size": 626867
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/253.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/253.csv",
+   "sha256": "0480e738fe33f4555bb538acc33c1da92306fd0af6a7b7e6992535288c8ac06d",
+   "size": 3335
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/253.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/253.json",
+   "sha256": "852959c5a43c558072c2ba76d36a6418b5d7d237c2459ed8e514d73102075da2",
+   "size": 244
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/267.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/267.jpg",
+   "sha256": "69d218ec2cd2f4ee1d9409b27cb5eb4947714034b5e4006c71bba1d4f6c43f99",
+   "size": 575479
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/267.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/267.csv",
+   "sha256": "57f98f5792985860398ee44288fa69309f103d6a152332d42d54440c32aee1bc",
+   "size": 2436
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/267.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/267.json",
+   "sha256": "c9b7d8c2c82aae44db893a531516925d79417bfb0501486a76857c701a3b8416",
+   "size": 187
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/282.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/282.jpg",
+   "sha256": "9a140ebfdadf5d2cfa457ca2e00225d473722f1e673853a8c2e892469ee5a8d7",
+   "size": 2124473
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/282.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/282.csv",
+   "sha256": "a6eea24156ed1426fec0810d74fbb38794f61f61a0832a1483379b18a0f1f2b7",
+   "size": 3789
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/282.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/282.json",
+   "sha256": "65b583e3a5566f5b7d8ede251d35ec1912cfcf6b76f3d5e72820b4d32160de35",
+   "size": 165
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/293.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/293.jpg",
+   "sha256": "60a8d5029b38629f525ecc4c0f52005990139cc5dde6f9842678226bfbe52af3",
+   "size": 1704292
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/293.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/293.csv",
+   "sha256": "613ca04076934540851f0184b1c55a96d49802812c6c4cf1612dab514010acb3",
+   "size": 2274
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/293.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/293.json",
+   "sha256": "a96d60e2c7bc2d5583dfbe0760dc0c8cb1a008c7da198e1546a53be8843145d7",
+   "size": 165
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/325.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/325.jpg",
+   "sha256": "6ee77fde9294f43c7fb8060a3a513cdd2216a5589bac1ba9cbb1be4ad868742d",
+   "size": 235093
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/325.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/325.csv",
+   "sha256": "15e07223169a0cc1ed2487da5baaa8b1e9661f468ed69d65dbf2f197f1ca89bb",
+   "size": 1697
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/325.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/325.json",
+   "sha256": "202a71194b862319373ea0d787c0ad60e4d3cf1cbb66278f47177fac024e383a",
+   "size": 219
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/339.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/339.jpg",
+   "sha256": "42a7e219dd1ad5bfa1060054d4b0afcba0235be1c0ee01120be0016ac9176489",
+   "size": 343510
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/339.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/339.csv",
+   "sha256": "5539ffc3276d9fb3d978272c434b1e0037bd0cb115597ed5181b01f22398b37b",
+   "size": 3719
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/339.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/339.json",
+   "sha256": "fb78db453b8bf24e25a1ba17996e277f4f11de78c029facd21e210ed8b5f9593",
+   "size": 170
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/388.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/388.jpg",
+   "sha256": "e978332d016259b6ee88cda163e81dd3f89edeede30a0f3a1fc75e3f66eaade5",
+   "size": 252119
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/388.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/388.csv",
+   "sha256": "20aa527305b190bc06573a4a9412fbc14b88f77f94fc323c95160308c5907bf6",
+   "size": 2308
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/388.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/388.json",
+   "sha256": "a8d206546a92acb51d1e303704d6fdde07038b05a799e70991b32f1c34d180d3",
+   "size": 183
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/419.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/419.jpg",
+   "sha256": "6ef681aff449e77f0ef8a4b641b29d6d2f989626209b33761ddb7d08083e0cac",
+   "size": 407965
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/419.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/419.csv",
+   "sha256": "9c34282544ddab37f9de8bd96c6b7a34ab2cf5a537d0bc254ed858229c4a1d9d",
+   "size": 3217
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/419.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/419.json",
+   "sha256": "6d2d831080ed5690b55f7884baa13a05ba0c2a573e690afa0dad59ca0993bc29",
+   "size": 186
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/421.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/421.jpg",
+   "sha256": "b43fa6e1efb3635ca8ebf7a5de0bde5bab75ee24009ecffa3f4169b9e4e29387",
+   "size": 401129
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/421.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/421.csv",
+   "sha256": "56ea6484d1a7a381eb22e081f28d998c4726d99a15a2cf7d62a4e766f1af3c86",
+   "size": 2264
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/421.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/421.json",
+   "sha256": "3b44e0529729b8adb030c8b575185cae61b6993cb9885cf682eda9bdbd10828a",
+   "size": 171
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/440.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/440.jpg",
+   "sha256": "3e407e6686b67e6243e9352ac8db40d06a73541757865af14e7b31e39363a19a",
+   "size": 2100000
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/440.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/440.csv",
+   "sha256": "c6c90264cc60dcd1ca2007fe979efb83092c482903789993f3135cc2909fb60e",
+   "size": 3975
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/440.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/440.json",
+   "sha256": "3bfc85c564044c4be918000e6a7fdc9900b4a518649d96ff06456f2118a791c0",
+   "size": 172
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/452.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/452.jpg",
+   "sha256": "b00688ece8bf1786f35d28f6d3ad17e09f4931fb7b2e5ba609fe370283eee636",
+   "size": 450703
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/452.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/452.csv",
+   "sha256": "e1f4c403ec951d9f62a275098c0b0fd62eed0df6314677e1b2621ade496dec07",
+   "size": 2389
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/452.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/452.json",
+   "sha256": "2d6bcc19077dcc6fcf964a4bd74adbfb981121e977c98237a0d0dc6fd378dd2b",
+   "size": 196
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/484.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/484.jpg",
+   "sha256": "63899cb7aa2023894afa53d1359364721d2cd963beab4777368a26acb0df6a4e",
+   "size": 616409
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/484.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/484.csv",
+   "sha256": "5649f44e2c5e18f8b84ed9daf56ab46cb6df083244384b6c9e118b8a55342d02",
+   "size": 2495
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/484.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/484.json",
+   "sha256": "aaf53194be00c65d0b5657ee90d2c8f0d171ebb213c8f82e229d0ec41ea3fb04",
+   "size": 164
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/490.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/490.jpg",
+   "sha256": "88f0f1fd9077604e80289503a7d69d78c8ec241177f2c9f9303278cb40629218",
+   "size": 592204
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/490.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/490.csv",
+   "sha256": "ff9696b372f056b4987055a49b523c26f02a86d2d69f4d5fe30bc474c72df91c",
+   "size": 2267
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/490.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/490.json",
+   "sha256": "d31060277b1917c476cabe7463c619e4d1647d7281bb88d4dbce1a2d24e18b79",
+   "size": 164
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/491.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/491.jpg",
+   "sha256": "e99f6f07e5f601ae5ff8fa3b878ffb6cc6ff1d223a7d9ef565a7df9f98cb9559",
+   "size": 694634
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/491.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/491.csv",
+   "sha256": "21bfd45784486cd739686cde0a11e3fc797b676b63e1ad195949fb966e41a10f",
+   "size": 3110
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/491.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/491.json",
+   "sha256": "3dae104d2b666788109fae50498bf5af2f2a3130e780ed1dd382ed8b0bb2c059",
+   "size": 165
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/492.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/492.jpg",
+   "sha256": "4a6b5c43f4aecc0d2f32eccd5e598ef442829d8d91b6b7736e48a422ce87ccc6",
+   "size": 526618
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/492.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/492.csv",
+   "sha256": "98fce162dab833372d1dd38aff36d35bd7727826932954d5e5b09fdeb10f4cd1",
+   "size": 2178
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/492.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/492.json",
+   "sha256": "cc0002239470e65a51eb93e0d4337d188a6b5d30cadfdd747b5ed93785aa978b",
+   "size": 165
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/493.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/493.jpg",
+   "sha256": "a3cf304572ffbff1dac112a0da2f2e9a8f157301e471a46e990ed9bdd7510774",
+   "size": 565018
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/493.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/493.csv",
+   "sha256": "50276e2992e3649a41ad1ff8d13af35f82d8cdefc9bb245adc60ab034f38e724",
+   "size": 2499
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/493.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/493.json",
+   "sha256": "f131cdcd16c2466720a0164381a3810dcc3031adf641414a5d5e5a1acd38cadd",
+   "size": 165
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/501.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/501.jpg",
+   "sha256": "152a3bc4bb922be8c9c657f552c2ddce9a805d4f6d2729ae75361a5600f9169e",
+   "size": 635799
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/501.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/501.csv",
+   "sha256": "4f5d77320c97caad22a1f6559ad045ca56675189903f8e1c7b9fb54537647b6a",
+   "size": 2494
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/501.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/501.json",
+   "sha256": "7b4e0996de13cbb1323a19c2184980ef6094f45f24d89becefde2b35690f8225",
+   "size": 164
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/519.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/519.jpg",
+   "sha256": "d510ba01a99ff89539d1dbbaee9c72f7ac68c3d539b5c267223cab5a6973bb76",
+   "size": 1896520
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/519.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/519.csv",
+   "sha256": "1dd192cf16301091908ab6b2c04708a87f79c0725afb39eacd709365add122d8",
+   "size": 2463
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/519.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/519.json",
+   "sha256": "0a22facff03a806d271a70a2b2f610662c3e8e84812ce33ecebda1fa6d25ae4b",
+   "size": 161
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/522.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/522.jpg",
+   "sha256": "f1d71ebbca75163e88486812641e37f5100faa321940f4f5398e6900f1534b43",
+   "size": 1817090
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/522.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/522.csv",
+   "sha256": "53f1e09bbb9f1a566dd5e9ee7dabcc7e4437df8edf87e0af1675ce167d75c1ce",
+   "size": 2404
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/522.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/522.json",
+   "sha256": "2f58a93fe76279122d2b32092b886927a5d4dc80f3526edb17ad017e410629cc",
+   "size": 193
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/546.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/546.jpg",
+   "sha256": "ad82aac7a45a91f4fe0061196826b4c5988f4f4e6bcf9a5d0e580b860ca80dfa",
+   "size": 231745
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/546.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/546.csv",
+   "sha256": "a88cd1ea1305603535f0e26081370fb7e7f48c2847b095beaf81dfdce35074d5",
+   "size": 2309
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/546.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/546.json",
+   "sha256": "55c2d6639b2ed5f6b808c59d4c5a3b87602d055401cec26030449a1f44e12ca6",
+   "size": 190
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/577.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/577.jpg",
+   "sha256": "dec727ba9b05c2bf41ad086eb0ff62d0bd34299ac811fe1532f1ff35309911a5",
+   "size": 267709
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/577.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/577.csv",
+   "sha256": "8104d7c0d88dec92f94f933501ad251627964efbaf40c769c28be3a653c44fd0",
+   "size": 1423
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/577.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/577.json",
+   "sha256": "a0a669caa137bd5a8b9d05fe7345c58d466114465768a3e7abf185b40f8b9b91",
+   "size": 190
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/586.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/586.jpg",
+   "sha256": "790e9f0fe0c17fc4daf8556316b91e56c50c7837798b49ce2e87685549b88a5a",
+   "size": 227424
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/586.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/586.csv",
+   "sha256": "50c7528a46f6f3fe66a083c70c9ea9c96e7af5c183ba2e56cfe97c0577da6088",
+   "size": 2061
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/586.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/586.json",
+   "sha256": "717bf88df4908fb8a6447d2e12a5fe2a20994cc3ede9ababa23599661f2376d8",
+   "size": 175
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/587.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/587.jpg",
+   "sha256": "fa7c3a85a13aacb70c0d0731a9c3b0d47feb897da4c997d1adc793df08013955",
+   "size": 144314
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/587.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/587.csv",
+   "sha256": "f8741a289cd71b6bc4a8a61c038d364bd80f88a36f54ed3552767f860592acde",
+   "size": 1258
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/587.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/587.json",
+   "sha256": "868d41298190949e1da9ccab525d8f1f4a5b6dacbe5cd29d0293bbd2009d037e",
+   "size": 184
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/599.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/599.jpg",
+   "sha256": "4176fc77f4b3d32fa9703fda9a50a20025897b8be0a4506320b3d4ead0b3d03b",
+   "size": 184361
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/599.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/599.csv",
+   "sha256": "2309bc09678e47d0d8854b18fb8b62a70ab7934c43eb6a42144a6d5a1f84fec9",
+   "size": 2424
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/599.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/599.json",
+   "sha256": "fb349a2782e1cec5825169187f523ab346ce558f154bb201caa753d1d739af96",
+   "size": 194
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/606.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/606.jpg",
+   "sha256": "56daa97ec6c1f5c383894bebf886c4e25e3d3de79bb09edad7e822870428d366",
+   "size": 213389
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/606.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/606.csv",
+   "sha256": "7c3050519472d18b78672b57a45e727abb9726fa04252363195a30df30f05d34",
+   "size": 3640
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/606.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/606.json",
+   "sha256": "f025dd28de499abe018fc4aaca08bdbc9cdb008cb8518cab0ca7e520f6a274d6",
+   "size": 155
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/611.jpg",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/611.jpg",
+   "sha256": "31833b50a633ff9e9371b83a2321b8c2963527e2a5e7037bd40d452544408fb7",
+   "size": 119435
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/611.csv",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/box/611.csv",
+   "sha256": "3e58b892c2dfbffc8496109691d2bd4e924b6451c0e44b318aaf044ac069f24c",
+   "size": 2359
+  },
+  {
+   "source": "SROIE",
+   "name": "sroie/611.json",
+   "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/key/611.json",
+   "sha256": "7e7970420d82028f6774e2eaf6b746f7b44ffe40757b62ebe16512b3e7d31614",
+   "size": 186
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/00165f9e139aedaf.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/00165f9e139aedaf.jpg",
+   "sha256": "14290e0a7b507169389692a35858b1de65c2319f27919d328204cc10982088a8",
+   "size": 108985
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/002a1fb97133ae95.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/002a1fb97133ae95.jpg",
+   "sha256": "f3d3d9b7a9272828bcdc9963aefb5f371a1ca2e0453f01344b12a818b58bc02e",
+   "size": 194848
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/00efdc3a911667f2.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/00efdc3a911667f2.jpg",
+   "sha256": "33733efd2c216ddfc8ad6f29cdb1f07ac37da5605518f7cffd3cecc7682c3d29",
+   "size": 339967
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/012ab1e92a27b6c5.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/012ab1e92a27b6c5.jpg",
+   "sha256": "d2eae433b682a2cf156777be30323f79e48f4717bb838311755ff55312b333e7",
+   "size": 161325
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/015ff45d293527d0.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/015ff45d293527d0.jpg",
+   "sha256": "5a6b1c057955dc9273915e4d11ff46ff4aa30277df76711e2839ec49b916af1e",
+   "size": 216897
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/01c28a28cad2b006.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/01c28a28cad2b006.jpg",
+   "sha256": "4fb668e50e18e359dbf848cb431c581b52e83e76cd32098da9a8a351dd09659f",
+   "size": 296493
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/020d0655f70dd297.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/020d0655f70dd297.jpg",
+   "sha256": "35ee5a518c17df4e1609a985d276d5899811d30e28d13d0b0f942230bb047f01",
+   "size": 375435
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/02beeabd93bf7bb3.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/02beeabd93bf7bb3.jpg",
+   "sha256": "3413abe0d0d34e47906ac813739541e6a854df5b6fc52d49d197fcf537f7c638",
+   "size": 179505
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/031eed019baea941.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/031eed019baea941.jpg",
+   "sha256": "b4e0e254beef47fb3db9edf8a5a774fda5561169d617c18c0b83785e92d5db58",
+   "size": 293997
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/0430a0f820c32887.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/0430a0f820c32887.jpg",
+   "sha256": "b0dad1c8cfcdaec934f37be0613ab2397186daea003ba780c8f01aa65fb4beaf",
+   "size": 130015
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/065472b7e579692c.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/065472b7e579692c.jpg",
+   "sha256": "cea27073e475a046a1996b40071bcdeaa4af30a91d1f8ae7c7efa21657bbe459",
+   "size": 339559
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/0ebc11430fea1b7c.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/0ebc11430fea1b7c.jpg",
+   "sha256": "a24ffcd03e0fd8854d906f240ecb8b871050e68913afeb560a891f5cfd9d4b96",
+   "size": 444812
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/107b1376e761c8a4.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/107b1376e761c8a4.jpg",
+   "sha256": "dda8300f1eec9d1c6c6a5faddabe7d253a23b7d2e6ed6e6be4270f5192ae4c95",
+   "size": 289341
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/1585cc71c6867751.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/1585cc71c6867751.jpg",
+   "sha256": "9c60c09c62b299caaebcce76821c240582ab5d089bb29a113859366bfe1852c0",
+   "size": 364939
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/17bc2f78adbaab7d.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/17bc2f78adbaab7d.jpg",
+   "sha256": "23ab1215dae4cc17480a179da8e258f32e964e96309e482b689b58b6f41e73e5",
+   "size": 261053
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/1a8a818d9135b1f8.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/1a8a818d9135b1f8.jpg",
+   "sha256": "28e6a628baf3eb414ab6e4ace31d979d0e411acf34dd74c126b5ddf33a5c3dfc",
+   "size": 162484
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/1d4bcd032ff3f069.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/1d4bcd032ff3f069.jpg",
+   "sha256": "7e53e80e17f291140e4fd0944645210df6348aab2332bf74eaab2b468ec58573",
+   "size": 231205
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/2024b3909e39df00.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/2024b3909e39df00.jpg",
+   "sha256": "3a55c4bc6fa9a5b9af3006f567998570bbc1c02091fa040af370ed43d0cefcce",
+   "size": 409399
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/211563903b4782e4.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/211563903b4782e4.jpg",
+   "sha256": "0b2cfde02daedae1352926f80dae852ecb5a4356217f0743f39b016cdc18b987",
+   "size": 197698
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/218416a29eba6cb0.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/218416a29eba6cb0.jpg",
+   "sha256": "11800ec546dc64588cf066d64e4af16b656d4158d14ccfa8fb940a65b986a1b3",
+   "size": 804596
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/24534957f36e5a1c.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/24534957f36e5a1c.jpg",
+   "sha256": "0c4b96afc0fb14ec7f4cb00c57775c40b5e238debfdc7b6446cb37ad2affe91c",
+   "size": 31025
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/2455d8dfd884bdd7.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/2455d8dfd884bdd7.jpg",
+   "sha256": "a39df0fccbceb0f32dd472bebb7e9e9f913db159c4cd887dbbdcf3122f7fd966",
+   "size": 207266
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/25790662e38fa150.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/25790662e38fa150.jpg",
+   "sha256": "3b6d326593e58353635636cfa5c75e83eecce1e9b6d28edbe19c8defd1072d3e",
+   "size": 233454
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/2a8e1b18b5838812.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/2a8e1b18b5838812.jpg",
+   "sha256": "769625fc2da79034dce0c2bd904fa14433b66466ac69372066f7348fc13211c7",
+   "size": 287278
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/2bd970952e20de96.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/2bd970952e20de96.jpg",
+   "sha256": "879ef9ac798ad8968473284c1dc99930fb1347d4a097294f843d77ba0d5943ba",
+   "size": 112897
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/2cb6f2fad7686578.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/2cb6f2fad7686578.jpg",
+   "sha256": "a609565be432b1e7dbf826ba47b0949c846b0e127d17a92d6c209f628bf1dac5",
+   "size": 301273
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/2d11832afbb08adc.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/2d11832afbb08adc.jpg",
+   "sha256": "75572e0c907e2a54c8bf47f77abd25986bf569236c2f4daf2833bf7010db9474",
+   "size": 399057
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/34a5210f22cd7a16.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/34a5210f22cd7a16.jpg",
+   "sha256": "4d7eb776d2c09c611bb62f47ba145e8772a537da7a6f9d7db70b3ff1722c7fe2",
+   "size": 437610
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/367e271ed9fc8b87.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/367e271ed9fc8b87.jpg",
+   "sha256": "71214f0acdea2ed376a5cc00c097243210ee5ebf852d990fad2e518bf0857660",
+   "size": 43399
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/378ca6a768c18c8c.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/378ca6a768c18c8c.jpg",
+   "sha256": "377a8351e0ab625c1bb37070ae52922336af956f0867b9e79a341936546a9fc1",
+   "size": 312631
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/3a0310534176b044.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/3a0310534176b044.jpg",
+   "sha256": "9a18b6234dbfbebd2ead83b56740024ce4ac0ace7928c842df9f5187892bade1",
+   "size": 110087
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/3b653f4246fa874f.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/3b653f4246fa874f.jpg",
+   "sha256": "b5bd3394bb733a8a9d5f27dadea6359dcc11f0dd7ffc7289d0e35b7be38dd235",
+   "size": 561143
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/3f232256d9935c25.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/3f232256d9935c25.jpg",
+   "sha256": "c9a704df811746810e16830b2b442a8185ba7b7b417bcb57807e4d446ac13403",
+   "size": 81470
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/47eb85ce716bf66f.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/47eb85ce716bf66f.jpg",
+   "sha256": "4a1b2f59f8e833e81d2942add87663f047f4beb2fe44ce9fe43380b241ed741b",
+   "size": 295580
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/4f567afa3ea9f026.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/4f567afa3ea9f026.jpg",
+   "sha256": "2d9bc6430ba31c1d5e6f053f4a744ee9e3d86db094b444d685f019009d47d37a",
+   "size": 169263
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/4fab1e1f60726a68.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/4fab1e1f60726a68.jpg",
+   "sha256": "15a731a505192a93f92ff56b36a6646ed5508a2e05f3f86c94ae65ba1f380064",
+   "size": 387681
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/515bbfe54e9176d6.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/515bbfe54e9176d6.jpg",
+   "sha256": "bf090faf04e40f33296e2e201119775407026d24fa2d64c5e64d7ff397f147b8",
+   "size": 237993
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/55018830c6a70275.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/55018830c6a70275.jpg",
+   "sha256": "e18b49e4e6d27039315d43a5fdfb6d0a7b41ed7205dd14194b2ff50393e886cc",
+   "size": 110260
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/5a2ee530e4978787.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/5a2ee530e4978787.jpg",
+   "sha256": "7169fc7d2b2a7f14dbd1d926ca33374bb61992f1d6123fb38f97614498dfd14b",
+   "size": 615103
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/5cc9a3d8f0ad561a.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/5cc9a3d8f0ad561a.jpg",
+   "sha256": "6360fcac20ce55113e824c0df11e670f83603ec89408487d28cb87863fd31dfd",
+   "size": 114965
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/5e419d1694484dd5.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/5e419d1694484dd5.jpg",
+   "sha256": "8cbe1fa306840d5708417b4bca48f8302d27b9b2e78d627db90a7971c02d2bd7",
+   "size": 74319
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/65f66b9f147f1596.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/65f66b9f147f1596.jpg",
+   "sha256": "77eb052e1f8945fb4795bde0bf1765bb3bc7f7ff8d8e19471c5daf31e83beceb",
+   "size": 118527
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/6652d4ccc348f012.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/6652d4ccc348f012.jpg",
+   "sha256": "da36468e2151239af8c4cd4e6c57303763dde08ad9903f114aa1f62626d405f4",
+   "size": 240012
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/6789ca953c22df90.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/6789ca953c22df90.jpg",
+   "sha256": "eb053569b0265ffd497e38732ba7ac6d1564c4b1ca83a4101f8121c87cf72d01",
+   "size": 85299
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/6a216b22f285cb9b.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/6a216b22f285cb9b.jpg",
+   "sha256": "6e255763f49b185ab8ad3ce4592002fa366e8800f906144963a578b9663f4f95",
+   "size": 264139
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/71e2433bfd38a9dc.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/71e2433bfd38a9dc.jpg",
+   "sha256": "cacd339470191182e415cfe99b80ed3b6c7bc257dd657f70c8d7882fc04d075a",
+   "size": 754462
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/758dbc8a0749404b.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/758dbc8a0749404b.jpg",
+   "sha256": "972b03fbe03ab992654c848e22e5acc0f14897185005012719322e891127fe11",
+   "size": 171804
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/7897d52101bc229a.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/7897d52101bc229a.jpg",
+   "sha256": "a9c0e78bc82a8105e289a16216cf16bacb54dc22ceb31e7585579b982946a083",
+   "size": 63018
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/798f2e25703a6816.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/798f2e25703a6816.jpg",
+   "sha256": "e260385ff11ca36310d1e51459e18ec630eb6de0bfbb83c604256ed6dfd01a35",
+   "size": 117211
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/7d221d89f9dadd70.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/7d221d89f9dadd70.jpg",
+   "sha256": "325c1be2e223d2091497df1bd036d5e86d91c14dc5d5e0602cfeba8f6da8492e",
+   "size": 158148
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/7d2be496ffa7b0a8.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/7d2be496ffa7b0a8.jpg",
+   "sha256": "b8b2592480f57440626bdd59b47c29fa4f914db8c045553c0eba55bfcf146746",
+   "size": 333909
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/7d67794908b6483e.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/7d67794908b6483e.jpg",
+   "sha256": "3d42999093818be066d501c92af8379f87a1f5fae58685efc423be67185409e8",
+   "size": 395619
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/7d9d4fd05ab3720b.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/7d9d4fd05ab3720b.jpg",
+   "sha256": "96e26690aa7ef8c8f4db76b32d21cab0e31af968eddeee7a8c31c4ebfdb5095a",
+   "size": 139509
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/7eda0441fb16ed78.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/7eda0441fb16ed78.jpg",
+   "sha256": "36b5818de0c68d730aa4c4748df4e76218df9079e659d2b8f64ea34a7c4afce7",
+   "size": 284868
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/895a8b2cf8263382.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/895a8b2cf8263382.jpg",
+   "sha256": "45d7e5bd7272a0a9d6b328e8fbb4919a58f68aec1ba9a8ca174b3d3750ff1eb8",
+   "size": 304973
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/8cfd3916eac85404.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/8cfd3916eac85404.jpg",
+   "sha256": "d9dd2aae77878c6a1150b294216458085bbfe66a161f67f9d88a49390aa37505",
+   "size": 413920
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/8d6990a01efd059a.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/8d6990a01efd059a.jpg",
+   "sha256": "a31a80b86aacbc02586a601c96404046828963966eab5a73a7634faa07e147cd",
+   "size": 578093
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/93e1be7a3784ed0c.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/93e1be7a3784ed0c.jpg",
+   "sha256": "5b91e9e6642aa5c7398f929c86b602b76d32e97a2826121c1bde8e8223c4b256",
+   "size": 118094
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/99a115157c85155e.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/99a115157c85155e.jpg",
+   "sha256": "4db57c6675a0bd29ed4fae59074532ab39524162f6613ae8b86c1bd8aed160fb",
+   "size": 384283
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/9a1c95210b1a5788.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/9a1c95210b1a5788.jpg",
+   "sha256": "ad5aefa770a75eaecf7c64b809faab8b9629bb76a08ccf84d62eb99826a609b5",
+   "size": 240949
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/9d08fd65fa0e6b86.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/9d08fd65fa0e6b86.jpg",
+   "sha256": "db564c8567240b6fa5bfd216101eb726cb59f9ef03d39c4d309d80600cdf9cd7",
+   "size": 147375
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/a0258ea87dd50239.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/a0258ea87dd50239.jpg",
+   "sha256": "9d7e9e8f2aef79de527b038d11199fda113f1b27a4b96946591e99bf6a96b61e",
+   "size": 232095
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/a195538a7b65179a.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/a195538a7b65179a.jpg",
+   "sha256": "3ab1410ea7cd03c070f4b68f4a6b3b9ac77d53dde87603d61b441acf53df9933",
+   "size": 205945
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/a2a0f9bb530897ba.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/a2a0f9bb530897ba.jpg",
+   "sha256": "2a4fce86d46a1ab9cda9fad35280aa774ff6a4cd1f48236444c71baa5271bf79",
+   "size": 212470
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/a67440cd07b0af06.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/a67440cd07b0af06.jpg",
+   "sha256": "afba27c3d6d805227130ec1b5dd07da4e91d5cde79510191cbda3e1b5160ff34",
+   "size": 85730
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/a861b419b2044b43.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/a861b419b2044b43.jpg",
+   "sha256": "10d95e1cfda031697bf2d93522418851a3fc336f12db2c9106d5e07b3ac2d27b",
+   "size": 332152
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/ae39c77955f120f6.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/ae39c77955f120f6.jpg",
+   "sha256": "6070ea137d41c44257e19954370b397ab9a2704e4ee5c8b7ef2ce79e727fdd82",
+   "size": 215805
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/b018190417857436.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/b018190417857436.jpg",
+   "sha256": "a94ce71dc36b4f12c2762c1036654b98d8c82c08dc4aba6c2318486ebc13e64a",
+   "size": 537859
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/b7b19072bc7f4bea.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/b7b19072bc7f4bea.jpg",
+   "sha256": "c7c04fef420d7d8ab3b1b1f7e73fe06c52f613b1290048e02bb7e41627d311f0",
+   "size": 173196
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/ba4b86ea409e14ed.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/ba4b86ea409e14ed.jpg",
+   "sha256": "f509dbf8b11e35cf4929ce307b9148de6c57868e168a48c568717f7d30fb8fba",
+   "size": 141806
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/bde8c688ab2415da.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/bde8c688ab2415da.jpg",
+   "sha256": "bd188ae8215fa8121e61cab185d92a30d4525c30f68769e52f8f810a407cbb88",
+   "size": 406316
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/cd61cafbbbb03a91.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/cd61cafbbbb03a91.jpg",
+   "sha256": "8317afde52c14876878b7addebc5cfb27785536527c7ca62abf965511b39e642",
+   "size": 179246
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/e1ad82ad7b00d0dc.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/e1ad82ad7b00d0dc.jpg",
+   "sha256": "f61e491123324544c215525cac19216c656dcffd6941da596cd305322f53adf3",
+   "size": 246524
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/e1b781b6508297d9.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/e1b781b6508297d9.jpg",
+   "sha256": "52f15d43a920c7c45e55643a7bd552d9cff55486c7ccd29614ee1ec27a8b9582",
+   "size": 437145
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/e33728d76efa33fe.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/e33728d76efa33fe.jpg",
+   "sha256": "efeb4485e0350c807b31ae17d5265387591ca9678cdb1e928e22cd3407e28025",
+   "size": 391780
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/e3f513d80be62837.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/e3f513d80be62837.jpg",
+   "sha256": "0e16896cc99098187840e780dfa691d6fae6cd7279e60c35a64d72c67e0dcf49",
+   "size": 306879
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/e537eb4f30b0217c.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/e537eb4f30b0217c.jpg",
+   "sha256": "923050405c1f085d9a5a07c337c47da831536ac99216b816463eb0d607854ad9",
+   "size": 103050
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/e7b54b932696b900.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/e7b54b932696b900.jpg",
+   "sha256": "473cb1accf6649156b2e494b329000c33f698335fd3d994a068c5ec1c85e4c12",
+   "size": 491205
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/e7b7be77caf99b9e.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/e7b7be77caf99b9e.jpg",
+   "sha256": "e91f49959f8c943d95905634a422661f565448595bba04ebda81ecc1cfb5b372",
+   "size": 107004
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/e82388122290db4a.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/e82388122290db4a.jpg",
+   "sha256": "61444791789592be19c6f93bca9eea12f8bea39b91a1df5c20ff95ab681339f9",
+   "size": 188734
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/e899e6df86b9ed34.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/e899e6df86b9ed34.jpg",
+   "sha256": "c3f00383007b1b1fb9bf9b4b1a244536cf076f2c1d8e9c2c5f2071046fd0f6c3",
+   "size": 277448
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/e8d4b34171630d37.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/e8d4b34171630d37.jpg",
+   "sha256": "8a997973765ea936061aba61706c84689845f3b5fac83a054967ba465175a33a",
+   "size": 184461
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/ea9e9adcb6cc7f16.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/ea9e9adcb6cc7f16.jpg",
+   "sha256": "c33419d226ae3c6b4e853b498fc8d96f231ba694a6d40a8c7bdbb504f28d0c28",
+   "size": 304751
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/eb93b875b7025559.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/eb93b875b7025559.jpg",
+   "sha256": "c66f1ef4e08ad60a4ca2e50bbdc36aab54da52ba7610b52f305ae6e76e868389",
+   "size": 173514
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/ed84d64c24970467.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/ed84d64c24970467.jpg",
+   "sha256": "4c43d2fc4567d4b597a9cb6be14857ea9463926cb5f012f5ddd504934f94567a",
+   "size": 109512
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/f8910192f8bb056a.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/f8910192f8bb056a.jpg",
+   "sha256": "29dd8a7b534ad685106bfa362bacb2c492644a79dc888cd8b19ab79424928488",
+   "size": 222187
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/f9274821ee154508.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/f9274821ee154508.jpg",
+   "sha256": "3eaa1eccd43ade899f9fca1df9ed3a0b9f5a061c91700c78bc9ccaa668da3afa",
+   "size": 691103
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/fa313d5146c0d208.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/fa313d5146c0d208.jpg",
+   "sha256": "f6ef9af700907a05fcc0245fcc911d5680d97eee3f2e5169bd4ab7fb871da1ab",
+   "size": 197944
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/fcbf3690bb2c1049.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/fcbf3690bb2c1049.jpg",
+   "sha256": "5ef97e35b0ec31c53d95177de9ac7b84209091558ce899952687eb930cb73701",
+   "size": 73925
+  },
+  {
+   "source": "TextOCR",
+   "name": "textocr/fd6c5bc5b97c539b.jpg",
+   "url": "https://open-images-dataset.s3.amazonaws.com/train/fd6c5bc5b97c539b.jpg",
+   "sha256": "1562de7c762ff8729b4b31213763da35c7c331e0440d038a7ecbb424d47d6654",
+   "size": 140818
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/625.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000000625.jpg",
+   "sha256": "064d4cd8141900226883d748f474de1a6395420c8cb7c7ed74045c95e6fdbc7d",
+   "size": 171193
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/3628.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000003628.jpg",
+   "sha256": "17ef23e397e1bdac2b5240317234dd6b1d19a6be9d154a26d0b4002bbcab8247",
+   "size": 106338
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/4442.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000004442.jpg",
+   "sha256": "b09dacf1e6895752bac5b6c0c62b223e099f5ef73c3682d5235ff12ae14b4e50",
+   "size": 176884
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/4844.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000004844.jpg",
+   "sha256": "fbc38c92681b1c28f3f06deaaff07c5e1b90a1a55934dd4b9de1b12a704f8a60",
+   "size": 127396
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/11527.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000011527.jpg",
+   "sha256": "4c02c6984e83da42d76fd5773401f41ab44f3f580e1aa4d68088c75ebd4bd492",
+   "size": 92123
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/14759.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000014759.jpg",
+   "sha256": "b7b49ace2201f738df5109c9d582b46e47b4fc7f5a8eafa9d05455e5a41b0684",
+   "size": 210533
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/15399.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000015399.jpg",
+   "sha256": "489becbfeab434bd9decc5ea6ba9a09607debd84e0f2bcf53247da83c61b76a3",
+   "size": 125624
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/32668.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000032668.jpg",
+   "sha256": "4e87522ba2e4959fb583fbff538eb5b0d881a69a6a773564a3b28763a7ffe63a",
+   "size": 177501
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/37953.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000037953.jpg",
+   "sha256": "97daf4fa9cd650bbfe9ea5ef8e62afe171be1d0977b7f6e664e60578dda541bd",
+   "size": 166828
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/48573.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000048573.jpg",
+   "sha256": "f0f8a368fa9dfb770591c898a60ded0775121fa7668ebb3af50d10942deb962b",
+   "size": 196115
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/59912.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000059912.jpg",
+   "sha256": "16bbc8773b99aa2e993ef9cd52961dcc9c56dc867b831be20f51099263459afd",
+   "size": 69941
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/66466.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000066466.jpg",
+   "sha256": "da5a00a8ce818b8549f8c866d1fdb547a2527699f26d30a330e0736499db41fd",
+   "size": 184613
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/75906.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000075906.jpg",
+   "sha256": "cc4ca58886ca48f18d904b07d01c532766e53b5f3d2489b5a811b50543eb64f3",
+   "size": 231432
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/81845.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000081845.jpg",
+   "sha256": "b5f9d92dee2b6fa889b81070f16cc3e77880fe0a343beb9ba5d8e88747127166",
+   "size": 265420
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/84591.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000084591.jpg",
+   "sha256": "c3d7ee7abb262b34214f6b6b4890e0b36c32c5829e770914c0f6c4eaaf97e7bc",
+   "size": 45331
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/85893.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000085893.jpg",
+   "sha256": "b7cad1292445846f1650da1bc1c71264544cfc8212ea4e261c0b7656575e97e8",
+   "size": 178060
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/96027.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000096027.jpg",
+   "sha256": "f4299a2f11066d205b54e7d784e5bf6eb63a6215b9a3ce579559e0cf185501f9",
+   "size": 267121
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/97092.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000097092.jpg",
+   "sha256": "79ccbc402ea49746f1e4e76a1af092f6da09f1c9f4d99307d90151d504db1416",
+   "size": 126885
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/100798.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000100798.jpg",
+   "sha256": "12ee06f02df03d6e07217c5fa837b092a673bc6df8df67f04d7bb67d7ff4f843",
+   "size": 128534
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/127309.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000127309.jpg",
+   "sha256": "232652813b1dc8ed93b99ecaafe9002c1b2bf8c82b8495fa971bae070d54b578",
+   "size": 115390
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/133883.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000133883.jpg",
+   "sha256": "4f7c9c768b28c5da33dac3144026f51f75cfb07292638656f87ab87dc5bd6891",
+   "size": 218252
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/136561.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000136561.jpg",
+   "sha256": "cd6840dfd3d38b8cfa02da67171b98404f0b62938ec5743c79dce90c7f25a284",
+   "size": 95730
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/137886.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000137886.jpg",
+   "sha256": "d0db09cfd2f56cadec828395e054c863bfac75531298e5f35ec67463d586257f",
+   "size": 187476
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/142280.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000142280.jpg",
+   "sha256": "7a1781c239df1ae2ad4c4135ed8edf7a87b03dff8988d1580230c2b73fd88d9b",
+   "size": 217468
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/148343.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000148343.jpg",
+   "sha256": "2fa6e832b12ea4ac4e3131bc0af4dac9141061d53538397e988c8eba17669e5e",
+   "size": 56384
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/148546.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000148546.jpg",
+   "sha256": "5f8005fe95bd1bc706123793bd796c441b2275e1e27e338df3b1b6c72be22e18",
+   "size": 218343
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/157714.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000157714.jpg",
+   "sha256": "3e62958be278de93b56e96919e82013ddd04f45827ad984049a80097060bcbf2",
+   "size": 145671
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/169171.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000169171.jpg",
+   "sha256": "f816f352c476fcd356ca33b33441eed15603901de47582bbff45c8e288594052",
+   "size": 118057
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/197762.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000197762.jpg",
+   "sha256": "520b340f6d85e8fefd52e74d74ee2bf29c937a967bde6fd32d8308269030937d",
+   "size": 132937
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/198929.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000198929.jpg",
+   "sha256": "532e31bb5d0c491db97d23c7301af8f812cbac95010c967d4870957493240b05",
+   "size": 233905
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/208086.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000208086.jpg",
+   "sha256": "cc9a134d89b1e055e731091e037a83df5f06620692e46a639e945735e5b9b5d9",
+   "size": 136535
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/214191.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000214191.jpg",
+   "sha256": "60d71ff90393d1bf24d7963178d27af88901ccacd9d9328649ccc27c339db2b1",
+   "size": 71266
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/215023.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000215023.jpg",
+   "sha256": "4f87d6ba91965e95463b1549c7c48f5cc793540f4ee2bedae70503fcffc65cc4",
+   "size": 241148
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/215223.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000215223.jpg",
+   "sha256": "203afb84fca199092282bd7a007b1988403b36b7823596d3639ab4f74893b64b",
+   "size": 168765
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/221739.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000221739.jpg",
+   "sha256": "62de8a02dedc7d84bc5aaba0e3db729beec5c7d6c193c7fc379ea474ea03157e",
+   "size": 166629
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/222122.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000222122.jpg",
+   "sha256": "c64816b81f3a089cdd5432dbf2ad69143282cf2adb8e8e11e9364d5cf283323f",
+   "size": 199366
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/222411.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000222411.jpg",
+   "sha256": "e5a00e29d8e5b363df2e9c4e2360d7b6a466f311de47e6bd904d53b9a9f25dbe",
+   "size": 257620
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/228474.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000228474.jpg",
+   "sha256": "c0785c2c9c8adba3c0040cddfcdff046f9173ed1cab40492857e41836f17f2c7",
+   "size": 100431
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/232389.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000232389.jpg",
+   "sha256": "4c3c7b89207a6c947025b8465442dd3938e4925d2aae7a324b7222c26ad951ac",
+   "size": 194768
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/232543.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000232543.jpg",
+   "sha256": "92b3c0302f5cc3cb9f8892c92c82086ed791ff7a236feb557e1f69b0a6d4fb3c",
+   "size": 93758
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/233153.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000233153.jpg",
+   "sha256": "aaa3eaa329b21b09cf8f39f74e5c958be842b83a8197bc8d6a69ab27c6aa8374",
+   "size": 149110
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/240198.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000240198.jpg",
+   "sha256": "f983b79b1fa9aaf8a6ceb28c77deac92f5e4fc25808dbb44eca51cccd3e9f61e",
+   "size": 49748
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/242745.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000242745.jpg",
+   "sha256": "a506e56b35dbb0976b32afc630cbe6b06cf9521023fd310a9ae0d75ecc0eaaf9",
+   "size": 156284
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/271689.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000271689.jpg",
+   "sha256": "3112bc986992bb4df874a35a07bc6aa14c6eee034cbdb6866584ed8a5d93f99f",
+   "size": 45724
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/277616.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000277616.jpg",
+   "sha256": "3f03deff80008ab6ee3dc0ac16b7fa13e006702953213b91d9c3c822df1eedb0",
+   "size": 77392
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/278309.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000278309.jpg",
+   "sha256": "0817cddf95706bafcffbe70c07b31d2816a66696493f9c22596ee56ec0cc4a8d",
+   "size": 190295
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/289107.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000289107.jpg",
+   "sha256": "dd9c78d2d44dce5fd833667210746941c6bd6373c734a8fdbf14f403158d525b",
+   "size": 179715
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/295716.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000295716.jpg",
+   "sha256": "9638733277b765bdce9decfb3b7254bacffb597624b976fec7dc731772beb392",
+   "size": 133829
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/296698.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000296698.jpg",
+   "sha256": "34c35ed69d0007d91dbb89abf06009b7807e436a0c547abf97fedb30b1c55ddc",
+   "size": 197598
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/307980.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000307980.jpg",
+   "sha256": "246004b02cef22b3e91794e424184e4e78ebca6628cfc7f50b6bcbf150c88340",
+   "size": 144025
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/312946.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000312946.jpg",
+   "sha256": "7090946141ec554e957ffa9c30f84c1b33b60d0474870f3eb51d2671964b7082",
+   "size": 142152
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/313082.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000313082.jpg",
+   "sha256": "ce62d01fca14915d3dd0689465f2af616e2f3ec50df31ff79971fe6120aedcc4",
+   "size": 81755
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/321938.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000321938.jpg",
+   "sha256": "719af21ea26a12594304a91dfa55d8b6e049e55955c51b762648afad54402936",
+   "size": 166266
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/322518.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000322518.jpg",
+   "sha256": "00bb3cbdede543a8f13fdebe93032035d813b85a35680496dedf0782d491b279",
+   "size": 121556
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/359302.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000359302.jpg",
+   "sha256": "425ba3e3604935f5a6103ff0b2d0c93dd9f6758d6ebedd2dfb262828e0d4f87e",
+   "size": 101217
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/381889.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000381889.jpg",
+   "sha256": "1cbc0aece9918018261d68bf3c3d77dfb2d6ee5b66326bb5bfd96f3627347374",
+   "size": 115749
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/388136.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000388136.jpg",
+   "sha256": "2843a94e84851f851ae08f8f65f582064c6392bace503b60b8349d4f69e1f619",
+   "size": 159992
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/388955.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000388955.jpg",
+   "sha256": "4fe42c08fd4c91192483058f951ea3e1af2973c95ec5dc65d928118af6146906",
+   "size": 201192
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/390706.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000390706.jpg",
+   "sha256": "e3bbab439e477fcb52dd27a6c175e21147c0288670fda757765fb276effe8aee",
+   "size": 136036
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/402665.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000402665.jpg",
+   "sha256": "e2cace725f806152dd4e8814571e1f79f61459518db2a7283480a85654e9eeaa",
+   "size": 188047
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/410144.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000410144.jpg",
+   "sha256": "7f91c7b092684e61b7686a8f4de879c5d419f652e9aa7ef9dff65e2180b64f9f",
+   "size": 146339
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/424160.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000424160.jpg",
+   "sha256": "45828fd461a74760178bfb1d4ce0cb89d701fb07b2e2cb32be56f4af37a3d7e1",
+   "size": 251822
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/426026.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000426026.jpg",
+   "sha256": "e5b09df07f1c1a57ee77771978e9bf24e4e85e35cf68c7bc96c218138430ca2d",
+   "size": 152224
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/430798.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000430798.jpg",
+   "sha256": "8500e8d7a981da6c9f44d189c39f3c8677336fc541e1ef985c6992639ab044bb",
+   "size": 105403
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/438377.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000438377.jpg",
+   "sha256": "252c673c85e7ed40733730bcbcda1db4d677cfc7b7d2ff129b76ad8aa9f793a0",
+   "size": 241878
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/442743.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000442743.jpg",
+   "sha256": "3f366b301a696d8d9ffc75730af87d5be782a9c7c03fd01315a16b3469b0c05a",
+   "size": 160412
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/444487.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000444487.jpg",
+   "sha256": "7bce5f06734bb69a85d75fc81832dd2f7ae26436b8c16b0ead816dd5c3b84ff0",
+   "size": 97084
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/445076.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000445076.jpg",
+   "sha256": "e8b5a506cb36f4867f953cc59542dabe9443dd90a3f0cd688a7339003bf8fc3a",
+   "size": 255517
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/445556.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000445556.jpg",
+   "sha256": "82a8d965f27fc1238233908ffa1f229dc3aa8d3fda02c64e9881757709f1ff17",
+   "size": 145077
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/452229.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000452229.jpg",
+   "sha256": "0a63df9b1d901cc18b46d3bef6a0d49e901512131496d2d7b2573bb96f63fdc3",
+   "size": 183471
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/469080.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000469080.jpg",
+   "sha256": "8b48fc1beb607f61267c37c637c69b06691b2ff1ceaf72e8f599fe54b3ea6ca2",
+   "size": 127658
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/470291.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000470291.jpg",
+   "sha256": "19d7934aa3c39662a6fdda4686e6ad54897735e4d2f96ca1b07fe22b429d6d0f",
+   "size": 109958
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/471182.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000471182.jpg",
+   "sha256": "c6aace81ba2c076fbbb9a9b127a9d90b1a9ebed1f7aaff5ac3d883f6d0e156f8",
+   "size": 222684
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/475369.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000475369.jpg",
+   "sha256": "3db39cd97b7e459e59855a567ff9a1c0e35bf23417e81beffaab6aa4e3763a79",
+   "size": 143456
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/481427.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000481427.jpg",
+   "sha256": "c6ba7c12f2937984a365c431db6cb2c690a00217039734305b5402f01cfbd6a1",
+   "size": 155738
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/488089.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000488089.jpg",
+   "sha256": "e3e56891c3ea5d253e153c106889b9a38911d78263623001343121a657389980",
+   "size": 88572
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/511559.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000511559.jpg",
+   "sha256": "9518dc34c869ed30c4b5a08bfdb169be580519545587e98243ada139d45d8e0c",
+   "size": 174892
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/513371.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000513371.jpg",
+   "sha256": "f54e1605cf7dd5f153f1f552bd47b67eb32c5fdbb08711f395c3b5e91faa06c8",
+   "size": 93443
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/515754.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000515754.jpg",
+   "sha256": "e89b457691b36e7089fb295ef49ba7c9d0335eb746a9733ffb0f0707e0b6da35",
+   "size": 124718
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/530650.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000530650.jpg",
+   "sha256": "d3506619d017a96e8f2100809c785fae71d948f552c1032c65fa02756b5692b6",
+   "size": 200629
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/535666.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000535666.jpg",
+   "sha256": "dd3ce4ae89d4b6e3f6e0b621c952a6b168a26bc23a5909254e1faecf963eeec5",
+   "size": 166038
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/553586.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000553586.jpg",
+   "sha256": "ec265972cd1ed11a5ab96de29ec06fae249dc973f8e69eaea164bdcbf73482c2",
+   "size": 167299
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/557342.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000557342.jpg",
+   "sha256": "3b0ad33204ab8936e99964b7f1ebed77cf5af0a376d3f1ca648fa77e75399618",
+   "size": 117778
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/565004.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000565004.jpg",
+   "sha256": "0d89dadc19466d80590f5b57c71f8b04f4482d5dd3b63d151cecbda1c75c3014",
+   "size": 152680
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/567503.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000567503.jpg",
+   "sha256": "7e9e7e29e7666088bf1fd378abad19ebd57db148a72ca3e9889f43f5c2857811",
+   "size": 219815
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/567797.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000567797.jpg",
+   "sha256": "2331bbb9b732f9b7e4e8becf18f21b5ed8a3da0047eafac2fbd7b99170c5c036",
+   "size": 88587
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/568272.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000568272.jpg",
+   "sha256": "26ce378ead3307ebd1eeeb9ee314e91aa3945db58a1cd9434e2e6299adb93352",
+   "size": 281899
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/571193.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000571193.jpg",
+   "sha256": "c285daba2bf7f157fb712055394c6de716d58297942a912f20005dbb75ff2c8c",
+   "size": 157666
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/573611.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000573611.jpg",
+   "sha256": "ed590b28d4aca90467e3811937dadbc574ded9e6b59084bfbd991ccb1985a73e",
+   "size": 138197
+  },
+  {
+   "source": "COCO-Text",
+   "name": "coco/576685.jpg",
+   "url": "http://images.cocodataset.org/train2014/COCO_train2014_000000576685.jpg",
+   "sha256": "0b90db0df7fd833373581a2a76c692271997a1ef7a2866159eb4ab4776809638",
+   "size": 74161
+  }
+ ]
+}

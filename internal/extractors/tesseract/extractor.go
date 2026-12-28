@@ -28,13 +28,9 @@ func (e Extractor) Extract(ctx context.Context, path string) (evidence.PartialEv
 	if lang == "" {
 		lang = "eng"
 	}
-	result, err := tools.Run(ctx, e.Timeout, "tesseract", path, "stdout", "-l", lang, "tsv")
+	result, err := tools.Run(ctx, e.Timeout, "tesseract", ocrstats.TesseractArgs(path, lang)...)
 	if err != nil {
-		message := strings.TrimSpace(string(result.Stderr))
-		if message == "" {
-			message = err.Error()
-		}
-		return evidence.PartialEvidence{}, fmt.Errorf("tesseract failed: %s", message)
+		return evidence.PartialEvidence{}, fmt.Errorf("tesseract failed: %w", err)
 	}
 	ev := Parse(path, result.Stdout, e.MaxTextPreview)
 	ev.Metadata["tesseract_lang"] = lang
@@ -58,27 +54,9 @@ func Parse(path string, data []byte, maxPreview int) evidence.FileEvidence {
 		ev.Warnings = append(ev.Warnings, "tesseract returned no text")
 		return ev
 	}
-	ev.TextPreview = trimText(text, maxPreview)
-	if signal := firstSignal(text); signal != "" {
+	ev.TextPreview = ocrstats.Preview(text, maxPreview)
+	if signal := ocrstats.Signal(text); signal != "" {
 		ev.TextSignals = append(ev.TextSignals, signal)
 	}
 	return ev
-}
-
-func firstSignal(text string) string {
-	if len(text) <= 240 {
-		return strings.TrimSpace(text)
-	}
-	return strings.TrimSpace(text[:240])
-}
-
-func trimText(text string, max int) string {
-	if max <= 0 || len(text) <= max {
-		return text
-	}
-	trimmed := strings.TrimSpace(text[:max])
-	if idx := strings.LastIndex(trimmed, " "); idx > 0 {
-		return strings.TrimSpace(trimmed[:idx])
-	}
-	return trimmed
 }

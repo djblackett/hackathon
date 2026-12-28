@@ -239,7 +239,7 @@ func equivalent(q, p Proposal) (replace, same bool) {
 	prose := long.Support[0].Role == evidence.RoleLine && short.Support[0].Role != evidence.RoleLine
 	// A stored title may add a site or template name the content never uses.
 	unseen := long.Support[0].Origin == evidence.OriginEmbedded && long.Features["coverage"] < 1
-	if prose || unseen || long.inferred() || long.Class != Informative || long.Features["conflict"] > 0 {
+	if prose || unseen || long.inferred() && !short.inferred() || long.Class != Informative || long.Features["conflict"] > 0 {
 		return !extend, true
 	}
 	return extend, true

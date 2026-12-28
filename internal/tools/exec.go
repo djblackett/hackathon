@@ -9,10 +9,13 @@ import (
 	"time"
 )
 
-type boundedOutput struct{ buf bytes.Buffer }
+type boundedOutput struct {
+	buf   bytes.Buffer
+	limit int
+}
 
 func (b *boundedOutput) Write(data []byte) (int, error) {
-	if b.buf.Len()+len(data) > 8<<20 {
+	if b.buf.Len()+len(data) > b.limit {
 		return 0, fmt.Errorf("tool output limit exceeded")
 	}
 	return b.buf.Write(data)
@@ -24,19 +27,40 @@ type CommandResult struct {
 }
 
 func Run(ctx context.Context, timeout time.Duration, name string, args ...string) (CommandResult, error) {
+	return Command{Name: name, Args: args}.Run(ctx, timeout)
+}
+
+// Command is a bounded external tool call. Input goes to standard input, which
+// avoids writing private content to temporary files.
+type Command struct {
+	Name  string
+	Args  []string
+	Input []byte
+	Env   []string // added to the restricted environment
+	Limit int      // output bytes per stream, 8 MiB when zero
+}
+
+func (c Command) Run(ctx context.Context, timeout time.Duration) (CommandResult, error) {
+	name := c.Name
+	if c.Limit <= 0 {
+		c.Limit = 8 << 20
+	}
 	if timeout <= 0 {
 		timeout = 30 * time.Second
 	}
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 
-	cmd := exec.CommandContext(ctx, name, args...)
+	cmd := exec.CommandContext(ctx, name, c.Args...)
 	cmd.WaitDelay = time.Second
 	isolate(cmd)
 	cmd.Cancel = func() error { terminate(cmd); return nil }
 	cmd.Env = []string{"PATH=" + os.Getenv("PATH"), "SystemRoot=" + os.Getenv("SystemRoot"), "LANG=C"}
-	var stdout boundedOutput
-	var stderr boundedOutput
+	cmd.Env = append(cmd.Env, c.Env...)
+	if c.Input != nil {
+		cmd.Stdin = bytes.NewReader(c.Input)
+	}
+	stdout, stderr := boundedOutput{limit: c.Limit}, boundedOutput{limit: c.Limit}
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr
 	err := cmd.Run()

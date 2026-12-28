@@ -87,11 +87,12 @@ type ImageField struct {
 // Inference is one uncertain statement about a picture.
 type Inference struct {
 	Producer string `json:"producer"` // component and version
-	Kind     string `json:"kind"`     // category, region, object, scene, document, text or caption
+	Kind     string `json:"kind"`     // one of the Infer constants
 	Label    string `json:"label"`
 	// Score uses the producer's own scale and is never a probability.
 	Score float64  `json:"score,omitempty"`
 	Basis []string `json:"basis,omitempty"`
 	// Region is left, top, right, bottom as fractions of the stored picture.
 	Region *[4]float64 `json:"region,omitempty"`
+	Page   int         `json:"page,omitempty"` // of a document, from 1
 }

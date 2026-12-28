@@ -49,13 +49,9 @@ func (e Extractor) Extract(ctx context.Context, path string) (evidence.PartialEv
 	defer os.RemoveAll(tmpDir)
 
 	prefix := filepath.Join(tmpDir, "page")
-	result, err := tools.Run(ctx, timeout, "pdftoppm", "-f", "1", "-l", strconv.Itoa(pages), "-png", path, prefix)
+	_, err = tools.Run(ctx, timeout, "pdftoppm", "-f", "1", "-l", strconv.Itoa(pages), "-png", path, prefix)
 	if err != nil {
-		message := strings.TrimSpace(string(result.Stderr))
-		if message == "" {
-			message = err.Error()
-		}
-		return evidence.PartialEvidence{}, fmt.Errorf("pdftoppm failed: %s", message)
+		return evidence.PartialEvidence{}, fmt.Errorf("pdftoppm failed: %w", err)
 	}
 
 	images, err := filepath.Glob(prefix + "-*.png")
@@ -72,13 +68,9 @@ func (e Extractor) Extract(ctx context.Context, path string) (evidence.PartialEv
 	confidenceTotal := 0.0
 	confidenceSamples := 0
 	for _, image := range images {
-		result, err := tools.Run(ctx, timeout, "tesseract", image, "stdout", "-l", lang, "tsv")
+		result, err := tools.Run(ctx, timeout, "tesseract", ocrstats.TesseractArgs(image, lang)...)
 		if err != nil {
-			message := strings.TrimSpace(string(result.Stderr))
-			if message == "" {
-				message = err.Error()
-			}
-			return evidence.PartialEvidence{}, fmt.Errorf("tesseract failed: %s", message)
+			return evidence.PartialEvidence{}, fmt.Errorf("tesseract failed: %w", err)
 		}
 		text, stats := ocrstats.FromTesseractOutput(result.Stdout)
 		if text != "" {
@@ -125,27 +117,9 @@ func Parse(path, text string, pages int, nonEmptyPages int, lang string, maxPrev
 		ev.Warnings = append(ev.Warnings, "PDF OCR returned no text")
 		return ev
 	}
-	ev.TextPreview = trimText(text, maxPreview)
-	if signal := firstSignal(text); signal != "" {
+	ev.TextPreview = ocrstats.Preview(text, maxPreview)
+	if signal := ocrstats.Signal(text); signal != "" {
 		ev.TextSignals = append(ev.TextSignals, signal)
 	}
 	return ev
-}
-
-func firstSignal(text string) string {
-	if len(text) <= 240 {
-		return strings.TrimSpace(text)
-	}
-	return strings.TrimSpace(text[:240])
-}
-
-func trimText(text string, max int) string {
-	if max <= 0 || len(text) <= max {
-		return text
-	}
-	trimmed := strings.TrimSpace(text[:max])
-	if idx := strings.LastIndex(trimmed, " "); idx > 0 {
-		return strings.TrimSpace(trimmed[:idx])
-	}
-	return trimmed
 }

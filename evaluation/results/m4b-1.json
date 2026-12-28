@@ -1,0 +1,8638 @@
+{
+ "corpus": {
+  "coverage:pdf-m3a": 32,
+  "coverage:web": 300,
+  "coverage:webp-m3a": 40,
+  "held:altered": 273,
+  "held:damaged": 21,
+  "held:document": 16,
+  "held:form-en": 45,
+  "held:form-fr": 35,
+  "held:pdf": 81,
+  "held:pdf-hostile": 4,
+  "held:photo-plain": 60,
+  "held:photo-text": 60,
+  "held:receipt": 30,
+  "held:screenshot": 24,
+  "tune:altered": 156,
+  "tune:damaged": 12,
+  "tune:document": 8,
+  "tune:form-en": 25,
+  "tune:form-fr": 15,
+  "tune:pdf": 41,
+  "tune:photo-plain": 30,
+  "tune:photo-text": 30,
+  "tune:receipt": 15,
+  "tune:screenshot": 12
+ },
+ "environment": {
+  "cpu": "12th Gen Intel(R) Core(TM) i7-12700K",
+  "logical_cpus": 20,
+  "models": "tessdata_fast eng+fra; PP-OCRv6 tiny and small on ONNX Runtime 1.32.0",
+  "poppler": "pdftoppm version 26.12.0",
+  "system": "Linux-6.18.33.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "tesseract": "tesseract 5.5.6"
+ },
+ "held": {
+  "all:altered": {
+   "adaptive": {
+    "calls": 339,
+    "empty": 8,
+    "files": 294,
+    "judged": 294,
+    "misleading": 6,
+    "named_by_ocr": 286,
+    "outcome:abandoned": 7,
+    "outcome:read": 286,
+    "outcome:skipped": 1,
+    "recognition": {
+     "cer": 0.35,
+     "detection_precision": 0.7215,
+     "detection_recall": 0.9374,
+     "files": 294,
+     "found": 69802,
+     "wer": 0.4657,
+     "word_f1": 0.8713,
+     "word_precision": 0.8731,
+     "word_recall": 0.8696
+    },
+    "retries": 46,
+    "review": 286,
+    "seconds": {
+     "median": 1.226,
+     "p95": 2.773,
+     "total": 403.1
+    },
+    "title_any": 224,
+    "title_top": 183,
+    "titled": 294,
+    "used_ocr": 293
+   },
+   "always": {
+    "calls": 294,
+    "empty": 67,
+    "files": 294,
+    "judged": 294,
+    "misleading": 4,
+    "named_by_ocr": 227,
+    "outcome:abandoned": 17,
+    "outcome:read": 277,
+    "recognition": {
+     "cer": 0.4231,
+     "detection_precision": 0.6797,
+     "detection_recall": 0.8173,
+     "files": 294,
+     "found": 59607,
+     "wer": 0.5473,
+     "word_f1": 0.6325,
+     "word_precision": 0.6881,
+     "word_recall": 0.5852
+    },
+    "review": 229,
+    "seconds": {
+     "median": 0.908,
+     "p95": 1.473,
+     "total": 272.0
+    },
+    "title_any": 151,
+    "title_top": 120,
+    "titled": 294,
+    "used_ocr": 294
+   },
+   "both": {
+    "calls": 346,
+    "empty": 1,
+    "files": 294,
+    "judged": 294,
+    "misleading": 7,
+    "named_by_ocr": 293,
+    "outcome:read": 293,
+    "outcome:skipped": 1,
+    "recognition": {
+     "cer": 0.337,
+     "detection_precision": 0.712,
+     "detection_recall": 0.9536,
+     "files": 294,
+     "found": 70899,
+     "wer": 0.4565,
+     "word_f1": 0.8747,
+     "word_precision": 0.8697,
+     "word_recall": 0.8798
+    },
+    "retries": 46,
+    "review": 293,
+    "seconds": {
+     "median": 1.208,
+     "p95": 3.064,
+     "total": 448.3
+    },
+    "title_any": 226,
+    "title_top": 184,
+    "titled": 294,
+    "used_ocr": 293
+   },
+   "legacy": {
+    "empty": 38,
+    "extract": 21,
+    "files": 294,
+    "judged": 294,
+    "misleading": 68,
+    "named_by_ocr": 256,
+    "outcome:none": 294,
+    "recognition": {
+     "cer": 0.4322,
+     "detection_precision": 0.9088,
+     "detection_recall": 0.727,
+     "files": 294,
+     "found": 57628,
+     "wer": 0.551,
+     "word_f1": 0.5907,
+     "word_precision": 0.6546,
+     "word_recall": 0.5382
+    },
+    "review": 259,
+    "title_any": 80,
+    "title_top": 77,
+    "titled": 294,
+    "used_ocr": 273
+   },
+   "routed": {
+    "calls": 293,
+    "empty": 67,
+    "files": 294,
+    "judged": 294,
+    "misleading": 4,
+    "named_by_ocr": 227,
+    "outcome:abandoned": 16,
+    "outcome:read": 277,
+    "outcome:skipped": 1,
+    "recognition": {
+     "cer": 0.4232,
+     "detection_precision": 0.6796,
+     "detection_recall": 0.8167,
+     "files": 294,
+     "found": 59604,
+     "wer": 0.5473,
+     "word_f1": 0.6325,
+     "word_precision": 0.6881,
+     "word_recall": 0.5852
+    },
+    "review": 229,
+    "seconds": {
+     "median": 0.944,
+     "p95": 1.716,
+     "total": 290.3
+    },
+    "title_any": 151,
+    "title_top": 120,
+    "titled": 294,
+    "used_ocr": 293
+   },
+   "tiny": {
+    "calls": 295,
+    "empty": 4,
+    "files": 294,
+    "judged": 294,
+    "misleading": 14,
+    "named_by_ocr": 290,
+    "outcome:read": 293,
+    "outcome:skipped": 1,
+    "recognition": {
+     "cer": 0.3013,
+     "detection_precision": 0.7883,
+     "detection_recall": 0.9414,
+     "files": 294,
+     "found": 67154,
+     "wer": 0.4204,
+     "word_f1": 0.8816,
+     "word_precision": 0.9009,
+     "word_recall": 0.8632
+    },
+    "retries": 2,
+    "review": 293,
+    "seconds": {
+     "median": 6.215,
+     "p95": 9.22,
+     "total": 1817.6
+    },
+    "title_any": 214,
+    "title_top": 180,
+    "titled": 294,
+    "used_ocr": 293
+   }
+  },
+  "all:documents": {
+   "adaptive": {
+    "calls": 150,
+    "date_right": 27,
+    "date_wrong": 1,
+    "dates": 46,
+    "empty": 2,
+    "files": 150,
+    "judged": 150,
+    "misleading": 2,
+    "named_by_ocr": 148,
+    "outcome:abandoned": 1,
+    "outcome:read": 149,
+    "recognition": {
+     "cer": 0.082,
+     "detection_precision": 0.8055,
+     "detection_recall": 0.9806,
+     "files": 150,
+     "found": 36493,
+     "wer": 0.1573,
+     "word_f1": 0.8983,
+     "word_precision": 0.8978,
+     "word_recall": 0.8989
+    },
+    "reference_right": 16,
+    "references": 16,
+    "review": 148,
+    "seconds": {
+     "median": 1.148,
+     "p95": 2.336,
+     "total": 180.8
+    },
+    "title_any": 96,
+    "title_top": 73,
+    "titled": 148,
+    "used_ocr": 150
+   },
+   "always": {
+    "calls": 150,
+    "date_right": 27,
+    "date_wrong": 1,
+    "dates": 46,
+    "empty": 2,
+    "files": 150,
+    "judged": 150,
+    "misleading": 1,
+    "named_by_ocr": 148,
+    "outcome:abandoned": 1,
+    "outcome:read": 149,
+    "recognition": {
+     "cer": 0.1095,
+     "detection_precision": 0.7945,
+     "detection_recall": 0.9697,
+     "files": 150,
+     "found": 35651,
+     "wer": 0.1934,
+     "word_f1": 0.8696,
+     "word_precision": 0.8793,
+     "word_recall": 0.8601
+    },
+    "reference_right": 16,
+    "references": 16,
+    "review": 148,
+    "seconds": {
+     "median": 0.871,
+     "p95": 2.305,
+     "total": 157.5
+    },
+    "title_any": 95,
+    "title_top": 76,
+    "titled": 148,
+    "used_ocr": 150
+   },
+   "both": {
+    "calls": 151,
+    "date_right": 27,
+    "date_wrong": 1,
+    "dates": 46,
+    "empty": 1,
+    "files": 150,
+    "judged": 150,
+    "misleading": 2,
+    "named_by_ocr": 149,
+    "outcome:read": 150,
+    "recognition": {
+     "cer": 0.0803,
+     "detection_precision": 0.8047,
+     "detection_recall": 0.9819,
+     "files": 150,
+     "found": 36572,
+     "wer": 0.1559,
+     "word_f1": 0.8988,
+     "word_precision": 0.8973,
+     "word_recall": 0.9003
+    },
+    "reference_right": 16,
+    "references": 16,
+    "review": 149,
+    "seconds": {
+     "median": 1.246,
+     "p95": 2.791,
+     "total": 228.4
+    },
+    "title_any": 96,
+    "title_top": 73,
+    "titled": 148,
+    "used_ocr": 150
+   },
+   "legacy": {
+    "dates": 46,
+    "empty": 17,
+    "files": 150,
+    "judged": 150,
+    "misleading": 14,
+    "named_by_ocr": 133,
+    "outcome:none": 150,
+    "recognition": {
+     "cer": 0.1553,
+     "detection_precision": 0.9477,
+     "detection_recall": 0.8618,
+     "files": 150,
+     "found": 36305,
+     "wer": 0.2589,
+     "word_f1": 0.8268,
+     "word_precision": 0.8285,
+     "word_recall": 0.8252
+    },
+    "references": 16,
+    "review": 133,
+    "title_any": 30,
+    "title_top": 28,
+    "titled": 148,
+    "used_ocr": 150
+   },
+   "routed": {
+    "calls": 150,
+    "date_right": 27,
+    "date_wrong": 1,
+    "dates": 46,
+    "empty": 2,
+    "files": 150,
+    "judged": 150,
+    "misleading": 1,
+    "named_by_ocr": 148,
+    "outcome:abandoned": 1,
+    "outcome:read": 149,
+    "recognition": {
+     "cer": 0.1095,
+     "detection_precision": 0.7945,
+     "detection_recall": 0.9697,
+     "files": 150,
+     "found": 35651,
+     "wer": 0.1934,
+     "word_f1": 0.8696,
+     "word_precision": 0.8793,
+     "word_recall": 0.8601
+    },
+    "reference_right": 16,
+    "references": 16,
+    "review": 148,
+    "seconds": {
+     "median": 0.82,
+     "p95": 2.26,
+     "total": 156.6
+    },
+    "title_any": 95,
+    "title_top": 76,
+    "titled": 148,
+    "used_ocr": 150
+   },
+   "small": {
+    "calls": 150,
+    "date_right": 27,
+    "date_wrong": 2,
+    "dates": 46,
+    "empty": 5,
+    "files": 150,
+    "judged": 150,
+    "misleading": 1,
+    "named_by_ocr": 145,
+    "outcome:read": 150,
+    "recognition": {
+     "cer": 0.0468,
+     "detection_precision": 0.8467,
+     "detection_recall": 0.9917,
+     "files": 150,
+     "found": 35618,
+     "wer": 0.1066,
+     "word_f1": 0.9351,
+     "word_precision": 0.946,
+     "word_recall": 0.9244
+    },
+    "reference_right": 16,
+    "references": 16,
+    "review": 150,
+    "seconds": {
+     "median": 14.03,
+     "p95": 28.071,
+     "total": 2376.1
+    },
+    "title_any": 94,
+    "title_top": 66,
+    "titled": 148,
+    "used_ocr": 150
+   },
+   "tiny": {
+    "calls": 150,
+    "date_right": 27,
+    "date_wrong": 1,
+    "dates": 46,
+    "files": 150,
+    "judged": 150,
+    "misleading": 1,
+    "named_by_ocr": 150,
+    "outcome:read": 150,
+    "recognition": {
+     "cer": 0.0552,
+     "detection_precision": 0.814,
+     "detection_recall": 0.9889,
+     "files": 150,
+     "found": 35296,
+     "wer": 0.1338,
+     "word_f1": 0.9084,
+     "word_precision": 0.9232,
+     "word_recall": 0.894
+    },
+    "reference_right": 16,
+    "references": 16,
+    "review": 150,
+    "seconds": {
+     "median": 5.773,
+     "p95": 12.202,
+     "total": 925.0
+    },
+    "title_any": 92,
+    "title_top": 72,
+    "titled": 148,
+    "used_ocr": 150
+   }
+  },
+  "all:pdfs": {
+   "adaptive": {
+    "calls": 105,
+    "date_right": 6,
+    "dates": 6,
+    "empty": 12,
+    "extract": 59,
+    "files": 85,
+    "judged": 27,
+    "misleading": 1,
+    "named_by_ocr": 26,
+    "outcome:abandoned": 1,
+    "outcome:failed": 2,
+    "outcome:read": 68,
+    "outcome:skipped": 14,
+    "reference_right": 6,
+    "references": 6,
+    "retries": 2,
+    "review": 26,
+    "seconds": {
+     "median": 1.2,
+     "p95": 3.513,
+     "total": 128.3
+    },
+    "title_any": 54,
+    "title_top": 46,
+    "titled": 75,
+    "used_ocr": 70
+   },
+   "always": {
+    "calls": 134,
+    "date_right": 6,
+    "dates": 6,
+    "empty": 16,
+    "extract": 59,
+    "files": 85,
+    "judged": 27,
+    "misleading": 1,
+    "named_by_ocr": 26,
+    "outcome:abandoned": 3,
+    "outcome:failed": 2,
+    "outcome:read": 70,
+    "outcome:skipped": 10,
+    "reference_right": 6,
+    "references": 6,
+    "review": 26,
+    "seconds": {
+     "median": 1.265,
+     "p95": 3.669,
+     "total": 137.1
+    },
+    "title_any": 42,
+    "title_top": 36,
+    "titled": 75,
+    "used_ocr": 83
+   },
+   "both": {
+    "calls": 105,
+    "date_right": 6,
+    "dates": 6,
+    "empty": 12,
+    "extract": 59,
+    "files": 85,
+    "judged": 27,
+    "misleading": 1,
+    "named_by_ocr": 26,
+    "outcome:abandoned": 1,
+    "outcome:failed": 2,
+    "outcome:read": 68,
+    "outcome:skipped": 14,
+    "reference_right": 6,
+    "references": 6,
+    "retries": 2,
+    "review": 26,
+    "seconds": {
+     "median": 1.361,
+     "p95": 4.196,
+     "total": 143.2
+    },
+    "title_any": 54,
+    "title_top": 46,
+    "titled": 75,
+    "used_ocr": 70
+   },
+   "legacy": {
+    "dates": 6,
+    "empty": 23,
+    "extract": 60,
+    "files": 85,
+    "judged": 27,
+    "outcome:none": 85,
+    "references": 6,
+    "review": 25,
+    "title_any": 24,
+    "title_top": 23,
+    "titled": 75,
+    "used_ocr": 58
+   },
+   "routed": {
+    "calls": 103,
+    "date_right": 6,
+    "dates": 6,
+    "empty": 12,
+    "extract": 59,
+    "files": 85,
+    "judged": 27,
+    "misleading": 1,
+    "named_by_ocr": 26,
+    "outcome:failed": 2,
+    "outcome:read": 68,
+    "outcome:skipped": 15,
+    "reference_right": 6,
+    "references": 6,
+    "review": 26,
+    "seconds": {
+     "median": 1.207,
+     "p95": 3.347,
+     "total": 122.4
+    },
+    "title_any": 54,
+    "title_top": 46,
+    "titled": 75,
+    "used_ocr": 70
+   },
+   "tiny": {
+    "calls": 110,
+    "date_right": 6,
+    "dates": 6,
+    "empty": 11,
+    "extract": 59,
+    "files": 85,
+    "judged": 27,
+    "misleading": 3,
+    "named_by_ocr": 27,
+    "outcome:failed": 2,
+    "outcome:read": 68,
+    "outcome:skipped": 15,
+    "reference_right": 6,
+    "references": 6,
+    "retries": 2,
+    "review": 26,
+    "seconds": {
+     "median": 10.494,
+     "p95": 26.415,
+     "total": 1026.8
+    },
+    "title_any": 55,
+    "title_top": 46,
+    "titled": 75,
+    "used_ocr": 70
+   }
+  },
+  "all:photos": {
+   "adaptive": {
+    "calls": 77,
+    "empty": 108,
+    "files": 120,
+    "judged": 120,
+    "misleading": 2,
+    "named_by_ocr": 12,
+    "outcome:abandoned": 54,
+    "outcome:read": 14,
+    "outcome:skipped": 52,
+    "recognition": {
+     "cer": 0.705,
+     "detection_precision": 0.7194,
+     "detection_recall": 0.3564,
+     "files": 120,
+     "found": 720,
+     "wer": 0.8222,
+     "word_f1": 0.3584,
+     "word_precision": 0.5319,
+     "word_recall": 0.2703
+    },
+    "retries": 9,
+    "review": 13,
+    "seconds": {
+     "median": 0.272,
+     "p95": 0.81,
+     "total": 34.6
+    },
+    "used_ocr": 68
+   },
+   "always": {
+    "calls": 120,
+    "empty": 112,
+    "files": 120,
+    "judged": 120,
+    "misleading": 1,
+    "named_by_ocr": 8,
+    "outcome:abandoned": 107,
+    "outcome:read": 13,
+    "recognition": {
+     "cer": 0.7461,
+     "detection_precision": 0.7207,
+     "detection_recall": 0.3016,
+     "files": 120,
+     "found": 637,
+     "wer": 0.8243,
+     "word_f1": 0.3175,
+     "word_precision": 0.5118,
+     "word_recall": 0.2301
+    },
+    "review": 10,
+    "seconds": {
+     "median": 0.292,
+     "p95": 0.418,
+     "total": 36.6
+    },
+    "used_ocr": 120
+   },
+   "both": {
+    "calls": 160,
+    "empty": 86,
+    "files": 120,
+    "judged": 120,
+    "misleading": 5,
+    "named_by_ocr": 34,
+    "outcome:abandoned": 47,
+    "outcome:read": 46,
+    "outcome:skipped": 27,
+    "recognition": {
+     "cer": 0.6223,
+     "detection_precision": 0.7385,
+     "detection_recall": 0.5417,
+     "files": 120,
+     "found": 1014,
+     "wer": 0.7523,
+     "word_f1": 0.4854,
+     "word_precision": 0.5819,
+     "word_recall": 0.4164
+    },
+    "retries": 10,
+    "review": 45,
+    "seconds": {
+     "median": 2.578,
+     "p95": 6.827,
+     "total": 319.5
+    },
+    "used_ocr": 93
+   },
+   "legacy": {
+    "empty": 102,
+    "files": 120,
+    "judged": 120,
+    "misleading": 9,
+    "named_by_ocr": 18,
+    "outcome:none": 120,
+    "recognition": {
+     "cer": 0.782,
+     "detection_precision": 0.7372,
+     "detection_recall": 0.1943,
+     "files": 120,
+     "found": 520,
+     "wer": 0.8469,
+     "word_f1": 0.2963,
+     "word_precision": 0.5519,
+     "word_recall": 0.2025
+    },
+    "review": 19,
+    "used_ocr": 120
+   },
+   "routed": {
+    "calls": 68,
+    "empty": 112,
+    "files": 120,
+    "judged": 120,
+    "misleading": 1,
+    "named_by_ocr": 8,
+    "outcome:abandoned": 55,
+    "outcome:read": 13,
+    "outcome:skipped": 52,
+    "recognition": {
+     "cer": 0.7461,
+     "detection_precision": 0.7371,
+     "detection_recall": 0.3016,
+     "files": 120,
+     "found": 631,
+     "wer": 0.8243,
+     "word_f1": 0.3184,
+     "word_precision": 0.5166,
+     "word_recall": 0.2301
+    },
+    "review": 10,
+    "seconds": {
+     "median": 0.252,
+     "p95": 0.55,
+     "total": 28.4
+    },
+    "used_ocr": 68
+   },
+   "small": {
+    "calls": 94,
+    "empty": 87,
+    "files": 120,
+    "judged": 120,
+    "misleading": 4,
+    "named_by_ocr": 33,
+    "outcome:abandoned": 47,
+    "outcome:read": 46,
+    "outcome:skipped": 27,
+    "recognition": {
+     "cer": 0.5255,
+     "detection_precision": 0.7902,
+     "detection_recall": 0.7052,
+     "files": 120,
+     "found": 1057,
+     "wer": 0.6754,
+     "word_f1": 0.6419,
+     "word_precision": 0.7512,
+     "word_recall": 0.5603
+    },
+    "retries": 1,
+    "review": 46,
+    "seconds": {
+     "median": 1.958,
+     "p95": 6.14,
+     "total": 238.6
+    },
+    "used_ocr": 93
+   },
+   "tiny": {
+    "calls": 98,
+    "empty": 91,
+    "files": 120,
+    "judged": 120,
+    "misleading": 1,
+    "named_by_ocr": 29,
+    "outcome:abandoned": 50,
+    "outcome:read": 43,
+    "outcome:skipped": 27,
+    "recognition": {
+     "cer": 0.5872,
+     "detection_precision": 0.8369,
+     "detection_recall": 0.6149,
+     "files": 120,
+     "found": 952,
+     "wer": 0.7283,
+     "word_f1": 0.5589,
+     "word_precision": 0.6954,
+     "word_recall": 0.4672
+    },
+    "retries": 5,
+    "review": 42,
+    "seconds": {
+     "median": 1.119,
+     "p95": 3.12,
+     "total": 143.4
+    },
+    "used_ocr": 93
+   }
+  },
+  "blur": {
+   "adaptive": {
+    "calls": 22,
+    "empty": 3,
+    "files": 21,
+    "judged": 21,
+    "named_by_ocr": 18,
+    "outcome:abandoned": 3,
+    "outcome:read": 18,
+    "recognition": {
+     "cer": 0.2827,
+     "detection_precision": 0.6233,
+     "detection_recall": 0.7615,
+     "files": 21,
+     "found": 4048,
+     "wer": 0.3487,
+     "word_f1": 0.7543,
+     "word_precision": 0.8634,
+     "word_recall": 0.6697
+    },
+    "retries": 1,
+    "review": 18,
+    "seconds": {
+     "median": 0.96,
+     "p95": 1.504,
+     "total": 19.8
+    },
+    "title_any": 11,
+    "title_top": 9,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "always": {
+    "calls": 21,
+    "empty": 2,
+    "files": 21,
+    "judged": 21,
+    "misleading": 1,
+    "named_by_ocr": 19,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.2654,
+     "detection_precision": 0.592,
+     "detection_recall": 0.795,
+     "files": 21,
+     "found": 4126,
+     "wer": 0.3382,
+     "word_f1": 0.7617,
+     "word_precision": 0.8626,
+     "word_recall": 0.6819
+    },
+    "review": 19,
+    "seconds": {
+     "median": 0.86,
+     "p95": 1.058,
+     "total": 17.2
+    },
+    "title_any": 11,
+    "title_top": 9,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "both": {
+    "calls": 25,
+    "files": 21,
+    "judged": 21,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.2095,
+     "detection_precision": 0.5379,
+     "detection_recall": 0.8521,
+     "files": 21,
+     "found": 4473,
+     "wer": 0.2916,
+     "word_f1": 0.7899,
+     "word_precision": 0.8558,
+     "word_recall": 0.7335
+    },
+    "retries": 1,
+    "review": 21,
+    "seconds": {
+     "median": 1.035,
+     "p95": 8.733,
+     "total": 44.0
+    },
+    "title_any": 13,
+    "title_top": 10,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "legacy": {
+    "empty": 3,
+    "files": 21,
+    "judged": 21,
+    "misleading": 2,
+    "named_by_ocr": 18,
+    "outcome:none": 21,
+    "recognition": {
+     "cer": 0.2956,
+     "detection_precision": 0.8402,
+     "detection_recall": 0.73,
+     "files": 21,
+     "found": 3976,
+     "wer": 0.3715,
+     "word_f1": 0.7343,
+     "word_precision": 0.8491,
+     "word_recall": 0.6469
+    },
+    "review": 19,
+    "title_any": 6,
+    "title_top": 6,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "routed": {
+    "calls": 21,
+    "empty": 2,
+    "files": 21,
+    "judged": 21,
+    "misleading": 1,
+    "named_by_ocr": 19,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.2654,
+     "detection_precision": 0.592,
+     "detection_recall": 0.795,
+     "files": 21,
+     "found": 4126,
+     "wer": 0.3382,
+     "word_f1": 0.7617,
+     "word_precision": 0.8626,
+     "word_recall": 0.6819
+    },
+    "review": 19,
+    "seconds": {
+     "median": 0.904,
+     "p95": 1.431,
+     "total": 18.3
+    },
+    "title_any": 11,
+    "title_top": 9,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "tiny": {
+    "calls": 21,
+    "files": 21,
+    "judged": 21,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.1431,
+     "detection_precision": 0.8314,
+     "detection_recall": 0.8873,
+     "files": 21,
+     "found": 4627,
+     "wer": 0.2225,
+     "word_f1": 0.8383,
+     "word_precision": 0.8919,
+     "word_recall": 0.7908
+    },
+    "review": 21,
+    "seconds": {
+     "median": 6.6,
+     "p95": 8.275,
+     "total": 125.4
+    },
+    "title_any": 15,
+    "title_top": 13,
+    "titled": 21,
+    "used_ocr": 21
+   }
+  },
+  "border": {
+   "adaptive": {
+    "calls": 21,
+    "files": 21,
+    "judged": 21,
+    "misleading": 1,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.07,
+     "detection_precision": 0.7982,
+     "detection_recall": 0.9865,
+     "files": 21,
+     "found": 5280,
+     "wer": 0.1249,
+     "word_f1": 0.9178,
+     "word_precision": 0.9125,
+     "word_recall": 0.9232
+    },
+    "review": 21,
+    "seconds": {
+     "median": 1.091,
+     "p95": 1.656,
+     "total": 25.3
+    },
+    "title_any": 18,
+    "title_top": 14,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "always": {
+    "calls": 21,
+    "files": 21,
+    "judged": 21,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.1016,
+     "detection_precision": 0.8032,
+     "detection_recall": 0.9606,
+     "files": 21,
+     "found": 5054,
+     "wer": 0.1629,
+     "word_f1": 0.888,
+     "word_precision": 0.9025,
+     "word_recall": 0.8739
+    },
+    "review": 21,
+    "seconds": {
+     "median": 0.987,
+     "p95": 1.31,
+     "total": 20.5
+    },
+    "title_any": 18,
+    "title_top": 14,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "both": {
+    "calls": 21,
+    "files": 21,
+    "judged": 21,
+    "misleading": 1,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.07,
+     "detection_precision": 0.7982,
+     "detection_recall": 0.9865,
+     "files": 21,
+     "found": 5280,
+     "wer": 0.1249,
+     "word_f1": 0.9178,
+     "word_precision": 0.9125,
+     "word_recall": 0.9232
+    },
+    "review": 21,
+    "seconds": {
+     "median": 1.147,
+     "p95": 1.624,
+     "total": 24.8
+    },
+    "title_any": 18,
+    "title_top": 14,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "legacy": {
+    "files": 21,
+    "judged": 21,
+    "misleading": 1,
+    "named_by_ocr": 21,
+    "outcome:none": 21,
+    "recognition": {
+     "cer": 0.1139,
+     "detection_precision": 0.963,
+     "detection_recall": 0.8725,
+     "files": 21,
+     "found": 5150,
+     "wer": 0.1916,
+     "word_f1": 0.8674,
+     "word_precision": 0.8732,
+     "word_recall": 0.8617
+    },
+    "review": 21,
+    "title_any": 11,
+    "title_top": 11,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "routed": {
+    "calls": 21,
+    "files": 21,
+    "judged": 21,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.1016,
+     "detection_precision": 0.8032,
+     "detection_recall": 0.9606,
+     "files": 21,
+     "found": 5054,
+     "wer": 0.1629,
+     "word_f1": 0.888,
+     "word_precision": 0.9025,
+     "word_recall": 0.8739
+    },
+    "review": 21,
+    "seconds": {
+     "median": 1.072,
+     "p95": 1.452,
+     "total": 22.1
+    },
+    "title_any": 18,
+    "title_top": 14,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "tiny": {
+    "calls": 21,
+    "files": 21,
+    "judged": 21,
+    "misleading": 2,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.0519,
+     "detection_precision": 0.8016,
+     "detection_recall": 0.9837,
+     "files": 21,
+     "found": 5133,
+     "wer": 0.1129,
+     "word_f1": 0.9244,
+     "word_precision": 0.9322,
+     "word_recall": 0.9168
+    },
+    "review": 21,
+    "seconds": {
+     "median": 8.421,
+     "p95": 9.369,
+     "total": 150.8
+    },
+    "title_any": 16,
+    "title_top": 14,
+    "titled": 21,
+    "used_ocr": 21
+   }
+  },
+  "cut50": {
+   "adaptive": {
+    "calls": 21,
+    "files": 21,
+    "judged": 21,
+    "misleading": 1,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.3151,
+     "detection_precision": 0.073,
+     "detection_recall": 0.4077,
+     "files": 21,
+     "found": 2629,
+     "wer": 0.3754,
+     "word_f1": 0.8046,
+     "word_precision": 0.7455,
+     "word_recall": 0.8738
+    },
+    "review": 21,
+    "seconds": {
+     "median": 0.775,
+     "p95": 1.155,
+     "total": 16.6
+    },
+    "title_any": 15,
+    "title_top": 14,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "always": {
+    "calls": 21,
+    "files": 21,
+    "judged": 21,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.3093,
+     "detection_precision": 0.0864,
+     "detection_recall": 0.3782,
+     "files": 21,
+     "found": 2591,
+     "wer": 0.3816,
+     "word_f1": 0.7944,
+     "word_precision": 0.741,
+     "word_recall": 0.856
+    },
+    "review": 21,
+    "seconds": {
+     "median": 0.687,
+     "p95": 0.893,
+     "total": 13.4
+    },
+    "title_any": 16,
+    "title_top": 14,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "both": {
+    "calls": 21,
+    "files": 21,
+    "judged": 21,
+    "misleading": 1,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.3151,
+     "detection_precision": 0.073,
+     "detection_recall": 0.4077,
+     "files": 21,
+     "found": 2629,
+     "wer": 0.3754,
+     "word_f1": 0.8046,
+     "word_precision": 0.7455,
+     "word_recall": 0.8738
+    },
+    "review": 21,
+    "seconds": {
+     "median": 0.761,
+     "p95": 1.093,
+     "total": 15.7
+    },
+    "title_any": 15,
+    "title_top": 14,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "legacy": {
+    "empty": 21,
+    "extract": 21,
+    "files": 21,
+    "judged": 21,
+    "outcome:none": 21,
+    "recognition": {
+     "cer": 1.0,
+     "detection_precision": null,
+     "detection_recall": 0.0,
+     "files": 21,
+     "found": 0,
+     "wer": 1.0,
+     "word_f1": 0.0,
+     "word_precision": null,
+     "word_recall": 0.0
+    },
+    "titled": 21
+   },
+   "routed": {
+    "calls": 21,
+    "files": 21,
+    "judged": 21,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.3093,
+     "detection_precision": 0.0864,
+     "detection_recall": 0.3782,
+     "files": 21,
+     "found": 2591,
+     "wer": 0.3816,
+     "word_f1": 0.7944,
+     "word_precision": 0.741,
+     "word_recall": 0.856
+    },
+    "review": 21,
+    "seconds": {
+     "median": 0.687,
+     "p95": 0.948,
+     "total": 13.8
+    },
+    "title_any": 16,
+    "title_top": 14,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "tiny": {
+    "calls": 21,
+    "empty": 1,
+    "files": 21,
+    "judged": 21,
+    "misleading": 1,
+    "named_by_ocr": 20,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.2577,
+     "detection_precision": 0.0674,
+     "detection_recall": 0.3768,
+     "files": 21,
+     "found": 2518,
+     "wer": 0.325,
+     "word_f1": 0.8326,
+     "word_precision": 0.7871,
+     "word_recall": 0.8836
+    },
+    "review": 21,
+    "seconds": {
+     "median": 3.884,
+     "p95": 4.706,
+     "total": 78.6
+    },
+    "title_any": 16,
+    "title_top": 13,
+    "titled": 21,
+    "used_ocr": 21
+   }
+  },
+  "dark": {
+   "adaptive": {
+    "calls": 21,
+    "files": 21,
+    "judged": 21,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.081,
+     "detection_precision": 0.7705,
+     "detection_recall": 0.9885,
+     "files": 21,
+     "found": 5355,
+     "wer": 0.1393,
+     "word_f1": 0.9079,
+     "word_precision": 0.8964,
+     "word_recall": 0.9197
+    },
+    "review": 21,
+    "seconds": {
+     "median": 1.387,
+     "p95": 1.905,
+     "total": 30.4
+    },
+    "title_any": 18,
+    "title_top": 13,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "always": {
+    "calls": 21,
+    "files": 21,
+    "judged": 21,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.1041,
+     "detection_precision": 0.7674,
+     "detection_recall": 0.9828,
+     "files": 21,
+     "found": 5245,
+     "wer": 0.1746,
+     "word_f1": 0.8765,
+     "word_precision": 0.8744,
+     "word_recall": 0.8787
+    },
+    "review": 21,
+    "seconds": {
+     "median": 1.332,
+     "p95": 1.678,
+     "total": 25.8
+    },
+    "title_any": 19,
+    "title_top": 14,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "both": {
+    "calls": 21,
+    "files": 21,
+    "judged": 21,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.081,
+     "detection_precision": 0.7705,
+     "detection_recall": 0.9885,
+     "files": 21,
+     "found": 5355,
+     "wer": 0.1393,
+     "word_f1": 0.9079,
+     "word_precision": 0.8964,
+     "word_recall": 0.9197
+    },
+    "review": 21,
+    "seconds": {
+     "median": 1.403,
+     "p95": 1.934,
+     "total": 29.5
+    },
+    "title_any": 18,
+    "title_top": 13,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "legacy": {
+    "empty": 1,
+    "files": 21,
+    "judged": 21,
+    "misleading": 2,
+    "named_by_ocr": 20,
+    "outcome:none": 21,
+    "recognition": {
+     "cer": 0.1665,
+     "detection_precision": 0.9467,
+     "detection_recall": 0.8773,
+     "files": 21,
+     "found": 5260,
+     "wer": 0.2376,
+     "word_f1": 0.8373,
+     "word_precision": 0.834,
+     "word_recall": 0.8406
+    },
+    "review": 20,
+    "title_any": 11,
+    "title_top": 10,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "routed": {
+    "calls": 21,
+    "files": 21,
+    "judged": 21,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.1041,
+     "detection_precision": 0.7674,
+     "detection_recall": 0.9828,
+     "files": 21,
+     "found": 5245,
+     "wer": 0.1746,
+     "word_f1": 0.8765,
+     "word_precision": 0.8744,
+     "word_recall": 0.8787
+    },
+    "review": 21,
+    "seconds": {
+     "median": 1.366,
+     "p95": 1.858,
+     "total": 27.8
+    },
+    "title_any": 19,
+    "title_top": 14,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "tiny": {
+    "calls": 21,
+    "files": 21,
+    "judged": 21,
+    "misleading": 1,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.0511,
+     "detection_precision": 0.8567,
+     "detection_recall": 0.9796,
+     "files": 21,
+     "found": 5091,
+     "wer": 0.1039,
+     "word_f1": 0.9317,
+     "word_precision": 0.9434,
+     "word_recall": 0.9203
+    },
+    "review": 21,
+    "seconds": {
+     "median": 7.071,
+     "p95": 8.848,
+     "total": 136.2
+    },
+    "title_any": 17,
+    "title_top": 13,
+    "titled": 21,
+    "used_ocr": 21
+   }
+  },
+  "document": {
+   "adaptive": {
+    "calls": 16,
+    "date_right": 16,
+    "dates": 16,
+    "files": 16,
+    "judged": 16,
+    "named_by_ocr": 16,
+    "outcome:read": 16,
+    "recognition": {
+     "cer": 0.0002,
+     "detection_precision": 0.9623,
+     "detection_recall": 1.0,
+     "files": 16,
+     "found": 6309,
+     "wer": 0.0014,
+     "word_f1": 0.9987,
+     "word_precision": 0.9987,
+     "word_recall": 0.9987
+    },
+    "reference_right": 16,
+    "references": 16,
+    "review": 16,
+    "seconds": {
+     "median": 1.117,
+     "p95": 1.171,
+     "total": 17.8
+    },
+    "title_any": 16,
+    "title_top": 16,
+    "titled": 16,
+    "used_ocr": 16
+   },
+   "always": {
+    "calls": 16,
+    "date_right": 16,
+    "dates": 16,
+    "files": 16,
+    "judged": 16,
+    "named_by_ocr": 16,
+    "outcome:read": 16,
+    "recognition": {
+     "cer": 0.0002,
+     "detection_precision": 0.9623,
+     "detection_recall": 1.0,
+     "files": 16,
+     "found": 6309,
+     "wer": 0.0014,
+     "word_f1": 0.9987,
+     "word_precision": 0.9987,
+     "word_recall": 0.9987
+    },
+    "reference_right": 16,
+    "references": 16,
+    "review": 16,
+    "seconds": {
+     "median": 0.94,
+     "p95": 0.975,
+     "total": 15.0
+    },
+    "title_any": 16,
+    "title_top": 16,
+    "titled": 16,
+    "used_ocr": 16
+   },
+   "both": {
+    "calls": 16,
+    "date_right": 16,
+    "dates": 16,
+    "files": 16,
+    "judged": 16,
+    "named_by_ocr": 16,
+    "outcome:read": 16,
+    "recognition": {
+     "cer": 0.0002,
+     "detection_precision": 0.9623,
+     "detection_recall": 1.0,
+     "files": 16,
+     "found": 6309,
+     "wer": 0.0014,
+     "word_f1": 0.9987,
+     "word_precision": 0.9987,
+     "word_recall": 0.9987
+    },
+    "reference_right": 16,
+    "references": 16,
+    "review": 16,
+    "seconds": {
+     "median": 1.076,
+     "p95": 1.17,
+     "total": 17.2
+    },
+    "title_any": 16,
+    "title_top": 16,
+    "titled": 16,
+    "used_ocr": 16
+   },
+   "legacy": {
+    "dates": 16,
+    "files": 16,
+    "judged": 16,
+    "named_by_ocr": 16,
+    "outcome:none": 16,
+    "recognition": {
+     "cer": 0.0068,
+     "detection_precision": 0.997,
+     "detection_recall": 0.988,
+     "files": 16,
+     "found": 6372,
+     "wer": 0.0463,
+     "word_f1": 0.9592,
+     "word_precision": 0.9545,
+     "word_recall": 0.964
+    },
+    "references": 16,
+    "review": 16,
+    "title_any": 16,
+    "title_top": 16,
+    "titled": 16,
+    "used_ocr": 16
+   },
+   "routed": {
+    "calls": 16,
+    "date_right": 16,
+    "dates": 16,
+    "files": 16,
+    "judged": 16,
+    "named_by_ocr": 16,
+    "outcome:read": 16,
+    "recognition": {
+     "cer": 0.0002,
+     "detection_precision": 0.9623,
+     "detection_recall": 1.0,
+     "files": 16,
+     "found": 6309,
+     "wer": 0.0014,
+     "word_f1": 0.9987,
+     "word_precision": 0.9987,
+     "word_recall": 0.9987
+    },
+    "reference_right": 16,
+    "references": 16,
+    "review": 16,
+    "seconds": {
+     "median": 1.026,
+     "p95": 1.065,
+     "total": 16.4
+    },
+    "title_any": 16,
+    "title_top": 16,
+    "titled": 16,
+    "used_ocr": 16
+   },
+   "small": {
+    "calls": 16,
+    "date_right": 16,
+    "dates": 16,
+    "files": 16,
+    "judged": 16,
+    "named_by_ocr": 16,
+    "outcome:read": 16,
+    "recognition": {
+     "cer": 0.0,
+     "detection_precision": 0.8831,
+     "detection_recall": 1.0,
+     "files": 16,
+     "found": 6309,
+     "wer": 0.0,
+     "word_f1": 1.0,
+     "word_precision": 1.0,
+     "word_recall": 1.0
+    },
+    "reference_right": 16,
+    "references": 16,
+    "review": 16,
+    "seconds": {
+     "median": 27.198,
+     "p95": 28.071,
+     "total": 412.0
+    },
+    "title_any": 16,
+    "title_top": 16,
+    "titled": 16,
+    "used_ocr": 16
+   },
+   "tiny": {
+    "calls": 16,
+    "date_right": 16,
+    "dates": 16,
+    "files": 16,
+    "judged": 16,
+    "named_by_ocr": 16,
+    "outcome:read": 16,
+    "recognition": {
+     "cer": 0.0,
+     "detection_precision": 0.7968,
+     "detection_recall": 1.0,
+     "files": 16,
+     "found": 6307,
+     "wer": 0.0006,
+     "word_f1": 0.9995,
+     "word_precision": 0.9997,
+     "word_recall": 0.9994
+    },
+    "reference_right": 16,
+    "references": 16,
+    "review": 16,
+    "seconds": {
+     "median": 8.146,
+     "p95": 9.242,
+     "total": 131.4
+    },
+    "title_any": 16,
+    "title_top": 16,
+    "titled": 16,
+    "used_ocr": 16
+   }
+  },
+  "faint": {
+   "adaptive": {
+    "calls": 21,
+    "files": 21,
+    "judged": 21,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.0833,
+     "detection_precision": 0.7837,
+     "detection_recall": 0.988,
+     "files": 21,
+     "found": 5376,
+     "wer": 0.142,
+     "word_f1": 0.9075,
+     "word_precision": 0.8942,
+     "word_recall": 0.9211
+    },
+    "review": 21,
+    "seconds": {
+     "median": 1.312,
+     "p95": 1.588,
+     "total": 26.9
+    },
+    "title_any": 18,
+    "title_top": 13,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "always": {
+    "calls": 21,
+    "files": 21,
+    "judged": 21,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.1107,
+     "detection_precision": 0.7708,
+     "detection_recall": 0.98,
+     "files": 21,
+     "found": 5227,
+     "wer": 0.1815,
+     "word_f1": 0.8757,
+     "word_precision": 0.8751,
+     "word_recall": 0.8764
+    },
+    "review": 21,
+    "seconds": {
+     "median": 0.968,
+     "p95": 1.489,
+     "total": 20.1
+    },
+    "title_any": 19,
+    "title_top": 14,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "both": {
+    "calls": 21,
+    "files": 21,
+    "judged": 21,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.0833,
+     "detection_precision": 0.7837,
+     "detection_recall": 0.988,
+     "files": 21,
+     "found": 5376,
+     "wer": 0.142,
+     "word_f1": 0.9075,
+     "word_precision": 0.8942,
+     "word_recall": 0.9211
+    },
+    "review": 21,
+    "seconds": {
+     "median": 1.227,
+     "p95": 1.811,
+     "total": 26.8
+    },
+    "title_any": 18,
+    "title_top": 13,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "legacy": {
+    "files": 21,
+    "judged": 21,
+    "misleading": 2,
+    "named_by_ocr": 21,
+    "outcome:none": 21,
+    "recognition": {
+     "cer": 0.1505,
+     "detection_precision": 0.9367,
+     "detection_recall": 0.8892,
+     "files": 21,
+     "found": 5360,
+     "wer": 0.2366,
+     "word_f1": 0.8377,
+     "word_precision": 0.8267,
+     "word_recall": 0.849
+    },
+    "review": 21,
+    "title_any": 10,
+    "title_top": 10,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "routed": {
+    "calls": 21,
+    "files": 21,
+    "judged": 21,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.1107,
+     "detection_precision": 0.7708,
+     "detection_recall": 0.98,
+     "files": 21,
+     "found": 5227,
+     "wer": 0.1815,
+     "word_f1": 0.8757,
+     "word_precision": 0.8751,
+     "word_recall": 0.8764
+    },
+    "review": 21,
+    "seconds": {
+     "median": 1.07,
+     "p95": 1.611,
+     "total": 21.7
+    },
+    "title_any": 19,
+    "title_top": 14,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "tiny": {
+    "calls": 21,
+    "files": 21,
+    "judged": 21,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.0653,
+     "detection_precision": 0.8825,
+     "detection_recall": 0.948,
+     "files": 21,
+     "found": 4968,
+     "wer": 0.1215,
+     "word_f1": 0.9226,
+     "word_precision": 0.9459,
+     "word_recall": 0.9004
+    },
+    "review": 21,
+    "seconds": {
+     "median": 6.828,
+     "p95": 8.833,
+     "total": 135.2
+    },
+    "title_any": 17,
+    "title_top": 14,
+    "titled": 21,
+    "used_ocr": 21
+   }
+  },
+  "form-en": {
+   "adaptive": {
+    "calls": 45,
+    "files": 45,
+    "judged": 45,
+    "misleading": 2,
+    "named_by_ocr": 45,
+    "outcome:read": 45,
+    "recognition": {
+     "cer": 0.1847,
+     "detection_precision": 0.7002,
+     "detection_recall": 0.9469,
+     "files": 45,
+     "found": 7408,
+     "wer": 0.3571,
+     "word_f1": 0.7717,
+     "word_precision": 0.7993,
+     "word_recall": 0.746
+    },
+    "review": 45,
+    "seconds": {
+     "median": 0.932,
+     "p95": 1.657,
+     "total": 44.3
+    },
+    "title_any": 24,
+    "title_top": 12,
+    "titled": 45,
+    "used_ocr": 45
+   },
+   "always": {
+    "calls": 45,
+    "files": 45,
+    "judged": 45,
+    "misleading": 1,
+    "named_by_ocr": 45,
+    "outcome:read": 45,
+    "recognition": {
+     "cer": 0.3017,
+     "detection_precision": 0.6568,
+     "detection_recall": 0.9007,
+     "files": 45,
+     "found": 6444,
+     "wer": 0.5057,
+     "word_f1": 0.6296,
+     "word_precision": 0.7025,
+     "word_recall": 0.5704
+    },
+    "review": 45,
+    "seconds": {
+     "median": 0.516,
+     "p95": 0.874,
+     "total": 25.0
+    },
+    "title_any": 23,
+    "title_top": 15,
+    "titled": 45,
+    "used_ocr": 45
+   },
+   "both": {
+    "calls": 45,
+    "files": 45,
+    "judged": 45,
+    "misleading": 2,
+    "named_by_ocr": 45,
+    "outcome:read": 45,
+    "recognition": {
+     "cer": 0.1847,
+     "detection_precision": 0.7002,
+     "detection_recall": 0.9469,
+     "files": 45,
+     "found": 7408,
+     "wer": 0.3571,
+     "word_f1": 0.7717,
+     "word_precision": 0.7993,
+     "word_recall": 0.746
+    },
+    "review": 45,
+    "seconds": {
+     "median": 1.093,
+     "p95": 1.753,
+     "total": 50.2
+    },
+    "title_any": 24,
+    "title_top": 12,
+    "titled": 45,
+    "used_ocr": 45
+   },
+   "legacy": {
+    "empty": 5,
+    "files": 45,
+    "judged": 45,
+    "misleading": 11,
+    "named_by_ocr": 40,
+    "outcome:none": 45,
+    "recognition": {
+     "cer": 0.3307,
+     "detection_precision": 0.9017,
+     "detection_recall": 0.7619,
+     "files": 45,
+     "found": 6416,
+     "wer": 0.5449,
+     "word_f1": 0.5964,
+     "word_precision": 0.6671,
+     "word_recall": 0.5392
+    },
+    "review": 40,
+    "title_any": 5,
+    "title_top": 4,
+    "titled": 45,
+    "used_ocr": 45
+   },
+   "routed": {
+    "calls": 45,
+    "files": 45,
+    "judged": 45,
+    "misleading": 1,
+    "named_by_ocr": 45,
+    "outcome:read": 45,
+    "recognition": {
+     "cer": 0.3017,
+     "detection_precision": 0.6568,
+     "detection_recall": 0.9007,
+     "files": 45,
+     "found": 6444,
+     "wer": 0.5057,
+     "word_f1": 0.6296,
+     "word_precision": 0.7025,
+     "word_recall": 0.5704
+    },
+    "review": 45,
+    "seconds": {
+     "median": 0.575,
+     "p95": 0.893,
+     "total": 27.4
+    },
+    "title_any": 23,
+    "title_top": 15,
+    "titled": 45,
+    "used_ocr": 45
+   },
+   "small": {
+    "calls": 45,
+    "empty": 2,
+    "files": 45,
+    "judged": 45,
+    "misleading": 1,
+    "named_by_ocr": 43,
+    "outcome:read": 45,
+    "recognition": {
+     "cer": 0.1367,
+     "detection_precision": 0.8172,
+     "detection_recall": 0.9837,
+     "files": 45,
+     "found": 7387,
+     "wer": 0.2995,
+     "word_f1": 0.811,
+     "word_precision": 0.8412,
+     "word_recall": 0.7829
+    },
+    "review": 45,
+    "seconds": {
+     "median": 9.56,
+     "p95": 14.926,
+     "total": 445.8
+    },
+    "title_any": 26,
+    "title_top": 11,
+    "titled": 45,
+    "used_ocr": 45
+   },
+   "tiny": {
+    "calls": 45,
+    "files": 45,
+    "judged": 45,
+    "misleading": 1,
+    "named_by_ocr": 45,
+    "outcome:read": 45,
+    "recognition": {
+     "cer": 0.156,
+     "detection_precision": 0.7835,
+     "detection_recall": 0.9793,
+     "files": 45,
+     "found": 7270,
+     "wer": 0.3562,
+     "word_f1": 0.7459,
+     "word_precision": 0.7801,
+     "word_recall": 0.7145
+    },
+    "review": 45,
+    "seconds": {
+     "median": 3.334,
+     "p95": 6.091,
+     "total": 161.4
+    },
+    "title_any": 25,
+    "title_top": 15,
+    "titled": 45,
+    "used_ocr": 45
+   }
+  },
+  "form-fr": {
+   "adaptive": {
+    "calls": 35,
+    "files": 35,
+    "judged": 35,
+    "named_by_ocr": 35,
+    "outcome:read": 35,
+    "recognition": {
+     "cer": 0.1516,
+     "detection_precision": 0.7474,
+     "detection_recall": 0.9828,
+     "files": 35,
+     "found": 8996,
+     "wer": 0.2487,
+     "word_f1": 0.8455,
+     "word_precision": 0.817,
+     "word_recall": 0.876
+    },
+    "review": 35,
+    "seconds": {
+     "median": 1.593,
+     "p95": 2.765,
+     "total": 58.5
+    },
+    "title_any": 19,
+    "title_top": 13,
+    "titled": 33,
+    "used_ocr": 35
+   },
+   "always": {
+    "calls": 35,
+    "files": 35,
+    "judged": 35,
+    "named_by_ocr": 35,
+    "outcome:read": 35,
+    "recognition": {
+     "cer": 0.1688,
+     "detection_precision": 0.7639,
+     "detection_recall": 0.9802,
+     "files": 35,
+     "found": 9094,
+     "wer": 0.262,
+     "word_f1": 0.8402,
+     "word_precision": 0.8077,
+     "word_recall": 0.8754
+    },
+    "review": 35,
+    "seconds": {
+     "median": 1.732,
+     "p95": 2.789,
+     "total": 62.9
+    },
+    "title_any": 20,
+    "title_top": 13,
+    "titled": 33,
+    "used_ocr": 35
+   },
+   "both": {
+    "calls": 35,
+    "files": 35,
+    "judged": 35,
+    "named_by_ocr": 35,
+    "outcome:read": 35,
+    "recognition": {
+     "cer": 0.1516,
+     "detection_precision": 0.7474,
+     "detection_recall": 0.9828,
+     "files": 35,
+     "found": 8996,
+     "wer": 0.2487,
+     "word_f1": 0.8455,
+     "word_precision": 0.817,
+     "word_recall": 0.876
+    },
+    "review": 35,
+    "seconds": {
+     "median": 1.828,
+     "p95": 3.1,
+     "total": 67.3
+    },
+    "title_any": 19,
+    "title_top": 13,
+    "titled": 33,
+    "used_ocr": 35
+   },
+   "legacy": {
+    "empty": 5,
+    "files": 35,
+    "judged": 35,
+    "misleading": 2,
+    "named_by_ocr": 30,
+    "outcome:none": 35,
+    "recognition": {
+     "cer": 0.3038,
+     "detection_precision": 0.9147,
+     "detection_recall": 0.7064,
+     "files": 35,
+     "found": 9237,
+     "wer": 0.3934,
+     "word_f1": 0.7643,
+     "word_precision": 0.7292,
+     "word_recall": 0.8029
+    },
+    "review": 30,
+    "title_any": 4,
+    "title_top": 3,
+    "titled": 33,
+    "used_ocr": 35
+   },
+   "routed": {
+    "calls": 35,
+    "files": 35,
+    "judged": 35,
+    "named_by_ocr": 35,
+    "outcome:read": 35,
+    "recognition": {
+     "cer": 0.1688,
+     "detection_precision": 0.7639,
+     "detection_recall": 0.9802,
+     "files": 35,
+     "found": 9094,
+     "wer": 0.262,
+     "word_f1": 0.8402,
+     "word_precision": 0.8077,
+     "word_recall": 0.8754
+    },
+    "review": 35,
+    "seconds": {
+     "median": 1.74,
+     "p95": 2.896,
+     "total": 63.9
+    },
+    "title_any": 20,
+    "title_top": 13,
+    "titled": 33,
+    "used_ocr": 35
+   },
+   "small": {
+    "calls": 35,
+    "empty": 3,
+    "files": 35,
+    "judged": 35,
+    "named_by_ocr": 32,
+    "outcome:read": 35,
+    "recognition": {
+     "cer": 0.0628,
+     "detection_precision": 0.9056,
+     "detection_recall": 0.9846,
+     "files": 35,
+     "found": 8206,
+     "wer": 0.1242,
+     "word_f1": 0.9313,
+     "word_precision": 0.9417,
+     "word_recall": 0.9211
+    },
+    "review": 35,
+    "seconds": {
+     "median": 17.264,
+     "p95": 26.899,
+     "total": 641.3
+    },
+    "title_any": 18,
+    "title_top": 14,
+    "titled": 33,
+    "used_ocr": 35
+   },
+   "tiny": {
+    "calls": 35,
+    "files": 35,
+    "judged": 35,
+    "named_by_ocr": 35,
+    "outcome:read": 35,
+    "recognition": {
+     "cer": 0.0717,
+     "detection_precision": 0.8879,
+     "detection_recall": 0.9789,
+     "files": 35,
+     "found": 8131,
+     "wer": 0.1405,
+     "word_f1": 0.9141,
+     "word_precision": 0.9287,
+     "word_recall": 0.9
+    },
+    "review": 35,
+    "seconds": {
+     "median": 8.367,
+     "p95": 12.431,
+     "total": 302.6
+    },
+    "title_any": 19,
+    "title_top": 12,
+    "titled": 33,
+    "used_ocr": 35
+   }
+  },
+  "jpeg12": {
+   "adaptive": {
+    "calls": 21,
+    "files": 21,
+    "judged": 21,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.1058,
+     "detection_precision": 0.7848,
+     "detection_recall": 0.9809,
+     "files": 21,
+     "found": 5285,
+     "wer": 0.1895,
+     "word_f1": 0.8605,
+     "word_precision": 0.8551,
+     "word_recall": 0.8659
+    },
+    "review": 21,
+    "seconds": {
+     "median": 1.127,
+     "p95": 1.595,
+     "total": 24.3
+    },
+    "title_any": 16,
+    "title_top": 13,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "always": {
+    "calls": 21,
+    "files": 21,
+    "judged": 21,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.1328,
+     "detection_precision": 0.7688,
+     "detection_recall": 0.9776,
+     "files": 21,
+     "found": 5156,
+     "wer": 0.2225,
+     "word_f1": 0.8353,
+     "word_precision": 0.8404,
+     "word_recall": 0.8302
+    },
+    "review": 21,
+    "seconds": {
+     "median": 1.028,
+     "p95": 1.218,
+     "total": 20.6
+    },
+    "title_any": 16,
+    "title_top": 12,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "both": {
+    "calls": 21,
+    "files": 21,
+    "judged": 21,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.1058,
+     "detection_precision": 0.7848,
+     "detection_recall": 0.9809,
+     "files": 21,
+     "found": 5285,
+     "wer": 0.1895,
+     "word_f1": 0.8605,
+     "word_precision": 0.8551,
+     "word_recall": 0.8659
+    },
+    "review": 21,
+    "seconds": {
+     "median": 1.177,
+     "p95": 1.6,
+     "total": 23.7
+    },
+    "title_any": 16,
+    "title_top": 13,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "legacy": {
+    "files": 21,
+    "judged": 21,
+    "misleading": 2,
+    "named_by_ocr": 21,
+    "outcome:none": 21,
+    "recognition": {
+     "cer": 0.1614,
+     "detection_precision": 0.9326,
+     "detection_recall": 0.9003,
+     "files": 21,
+     "found": 5261,
+     "wer": 0.2656,
+     "word_f1": 0.8006,
+     "word_precision": 0.7974,
+     "word_recall": 0.8038
+    },
+    "review": 21,
+    "title_any": 8,
+    "title_top": 8,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "routed": {
+    "calls": 21,
+    "files": 21,
+    "judged": 21,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.1328,
+     "detection_precision": 0.7688,
+     "detection_recall": 0.9776,
+     "files": 21,
+     "found": 5156,
+     "wer": 0.2225,
+     "word_f1": 0.8353,
+     "word_precision": 0.8404,
+     "word_recall": 0.8302
+    },
+    "review": 21,
+    "seconds": {
+     "median": 1.092,
+     "p95": 1.489,
+     "total": 22.0
+    },
+    "title_any": 16,
+    "title_top": 12,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "tiny": {
+    "calls": 21,
+    "files": 21,
+    "judged": 21,
+    "misleading": 1,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.0812,
+     "detection_precision": 0.7904,
+     "detection_recall": 0.9789,
+     "files": 21,
+     "found": 4972,
+     "wer": 0.1891,
+     "word_f1": 0.85,
+     "word_precision": 0.8711,
+     "word_recall": 0.8299
+    },
+    "review": 21,
+    "seconds": {
+     "median": 6.417,
+     "p95": 8.501,
+     "total": 134.1
+    },
+    "title_any": 18,
+    "title_top": 16,
+    "titled": 21,
+    "used_ocr": 21
+   }
+  },
+  "pdf-hostile": {
+   "adaptive": {
+    "calls": 3,
+    "empty": 4,
+    "extract": 3,
+    "files": 4,
+    "outcome:failed": 2,
+    "outcome:skipped": 2,
+    "review": 1,
+    "seconds": {
+     "median": 0.044,
+     "p95": 1.696,
+     "total": 1.8
+    },
+    "used_ocr": 1
+   },
+   "always": {
+    "calls": 6,
+    "empty": 4,
+    "extract": 3,
+    "files": 4,
+    "outcome:failed": 2,
+    "outcome:skipped": 2,
+    "review": 1,
+    "seconds": {
+     "median": 0.802,
+     "p95": 1.695,
+     "total": 2.5
+    },
+    "used_ocr": 2
+   },
+   "both": {
+    "calls": 3,
+    "empty": 4,
+    "extract": 3,
+    "files": 4,
+    "outcome:failed": 2,
+    "outcome:skipped": 2,
+    "review": 1,
+    "seconds": {
+     "median": 0.052,
+     "p95": 1.971,
+     "total": 2.0
+    },
+    "used_ocr": 1
+   },
+   "legacy": {
+    "empty": 4,
+    "extract": 4,
+    "files": 4,
+    "outcome:none": 4,
+    "used_ocr": 1
+   },
+   "routed": {
+    "calls": 3,
+    "empty": 4,
+    "extract": 3,
+    "files": 4,
+    "outcome:failed": 2,
+    "outcome:skipped": 2,
+    "review": 1,
+    "seconds": {
+     "median": 0.053,
+     "p95": 1.547,
+     "total": 1.6
+    },
+    "used_ocr": 1
+   },
+   "tiny": {
+    "calls": 3,
+    "empty": 4,
+    "extract": 3,
+    "files": 4,
+    "outcome:failed": 2,
+    "outcome:skipped": 2,
+    "review": 1,
+    "seconds": {
+     "median": 0.182,
+     "p95": 12.68,
+     "total": 12.9
+    },
+    "used_ocr": 1
+   }
+  },
+  "pdf:bad-layer-shifted": {
+   "adaptive": {
+    "calls": 6,
+    "files": 6,
+    "outcome:read": 6,
+    "review": 6,
+    "seconds": {
+     "median": 1.217,
+     "p95": 1.239,
+     "total": 7.2
+    },
+    "title_any": 6,
+    "title_top": 6,
+    "titled": 6,
+    "used_ocr": 6
+   },
+   "always": {
+    "calls": 6,
+    "files": 6,
+    "outcome:read": 6,
+    "review": 6,
+    "seconds": {
+     "median": 1.238,
+     "p95": 1.252,
+     "total": 7.2
+    },
+    "titled": 6,
+    "used_ocr": 6
+   },
+   "both": {
+    "calls": 6,
+    "files": 6,
+    "outcome:read": 6,
+    "review": 6,
+    "seconds": {
+     "median": 1.177,
+     "p95": 1.192,
+     "total": 7.1
+    },
+    "title_any": 6,
+    "title_top": 6,
+    "titled": 6,
+    "used_ocr": 6
+   },
+   "legacy": {
+    "files": 6,
+    "outcome:none": 6,
+    "review": 6,
+    "titled": 6
+   },
+   "routed": {
+    "calls": 6,
+    "files": 6,
+    "outcome:read": 6,
+    "review": 6,
+    "seconds": {
+     "median": 1.185,
+     "p95": 1.224,
+     "total": 7.1
+    },
+    "title_any": 6,
+    "title_top": 6,
+    "titled": 6,
+    "used_ocr": 6
+   },
+   "tiny": {
+    "calls": 6,
+    "files": 6,
+    "outcome:read": 6,
+    "review": 6,
+    "seconds": {
+     "median": 9.787,
+     "p95": 11.959,
+     "total": 60.4
+    },
+    "title_any": 6,
+    "title_top": 6,
+    "titled": 6,
+    "used_ocr": 6
+   }
+  },
+  "pdf:bad-layer-symbols": {
+   "adaptive": {
+    "calls": 6,
+    "extract": 6,
+    "files": 6,
+    "outcome:read": 6,
+    "seconds": {
+     "median": 1.176,
+     "p95": 1.2,
+     "total": 6.9
+    },
+    "title_any": 6,
+    "title_top": 6,
+    "titled": 6,
+    "used_ocr": 6
+   },
+   "always": {
+    "calls": 6,
+    "extract": 6,
+    "files": 6,
+    "outcome:read": 6,
+    "seconds": {
+     "median": 1.171,
+     "p95": 1.281,
+     "total": 7.1
+    },
+    "title_any": 6,
+    "title_top": 6,
+    "titled": 6,
+    "used_ocr": 6
+   },
+   "both": {
+    "calls": 6,
+    "extract": 6,
+    "files": 6,
+    "outcome:read": 6,
+    "seconds": {
+     "median": 1.275,
+     "p95": 1.312,
+     "total": 7.5
+    },
+    "title_any": 6,
+    "title_top": 6,
+    "titled": 6,
+    "used_ocr": 6
+   },
+   "legacy": {
+    "extract": 6,
+    "files": 6,
+    "outcome:none": 6,
+    "title_any": 6,
+    "title_top": 6,
+    "titled": 6,
+    "used_ocr": 6
+   },
+   "routed": {
+    "calls": 6,
+    "extract": 6,
+    "files": 6,
+    "outcome:read": 6,
+    "seconds": {
+     "median": 1.205,
+     "p95": 1.216,
+     "total": 7.1
+    },
+    "title_any": 6,
+    "title_top": 6,
+    "titled": 6,
+    "used_ocr": 6
+   },
+   "tiny": {
+    "calls": 6,
+    "extract": 6,
+    "files": 6,
+    "outcome:read": 6,
+    "seconds": {
+     "median": 9.595,
+     "p95": 10.651,
+     "total": 59.4
+    },
+    "title_any": 6,
+    "title_top": 6,
+    "titled": 6,
+    "used_ocr": 6
+   }
+  },
+  "pdf:blank": {
+   "adaptive": {
+    "empty": 6,
+    "files": 6,
+    "outcome:skipped": 6,
+    "review": 6,
+    "seconds": {
+     "median": 0.491,
+     "p95": 0.508,
+     "total": 3.0
+    }
+   },
+   "always": {
+    "calls": 18,
+    "empty": 6,
+    "files": 6,
+    "outcome:skipped": 6,
+    "review": 6,
+    "seconds": {
+     "median": 1.616,
+     "p95": 1.691,
+     "total": 9.7
+    },
+    "used_ocr": 6
+   },
+   "both": {
+    "empty": 6,
+    "files": 6,
+    "outcome:skipped": 6,
+    "review": 6,
+    "seconds": {
+     "median": 0.557,
+     "p95": 0.604,
+     "total": 3.4
+    }
+   },
+   "legacy": {
+    "empty": 6,
+    "files": 6,
+    "outcome:none": 6,
+    "review": 6,
+    "used_ocr": 6
+   },
+   "routed": {
+    "empty": 6,
+    "files": 6,
+    "outcome:skipped": 6,
+    "review": 6,
+    "seconds": {
+     "median": 0.525,
+     "p95": 0.539,
+     "total": 3.1
+    }
+   },
+   "tiny": {
+    "empty": 6,
+    "files": 6,
+    "outcome:skipped": 6,
+    "review": 6,
+    "seconds": {
+     "median": 0.962,
+     "p95": 1.136,
+     "total": 5.7
+    }
+   }
+  },
+  "pdf:late-title": {
+   "adaptive": {
+    "calls": 16,
+    "empty": 1,
+    "extract": 6,
+    "files": 6,
+    "outcome:abandoned": 1,
+    "outcome:read": 5,
+    "seconds": {
+     "median": 2.856,
+     "p95": 3.154,
+     "total": 15.9
+    },
+    "title_any": 5,
+    "title_top": 5,
+    "titled": 6,
+    "used_ocr": 6
+   },
+   "always": {
+    "calls": 18,
+    "empty": 5,
+    "extract": 6,
+    "files": 6,
+    "outcome:abandoned": 3,
+    "outcome:read": 1,
+    "outcome:skipped": 2,
+    "seconds": {
+     "median": 1.914,
+     "p95": 2.45,
+     "total": 11.3
+    },
+    "title_any": 1,
+    "title_top": 1,
+    "titled": 6,
+    "used_ocr": 6
+   },
+   "both": {
+    "calls": 16,
+    "empty": 1,
+    "extract": 6,
+    "files": 6,
+    "outcome:abandoned": 1,
+    "outcome:read": 5,
+    "seconds": {
+     "median": 4.243,
+     "p95": 4.475,
+     "total": 23.2
+    },
+    "title_any": 5,
+    "title_top": 5,
+    "titled": 6,
+    "used_ocr": 6
+   },
+   "legacy": {
+    "empty": 5,
+    "extract": 6,
+    "files": 6,
+    "outcome:none": 6,
+    "titled": 6,
+    "used_ocr": 6
+   },
+   "routed": {
+    "calls": 16,
+    "empty": 1,
+    "extract": 6,
+    "files": 6,
+    "outcome:read": 5,
+    "outcome:skipped": 1,
+    "seconds": {
+     "median": 2.709,
+     "p95": 2.98,
+     "total": 15.2
+    },
+    "title_any": 5,
+    "title_top": 5,
+    "titled": 6,
+    "used_ocr": 6
+   },
+   "tiny": {
+    "calls": 16,
+    "empty": 1,
+    "extract": 6,
+    "files": 6,
+    "outcome:read": 5,
+    "outcome:skipped": 1,
+    "seconds": {
+     "median": 19.438,
+     "p95": 20.977,
+     "total": 106.3
+    },
+    "title_any": 5,
+    "title_top": 5,
+    "titled": 6,
+    "used_ocr": 6
+   }
+  },
+  "pdf:mixed-attachment": {
+   "adaptive": {
+    "calls": 6,
+    "extract": 6,
+    "files": 6,
+    "outcome:read": 6,
+    "seconds": {
+     "median": 1.171,
+     "p95": 1.246,
+     "total": 7.0
+    },
+    "title_any": 2,
+    "titled": 6,
+    "used_ocr": 6
+   },
+   "always": {
+    "calls": 6,
+    "extract": 6,
+    "files": 6,
+    "outcome:read": 6,
+    "seconds": {
+     "median": 1.099,
+     "p95": 1.128,
+     "total": 6.6
+    },
+    "titled": 6,
+    "used_ocr": 6
+   },
+   "both": {
+    "calls": 6,
+    "extract": 6,
+    "files": 6,
+    "outcome:read": 6,
+    "seconds": {
+     "median": 1.753,
+     "p95": 2.041,
+     "total": 10.6
+    },
+    "title_any": 2,
+    "titled": 6,
+    "used_ocr": 6
+   },
+   "legacy": {
+    "extract": 6,
+    "files": 6,
+    "outcome:none": 6,
+    "titled": 6
+   },
+   "routed": {
+    "calls": 6,
+    "extract": 6,
+    "files": 6,
+    "outcome:read": 6,
+    "seconds": {
+     "median": 1.286,
+     "p95": 1.335,
+     "total": 7.6
+    },
+    "title_any": 2,
+    "titled": 6,
+    "used_ocr": 6
+   },
+   "tiny": {
+    "calls": 6,
+    "extract": 6,
+    "files": 6,
+    "outcome:read": 6,
+    "seconds": {
+     "median": 10.41,
+     "p95": 11.581,
+     "total": 62.6
+    },
+    "title_any": 2,
+    "titled": 6,
+    "used_ocr": 6
+   }
+  },
+  "pdf:mixed-cover": {
+   "adaptive": {
+    "calls": 6,
+    "extract": 6,
+    "files": 6,
+    "outcome:read": 6,
+    "seconds": {
+     "median": 1.267,
+     "p95": 1.285,
+     "total": 7.4
+    },
+    "title_any": 6,
+    "title_top": 4,
+    "titled": 6,
+    "used_ocr": 6
+   },
+   "always": {
+    "calls": 6,
+    "extract": 6,
+    "files": 6,
+    "outcome:read": 6,
+    "seconds": {
+     "median": 1.269,
+     "p95": 1.307,
+     "total": 7.6
+    },
+    "title_any": 6,
+    "title_top": 4,
+    "titled": 6,
+    "used_ocr": 6
+   },
+   "both": {
+    "calls": 6,
+    "extract": 6,
+    "files": 6,
+    "outcome:read": 6,
+    "seconds": {
+     "median": 1.748,
+     "p95": 2.075,
+     "total": 10.1
+    },
+    "title_any": 6,
+    "title_top": 4,
+    "titled": 6,
+    "used_ocr": 6
+   },
+   "legacy": {
+    "extract": 6,
+    "files": 6,
+    "outcome:none": 6,
+    "titled": 6
+   },
+   "routed": {
+    "calls": 6,
+    "extract": 6,
+    "files": 6,
+    "outcome:read": 6,
+    "seconds": {
+     "median": 1.199,
+     "p95": 1.247,
+     "total": 7.2
+    },
+    "title_any": 6,
+    "title_top": 4,
+    "titled": 6,
+    "used_ocr": 6
+   },
+   "tiny": {
+    "calls": 6,
+    "extract": 6,
+    "files": 6,
+    "outcome:read": 6,
+    "seconds": {
+     "median": 10.866,
+     "p95": 13.028,
+     "total": 66.8
+    },
+    "title_any": 6,
+    "title_top": 3,
+    "titled": 6,
+    "used_ocr": 6
+   }
+  },
+  "pdf:native": {
+   "adaptive": {
+    "extract": 6,
+    "files": 6,
+    "outcome:skipped": 6,
+    "seconds": {
+     "median": 0.003,
+     "p95": 0.005,
+     "total": 0.0
+    },
+    "title_any": 6,
+    "title_top": 6,
+    "titled": 6
+   },
+   "always": {
+    "calls": 6,
+    "extract": 6,
+    "files": 6,
+    "outcome:read": 6,
+    "seconds": {
+     "median": 1.176,
+     "p95": 1.196,
+     "total": 6.9
+    },
+    "title_any": 6,
+    "title_top": 6,
+    "titled": 6,
+    "used_ocr": 6
+   },
+   "both": {
+    "extract": 6,
+    "files": 6,
+    "outcome:skipped": 6,
+    "seconds": {
+     "median": 0.004,
+     "p95": 0.006,
+     "total": 0.0
+    },
+    "title_any": 6,
+    "title_top": 6,
+    "titled": 6
+   },
+   "legacy": {
+    "extract": 6,
+    "files": 6,
+    "outcome:none": 6,
+    "title_any": 6,
+    "title_top": 6,
+    "titled": 6
+   },
+   "routed": {
+    "extract": 6,
+    "files": 6,
+    "outcome:skipped": 6,
+    "seconds": {
+     "median": 0.005,
+     "p95": 0.005,
+     "total": 0.0
+    },
+    "title_any": 6,
+    "title_top": 6,
+    "titled": 6
+   },
+   "tiny": {
+    "extract": 6,
+    "files": 6,
+    "outcome:skipped": 6,
+    "seconds": {
+     "median": 0.009,
+     "p95": 0.016,
+     "total": 0.1
+    },
+    "title_any": 6,
+    "title_top": 6,
+    "titled": 6
+   }
+  },
+  "pdf:photos": {
+   "adaptive": {
+    "calls": 16,
+    "extract": 6,
+    "files": 6,
+    "outcome:read": 6,
+    "seconds": {
+     "median": 2.43,
+     "p95": 2.901,
+     "total": 14.7
+    },
+    "title_any": 6,
+    "title_top": 6,
+    "titled": 6,
+    "used_ocr": 6
+   },
+   "always": {
+    "calls": 18,
+    "extract": 6,
+    "files": 6,
+    "outcome:read": 6,
+    "seconds": {
+     "median": 2.305,
+     "p95": 2.445,
+     "total": 13.8
+    },
+    "title_any": 6,
+    "title_top": 6,
+    "titled": 6,
+    "used_ocr": 6
+   },
+   "both": {
+    "calls": 16,
+    "extract": 6,
+    "files": 6,
+    "outcome:read": 6,
+    "seconds": {
+     "median": 2.384,
+     "p95": 2.727,
+     "total": 14.3
+    },
+    "title_any": 6,
+    "title_top": 6,
+    "titled": 6,
+    "used_ocr": 6
+   },
+   "legacy": {
+    "empty": 3,
+    "extract": 6,
+    "files": 6,
+    "outcome:none": 6,
+    "titled": 6,
+    "used_ocr": 6
+   },
+   "routed": {
+    "calls": 16,
+    "extract": 6,
+    "files": 6,
+    "outcome:read": 6,
+    "seconds": {
+     "median": 2.221,
+     "p95": 2.28,
+     "total": 12.7
+    },
+    "title_any": 6,
+    "title_top": 6,
+    "titled": 6,
+    "used_ocr": 6
+   },
+   "tiny": {
+    "calls": 16,
+    "extract": 6,
+    "files": 6,
+    "outcome:read": 6,
+    "seconds": {
+     "median": 18.117,
+     "p95": 18.705,
+     "total": 103.0
+    },
+    "title_any": 6,
+    "title_top": 6,
+    "titled": 6,
+    "used_ocr": 6
+   }
+  },
+  "pdf:printed": {
+   "adaptive": {
+    "calls": 34,
+    "empty": 1,
+    "extract": 14,
+    "files": 21,
+    "judged": 21,
+    "misleading": 1,
+    "named_by_ocr": 20,
+    "outcome:read": 21,
+    "retries": 2,
+    "review": 7,
+    "seconds": {
+     "median": 2.358,
+     "p95": 4.047,
+     "total": 52.8
+    },
+    "title_any": 9,
+    "title_top": 7,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "always": {
+    "calls": 32,
+    "empty": 1,
+    "extract": 14,
+    "files": 21,
+    "judged": 21,
+    "misleading": 1,
+    "named_by_ocr": 20,
+    "outcome:read": 21,
+    "review": 7,
+    "seconds": {
+     "median": 1.967,
+     "p95": 4.179,
+     "total": 53.0
+    },
+    "title_any": 9,
+    "title_top": 7,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "both": {
+    "calls": 34,
+    "empty": 1,
+    "extract": 14,
+    "files": 21,
+    "judged": 21,
+    "misleading": 1,
+    "named_by_ocr": 20,
+    "outcome:read": 21,
+    "retries": 2,
+    "review": 7,
+    "seconds": {
+     "median": 2.302,
+     "p95": 4.196,
+     "total": 52.9
+    },
+    "title_any": 9,
+    "title_top": 7,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "legacy": {
+    "empty": 3,
+    "extract": 14,
+    "files": 21,
+    "judged": 21,
+    "outcome:none": 21,
+    "review": 7,
+    "title_any": 6,
+    "title_top": 5,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "routed": {
+    "calls": 32,
+    "empty": 1,
+    "extract": 14,
+    "files": 21,
+    "judged": 21,
+    "misleading": 1,
+    "named_by_ocr": 20,
+    "outcome:read": 21,
+    "review": 7,
+    "seconds": {
+     "median": 1.789,
+     "p95": 4.082,
+     "total": 49.2
+    },
+    "title_any": 9,
+    "title_top": 7,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "tiny": {
+    "calls": 39,
+    "extract": 14,
+    "files": 21,
+    "judged": 21,
+    "misleading": 3,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "retries": 2,
+    "review": 7,
+    "seconds": {
+     "median": 23.304,
+     "p95": 32.921,
+     "total": 434.8
+    },
+    "title_any": 7,
+    "title_top": 5,
+    "titled": 21,
+    "used_ocr": 21
+   }
+  },
+  "pdf:scan": {
+   "adaptive": {
+    "calls": 6,
+    "date_right": 6,
+    "dates": 6,
+    "extract": 6,
+    "files": 6,
+    "outcome:read": 6,
+    "reference_right": 6,
+    "references": 6,
+    "seconds": {
+     "median": 1.133,
+     "p95": 1.204,
+     "total": 6.8
+    },
+    "title_any": 6,
+    "title_top": 6,
+    "titled": 6,
+    "used_ocr": 6
+   },
+   "always": {
+    "calls": 6,
+    "date_right": 6,
+    "dates": 6,
+    "extract": 6,
+    "files": 6,
+    "outcome:read": 6,
+    "reference_right": 6,
+    "references": 6,
+    "seconds": {
+     "median": 1.119,
+     "p95": 1.17,
+     "total": 6.7
+    },
+    "title_any": 6,
+    "title_top": 6,
+    "titled": 6,
+    "used_ocr": 6
+   },
+   "both": {
+    "calls": 6,
+    "date_right": 6,
+    "dates": 6,
+    "extract": 6,
+    "files": 6,
+    "outcome:read": 6,
+    "reference_right": 6,
+    "references": 6,
+    "seconds": {
+     "median": 1.145,
+     "p95": 1.188,
+     "total": 6.8
+    },
+    "title_any": 6,
+    "title_top": 6,
+    "titled": 6,
+    "used_ocr": 6
+   },
+   "legacy": {
+    "dates": 6,
+    "extract": 6,
+    "files": 6,
+    "outcome:none": 6,
+    "references": 6,
+    "title_any": 6,
+    "title_top": 6,
+    "titled": 6,
+    "used_ocr": 6
+   },
+   "routed": {
+    "calls": 6,
+    "date_right": 6,
+    "dates": 6,
+    "extract": 6,
+    "files": 6,
+    "outcome:read": 6,
+    "reference_right": 6,
+    "references": 6,
+    "seconds": {
+     "median": 1.148,
+     "p95": 1.236,
+     "total": 6.9
+    },
+    "title_any": 6,
+    "title_top": 6,
+    "titled": 6,
+    "used_ocr": 6
+   },
+   "tiny": {
+    "calls": 6,
+    "date_right": 6,
+    "dates": 6,
+    "extract": 6,
+    "files": 6,
+    "outcome:read": 6,
+    "reference_right": 6,
+    "references": 6,
+    "seconds": {
+     "median": 11.105,
+     "p95": 11.441,
+     "total": 63.8
+    },
+    "title_any": 6,
+    "title_top": 6,
+    "titled": 6,
+    "used_ocr": 6
+   }
+  },
+  "pdf:scan-real": {
+   "adaptive": {
+    "calls": 6,
+    "files": 6,
+    "judged": 6,
+    "named_by_ocr": 6,
+    "outcome:read": 6,
+    "review": 6,
+    "seconds": {
+     "median": 0.814,
+     "p95": 0.929,
+     "total": 4.7
+    },
+    "title_any": 2,
+    "titled": 6,
+    "used_ocr": 6
+   },
+   "always": {
+    "calls": 6,
+    "files": 6,
+    "judged": 6,
+    "named_by_ocr": 6,
+    "outcome:read": 6,
+    "review": 6,
+    "seconds": {
+     "median": 0.779,
+     "p95": 0.918,
+     "total": 4.7
+    },
+    "title_any": 2,
+    "titled": 6,
+    "used_ocr": 6
+   },
+   "both": {
+    "calls": 6,
+    "files": 6,
+    "judged": 6,
+    "named_by_ocr": 6,
+    "outcome:read": 6,
+    "review": 6,
+    "seconds": {
+     "median": 0.917,
+     "p95": 1.01,
+     "total": 5.3
+    },
+    "title_any": 2,
+    "titled": 6,
+    "used_ocr": 6
+   },
+   "legacy": {
+    "empty": 2,
+    "files": 6,
+    "judged": 6,
+    "outcome:none": 6,
+    "review": 6,
+    "titled": 6,
+    "used_ocr": 6
+   },
+   "routed": {
+    "calls": 6,
+    "files": 6,
+    "judged": 6,
+    "named_by_ocr": 6,
+    "outcome:read": 6,
+    "review": 6,
+    "seconds": {
+     "median": 0.762,
+     "p95": 0.911,
+     "total": 4.6
+    },
+    "title_any": 2,
+    "titled": 6,
+    "used_ocr": 6
+   },
+   "tiny": {
+    "calls": 6,
+    "files": 6,
+    "judged": 6,
+    "named_by_ocr": 6,
+    "outcome:read": 6,
+    "review": 6,
+    "seconds": {
+     "median": 8.356,
+     "p95": 12.871,
+     "total": 51.0
+    },
+    "title_any": 5,
+    "title_top": 3,
+    "titled": 6,
+    "used_ocr": 6
+   }
+  },
+  "photo-plain": {
+   "adaptive": {
+    "calls": 24,
+    "empty": 60,
+    "files": 60,
+    "judged": 60,
+    "outcome:abandoned": 23,
+    "outcome:skipped": 37,
+    "recognition": {
+     "cer": null,
+     "detection_precision": 0.0,
+     "detection_recall": null,
+     "files": 60,
+     "found": 15,
+     "wer": null,
+     "word_f1": 0.0,
+     "word_precision": 0.0,
+     "word_recall": null
+    },
+    "retries": 1,
+    "seconds": {
+     "median": 0.031,
+     "p95": 0.459,
+     "total": 8.4
+    },
+    "used_ocr": 23
+   },
+   "always": {
+    "calls": 60,
+    "empty": 60,
+    "files": 60,
+    "judged": 60,
+    "outcome:abandoned": 60,
+    "recognition": {
+     "cer": null,
+     "detection_precision": 0.0,
+     "detection_recall": null,
+     "files": 60,
+     "found": 13,
+     "wer": null,
+     "word_f1": 0.0,
+     "word_precision": 0.0,
+     "word_recall": null
+    },
+    "seconds": {
+     "median": 0.269,
+     "p95": 0.327,
+     "total": 15.9
+    },
+    "used_ocr": 60
+   },
+   "both": {
+    "calls": 65,
+    "empty": 60,
+    "files": 60,
+    "judged": 60,
+    "outcome:abandoned": 41,
+    "outcome:skipped": 19,
+    "recognition": {
+     "cer": null,
+     "detection_precision": 0.0,
+     "detection_recall": null,
+     "files": 60,
+     "found": 17,
+     "wer": null,
+     "word_f1": 0.0,
+     "word_precision": 0.0,
+     "word_recall": null
+    },
+    "retries": 1,
+    "seconds": {
+     "median": 2.208,
+     "p95": 3.986,
+     "total": 115.1
+    },
+    "used_ocr": 41
+   },
+   "legacy": {
+    "empty": 59,
+    "files": 60,
+    "judged": 60,
+    "misleading": 1,
+    "named_by_ocr": 1,
+    "outcome:none": 60,
+    "recognition": {
+     "cer": null,
+     "detection_precision": 0.0,
+     "detection_recall": null,
+     "files": 60,
+     "found": 13,
+     "wer": null,
+     "word_f1": 0.0,
+     "word_precision": 0.0,
+     "word_recall": null
+    },
+    "review": 1,
+    "used_ocr": 60
+   },
+   "routed": {
+    "calls": 23,
+    "empty": 60,
+    "files": 60,
+    "judged": 60,
+    "outcome:abandoned": 23,
+    "outcome:skipped": 37,
+    "recognition": {
+     "cer": null,
+     "detection_precision": 0.0,
+     "detection_recall": null,
+     "files": 60,
+     "found": 7,
+     "wer": null,
+     "word_f1": 0.0,
+     "word_precision": 0.0,
+     "word_recall": null
+    },
+    "seconds": {
+     "median": 0.031,
+     "p95": 0.327,
+     "total": 7.2
+    },
+    "used_ocr": 23
+   },
+   "small": {
+    "calls": 41,
+    "empty": 60,
+    "files": 60,
+    "judged": 60,
+    "outcome:abandoned": 41,
+    "outcome:skipped": 19,
+    "recognition": {
+     "cer": null,
+     "detection_precision": 0.0,
+     "detection_recall": null,
+     "files": 60,
+     "found": 5,
+     "wer": null,
+     "word_f1": 0.0,
+     "word_precision": 0.0,
+     "word_recall": null
+    },
+    "seconds": {
+     "median": 1.702,
+     "p95": 2.447,
+     "total": 78.2
+    },
+    "used_ocr": 41
+   },
+   "tiny": {
+    "calls": 41,
+    "empty": 60,
+    "files": 60,
+    "judged": 60,
+    "outcome:abandoned": 41,
+    "outcome:skipped": 19,
+    "recognition": {
+     "cer": null,
+     "detection_precision": 0.0,
+     "detection_recall": null,
+     "files": 60,
+     "found": 1,
+     "wer": null,
+     "word_f1": 0.0,
+     "word_precision": 0.0,
+     "word_recall": null
+    },
+    "seconds": {
+     "median": 0.929,
+     "p95": 1.425,
+     "total": 44.6
+    },
+    "used_ocr": 41
+   }
+  },
+  "photo-text": {
+   "adaptive": {
+    "calls": 53,
+    "empty": 48,
+    "files": 60,
+    "judged": 60,
+    "misleading": 2,
+    "named_by_ocr": 12,
+    "outcome:abandoned": 31,
+    "outcome:read": 14,
+    "outcome:skipped": 15,
+    "recognition": {
+     "cer": 0.705,
+     "detection_precision": 0.754,
+     "detection_recall": 0.3564,
+     "files": 60,
+     "found": 705,
+     "wer": 0.8222,
+     "word_f1": 0.361,
+     "word_precision": 0.5433,
+     "word_recall": 0.2703
+    },
+    "retries": 8,
+    "review": 13,
+    "seconds": {
+     "median": 0.361,
+     "p95": 1.387,
+     "total": 26.2
+    },
+    "used_ocr": 45
+   },
+   "always": {
+    "calls": 60,
+    "empty": 52,
+    "files": 60,
+    "judged": 60,
+    "misleading": 1,
+    "named_by_ocr": 8,
+    "outcome:abandoned": 47,
+    "outcome:read": 13,
+    "recognition": {
+     "cer": 0.7461,
+     "detection_precision": 0.7679,
+     "detection_recall": 0.3016,
+     "files": 60,
+     "found": 624,
+     "wer": 0.8243,
+     "word_f1": 0.3195,
+     "word_precision": 0.5224,
+     "word_recall": 0.2301
+    },
+    "review": 10,
+    "seconds": {
+     "median": 0.323,
+     "p95": 0.582,
+     "total": 20.7
+    },
+    "used_ocr": 60
+   },
+   "both": {
+    "calls": 95,
+    "empty": 26,
+    "files": 60,
+    "judged": 60,
+    "misleading": 5,
+    "named_by_ocr": 34,
+    "outcome:abandoned": 6,
+    "outcome:read": 46,
+    "outcome:skipped": 8,
+    "recognition": {
+     "cer": 0.6223,
+     "detection_precision": 0.7599,
+     "detection_recall": 0.5417,
+     "files": 60,
+     "found": 997,
+     "wer": 0.7523,
+     "word_f1": 0.4888,
+     "word_precision": 0.5918,
+     "word_recall": 0.4164
+    },
+    "retries": 9,
+    "review": 45,
+    "seconds": {
+     "median": 3.675,
+     "p95": 8.209,
+     "total": 204.4
+    },
+    "used_ocr": 52
+   },
+   "legacy": {
+    "empty": 43,
+    "files": 60,
+    "judged": 60,
+    "misleading": 8,
+    "named_by_ocr": 17,
+    "outcome:none": 60,
+    "recognition": {
+     "cer": 0.782,
+     "detection_precision": 0.758,
+     "detection_recall": 0.1943,
+     "files": 60,
+     "found": 507,
+     "wer": 0.8469,
+     "word_f1": 0.2983,
+     "word_precision": 0.5661,
+     "word_recall": 0.2025
+    },
+    "review": 18,
+    "used_ocr": 60
+   },
+   "routed": {
+    "calls": 45,
+    "empty": 52,
+    "files": 60,
+    "judged": 60,
+    "misleading": 1,
+    "named_by_ocr": 8,
+    "outcome:abandoned": 32,
+    "outcome:read": 13,
+    "outcome:skipped": 15,
+    "recognition": {
+     "cer": 0.7461,
+     "detection_precision": 0.7679,
+     "detection_recall": 0.3016,
+     "files": 60,
+     "found": 624,
+     "wer": 0.8243,
+     "word_f1": 0.3195,
+     "word_precision": 0.5224,
+     "word_recall": 0.2301
+    },
+    "review": 10,
+    "seconds": {
+     "median": 0.399,
+     "p95": 0.66,
+     "total": 21.2
+    },
+    "used_ocr": 45
+   },
+   "small": {
+    "calls": 53,
+    "empty": 27,
+    "files": 60,
+    "judged": 60,
+    "misleading": 4,
+    "named_by_ocr": 33,
+    "outcome:abandoned": 6,
+    "outcome:read": 46,
+    "outcome:skipped": 8,
+    "recognition": {
+     "cer": 0.5255,
+     "detection_precision": 0.7984,
+     "detection_recall": 0.7052,
+     "files": 60,
+     "found": 1052,
+     "wer": 0.6754,
+     "word_f1": 0.6432,
+     "word_precision": 0.7548,
+     "word_recall": 0.5603
+    },
+    "retries": 1,
+    "review": 46,
+    "seconds": {
+     "median": 2.332,
+     "p95": 7.256,
+     "total": 160.4
+    },
+    "used_ocr": 52
+   },
+   "tiny": {
+    "calls": 57,
+    "empty": 31,
+    "files": 60,
+    "judged": 60,
+    "misleading": 1,
+    "named_by_ocr": 29,
+    "outcome:abandoned": 9,
+    "outcome:read": 43,
+    "outcome:skipped": 8,
+    "recognition": {
+     "cer": 0.5872,
+     "detection_precision": 0.8389,
+     "detection_recall": 0.6149,
+     "files": 60,
+     "found": 951,
+     "wer": 0.7283,
+     "word_f1": 0.5591,
+     "word_precision": 0.6961,
+     "word_recall": 0.4672
+    },
+    "retries": 5,
+    "review": 42,
+    "seconds": {
+     "median": 1.411,
+     "p95": 4.907,
+     "total": 98.8
+    },
+    "used_ocr": 52
+   }
+  },
+  "receipt": {
+   "adaptive": {
+    "calls": 30,
+    "date_right": 11,
+    "date_wrong": 1,
+    "dates": 30,
+    "empty": 2,
+    "files": 30,
+    "judged": 30,
+    "named_by_ocr": 28,
+    "outcome:abandoned": 1,
+    "outcome:read": 29,
+    "recognition": {
+     "cer": 0.0975,
+     "detection_precision": 0.7782,
+     "detection_recall": 0.9522,
+     "files": 30,
+     "found": 3196,
+     "wer": 0.2404,
+     "word_f1": 0.8166,
+     "word_precision": 0.817,
+     "word_recall": 0.8162
+    },
+    "review": 28,
+    "seconds": {
+     "median": 0.651,
+     "p95": 1.846,
+     "total": 23.4
+    },
+    "title_any": 13,
+    "title_top": 8,
+    "titled": 30,
+    "used_ocr": 30
+   },
+   "always": {
+    "calls": 30,
+    "date_right": 11,
+    "date_wrong": 1,
+    "dates": 30,
+    "empty": 2,
+    "files": 30,
+    "judged": 30,
+    "named_by_ocr": 28,
+    "outcome:abandoned": 1,
+    "outcome:read": 29,
+    "recognition": {
+     "cer": 0.0967,
+     "detection_precision": 0.7575,
+     "detection_recall": 0.9516,
+     "files": 30,
+     "found": 3216,
+     "wer": 0.2441,
+     "word_f1": 0.8096,
+     "word_precision": 0.8075,
+     "word_recall": 0.8118
+    },
+    "review": 28,
+    "seconds": {
+     "median": 0.612,
+     "p95": 1.908,
+     "total": 22.7
+    },
+    "title_any": 13,
+    "title_top": 9,
+    "titled": 30,
+    "used_ocr": 30
+   },
+   "both": {
+    "calls": 31,
+    "date_right": 11,
+    "date_wrong": 1,
+    "dates": 30,
+    "empty": 1,
+    "files": 30,
+    "judged": 30,
+    "named_by_ocr": 29,
+    "outcome:read": 30,
+    "recognition": {
+     "cer": 0.0774,
+     "detection_precision": 0.775,
+     "detection_recall": 0.9806,
+     "files": 30,
+     "found": 3275,
+     "wer": 0.2244,
+     "word_f1": 0.8226,
+     "word_precision": 0.8131,
+     "word_recall": 0.8324
+    },
+    "review": 29,
+    "seconds": {
+     "median": 0.938,
+     "p95": 2.818,
+     "total": 45.8
+    },
+    "title_any": 13,
+    "title_top": 8,
+    "titled": 30,
+    "used_ocr": 30
+   },
+   "legacy": {
+    "dates": 30,
+    "empty": 7,
+    "files": 30,
+    "judged": 30,
+    "misleading": 1,
+    "named_by_ocr": 23,
+    "outcome:none": 30,
+    "recognition": {
+     "cer": 0.1721,
+     "detection_precision": 0.8931,
+     "detection_recall": 0.8941,
+     "files": 30,
+     "found": 3711,
+     "wer": 0.412,
+     "word_f1": 0.7421,
+     "word_precision": 0.6909,
+     "word_recall": 0.8015
+    },
+    "review": 23,
+    "title_any": 5,
+    "title_top": 5,
+    "titled": 30,
+    "used_ocr": 30
+   },
+   "routed": {
+    "calls": 30,
+    "date_right": 11,
+    "date_wrong": 1,
+    "dates": 30,
+    "empty": 2,
+    "files": 30,
+    "judged": 30,
+    "named_by_ocr": 28,
+    "outcome:abandoned": 1,
+    "outcome:read": 29,
+    "recognition": {
+     "cer": 0.0967,
+     "detection_precision": 0.7575,
+     "detection_recall": 0.9516,
+     "files": 30,
+     "found": 3216,
+     "wer": 0.2441,
+     "word_f1": 0.8096,
+     "word_precision": 0.8075,
+     "word_recall": 0.8118
+    },
+    "review": 28,
+    "seconds": {
+     "median": 0.63,
+     "p95": 1.791,
+     "total": 22.3
+    },
+    "title_any": 13,
+    "title_top": 9,
+    "titled": 30,
+    "used_ocr": 30
+   },
+   "small": {
+    "calls": 30,
+    "date_right": 11,
+    "date_wrong": 2,
+    "dates": 30,
+    "files": 30,
+    "judged": 30,
+    "named_by_ocr": 30,
+    "outcome:read": 30,
+    "recognition": {
+     "cer": 0.0413,
+     "detection_precision": 0.8757,
+     "detection_recall": 0.9858,
+     "files": 30,
+     "found": 3101,
+     "wer": 0.136,
+     "word_f1": 0.8978,
+     "word_precision": 0.912,
+     "word_recall": 0.884
+    },
+    "review": 30,
+    "seconds": {
+     "median": 9.614,
+     "p95": 14.091,
+     "total": 295.1
+    },
+    "title_any": 11,
+    "title_top": 7,
+    "titled": 30,
+    "used_ocr": 30
+   },
+   "tiny": {
+    "calls": 30,
+    "date_right": 11,
+    "date_wrong": 1,
+    "dates": 30,
+    "files": 30,
+    "judged": 30,
+    "named_by_ocr": 30,
+    "outcome:read": 30,
+    "recognition": {
+     "cer": 0.0621,
+     "detection_precision": 0.8817,
+     "detection_recall": 0.9793,
+     "files": 30,
+     "found": 2970,
+     "wer": 0.2466,
+     "word_f1": 0.8056,
+     "word_precision": 0.8367,
+     "word_recall": 0.7768
+    },
+    "review": 30,
+    "seconds": {
+     "median": 4.451,
+     "p95": 8.476,
+     "total": 142.5
+    },
+    "title_any": 9,
+    "title_top": 6,
+    "titled": 30,
+    "used_ocr": 30
+   }
+  },
+  "rot180": {
+   "adaptive": {
+    "calls": 42,
+    "files": 21,
+    "judged": 21,
+    "misleading": 1,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.6774,
+     "detection_precision": 0.7731,
+     "detection_recall": 0.9885,
+     "files": 21,
+     "found": 5368,
+     "wer": 0.9013,
+     "word_f1": 0.9062,
+     "word_precision": 0.8936,
+     "word_recall": 0.9191
+    },
+    "retries": 21,
+    "review": 21,
+    "seconds": {
+     "median": 2.381,
+     "p95": 3.13,
+     "total": 52.1
+    },
+    "title_any": 17,
+    "title_top": 12,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "always": {
+    "calls": 21,
+    "empty": 20,
+    "files": 21,
+    "judged": 21,
+    "misleading": 1,
+    "named_by_ocr": 1,
+    "outcome:abandoned": 2,
+    "outcome:read": 19,
+    "recognition": {
+     "cer": 0.7825,
+     "detection_precision": 0.7496,
+     "detection_recall": 0.9858,
+     "files": 21,
+     "found": 5280,
+     "wer": 1.0307,
+     "word_f1": 0.0255,
+     "word_precision": 0.0254,
+     "word_recall": 0.0257
+    },
+    "review": 1,
+    "seconds": {
+     "median": 1.3,
+     "p95": 1.578,
+     "total": 25.4
+    },
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "both": {
+    "calls": 42,
+    "files": 21,
+    "judged": 21,
+    "misleading": 1,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.6774,
+     "detection_precision": 0.7731,
+     "detection_recall": 0.9885,
+     "files": 21,
+     "found": 5368,
+     "wer": 0.9013,
+     "word_f1": 0.9062,
+     "word_precision": 0.8936,
+     "word_recall": 0.9191
+    },
+    "retries": 21,
+    "review": 21,
+    "seconds": {
+     "median": 2.472,
+     "p95": 3.375,
+     "total": 51.7
+    },
+    "title_any": 17,
+    "title_top": 12,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "legacy": {
+    "empty": 1,
+    "files": 21,
+    "judged": 21,
+    "misleading": 20,
+    "named_by_ocr": 20,
+    "outcome:none": 21,
+    "recognition": {
+     "cer": 0.7965,
+     "detection_precision": 0.9405,
+     "detection_recall": 0.8803,
+     "files": 21,
+     "found": 5309,
+     "wer": 1.0377,
+     "word_f1": 0.0249,
+     "word_precision": 0.0247,
+     "word_recall": 0.0251
+    },
+    "review": 20,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "routed": {
+    "calls": 21,
+    "empty": 20,
+    "files": 21,
+    "judged": 21,
+    "misleading": 1,
+    "named_by_ocr": 1,
+    "outcome:abandoned": 2,
+    "outcome:read": 19,
+    "recognition": {
+     "cer": 0.7825,
+     "detection_precision": 0.7496,
+     "detection_recall": 0.9858,
+     "files": 21,
+     "found": 5280,
+     "wer": 1.0307,
+     "word_f1": 0.0255,
+     "word_precision": 0.0254,
+     "word_recall": 0.0257
+    },
+    "review": 1,
+    "seconds": {
+     "median": 1.271,
+     "p95": 1.877,
+     "total": 27.4
+    },
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "tiny": {
+    "calls": 21,
+    "files": 21,
+    "judged": 21,
+    "misleading": 1,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.6457,
+     "detection_precision": 0.8255,
+     "detection_recall": 0.9606,
+     "files": 21,
+     "found": 4997,
+     "wer": 0.8553,
+     "word_f1": 0.869,
+     "word_precision": 0.8883,
+     "word_recall": 0.8505
+    },
+    "review": 21,
+    "seconds": {
+     "median": 6.273,
+     "p95": 8.821,
+     "total": 133.5
+    },
+    "title_any": 14,
+    "title_top": 12,
+    "titled": 21,
+    "used_ocr": 21
+   }
+  },
+  "rot270": {
+   "adaptive": {
+    "calls": 42,
+    "files": 21,
+    "judged": 21,
+    "misleading": 1,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.7646,
+     "detection_precision": 0.7806,
+     "detection_recall": 0.9898,
+     "files": 21,
+     "found": 5368,
+     "wer": 0.9705,
+     "word_f1": 0.9062,
+     "word_precision": 0.8936,
+     "word_recall": 0.9191
+    },
+    "retries": 21,
+    "review": 21,
+    "seconds": {
+     "median": 2.397,
+     "p95": 3.15,
+     "total": 51.8
+    },
+    "title_any": 17,
+    "title_top": 12,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "always": {
+    "calls": 21,
+    "files": 21,
+    "judged": 21,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.7582,
+     "detection_precision": 0.7852,
+     "detection_recall": 0.97,
+     "files": 21,
+     "found": 5076,
+     "wer": 0.9586,
+     "word_f1": 0.8779,
+     "word_precision": 0.8903,
+     "word_recall": 0.8659
+    },
+    "review": 21,
+    "seconds": {
+     "median": 0.962,
+     "p95": 1.389,
+     "total": 20.0
+    },
+    "title_any": 15,
+    "title_top": 12,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "both": {
+    "calls": 42,
+    "files": 21,
+    "judged": 21,
+    "misleading": 1,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.7646,
+     "detection_precision": 0.7806,
+     "detection_recall": 0.9898,
+     "files": 21,
+     "found": 5368,
+     "wer": 0.9705,
+     "word_f1": 0.9062,
+     "word_precision": 0.8936,
+     "word_recall": 0.9191
+    },
+    "retries": 21,
+    "review": 21,
+    "seconds": {
+     "median": 2.47,
+     "p95": 3.41,
+     "total": 51.7
+    },
+    "title_any": 17,
+    "title_top": 12,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "legacy": {
+    "files": 21,
+    "judged": 21,
+    "named_by_ocr": 21,
+    "outcome:none": 21,
+    "recognition": {
+     "cer": 0.3611,
+     "detection_precision": 0.9462,
+     "detection_recall": 0.879,
+     "files": 21,
+     "found": 5177,
+     "wer": 0.4298,
+     "word_f1": 0.8538,
+     "word_precision": 0.8573,
+     "word_recall": 0.8504
+    },
+    "review": 21,
+    "title_any": 11,
+    "title_top": 10,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "routed": {
+    "calls": 21,
+    "files": 21,
+    "judged": 21,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.7582,
+     "detection_precision": 0.7852,
+     "detection_recall": 0.97,
+     "files": 21,
+     "found": 5076,
+     "wer": 0.9586,
+     "word_f1": 0.8779,
+     "word_precision": 0.8903,
+     "word_recall": 0.8659
+    },
+    "review": 21,
+    "seconds": {
+     "median": 1.058,
+     "p95": 1.504,
+     "total": 21.2
+    },
+    "title_any": 15,
+    "title_top": 12,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "tiny": {
+    "calls": 21,
+    "files": 21,
+    "judged": 21,
+    "misleading": 1,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.7308,
+     "detection_precision": 0.838,
+     "detection_recall": 0.9608,
+     "files": 21,
+     "found": 4997,
+     "wer": 0.9295,
+     "word_f1": 0.869,
+     "word_precision": 0.8883,
+     "word_recall": 0.8505
+    },
+    "review": 21,
+    "seconds": {
+     "median": 6.685,
+     "p95": 8.702,
+     "total": 134.2
+    },
+    "title_any": 14,
+    "title_top": 12,
+    "titled": 21,
+    "used_ocr": 21
+   }
+  },
+  "rot90": {
+   "adaptive": {
+    "calls": 21,
+    "files": 21,
+    "judged": 21,
+    "misleading": 1,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.7669,
+     "detection_precision": 0.7806,
+     "detection_recall": 0.9898,
+     "files": 21,
+     "found": 5368,
+     "wer": 0.973,
+     "word_f1": 0.9062,
+     "word_precision": 0.8936,
+     "word_recall": 0.9191
+    },
+    "review": 21,
+    "seconds": {
+     "median": 0.997,
+     "p95": 1.512,
+     "total": 23.3
+    },
+    "title_any": 17,
+    "title_top": 12,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "always": {
+    "calls": 21,
+    "empty": 20,
+    "files": 21,
+    "judged": 21,
+    "misleading": 1,
+    "named_by_ocr": 1,
+    "outcome:abandoned": 1,
+    "outcome:read": 20,
+    "recognition": {
+     "cer": 0.7998,
+     "detection_precision": 0.7629,
+     "detection_recall": 0.9813,
+     "files": 21,
+     "found": 5200,
+     "wer": 1.0316,
+     "word_f1": 0.0249,
+     "word_precision": 0.025,
+     "word_recall": 0.0249
+    },
+    "review": 1,
+    "seconds": {
+     "median": 1.253,
+     "p95": 1.649,
+     "total": 25.5
+    },
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "both": {
+    "calls": 21,
+    "files": 21,
+    "judged": 21,
+    "misleading": 1,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.7669,
+     "detection_precision": 0.7806,
+     "detection_recall": 0.9898,
+     "files": 21,
+     "found": 5368,
+     "wer": 0.973,
+     "word_f1": 0.9062,
+     "word_precision": 0.8936,
+     "word_recall": 0.9191
+    },
+    "review": 21,
+    "seconds": {
+     "median": 1.033,
+     "p95": 1.434,
+     "total": 22.8
+    },
+    "title_any": 17,
+    "title_top": 12,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "legacy": {
+    "empty": 1,
+    "files": 21,
+    "judged": 21,
+    "misleading": 20,
+    "named_by_ocr": 20,
+    "outcome:none": 21,
+    "recognition": {
+     "cer": 0.8026,
+     "detection_precision": 0.9417,
+     "detection_recall": 0.8803,
+     "files": 21,
+     "found": 5232,
+     "wer": 1.0358,
+     "word_f1": 0.0277,
+     "word_precision": 0.0277,
+     "word_recall": 0.0278
+    },
+    "review": 20,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "routed": {
+    "calls": 21,
+    "empty": 20,
+    "files": 21,
+    "judged": 21,
+    "misleading": 1,
+    "named_by_ocr": 1,
+    "outcome:abandoned": 1,
+    "outcome:read": 20,
+    "recognition": {
+     "cer": 0.7998,
+     "detection_precision": 0.7629,
+     "detection_recall": 0.9813,
+     "files": 21,
+     "found": 5200,
+     "wer": 1.0316,
+     "word_f1": 0.0249,
+     "word_precision": 0.025,
+     "word_recall": 0.0249
+    },
+    "review": 1,
+    "seconds": {
+     "median": 1.259,
+     "p95": 1.822,
+     "total": 27.2
+    },
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "tiny": {
+    "calls": 21,
+    "files": 21,
+    "judged": 21,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.7309,
+     "detection_precision": 0.8537,
+     "detection_recall": 0.9785,
+     "files": 21,
+     "found": 5090,
+     "wer": 0.9262,
+     "word_f1": 0.9235,
+     "word_precision": 0.9352,
+     "word_recall": 0.9121
+    },
+    "review": 21,
+    "seconds": {
+     "median": 6.456,
+     "p95": 8.628,
+     "total": 132.8
+    },
+    "title_any": 16,
+    "title_top": 14,
+    "titled": 21,
+    "used_ocr": 21
+   }
+  },
+  "screenshot": {
+   "adaptive": {
+    "calls": 24,
+    "files": 24,
+    "judged": 24,
+    "named_by_ocr": 24,
+    "outcome:read": 24,
+    "recognition": {
+     "cer": 0.0035,
+     "detection_precision": 1.0,
+     "detection_recall": 0.9971,
+     "files": 24,
+     "found": 10584,
+     "wer": 0.0034,
+     "word_f1": 0.9982,
+     "word_precision": 0.9997,
+     "word_recall": 0.9968
+    },
+    "review": 24,
+    "seconds": {
+     "median": 1.454,
+     "p95": 2.701,
+     "total": 36.9
+    },
+    "title_any": 24,
+    "title_top": 24,
+    "titled": 24,
+    "used_ocr": 24
+   },
+   "always": {
+    "calls": 24,
+    "files": 24,
+    "judged": 24,
+    "named_by_ocr": 24,
+    "outcome:read": 24,
+    "recognition": {
+     "cer": 0.0038,
+     "detection_precision": 0.9844,
+     "detection_recall": 0.9977,
+     "files": 24,
+     "found": 10588,
+     "wer": 0.0044,
+     "word_f1": 0.9978,
+     "word_precision": 0.9991,
+     "word_recall": 0.9966
+    },
+    "review": 24,
+    "seconds": {
+     "median": 1.014,
+     "p95": 2.856,
+     "total": 31.9
+    },
+    "title_any": 23,
+    "title_top": 23,
+    "titled": 24,
+    "used_ocr": 24
+   },
+   "both": {
+    "calls": 24,
+    "files": 24,
+    "judged": 24,
+    "named_by_ocr": 24,
+    "outcome:read": 24,
+    "recognition": {
+     "cer": 0.0035,
+     "detection_precision": 1.0,
+     "detection_recall": 0.9971,
+     "files": 24,
+     "found": 10584,
+     "wer": 0.0034,
+     "word_f1": 0.9982,
+     "word_precision": 0.9997,
+     "word_recall": 0.9968
+    },
+    "review": 24,
+    "seconds": {
+     "median": 2.041,
+     "p95": 3.2,
+     "total": 47.9
+    },
+    "title_any": 24,
+    "title_top": 24,
+    "titled": 24,
+    "used_ocr": 24
+   },
+   "legacy": {
+    "files": 24,
+    "judged": 24,
+    "named_by_ocr": 24,
+    "outcome:none": 24,
+    "recognition": {
+     "cer": 0.0065,
+     "detection_precision": 0.999,
+     "detection_recall": 0.9962,
+     "files": 24,
+     "found": 10569,
+     "wer": 0.019,
+     "word_f1": 0.9833,
+     "word_precision": 0.9854,
+     "word_recall": 0.9812
+    },
+    "review": 24,
+    "titled": 24,
+    "used_ocr": 24
+   },
+   "routed": {
+    "calls": 24,
+    "files": 24,
+    "judged": 24,
+    "named_by_ocr": 24,
+    "outcome:read": 24,
+    "recognition": {
+     "cer": 0.0038,
+     "detection_precision": 0.9844,
+     "detection_recall": 0.9977,
+     "files": 24,
+     "found": 10588,
+     "wer": 0.0044,
+     "word_f1": 0.9978,
+     "word_precision": 0.9991,
+     "word_recall": 0.9966
+    },
+    "review": 24,
+    "seconds": {
+     "median": 0.866,
+     "p95": 2.314,
+     "total": 26.6
+    },
+    "title_any": 23,
+    "title_top": 23,
+    "titled": 24,
+    "used_ocr": 24
+   },
+   "small": {
+    "calls": 24,
+    "files": 24,
+    "judged": 24,
+    "named_by_ocr": 24,
+    "outcome:read": 24,
+    "recognition": {
+     "cer": 0.0037,
+     "detection_precision": 0.6969,
+     "detection_recall": 1.0,
+     "files": 24,
+     "found": 10615,
+     "wer": 0.003,
+     "word_f1": 1.0,
+     "word_precision": 1.0,
+     "word_recall": 1.0
+    },
+    "review": 24,
+    "seconds": {
+     "median": 18.748,
+     "p95": 42.01,
+     "total": 581.9
+    },
+    "title_any": 23,
+    "title_top": 18,
+    "titled": 24,
+    "used_ocr": 24
+   },
+   "tiny": {
+    "calls": 24,
+    "files": 24,
+    "judged": 24,
+    "named_by_ocr": 24,
+    "outcome:read": 24,
+    "recognition": {
+     "cer": 0.0061,
+     "detection_precision": 0.5907,
+     "detection_recall": 1.0,
+     "files": 24,
+     "found": 10618,
+     "wer": 0.0073,
+     "word_f1": 0.996,
+     "word_precision": 0.9959,
+     "word_recall": 0.9961
+    },
+    "review": 24,
+    "seconds": {
+     "median": 6.494,
+     "p95": 12.738,
+     "total": 187.0
+    },
+    "title_any": 23,
+    "title_top": 23,
+    "titled": 24,
+    "used_ocr": 24
+   }
+  },
+  "shadow": {
+   "adaptive": {
+    "calls": 21,
+    "files": 21,
+    "judged": 21,
+    "misleading": 1,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.0809,
+     "detection_precision": 0.7806,
+     "detection_recall": 0.9883,
+     "files": 21,
+     "found": 5343,
+     "wer": 0.1424,
+     "word_f1": 0.9049,
+     "word_precision": 0.8944,
+     "word_recall": 0.9157
+    },
+    "review": 21,
+    "seconds": {
+     "median": 1.132,
+     "p95": 1.762,
+     "total": 25.9
+    },
+    "title_any": 17,
+    "title_top": 14,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "always": {
+    "calls": 21,
+    "empty": 2,
+    "files": 21,
+    "judged": 21,
+    "named_by_ocr": 19,
+    "outcome:abandoned": 2,
+    "outcome:read": 19,
+    "recognition": {
+     "cer": 0.502,
+     "detection_precision": 0.8129,
+     "detection_recall": 0.5276,
+     "files": 21,
+     "found": 2788,
+     "wer": 0.547,
+     "word_f1": 0.6222,
+     "word_precision": 0.8935,
+     "word_recall": 0.4773
+    },
+    "review": 19,
+    "seconds": {
+     "median": 0.705,
+     "p95": 1.043,
+     "total": 14.6
+    },
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "both": {
+    "calls": 21,
+    "files": 21,
+    "judged": 21,
+    "misleading": 1,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.0809,
+     "detection_precision": 0.7806,
+     "detection_recall": 0.9883,
+     "files": 21,
+     "found": 5343,
+     "wer": 0.1424,
+     "word_f1": 0.9049,
+     "word_precision": 0.8944,
+     "word_recall": 0.9157
+    },
+    "review": 21,
+    "seconds": {
+     "median": 1.201,
+     "p95": 1.726,
+     "total": 25.8
+    },
+    "title_any": 17,
+    "title_top": 14,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "legacy": {
+    "empty": 2,
+    "files": 21,
+    "judged": 21,
+    "misleading": 2,
+    "named_by_ocr": 19,
+    "outcome:none": 21,
+    "recognition": {
+     "cer": 0.5053,
+     "detection_precision": 0.9293,
+     "detection_recall": 0.4848,
+     "files": 21,
+     "found": 2867,
+     "wer": 0.5595,
+     "word_f1": 0.6092,
+     "word_precision": 0.8591,
+     "word_recall": 0.4719
+    },
+    "review": 19,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "routed": {
+    "calls": 21,
+    "empty": 2,
+    "files": 21,
+    "judged": 21,
+    "named_by_ocr": 19,
+    "outcome:abandoned": 2,
+    "outcome:read": 19,
+    "recognition": {
+     "cer": 0.502,
+     "detection_precision": 0.8129,
+     "detection_recall": 0.5276,
+     "files": 21,
+     "found": 2788,
+     "wer": 0.547,
+     "word_f1": 0.6222,
+     "word_precision": 0.8935,
+     "word_recall": 0.4773
+    },
+    "review": 19,
+    "seconds": {
+     "median": 0.769,
+     "p95": 1.106,
+     "total": 15.4
+    },
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "tiny": {
+    "calls": 21,
+    "files": 21,
+    "judged": 21,
+    "misleading": 1,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.0521,
+     "detection_precision": 0.8197,
+     "detection_recall": 0.9824,
+     "files": 21,
+     "found": 5112,
+     "wer": 0.1119,
+     "word_f1": 0.9239,
+     "word_precision": 0.9335,
+     "word_recall": 0.9144
+    },
+    "review": 21,
+    "seconds": {
+     "median": 7.123,
+     "p95": 8.753,
+     "total": 135.5
+    },
+    "title_any": 17,
+    "title_top": 14,
+    "titled": 21,
+    "used_ocr": 21
+   }
+  },
+  "skew3": {
+   "adaptive": {
+    "calls": 21,
+    "files": 21,
+    "judged": 21,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.5393,
+     "detection_precision": 0.6241,
+     "detection_recall": 0.9893,
+     "files": 21,
+     "found": 5367,
+     "wer": 0.6791,
+     "word_f1": 0.8991,
+     "word_precision": 0.8867,
+     "word_recall": 0.9119
+    },
+    "review": 21,
+    "seconds": {
+     "median": 1.089,
+     "p95": 1.699,
+     "total": 25.7
+    },
+    "title_any": 17,
+    "title_top": 17,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "always": {
+    "calls": 21,
+    "empty": 1,
+    "files": 21,
+    "judged": 21,
+    "named_by_ocr": 20,
+    "outcome:abandoned": 1,
+    "outcome:read": 20,
+    "recognition": {
+     "cer": 0.6301,
+     "detection_precision": 0.6257,
+     "detection_recall": 0.6971,
+     "files": 21,
+     "found": 3623,
+     "wer": 0.7609,
+     "word_f1": 0.6487,
+     "word_precision": 0.7916,
+     "word_recall": 0.5495
+    },
+    "review": 20,
+    "seconds": {
+     "median": 0.911,
+     "p95": 1.262,
+     "total": 18.4
+    },
+    "title_any": 17,
+    "title_top": 14,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "both": {
+    "calls": 21,
+    "files": 21,
+    "judged": 21,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.5393,
+     "detection_precision": 0.6241,
+     "detection_recall": 0.9893,
+     "files": 21,
+     "found": 5367,
+     "wer": 0.6791,
+     "word_f1": 0.8991,
+     "word_precision": 0.8867,
+     "word_recall": 0.9119
+    },
+    "review": 21,
+    "seconds": {
+     "median": 1.122,
+     "p95": 1.744,
+     "total": 25.3
+    },
+    "title_any": 17,
+    "title_top": 17,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "legacy": {
+    "files": 21,
+    "judged": 21,
+    "misleading": 1,
+    "named_by_ocr": 21,
+    "outcome:none": 21,
+    "recognition": {
+     "cer": 0.5431,
+     "detection_precision": 0.9327,
+     "detection_recall": 0.5727,
+     "files": 21,
+     "found": 3645,
+     "wer": 0.635,
+     "word_f1": 0.6318,
+     "word_precision": 0.7682,
+     "word_recall": 0.5365
+    },
+    "review": 21,
+    "title_any": 9,
+    "title_top": 8,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "routed": {
+    "calls": 21,
+    "empty": 1,
+    "files": 21,
+    "judged": 21,
+    "named_by_ocr": 20,
+    "outcome:abandoned": 1,
+    "outcome:read": 20,
+    "recognition": {
+     "cer": 0.6301,
+     "detection_precision": 0.6257,
+     "detection_recall": 0.6971,
+     "files": 21,
+     "found": 3623,
+     "wer": 0.7609,
+     "word_f1": 0.6487,
+     "word_precision": 0.7916,
+     "word_recall": 0.5495
+    },
+    "review": 20,
+    "seconds": {
+     "median": 0.893,
+     "p95": 1.362,
+     "total": 19.2
+    },
+    "title_any": 17,
+    "title_top": 14,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "tiny": {
+    "calls": 21,
+    "files": 21,
+    "judged": 21,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.4793,
+     "detection_precision": 0.7605,
+     "detection_recall": 0.9858,
+     "files": 21,
+     "found": 5082,
+     "wer": 0.6239,
+     "word_f1": 0.917,
+     "word_precision": 0.9294,
+     "word_recall": 0.905
+    },
+    "review": 21,
+    "seconds": {
+     "median": 6.544,
+     "p95": 9.622,
+     "total": 141.9
+    },
+    "title_any": 14,
+    "title_top": 12,
+    "titled": 21,
+    "used_ocr": 21
+   }
+  },
+  "skew8": {
+   "adaptive": {
+    "calls": 21,
+    "files": 21,
+    "judged": 21,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.6843,
+     "detection_precision": 0.6718,
+     "detection_recall": 0.9922,
+     "files": 21,
+     "found": 5340,
+     "wer": 0.8722,
+     "word_f1": 0.8923,
+     "word_precision": 0.8822,
+     "word_recall": 0.9027
+    },
+    "review": 21,
+    "seconds": {
+     "median": 1.197,
+     "p95": 1.834,
+     "total": 27.7
+    },
+    "title_any": 16,
+    "title_top": 15,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "always": {
+    "calls": 21,
+    "empty": 8,
+    "files": 21,
+    "judged": 21,
+    "misleading": 1,
+    "named_by_ocr": 13,
+    "outcome:abandoned": 3,
+    "outcome:read": 18,
+    "recognition": {
+     "cer": 0.8548,
+     "detection_precision": 0.8375,
+     "detection_recall": 0.2605,
+     "files": 21,
+     "found": 1258,
+     "wer": 0.9358,
+     "word_f1": 0.2127,
+     "word_precision": 0.5477,
+     "word_recall": 0.132
+    },
+    "review": 15,
+    "seconds": {
+     "median": 0.657,
+     "p95": 0.936,
+     "total": 14.2
+    },
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "both": {
+    "calls": 21,
+    "files": 21,
+    "judged": 21,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.6843,
+     "detection_precision": 0.6718,
+     "detection_recall": 0.9922,
+     "files": 21,
+     "found": 5340,
+     "wer": 0.8722,
+     "word_f1": 0.8923,
+     "word_precision": 0.8822,
+     "word_recall": 0.9027
+    },
+    "review": 21,
+    "seconds": {
+     "median": 1.22,
+     "p95": 1.816,
+     "total": 27.1
+    },
+    "title_any": 16,
+    "title_top": 15,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "legacy": {
+    "empty": 3,
+    "files": 21,
+    "judged": 21,
+    "misleading": 6,
+    "named_by_ocr": 18,
+    "outcome:none": 21,
+    "recognition": {
+     "cer": 0.8188,
+     "detection_precision": 0.9434,
+     "detection_recall": 0.2104,
+     "files": 21,
+     "found": 1515,
+     "wer": 0.9155,
+     "word_f1": 0.226,
+     "word_precision": 0.5023,
+     "word_recall": 0.1458
+    },
+    "review": 19,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "routed": {
+    "calls": 21,
+    "empty": 8,
+    "files": 21,
+    "judged": 21,
+    "misleading": 1,
+    "named_by_ocr": 13,
+    "outcome:abandoned": 3,
+    "outcome:read": 18,
+    "recognition": {
+     "cer": 0.8548,
+     "detection_precision": 0.8375,
+     "detection_recall": 0.2605,
+     "files": 21,
+     "found": 1258,
+     "wer": 0.9358,
+     "word_f1": 0.2127,
+     "word_precision": 0.5477,
+     "word_recall": 0.132
+    },
+    "review": 15,
+    "seconds": {
+     "median": 0.729,
+     "p95": 0.991,
+     "total": 15.1
+    },
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "tiny": {
+    "calls": 21,
+    "empty": 1,
+    "files": 21,
+    "judged": 21,
+    "named_by_ocr": 20,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.6246,
+     "detection_precision": 0.7992,
+     "detection_recall": 0.9861,
+     "files": 21,
+     "found": 5025,
+     "wer": 0.794,
+     "word_f1": 0.9168,
+     "word_precision": 0.9345,
+     "word_recall": 0.8998
+    },
+    "review": 21,
+    "seconds": {
+     "median": 6.701,
+     "p95": 9.743,
+     "total": 147.7
+    },
+    "title_any": 14,
+    "title_top": 11,
+    "titled": 21,
+    "used_ocr": 21
+   }
+  },
+  "small": {
+   "adaptive": {
+    "calls": 20,
+    "empty": 5,
+    "files": 21,
+    "judged": 21,
+    "named_by_ocr": 16,
+    "outcome:abandoned": 4,
+    "outcome:read": 16,
+    "outcome:skipped": 1,
+    "recognition": {
+     "cer": 0.2794,
+     "detection_precision": 0.8169,
+     "detection_recall": 0.7903,
+     "files": 21,
+     "found": 4287,
+     "wer": 0.3252,
+     "word_f1": 0.8001,
+     "word_precision": 0.8871,
+     "word_recall": 0.7287
+    },
+    "review": 16,
+    "seconds": {
+     "median": 1.0,
+     "p95": 1.736,
+     "total": 18.7
+    },
+    "title_any": 13,
+    "title_top": 12,
+    "titled": 21,
+    "used_ocr": 20
+   },
+   "always": {
+    "calls": 21,
+    "empty": 7,
+    "files": 21,
+    "judged": 21,
+    "named_by_ocr": 14,
+    "outcome:abandoned": 7,
+    "outcome:read": 14,
+    "recognition": {
+     "cer": 0.2745,
+     "detection_precision": 0.7044,
+     "detection_recall": 0.7622,
+     "files": 21,
+     "found": 3973,
+     "wer": 0.3265,
+     "word_f1": 0.7931,
+     "word_precision": 0.9174,
+     "word_recall": 0.6984
+    },
+    "review": 14,
+    "seconds": {
+     "median": 0.572,
+     "p95": 0.869,
+     "total": 12.3
+    },
+    "title_any": 12,
+    "title_top": 10,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "both": {
+    "calls": 24,
+    "empty": 1,
+    "files": 21,
+    "judged": 21,
+    "misleading": 1,
+    "named_by_ocr": 20,
+    "outcome:read": 20,
+    "outcome:skipped": 1,
+    "recognition": {
+     "cer": 0.1779,
+     "detection_precision": 0.7685,
+     "detection_recall": 0.9171,
+     "files": 21,
+     "found": 4959,
+     "wer": 0.2583,
+     "word_f1": 0.8224,
+     "word_precision": 0.8439,
+     "word_recall": 0.8019
+    },
+    "review": 20,
+    "seconds": {
+     "median": 1.172,
+     "p95": 8.152,
+     "total": 45.8
+    },
+    "title_any": 13,
+    "title_top": 12,
+    "titled": 21,
+    "used_ocr": 20
+   },
+   "legacy": {
+    "empty": 4,
+    "files": 21,
+    "judged": 21,
+    "misleading": 4,
+    "named_by_ocr": 17,
+    "outcome:none": 21,
+    "recognition": {
+     "cer": 0.2852,
+     "detection_precision": 0.9528,
+     "detection_recall": 0.698,
+     "files": 21,
+     "found": 3907,
+     "wer": 0.3658,
+     "word_f1": 0.7524,
+     "word_precision": 0.8787,
+     "word_recall": 0.6578
+    },
+    "review": 17,
+    "title_any": 7,
+    "title_top": 7,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "routed": {
+    "calls": 20,
+    "empty": 7,
+    "files": 21,
+    "judged": 21,
+    "named_by_ocr": 14,
+    "outcome:abandoned": 6,
+    "outcome:read": 14,
+    "outcome:skipped": 1,
+    "recognition": {
+     "cer": 0.2749,
+     "detection_precision": 0.7031,
+     "detection_recall": 0.7544,
+     "files": 21,
+     "found": 3970,
+     "wer": 0.3265,
+     "word_f1": 0.7933,
+     "word_precision": 0.9181,
+     "word_recall": 0.6984
+    },
+    "review": 14,
+    "seconds": {
+     "median": 0.591,
+     "p95": 0.967,
+     "total": 12.7
+    },
+    "title_any": 12,
+    "title_top": 10,
+    "titled": 21,
+    "used_ocr": 20
+   },
+   "tiny": {
+    "calls": 21,
+    "empty": 1,
+    "files": 21,
+    "judged": 21,
+    "misleading": 2,
+    "named_by_ocr": 20,
+    "outcome:read": 20,
+    "outcome:skipped": 1,
+    "recognition": {
+     "cer": 0.1518,
+     "detection_precision": 0.7432,
+     "detection_recall": 0.9012,
+     "files": 21,
+     "found": 4671,
+     "wer": 0.256,
+     "word_f1": 0.8083,
+     "word_precision": 0.8557,
+     "word_recall": 0.7659
+    },
+    "retries": 1,
+    "review": 20,
+    "seconds": {
+     "median": 4.484,
+     "p95": 6.916,
+     "total": 88.8
+    },
+    "title_any": 13,
+    "title_top": 12,
+    "titled": 21,
+    "used_ocr": 20
+   }
+  },
+  "speckle": {
+   "adaptive": {
+    "calls": 24,
+    "files": 21,
+    "judged": 21,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.1488,
+     "detection_precision": 0.6917,
+     "detection_recall": 0.978,
+     "files": 21,
+     "found": 5388,
+     "wer": 0.2851,
+     "word_f1": 0.774,
+     "word_precision": 0.7619,
+     "word_recall": 0.7865
+    },
+    "retries": 3,
+    "review": 21,
+    "seconds": {
+     "median": 1.407,
+     "p95": 3.458,
+     "total": 34.5
+    },
+    "title_any": 14,
+    "title_top": 13,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "always": {
+    "calls": 21,
+    "empty": 7,
+    "files": 21,
+    "judged": 21,
+    "named_by_ocr": 14,
+    "outcome:abandoned": 1,
+    "outcome:read": 20,
+    "recognition": {
+     "cer": 0.2329,
+     "detection_precision": 0.2457,
+     "detection_recall": 0.9315,
+     "files": 21,
+     "found": 5010,
+     "wer": 0.5152,
+     "word_f1": 0.588,
+     "word_precision": 0.6002,
+     "word_recall": 0.5762
+    },
+    "review": 14,
+    "seconds": {
+     "median": 1.185,
+     "p95": 1.455,
+     "total": 24.1
+    },
+    "title_any": 8,
+    "title_top": 7,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "both": {
+    "calls": 24,
+    "files": 21,
+    "judged": 21,
+    "named_by_ocr": 21,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.1488,
+     "detection_precision": 0.6917,
+     "detection_recall": 0.978,
+     "files": 21,
+     "found": 5388,
+     "wer": 0.2851,
+     "word_f1": 0.774,
+     "word_precision": 0.7619,
+     "word_recall": 0.7865
+    },
+    "retries": 3,
+    "review": 21,
+    "seconds": {
+     "median": 1.435,
+     "p95": 3.064,
+     "total": 33.6
+    },
+    "title_any": 14,
+    "title_top": 13,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "legacy": {
+    "empty": 2,
+    "files": 21,
+    "judged": 21,
+    "misleading": 6,
+    "named_by_ocr": 19,
+    "outcome:none": 21,
+    "recognition": {
+     "cer": 0.3762,
+     "detection_precision": 0.6397,
+     "detection_recall": 0.8855,
+     "files": 21,
+     "found": 4969,
+     "wer": 0.6875,
+     "word_f1": 0.5235,
+     "word_precision": 0.5367,
+     "word_recall": 0.511
+    },
+    "review": 20,
+    "title_any": 7,
+    "title_top": 7,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "routed": {
+    "calls": 21,
+    "empty": 7,
+    "files": 21,
+    "judged": 21,
+    "named_by_ocr": 14,
+    "outcome:abandoned": 1,
+    "outcome:read": 20,
+    "recognition": {
+     "cer": 0.2329,
+     "detection_precision": 0.2457,
+     "detection_recall": 0.9315,
+     "files": 21,
+     "found": 5010,
+     "wer": 0.5152,
+     "word_f1": 0.588,
+     "word_precision": 0.6002,
+     "word_recall": 0.5762
+    },
+    "review": 14,
+    "seconds": {
+     "median": 1.278,
+     "p95": 2.0,
+     "total": 26.4
+    },
+    "title_any": 8,
+    "title_top": 7,
+    "titled": 21,
+    "used_ocr": 21
+   },
+   "tiny": {
+    "calls": 22,
+    "empty": 1,
+    "files": 21,
+    "judged": 21,
+    "misleading": 4,
+    "named_by_ocr": 20,
+    "outcome:read": 21,
+    "recognition": {
+     "cer": 0.1272,
+     "detection_precision": 0.8346,
+     "detection_recall": 0.9452,
+     "files": 21,
+     "found": 4871,
+     "wer": 0.2594,
+     "word_f1": 0.7828,
+     "word_precision": 0.8107,
+     "word_recall": 0.7567
+    },
+    "retries": 1,
+    "review": 21,
+    "seconds": {
+     "median": 8.045,
+     "p95": 8.997,
+     "total": 142.9
+    },
+    "title_any": 13,
+    "title_top": 10,
+    "titled": 21,
+    "used_ocr": 21
+   }
+  }
+ },
+ "performance": {
+  "gpu": {
+   "cpu": {
+    "busy_cores": 1.0,
+    "cpu_seconds": 96.8,
+    "engine_calls": 21,
+    "engine_median_ms": 3788,
+    "files": 20,
+    "files_per_minute": 13,
+    "max_ms": 16342,
+    "median_ms": 4020.5,
+    "p95_ms": 16342,
+    "peak_mb": 762,
+    "seconds": 94.64
+   },
+   "gpu": {
+    "busy_cores": 1.0,
+    "cpu_seconds": 20.5,
+    "engine_calls": 21,
+    "engine_median_ms": 666,
+    "files": 20,
+    "files_per_minute": 61,
+    "max_ms": 4529,
+    "median_ms": 761.5,
+    "p95_ms": 4529,
+    "peak_mb": 2487,
+    "seconds": 19.59
+   }
+  },
+  "policies": {
+   "adaptive": {
+    "busy_cores": 3.9,
+    "cpu_seconds": 36.6,
+    "engine_calls": 53,
+    "engine_median_ms": 475,
+    "files": 60,
+    "files_per_minute": 388,
+    "max_ms": 1608,
+    "median_ms": 517.5,
+    "p95_ms": 1326,
+    "peak_mb": 749,
+    "seconds": 9.27
+   },
+   "always": {
+    "busy_cores": 4.0,
+    "cpu_seconds": 32.2,
+    "engine_calls": 66,
+    "engine_median_ms": 302.0,
+    "files": 60,
+    "files_per_minute": 448,
+    "max_ms": 1492,
+    "median_ms": 375.5,
+    "p95_ms": 1428,
+    "peak_mb": 859,
+    "seconds": 8.04
+   },
+   "both": {
+    "busy_cores": 4.0,
+    "cpu_seconds": 60.3,
+    "engine_calls": 68,
+    "engine_median_ms": 693.0,
+    "files": 60,
+    "files_per_minute": 238,
+    "max_ms": 2455,
+    "median_ms": 858.0,
+    "p95_ms": 2049,
+    "peak_mb": 1318,
+    "seconds": 15.14
+   },
+   "both-tiny": {
+    "busy_cores": 4.0,
+    "cpu_seconds": 44.3,
+    "engine_calls": 68,
+    "engine_median_ms": 440.0,
+    "files": 60,
+    "files_per_minute": 325,
+    "max_ms": 1603,
+    "median_ms": 779.5,
+    "p95_ms": 1335,
+    "peak_mb": 1195,
+    "seconds": 11.09
+   },
+   "routed": {
+    "busy_cores": 4.0,
+    "cpu_seconds": 31.0,
+    "engine_calls": 52,
+    "engine_median_ms": 397.5,
+    "files": 60,
+    "files_per_minute": 469,
+    "max_ms": 1504,
+    "median_ms": 371.5,
+    "p95_ms": 1383,
+    "peak_mb": 801,
+    "seconds": 7.68
+   },
+   "tiny": {
+    "busy_cores": 4.1,
+    "cpu_seconds": 99.8,
+    "engine_calls": 58,
+    "engine_median_ms": 1260.0,
+    "files": 60,
+    "files_per_minute": 147,
+    "max_ms": 5706,
+    "median_ms": 1289.5,
+    "p95_ms": 4045,
+    "peak_mb": 1728,
+    "seconds": 24.57
+   }
+  },
+  "start_ms": {
+   "ppocr latin": 962,
+   "ppocr small": 1397,
+   "ppocr tiny": 743,
+   "tesseract eng": 66,
+   "tesseract eng+fra": 113
+  },
+  "threads": {
+   "1 threads": {
+    "cpu_seconds": 3.8,
+    "files": 20,
+    "seconds": 3.8
+   },
+   "4 threads": {
+    "cpu_seconds": 8.8,
+    "files": 20,
+    "seconds": 3.8
+   }
+  },
+  "workers": {
+   "1": {
+    "busy_cores": 1.0,
+    "cpu_seconds": 33.9,
+    "engine_calls": 53,
+    "engine_median_ms": 452,
+    "files": 60,
+    "files_per_minute": 110,
+    "max_ms": 1470,
+    "median_ms": 469.0,
+    "p95_ms": 1252,
+    "peak_mb": 285,
+    "seconds": 32.61
+   },
+   "16": {
+    "busy_cores": 12.7,
+    "cpu_seconds": 59.5,
+    "engine_calls": 53,
+    "engine_median_ms": 812,
+    "files": 60,
+    "files_per_minute": 770,
+    "max_ms": 2512,
+    "median_ms": 1034.0,
+    "p95_ms": 2356,
+    "peak_mb": 2007,
+    "seconds": 4.68
+   },
+   "2": {
+    "busy_cores": 2.0,
+    "cpu_seconds": 34.9,
+    "engine_calls": 53,
+    "engine_median_ms": 455,
+    "files": 60,
+    "files_per_minute": 209,
+    "max_ms": 1537,
+    "median_ms": 478.5,
+    "p95_ms": 1317,
+    "peak_mb": 481,
+    "seconds": 17.19
+   },
+   "4": {
+    "busy_cores": 3.9,
+    "cpu_seconds": 35.9,
+    "engine_calls": 53,
+    "engine_median_ms": 469,
+    "files": 60,
+    "files_per_minute": 395,
+    "max_ms": 1582,
+    "median_ms": 502.0,
+    "p95_ms": 1346,
+    "peak_mb": 775,
+    "seconds": 9.1
+   },
+   "8": {
+    "busy_cores": 7.6,
+    "cpu_seconds": 42.8,
+    "engine_calls": 53,
+    "engine_median_ms": 525,
+    "files": 60,
+    "files_per_minute": 640,
+    "max_ms": 1942,
+    "median_ms": 617.5,
+    "p95_ms": 1572,
+    "peak_mb": 1277,
+    "seconds": 5.62
+   }
+  }
+ },
+ "rated": {
+  "adaptive": {
+   "changed": 0,
+   "files": 9,
+   "informative_before": 0,
+   "informative_kept": 0
+  },
+  "with_second_engine": {
+   "changed": 0,
+   "files": 9,
+   "informative_before": 0,
+   "informative_kept": 0
+  }
+ },
+ "routing": {
+  "held": {
+   "all": {
+    "files": 564,
+    "gained": 24,
+    "lost": 4,
+    "ms": 618485,
+    "ms_always": 466086,
+    "read": 511,
+    "read_without_text": 25,
+    "retried": 55,
+    "retry_helped": 43,
+    "skipped_that_reading_would_help": 0,
+    "skipped_with_text": 16,
+    "useful": 448,
+    "useful_when_always_read": 428,
+    "with_text": 502
+   },
+   "altered": {
+    "files": 294,
+    "gained": 20,
+    "lost": 3,
+    "ms": 403052,
+    "ms_always": 271994,
+    "read": 293,
+    "read_without_text": 0,
+    "retried": 46,
+    "retry_helped": 42,
+    "skipped_that_reading_would_help": 0,
+    "skipped_with_text": 1,
+    "useful": 286,
+    "useful_when_always_read": 269,
+    "with_text": 294
+   },
+   "documents and screens": {
+    "files": 150,
+    "gained": 0,
+    "lost": 0,
+    "ms": 180832,
+    "ms_always": 157530,
+    "read": 150,
+    "read_without_text": 0,
+    "retried": 0,
+    "retry_helped": 0,
+    "skipped_that_reading_would_help": 0,
+    "skipped_with_text": 0,
+    "useful": 149,
+    "useful_when_always_read": 149,
+    "with_text": 150
+   },
+   "photos": {
+    "files": 120,
+    "gained": 4,
+    "lost": 1,
+    "ms": 34601,
+    "ms_always": 36562,
+    "read": 68,
+    "read_without_text": 25,
+    "retried": 9,
+    "retry_helped": 1,
+    "skipped_that_reading_would_help": 0,
+    "skipped_with_text": 15,
+    "useful": 13,
+    "useful_when_always_read": 10,
+    "with_text": 58
+   }
+  },
+  "held_with_second_engine": {
+   "all": {
+    "files": 564,
+    "gained": 54,
+    "lost": 0,
+    "ms": 996280,
+    "ms_always": 466086,
+    "read": 536,
+    "read_without_text": 43,
+    "retried": 112,
+    "retry_helped": 78,
+    "skipped_that_reading_would_help": 0,
+    "skipped_with_text": 9,
+    "useful": 482,
+    "useful_when_always_read": 428,
+    "with_text": 502
+   },
+   "altered": {
+    "files": 294,
+    "gained": 24,
+    "lost": 0,
+    "ms": 448329,
+    "ms_always": 271994,
+    "read": 293,
+    "read_without_text": 0,
+    "retried": 53,
+    "retry_helped": 49,
+    "skipped_that_reading_would_help": 0,
+    "skipped_with_text": 1,
+    "useful": 293,
+    "useful_when_always_read": 269,
+    "with_text": 294
+   },
+   "documents and screens": {
+    "files": 150,
+    "gained": 1,
+    "lost": 0,
+    "ms": 228423,
+    "ms_always": 157530,
+    "read": 150,
+    "read_without_text": 0,
+    "retried": 1,
+    "retry_helped": 1,
+    "skipped_that_reading_would_help": 0,
+    "skipped_with_text": 0,
+    "useful": 150,
+    "useful_when_always_read": 149,
+    "with_text": 150
+   },
+   "photos": {
+    "files": 120,
+    "gained": 29,
+    "lost": 0,
+    "ms": 319528,
+    "ms_always": 36562,
+    "read": 93,
+    "read_without_text": 43,
+    "retried": 58,
+    "retry_helped": 28,
+    "skipped_that_reading_would_help": 0,
+    "skipped_with_text": 8,
+    "useful": 39,
+    "useful_when_always_read": 10,
+    "with_text": 58
+   }
+  },
+  "tune": {
+   "all": {
+    "files": 303,
+    "gained": 7,
+    "lost": 0,
+    "ms": 313052,
+    "ms_always": 233952,
+    "read": 281,
+    "read_without_text": 14,
+    "retried": 28,
+    "retry_helped": 24,
+    "skipped_that_reading_would_help": 0,
+    "skipped_with_text": 4,
+    "useful": 247,
+    "useful_when_always_read": 240,
+    "with_text": 271
+   },
+   "altered": {
+    "files": 168,
+    "gained": 5,
+    "lost": 0,
+    "ms": 215374,
+    "ms_always": 150650,
+    "read": 168,
+    "read_without_text": 0,
+    "retried": 26,
+    "retry_helped": 24,
+    "skipped_that_reading_would_help": 0,
+    "skipped_with_text": 0,
+    "useful": 165,
+    "useful_when_always_read": 160,
+    "with_text": 168
+   },
+   "documents and screens": {
+    "files": 75,
+    "gained": 1,
+    "lost": 0,
+    "ms": 81915,
+    "ms_always": 67765,
+    "read": 75,
+    "read_without_text": 0,
+    "retried": 0,
+    "retry_helped": 0,
+    "skipped_that_reading_would_help": 0,
+    "skipped_with_text": 0,
+    "useful": 75,
+    "useful_when_always_read": 74,
+    "with_text": 75
+   },
+   "photos": {
+    "files": 60,
+    "gained": 1,
+    "lost": 0,
+    "ms": 15763,
+    "ms_always": 15537,
+    "read": 38,
+    "read_without_text": 14,
+    "retried": 2,
+    "retry_helped": 0,
+    "skipped_that_reading_would_help": 0,
+    "skipped_with_text": 4,
+    "useful": 7,
+    "useful_when_always_read": 6,
+    "with_text": 28
+   }
+  }
+ },
+ "tune": {
+  "all:altered": {
+   "adaptive": {
+    "calls": 194,
+    "empty": 4,
+    "files": 168,
+    "judged": 168,
+    "misleading": 1,
+    "named_by_ocr": 164,
+    "outcome:abandoned": 3,
+    "outcome:read": 165,
+    "recognition": {
+     "cer": 0.3167,
+     "detection_precision": 0.7794,
+     "detection_recall": 0.9573,
+     "files": 168,
+     "found": 43057,
+     "wer": 0.4308,
+     "word_f1": 0.8971,
+     "word_precision": 0.9007,
+     "word_recall": 0.8935
+    },
+    "retries": 26,
+    "review": 164,
+    "seconds": {
+     "median": 1.122,
+     "p95": 2.56,
+     "total": 215.4
+    },
+    "title_any": 141,
+    "title_top": 110,
+    "titled": 168,
+    "used_ocr": 168
+   },
+   "both": {
+    "calls": 197,
+    "empty": 1,
+    "files": 168,
+    "judged": 168,
+    "misleading": 1,
+    "named_by_ocr": 167,
+    "outcome:read": 168,
+    "recognition": {
+     "cer": 0.3083,
+     "detection_precision": 0.781,
+     "detection_recall": 0.9672,
+     "files": 168,
+     "found": 43493,
+     "wer": 0.4241,
+     "word_f1": 0.8997,
+     "word_precision": 0.8988,
+     "word_recall": 0.9006
+    },
+    "retries": 26,
+    "review": 167,
+    "seconds": {
+     "median": 1.123,
+     "p95": 2.593,
+     "total": 226.4
+    },
+    "title_any": 143,
+    "title_top": 111,
+    "titled": 168,
+    "used_ocr": 168
+   },
+   "legacy": {
+    "empty": 26,
+    "extract": 12,
+    "files": 168,
+    "judged": 168,
+    "misleading": 39,
+    "named_by_ocr": 142,
+    "outcome:none": 168,
+    "recognition": {
+     "cer": 0.4025,
+     "detection_precision": 0.927,
+     "detection_recall": 0.7048,
+     "files": 168,
+     "found": 35987,
+     "wer": 0.5331,
+     "word_f1": 0.6067,
+     "word_precision": 0.6692,
+     "word_recall": 0.5549
+    },
+    "review": 144,
+    "title_any": 44,
+    "title_top": 43,
+    "titled": 168,
+    "used_ocr": 156
+   }
+  },
+  "all:documents": {
+   "adaptive": {
+    "calls": 75,
+    "date_right": 16,
+    "dates": 23,
+    "files": 75,
+    "judged": 75,
+    "named_by_ocr": 75,
+    "outcome:read": 75,
+    "recognition": {
+     "cer": 0.0895,
+     "detection_precision": 0.8041,
+     "detection_recall": 0.9752,
+     "files": 75,
+     "found": 17506,
+     "wer": 0.1711,
+     "word_f1": 0.8908,
+     "word_precision": 0.8936,
+     "word_recall": 0.888
+    },
+    "reference_right": 8,
+    "references": 8,
+    "review": 75,
+    "seconds": {
+     "median": 1.007,
+     "p95": 1.93,
+     "total": 81.9
+    },
+    "title_any": 50,
+    "title_top": 39,
+    "titled": 71,
+    "used_ocr": 75
+   },
+   "both": {
+    "calls": 75,
+    "date_right": 16,
+    "dates": 23,
+    "files": 75,
+    "judged": 75,
+    "named_by_ocr": 75,
+    "outcome:read": 75,
+    "recognition": {
+     "cer": 0.0895,
+     "detection_precision": 0.8041,
+     "detection_recall": 0.9752,
+     "files": 75,
+     "found": 17506,
+     "wer": 0.1711,
+     "word_f1": 0.8908,
+     "word_precision": 0.8936,
+     "word_recall": 0.888
+    },
+    "reference_right": 8,
+    "references": 8,
+    "review": 75,
+    "seconds": {
+     "median": 0.919,
+     "p95": 1.669,
+     "total": 73.2
+    },
+    "title_any": 50,
+    "title_top": 39,
+    "titled": 71,
+    "used_ocr": 75
+   },
+   "legacy": {
+    "dates": 23,
+    "empty": 6,
+    "files": 75,
+    "judged": 75,
+    "misleading": 4,
+    "named_by_ocr": 69,
+    "outcome:none": 75,
+    "recognition": {
+     "cer": 0.1257,
+     "detection_precision": 0.9569,
+     "detection_recall": 0.8496,
+     "files": 75,
+     "found": 17249,
+     "wer": 0.2397,
+     "word_f1": 0.8379,
+     "word_precision": 0.8468,
+     "word_recall": 0.8292
+    },
+    "references": 8,
+    "review": 69,
+    "title_any": 15,
+    "title_top": 14,
+    "titled": 71,
+    "used_ocr": 75
+   }
+  },
+  "all:pdfs": {
+   "adaptive": {
+    "calls": 53,
+    "date_right": 3,
+    "dates": 3,
+    "empty": 5,
+    "extract": 29,
+    "files": 41,
+    "judged": 14,
+    "named_by_ocr": 12,
+    "outcome:read": 35,
+    "outcome:skipped": 6,
+    "reference_right": 3,
+    "references": 3,
+    "retries": 1,
+    "review": 12,
+    "seconds": {
+     "median": 1.142,
+     "p95": 3.571,
+     "total": 64.9
+    },
+    "title_any": 25,
+    "title_top": 23,
+    "titled": 38,
+    "used_ocr": 35
+   },
+   "both": {
+    "calls": 53,
+    "date_right": 3,
+    "dates": 3,
+    "empty": 5,
+    "extract": 29,
+    "files": 41,
+    "judged": 14,
+    "named_by_ocr": 12,
+    "outcome:read": 35,
+    "outcome:skipped": 6,
+    "reference_right": 3,
+    "references": 3,
+    "retries": 1,
+    "review": 12,
+    "seconds": {
+     "median": 1.072,
+     "p95": 3.422,
+     "total": 60.6
+    },
+    "title_any": 25,
+    "title_top": 24,
+    "titled": 38,
+    "used_ocr": 35
+   },
+   "legacy": {
+    "dates": 3,
+    "empty": 13,
+    "extract": 29,
+    "files": 41,
+    "judged": 14,
+    "outcome:none": 41,
+    "references": 3,
+    "review": 12,
+    "title_any": 11,
+    "title_top": 11,
+    "titled": 38,
+    "used_ocr": 29
+   }
+  },
+  "all:photos": {
+   "adaptive": {
+    "calls": 40,
+    "empty": 53,
+    "files": 60,
+    "judged": 60,
+    "misleading": 1,
+    "named_by_ocr": 7,
+    "outcome:abandoned": 31,
+    "outcome:read": 7,
+    "outcome:skipped": 22,
+    "recognition": {
+     "cer": 0.6763,
+     "detection_precision": 0.8384,
+     "detection_recall": 0.464,
+     "files": 60,
+     "found": 422,
+     "wer": 0.7565,
+     "word_f1": 0.4629,
+     "word_precision": 0.718,
+     "word_recall": 0.3416
+    },
+    "retries": 2,
+    "review": 7,
+    "seconds": {
+     "median": 0.262,
+     "p95": 0.968,
+     "total": 15.8
+    },
+    "used_ocr": 38
+   },
+   "both": {
+    "calls": 87,
+    "empty": 43,
+    "files": 60,
+    "judged": 60,
+    "misleading": 3,
+    "named_by_ocr": 17,
+    "outcome:abandoned": 25,
+    "outcome:read": 27,
+    "outcome:skipped": 8,
+    "recognition": {
+     "cer": 0.5692,
+     "detection_precision": 0.7443,
+     "detection_recall": 0.6201,
+     "files": 60,
+     "found": 577,
+     "wer": 0.6776,
+     "word_f1": 0.5533,
+     "word_precision": 0.7019,
+     "word_recall": 0.4566
+    },
+    "retries": 2,
+    "review": 27,
+    "seconds": {
+     "median": 1.882,
+     "p95": 3.07,
+     "total": 106.1
+    },
+    "used_ocr": 52
+   },
+   "legacy": {
+    "empty": 53,
+    "files": 60,
+    "judged": 60,
+    "misleading": 3,
+    "named_by_ocr": 7,
+    "outcome:none": 60,
+    "recognition": {
+     "cer": 0.74,
+     "detection_precision": 0.8671,
+     "detection_recall": 0.2828,
+     "files": 60,
+     "found": 407,
+     "wer": 0.8647,
+     "word_f1": 0.3385,
+     "word_precision": 0.5381,
+     "word_recall": 0.2469
+    },
+    "review": 8,
+    "used_ocr": 60
+   }
+  },
+  "blur": {
+   "adaptive": {
+    "calls": 13,
+    "empty": 1,
+    "files": 12,
+    "judged": 12,
+    "named_by_ocr": 11,
+    "outcome:read": 12,
+    "recognition": {
+     "cer": 0.1668,
+     "detection_precision": 0.6685,
+     "detection_recall": 0.8974,
+     "files": 12,
+     "found": 2892,
+     "wer": 0.2791,
+     "word_f1": 0.7874,
+     "word_precision": 0.8351,
+     "word_recall": 0.7449
+    },
+    "retries": 1,
+    "review": 11,
+    "seconds": {
+     "median": 0.956,
+     "p95": 1.489,
+     "total": 11.4
+    },
+    "title_any": 9,
+    "title_top": 7,
+    "titled": 12,
+    "used_ocr": 12
+   },
+   "both": {
+    "calls": 13,
+    "empty": 1,
+    "files": 12,
+    "judged": 12,
+    "named_by_ocr": 11,
+    "outcome:read": 12,
+    "recognition": {
+     "cer": 0.1668,
+     "detection_precision": 0.6685,
+     "detection_recall": 0.8974,
+     "files": 12,
+     "found": 2892,
+     "wer": 0.2791,
+     "word_f1": 0.7874,
+     "word_precision": 0.8351,
+     "word_recall": 0.7449
+    },
+    "retries": 1,
+    "review": 11,
+    "seconds": {
+     "median": 0.929,
+     "p95": 1.427,
+     "total": 11.3
+    },
+    "title_any": 9,
+    "title_top": 7,
+    "titled": 12,
+    "used_ocr": 12
+   },
+   "legacy": {
+    "empty": 1,
+    "files": 12,
+    "judged": 12,
+    "misleading": 2,
+    "named_by_ocr": 11,
+    "outcome:none": 12,
+    "recognition": {
+     "cer": 0.264,
+     "detection_precision": 0.8499,
+     "detection_recall": 0.7525,
+     "files": 12,
+     "found": 2539,
+     "wer": 0.3846,
+     "word_f1": 0.714,
+     "word_precision": 0.8129,
+     "word_recall": 0.6366
+    },
+    "review": 11,
+    "title_any": 4,
+    "title_top": 4,
+    "titled": 12,
+    "used_ocr": 12
+   }
+  },
+  "border": {
+   "adaptive": {
+    "calls": 12,
+    "files": 12,
+    "judged": 12,
+    "named_by_ocr": 12,
+    "outcome:read": 12,
+    "recognition": {
+     "cer": 0.0597,
+     "detection_precision": 0.8882,
+     "detection_recall": 0.9749,
+     "files": 12,
+     "found": 3208,
+     "wer": 0.124,
+     "word_f1": 0.9212,
+     "word_precision": 0.9261,
+     "word_recall": 0.9164
+    },
+    "review": 12,
+    "seconds": {
+     "median": 1.154,
+     "p95": 1.494,
+     "total": 13.6
+    },
+    "title_any": 11,
+    "title_top": 8,
+    "titled": 12,
+    "used_ocr": 12
+   },
+   "both": {
+    "calls": 12,
+    "files": 12,
+    "judged": 12,
+    "named_by_ocr": 12,
+    "outcome:read": 12,
+    "recognition": {
+     "cer": 0.0597,
+     "detection_precision": 0.8882,
+     "detection_recall": 0.9749,
+     "files": 12,
+     "found": 3208,
+     "wer": 0.124,
+     "word_f1": 0.9212,
+     "word_precision": 0.9261,
+     "word_recall": 0.9164
+    },
+    "review": 12,
+    "seconds": {
+     "median": 1.131,
+     "p95": 1.461,
+     "total": 13.4
+    },
+    "title_any": 11,
+    "title_top": 8,
+    "titled": 12,
+    "used_ocr": 12
+   },
+   "legacy": {
+    "empty": 1,
+    "files": 12,
+    "judged": 12,
+    "named_by_ocr": 11,
+    "outcome:none": 12,
+    "recognition": {
+     "cer": 0.0962,
+     "detection_precision": 0.9739,
+     "detection_recall": 0.7992,
+     "files": 12,
+     "found": 3128,
+     "wer": 0.1906,
+     "word_f1": 0.8703,
+     "word_precision": 0.8862,
+     "word_recall": 0.855
+    },
+    "review": 11,
+    "title_any": 5,
+    "title_top": 5,
+    "titled": 12,
+    "used_ocr": 12
+   }
+  },
+  "cut50": {
+   "adaptive": {
+    "calls": 12,
+    "files": 12,
+    "judged": 12,
+    "misleading": 1,
+    "named_by_ocr": 12,
+    "outcome:read": 12,
+    "recognition": {
+     "cer": 0.3016,
+     "detection_precision": 0.0569,
+     "detection_recall": 0.3978,
+     "files": 12,
+     "found": 1573,
+     "wer": 0.3553,
+     "word_f1": 0.8265,
+     "word_precision": 0.7438,
+     "word_recall": 0.93
+    },
+    "review": 12,
+    "seconds": {
+     "median": 0.68,
+     "p95": 0.959,
+     "total": 8.4
+    },
+    "title_any": 10,
+    "title_top": 7,
+    "titled": 12,
+    "used_ocr": 12
+   },
+   "both": {
+    "calls": 12,
+    "files": 12,
+    "judged": 12,
+    "misleading": 1,
+    "named_by_ocr": 12,
+    "outcome:read": 12,
+    "recognition": {
+     "cer": 0.3016,
+     "detection_precision": 0.0569,
+     "detection_recall": 0.3978,
+     "files": 12,
+     "found": 1573,
+     "wer": 0.3553,
+     "word_f1": 0.8265,
+     "word_precision": 0.7438,
+     "word_recall": 0.93
+    },
+    "review": 12,
+    "seconds": {
+     "median": 0.63,
+     "p95": 0.896,
+     "total": 7.6
+    },
+    "title_any": 10,
+    "title_top": 7,
+    "titled": 12,
+    "used_ocr": 12
+   },
+   "legacy": {
+    "empty": 12,
+    "extract": 12,
+    "files": 12,
+    "judged": 12,
+    "outcome:none": 12,
+    "recognition": {
+     "cer": 1.0,
+     "detection_precision": null,
+     "detection_recall": 0.0,
+     "files": 12,
+     "found": 0,
+     "wer": 1.0,
+     "word_f1": 0.0,
+     "word_precision": null,
+     "word_recall": 0.0
+    },
+    "titled": 12
+   }
+  },
+  "dark": {
+   "adaptive": {
+    "calls": 12,
+    "files": 12,
+    "judged": 12,
+    "named_by_ocr": 12,
+    "outcome:read": 12,
+    "recognition": {
+     "cer": 0.0624,
+     "detection_precision": 0.8326,
+     "detection_recall": 0.9936,
+     "files": 12,
+     "found": 3269,
+     "wer": 0.1141,
+     "word_f1": 0.9261,
+     "word_precision": 0.9223,
+     "word_recall": 0.93
+    },
+    "review": 12,
+    "seconds": {
+     "median": 1.48,
+     "p95": 1.948,
+     "total": 17.2
+    },
+    "title_any": 11,
+    "title_top": 9,
+    "titled": 12,
+    "used_ocr": 12
+   },
+   "both": {
+    "calls": 12,
+    "files": 12,
+    "judged": 12,
+    "named_by_ocr": 12,
+    "outcome:read": 12,
+    "recognition": {
+     "cer": 0.0624,
+     "detection_precision": 0.8326,
+     "detection_recall": 0.9936,
+     "files": 12,
+     "found": 3269,
+     "wer": 0.1141,
+     "word_f1": 0.9261,
+     "word_precision": 0.9223,
+     "word_recall": 0.93
+    },
+    "review": 12,
+    "seconds": {
+     "median": 1.384,
+     "p95": 1.875,
+     "total": 16.5
+    },
+    "title_any": 11,
+    "title_top": 9,
+    "titled": 12,
+    "used_ocr": 12
+   },
+   "legacy": {
+    "empty": 1,
+    "files": 12,
+    "judged": 12,
+    "named_by_ocr": 11,
+    "outcome:none": 12,
+    "recognition": {
+     "cer": 0.1218,
+     "detection_precision": 0.9665,
+     "detection_recall": 0.8127,
+     "files": 12,
+     "found": 3205,
+     "wer": 0.2147,
+     "word_f1": 0.8538,
+     "word_precision": 0.8587,
+     "word_recall": 0.8489
+    },
+    "review": 11,
+    "title_any": 5,
+    "title_top": 5,
+    "titled": 12,
+    "used_ocr": 12
+   }
+  },
+  "document": {
+   "adaptive": {
+    "calls": 8,
+    "date_right": 8,
+    "dates": 8,
+    "files": 8,
+    "judged": 8,
+    "named_by_ocr": 8,
+    "outcome:read": 8,
+    "recognition": {
+     "cer": 0.0,
+     "detection_precision": 0.9717,
+     "detection_recall": 1.0,
+     "files": 8,
+     "found": 3109,
+     "wer": 0.0006,
+     "word_f1": 0.9995,
+     "word_precision": 0.9997,
+     "word_recall": 0.9994
+    },
+    "reference_right": 8,
+    "references": 8,
+    "review": 8,
+    "seconds": {
+     "median": 1.002,
+     "p95": 1.066,
+     "total": 8.0
+    },
+    "title_any": 8,
+    "title_top": 8,
+    "titled": 8,
+    "used_ocr": 8
+   },
+   "both": {
+    "calls": 8,
+    "date_right": 8,
+    "dates": 8,
+    "files": 8,
+    "judged": 8,
+    "named_by_ocr": 8,
+    "outcome:read": 8,
+    "recognition": {
+     "cer": 0.0,
+     "detection_precision": 0.9717,
+     "detection_recall": 1.0,
+     "files": 8,
+     "found": 3109,
+     "wer": 0.0006,
+     "word_f1": 0.9995,
+     "word_precision": 0.9997,
+     "word_recall": 0.9994
+    },
+    "reference_right": 8,
+    "references": 8,
+    "review": 8,
+    "seconds": {
+     "median": 0.896,
+     "p95": 0.926,
+     "total": 7.1
+    },
+    "title_any": 8,
+    "title_top": 8,
+    "titled": 8,
+    "used_ocr": 8
+   },
+   "legacy": {
+    "dates": 8,
+    "files": 8,
+    "judged": 8,
+    "named_by_ocr": 8,
+    "outcome:none": 8,
+    "recognition": {
+     "cer": 0.0109,
+     "detection_precision": 0.9978,
+     "detection_recall": 0.9884,
+     "files": 8,
+     "found": 3184,
+     "wer": 0.0797,
+     "word_f1": 0.9342,
+     "word_precision": 0.9234,
+     "word_recall": 0.9453
+    },
+    "references": 8,
+    "review": 8,
+    "title_any": 5,
+    "title_top": 5,
+    "titled": 8,
+    "used_ocr": 8
+   }
+  },
+  "faint": {
+   "adaptive": {
+    "calls": 12,
+    "files": 12,
+    "judged": 12,
+    "named_by_ocr": 12,
+    "outcome:read": 12,
+    "recognition": {
+     "cer": 0.0555,
+     "detection_precision": 0.8472,
+     "detection_recall": 0.9918,
+     "files": 12,
+     "found": 3255,
+     "wer": 0.1144,
+     "word_f1": 0.9259,
+     "word_precision": 0.9241,
+     "word_recall": 0.9278
+    },
+    "review": 12,
+    "seconds": {
+     "median": 1.101,
+     "p95": 1.567,
+     "total": 13.1
+    },
+    "title_any": 9,
+    "title_top": 8,
+    "titled": 12,
+    "used_ocr": 12
+   },
+   "both": {
+    "calls": 12,
+    "files": 12,
+    "judged": 12,
+    "named_by_ocr": 12,
+    "outcome:read": 12,
+    "recognition": {
+     "cer": 0.0555,
+     "detection_precision": 0.8472,
+     "detection_recall": 0.9918,
+     "files": 12,
+     "found": 3255,
+     "wer": 0.1144,
+     "word_f1": 0.9259,
+     "word_precision": 0.9241,
+     "word_recall": 0.9278
+    },
+    "review": 12,
+    "seconds": {
+     "median": 1.066,
+     "p95": 1.598,
+     "total": 13.0
+    },
+    "title_any": 9,
+    "title_top": 8,
+    "titled": 12,
+    "used_ocr": 12
+   },
+   "legacy": {
+    "empty": 1,
+    "files": 12,
+    "judged": 12,
+    "named_by_ocr": 11,
+    "outcome:none": 12,
+    "recognition": {
+     "cer": 0.12,
+     "detection_precision": 0.9689,
+     "detection_recall": 0.8118,
+     "files": 12,
+     "found": 3182,
+     "wer": 0.2144,
+     "word_f1": 0.8521,
+     "word_precision": 0.8602,
+     "word_recall": 0.8442
+    },
+    "review": 11,
+    "title_any": 6,
+    "title_top": 6,
+    "titled": 12,
+    "used_ocr": 12
+   }
+  },
+  "form-en": {
+   "adaptive": {
+    "calls": 25,
+    "files": 25,
+    "judged": 25,
+    "named_by_ocr": 25,
+    "outcome:read": 25,
+    "recognition": {
+     "cer": 0.1816,
+     "detection_precision": 0.7314,
+     "detection_recall": 0.9693,
+     "files": 25,
+     "found": 3392,
+     "wer": 0.3754,
+     "word_f1": 0.7565,
+     "word_precision": 0.768,
+     "word_recall": 0.7454
+    },
+    "review": 25,
+    "seconds": {
+     "median": 0.857,
+     "p95": 1.269,
+     "total": 22.3
+    },
+    "title_any": 17,
+    "title_top": 10,
+    "titled": 24,
+    "used_ocr": 25
+   },
+   "both": {
+    "calls": 25,
+    "files": 25,
+    "judged": 25,
+    "named_by_ocr": 25,
+    "outcome:read": 25,
+    "recognition": {
+     "cer": 0.1816,
+     "detection_precision": 0.7314,
+     "detection_recall": 0.9693,
+     "files": 25,
+     "found": 3392,
+     "wer": 0.3754,
+     "word_f1": 0.7565,
+     "word_precision": 0.768,
+     "word_recall": 0.7454
+    },
+    "review": 25,
+    "seconds": {
+     "median": 0.787,
+     "p95": 1.155,
+     "total": 19.9
+    },
+    "title_any": 17,
+    "title_top": 10,
+    "titled": 24,
+    "used_ocr": 25
+   },
+   "legacy": {
+    "empty": 2,
+    "files": 25,
+    "judged": 25,
+    "misleading": 1,
+    "named_by_ocr": 23,
+    "outcome:none": 25,
+    "recognition": {
+     "cer": 0.2623,
+     "detection_precision": 0.9332,
+     "detection_recall": 0.7326,
+     "files": 25,
+     "found": 2974,
+     "wer": 0.4801,
+     "word_f1": 0.661,
+     "word_precision": 0.7189,
+     "word_recall": 0.6117
+    },
+    "review": 23,
+    "title_any": 5,
+    "title_top": 4,
+    "titled": 24,
+    "used_ocr": 25
+   }
+  },
+  "form-fr": {
+   "adaptive": {
+    "calls": 15,
+    "files": 15,
+    "judged": 15,
+    "named_by_ocr": 15,
+    "outcome:read": 15,
+    "recognition": {
+     "cer": 0.1808,
+     "detection_precision": 0.7178,
+     "detection_recall": 0.9466,
+     "files": 15,
+     "found": 4277,
+     "wer": 0.3038,
+     "word_f1": 0.8177,
+     "word_precision": 0.8113,
+     "word_recall": 0.8242
+    },
+    "review": 15,
+    "seconds": {
+     "median": 1.652,
+     "p95": 2.417,
+     "total": 25.4
+    },
+    "title_any": 8,
+    "title_top": 4,
+    "titled": 12,
+    "used_ocr": 15
+   },
+   "both": {
+    "calls": 15,
+    "files": 15,
+    "judged": 15,
+    "named_by_ocr": 15,
+    "outcome:read": 15,
+    "recognition": {
+     "cer": 0.1808,
+     "detection_precision": 0.7178,
+     "detection_recall": 0.9466,
+     "files": 15,
+     "found": 4277,
+     "wer": 0.3038,
+     "word_f1": 0.8177,
+     "word_precision": 0.8113,
+     "word_recall": 0.8242
+    },
+    "review": 15,
+    "seconds": {
+     "median": 1.527,
+     "p95": 2.231,
+     "total": 22.4
+    },
+    "title_any": 8,
+    "title_top": 4,
+    "titled": 12,
+    "used_ocr": 15
+   },
+   "legacy": {
+    "empty": 3,
+    "files": 15,
+    "judged": 15,
+    "misleading": 1,
+    "named_by_ocr": 12,
+    "outcome:none": 15,
+    "recognition": {
+     "cer": 0.2395,
+     "detection_precision": 0.9149,
+     "detection_recall": 0.6814,
+     "files": 15,
+     "found": 4369,
+     "wer": 0.3926,
+     "word_f1": 0.7577,
+     "word_precision": 0.7439,
+     "word_recall": 0.772
+    },
+    "review": 12,
+    "title_any": 3,
+    "title_top": 3,
+    "titled": 12,
+    "used_ocr": 15
+   }
+  },
+  "jpeg12": {
+   "adaptive": {
+    "calls": 12,
+    "files": 12,
+    "judged": 12,
+    "named_by_ocr": 12,
+    "outcome:read": 12,
+    "recognition": {
+     "cer": 0.0717,
+     "detection_precision": 0.836,
+     "detection_recall": 0.9924,
+     "files": 12,
+     "found": 3260,
+     "wer": 0.1422,
+     "word_f1": 0.8966,
+     "word_precision": 0.8942,
+     "word_recall": 0.8991
+    },
+    "review": 12,
+    "seconds": {
+     "median": 1.066,
+     "p95": 1.523,
+     "total": 13.4
+    },
+    "title_any": 9,
+    "title_top": 7,
+    "titled": 12,
+    "used_ocr": 12
+   },
+   "both": {
+    "calls": 12,
+    "files": 12,
+    "judged": 12,
+    "named_by_ocr": 12,
+    "outcome:read": 12,
+    "recognition": {
+     "cer": 0.0717,
+     "detection_precision": 0.836,
+     "detection_recall": 0.9924,
+     "files": 12,
+     "found": 3260,
+     "wer": 0.1422,
+     "word_f1": 0.8966,
+     "word_precision": 0.8942,
+     "word_recall": 0.8991
+    },
+    "review": 12,
+    "seconds": {
+     "median": 1.067,
+     "p95": 1.495,
+     "total": 13.2
+    },
+    "title_any": 9,
+    "title_top": 7,
+    "titled": 12,
+    "used_ocr": 12
+   },
+   "legacy": {
+    "files": 12,
+    "judged": 12,
+    "misleading": 2,
+    "named_by_ocr": 12,
+    "outcome:none": 12,
+    "recognition": {
+     "cer": 0.1284,
+     "detection_precision": 0.9704,
+     "detection_recall": 0.8343,
+     "files": 12,
+     "found": 3151,
+     "wer": 0.2134,
+     "word_f1": 0.8466,
+     "word_precision": 0.8588,
+     "word_recall": 0.8347
+    },
+    "review": 12,
+    "title_any": 5,
+    "title_top": 5,
+    "titled": 12,
+    "used_ocr": 12
+   }
+  },
+  "pdf:bad-layer-shifted": {
+   "adaptive": {
+    "calls": 3,
+    "files": 3,
+    "outcome:read": 3,
+    "review": 3,
+    "seconds": {
+     "median": 1.155,
+     "p95": 1.164,
+     "total": 3.4
+    },
+    "title_any": 3,
+    "title_top": 3,
+    "titled": 3,
+    "used_ocr": 3
+   },
+   "both": {
+    "calls": 3,
+    "files": 3,
+    "outcome:read": 3,
+    "review": 3,
+    "seconds": {
+     "median": 1.109,
+     "p95": 1.112,
+     "total": 3.3
+    },
+    "title_any": 3,
+    "title_top": 3,
+    "titled": 3,
+    "used_ocr": 3
+   },
+   "legacy": {
+    "files": 3,
+    "outcome:none": 3,
+    "review": 3,
+    "titled": 3
+   }
+  },
+  "pdf:bad-layer-symbols": {
+   "adaptive": {
+    "calls": 3,
+    "extract": 3,
+    "files": 3,
+    "outcome:read": 3,
+    "seconds": {
+     "median": 1.175,
+     "p95": 1.208,
+     "total": 3.5
+    },
+    "title_any": 3,
+    "title_top": 3,
+    "titled": 3,
+    "used_ocr": 3
+   },
+   "both": {
+    "calls": 3,
+    "extract": 3,
+    "files": 3,
+    "outcome:read": 3,
+    "seconds": {
+     "median": 1.021,
+     "p95": 1.072,
+     "total": 3.1
+    },
+    "title_any": 3,
+    "title_top": 3,
+    "titled": 3,
+    "used_ocr": 3
+   },
+   "legacy": {
+    "extract": 3,
+    "files": 3,
+    "outcome:none": 3,
+    "title_any": 3,
+    "title_top": 3,
+    "titled": 3,
+    "used_ocr": 3
+   }
+  },
+  "pdf:blank": {
+   "adaptive": {
+    "empty": 3,
+    "files": 3,
+    "outcome:skipped": 3,
+    "review": 3,
+    "seconds": {
+     "median": 0.484,
+     "p95": 0.49,
+     "total": 1.5
+    }
+   },
+   "both": {
+    "empty": 3,
+    "files": 3,
+    "outcome:skipped": 3,
+    "review": 3,
+    "seconds": {
+     "median": 0.427,
+     "p95": 0.444,
+     "total": 1.3
+    }
+   },
+   "legacy": {
+    "empty": 3,
+    "files": 3,
+    "outcome:none": 3,
+    "review": 3,
+    "used_ocr": 3
+   }
+  },
+  "pdf:late-title": {
+   "adaptive": {
+    "calls": 8,
+    "extract": 3,
+    "files": 3,
+    "outcome:read": 3,
+    "seconds": {
+     "median": 2.81,
+     "p95": 2.994,
+     "total": 7.6
+    },
+    "title_any": 3,
+    "title_top": 3,
+    "titled": 3,
+    "used_ocr": 3
+   },
+   "both": {
+    "calls": 8,
+    "extract": 3,
+    "files": 3,
+    "outcome:read": 3,
+    "seconds": {
+     "median": 2.519,
+     "p95": 2.695,
+     "total": 6.9
+    },
+    "title_any": 3,
+    "title_top": 3,
+    "titled": 3,
+    "used_ocr": 3
+   },
+   "legacy": {
+    "empty": 3,
+    "extract": 3,
+    "files": 3,
+    "outcome:none": 3,
+    "titled": 3,
+    "used_ocr": 3
+   }
+  },
+  "pdf:mixed-attachment": {
+   "adaptive": {
+    "calls": 3,
+    "extract": 3,
+    "files": 3,
+    "outcome:read": 3,
+    "seconds": {
+     "median": 1.122,
+     "p95": 1.203,
+     "total": 3.4
+    },
+    "titled": 3,
+    "used_ocr": 3
+   },
+   "both": {
+    "calls": 3,
+    "extract": 3,
+    "files": 3,
+    "outcome:read": 3,
+    "seconds": {
+     "median": 1.016,
+     "p95": 1.097,
+     "total": 3.1
+    },
+    "titled": 3,
+    "used_ocr": 3
+   },
+   "legacy": {
+    "extract": 3,
+    "files": 3,
+    "outcome:none": 3,
+    "titled": 3
+   }
+  },
+  "pdf:mixed-cover": {
+   "adaptive": {
+    "calls": 3,
+    "extract": 3,
+    "files": 3,
+    "outcome:read": 3,
+    "seconds": {
+     "median": 1.142,
+     "p95": 1.153,
+     "total": 3.4
+    },
+    "title_any": 3,
+    "title_top": 1,
+    "titled": 3,
+    "used_ocr": 3
+   },
+   "both": {
+    "calls": 3,
+    "extract": 3,
+    "files": 3,
+    "outcome:read": 3,
+    "seconds": {
+     "median": 1.034,
+     "p95": 1.065,
+     "total": 3.1
+    },
+    "title_any": 3,
+    "title_top": 2,
+    "titled": 3,
+    "used_ocr": 3
+   },
+   "legacy": {
+    "extract": 3,
+    "files": 3,
+    "outcome:none": 3,
+    "titled": 3
+   }
+  },
+  "pdf:native": {
+   "adaptive": {
+    "extract": 3,
+    "files": 3,
+    "outcome:skipped": 3,
+    "seconds": {
+     "median": 0.005,
+     "p95": 0.006,
+     "total": 0.0
+    },
+    "title_any": 3,
+    "title_top": 3,
+    "titled": 3
+   },
+   "both": {
+    "extract": 3,
+    "files": 3,
+    "outcome:skipped": 3,
+    "seconds": {
+     "median": 0.004,
+     "p95": 0.005,
+     "total": 0.0
+    },
+    "title_any": 3,
+    "title_top": 3,
+    "titled": 3
+   },
+   "legacy": {
+    "extract": 3,
+    "files": 3,
+    "outcome:none": 3,
+    "title_any": 3,
+    "title_top": 3,
+    "titled": 3
+   }
+  },
+  "pdf:photos": {
+   "adaptive": {
+    "calls": 9,
+    "extract": 3,
+    "files": 3,
+    "outcome:read": 3,
+    "seconds": {
+     "median": 2.164,
+     "p95": 2.357,
+     "total": 6.6
+    },
+    "title_any": 3,
+    "title_top": 3,
+    "titled": 3,
+    "used_ocr": 3
+   },
+   "both": {
+    "calls": 9,
+    "extract": 3,
+    "files": 3,
+    "outcome:read": 3,
+    "seconds": {
+     "median": 2.054,
+     "p95": 2.241,
+     "total": 6.3
+    },
+    "title_any": 3,
+    "title_top": 3,
+    "titled": 3,
+    "used_ocr": 3
+   },
+   "legacy": {
+    "empty": 2,
+    "extract": 3,
+    "files": 3,
+    "outcome:none": 3,
+    "titled": 3,
+    "used_ocr": 3
+   }
+  },
+  "pdf:printed": {
+   "adaptive": {
+    "calls": 18,
+    "empty": 2,
+    "extract": 8,
+    "files": 11,
+    "judged": 11,
+    "named_by_ocr": 9,
+    "outcome:read": 11,
+    "retries": 1,
+    "review": 3,
+    "seconds": {
+     "median": 2.757,
+     "p95": 5.645,
+     "total": 29.4
+    },
+    "title_any": 2,
+    "title_top": 2,
+    "titled": 11,
+    "used_ocr": 11
+   },
+   "both": {
+    "calls": 18,
+    "empty": 2,
+    "extract": 8,
+    "files": 11,
+    "judged": 11,
+    "named_by_ocr": 9,
+    "outcome:read": 11,
+    "retries": 1,
+    "review": 3,
+    "seconds": {
+     "median": 2.635,
+     "p95": 5.459,
+     "total": 27.8
+    },
+    "title_any": 2,
+    "title_top": 2,
+    "titled": 11,
+    "used_ocr": 11
+   },
+   "legacy": {
+    "empty": 4,
+    "extract": 8,
+    "files": 11,
+    "judged": 11,
+    "outcome:none": 11,
+    "review": 3,
+    "title_any": 2,
+    "title_top": 2,
+    "titled": 11,
+    "used_ocr": 11
+   }
+  },
+  "pdf:scan": {
+   "adaptive": {
+    "calls": 3,
+    "date_right": 3,
+    "dates": 3,
+    "extract": 3,
+    "files": 3,
+    "outcome:read": 3,
+    "reference_right": 3,
+    "references": 3,
+    "seconds": {
+     "median": 1.095,
+     "p95": 1.116,
+     "total": 3.3
+    },
+    "title_any": 3,
+    "title_top": 3,
+    "titled": 3,
+    "used_ocr": 3
+   },
+   "both": {
+    "calls": 3,
+    "date_right": 3,
+    "dates": 3,
+    "extract": 3,
+    "files": 3,
+    "outcome:read": 3,
+    "reference_right": 3,
+    "references": 3,
+    "seconds": {
+     "median": 1.075,
+     "p95": 1.101,
+     "total": 3.2
+    },
+    "title_any": 3,
+    "title_top": 3,
+    "titled": 3,
+    "used_ocr": 3
+   },
+   "legacy": {
+    "dates": 3,
+    "extract": 3,
+    "files": 3,
+    "outcome:none": 3,
+    "references": 3,
+    "title_any": 3,
+    "title_top": 3,
+    "titled": 3,
+    "used_ocr": 3
+   }
+  },
+  "pdf:scan-real": {
+   "adaptive": {
+    "calls": 3,
+    "files": 3,
+    "judged": 3,
+    "named_by_ocr": 3,
+    "outcome:read": 3,
+    "review": 3,
+    "seconds": {
+     "median": 0.989,
+     "p95": 1.124,
+     "total": 2.8
+    },
+    "title_any": 2,
+    "title_top": 2,
+    "titled": 3,
+    "used_ocr": 3
+   },
+   "both": {
+    "calls": 3,
+    "files": 3,
+    "judged": 3,
+    "named_by_ocr": 3,
+    "outcome:read": 3,
+    "review": 3,
+    "seconds": {
+     "median": 0.922,
+     "p95": 1.051,
+     "total": 2.6
+    },
+    "title_any": 2,
+    "title_top": 2,
+    "titled": 3,
+    "used_ocr": 3
+   },
+   "legacy": {
+    "empty": 1,
+    "files": 3,
+    "judged": 3,
+    "outcome:none": 3,
+    "review": 3,
+    "titled": 3,
+    "used_ocr": 3
+   }
+  },
+  "photo-plain": {
+   "adaptive": {
+    "calls": 14,
+    "empty": 29,
+    "files": 30,
+    "judged": 30,
+    "misleading": 1,
+    "named_by_ocr": 1,
+    "outcome:abandoned": 13,
+    "outcome:skipped": 17,
+    "recognition": {
+     "cer": null,
+     "detection_precision": 0.0,
+     "detection_recall": null,
+     "files": 30,
+     "found": 6,
+     "wer": null,
+     "word_f1": 0.0,
+     "word_precision": 0.0,
+     "word_recall": null
+    },
+    "retries": 1,
+    "review": 1,
+    "seconds": {
+     "median": 0.039,
+     "p95": 0.361,
+     "total": 4.6
+    },
+    "used_ocr": 13
+   },
+   "both": {
+    "calls": 37,
+    "empty": 28,
+    "files": 30,
+    "judged": 30,
+    "misleading": 2,
+    "named_by_ocr": 2,
+    "outcome:abandoned": 21,
+    "outcome:read": 2,
+    "outcome:skipped": 7,
+    "recognition": {
+     "cer": null,
+     "detection_precision": 0.0,
+     "detection_recall": null,
+     "files": 30,
+     "found": 13,
+     "wer": null,
+     "word_f1": 0.0,
+     "word_precision": 0.0,
+     "word_recall": null
+    },
+    "retries": 1,
+    "review": 2,
+    "seconds": {
+     "median": 1.694,
+     "p95": 2.723,
+     "total": 46.6
+    },
+    "used_ocr": 23
+   },
+   "legacy": {
+    "empty": 30,
+    "files": 30,
+    "judged": 30,
+    "outcome:none": 30,
+    "recognition": {
+     "cer": null,
+     "detection_precision": null,
+     "detection_recall": null,
+     "files": 30,
+     "found": 0,
+     "wer": null,
+     "word_f1": 0.0,
+     "word_precision": null,
+     "word_recall": null
+    },
+    "used_ocr": 30
+   }
+  },
+  "photo-text": {
+   "adaptive": {
+    "calls": 26,
+    "empty": 24,
+    "files": 30,
+    "judged": 30,
+    "named_by_ocr": 6,
+    "outcome:abandoned": 18,
+    "outcome:read": 7,
+    "outcome:skipped": 5,
+    "recognition": {
+     "cer": 0.6763,
+     "detection_precision": 0.8925,
+     "detection_recall": 0.464,
+     "files": 30,
+     "found": 416,
+     "wer": 0.7565,
+     "word_f1": 0.4651,
+     "word_precision": 0.7284,
+     "word_recall": 0.3416
+    },
+    "retries": 1,
+    "review": 6,
+    "seconds": {
+     "median": 0.322,
+     "p95": 0.968,
+     "total": 11.2
+    },
+    "used_ocr": 25
+   },
+   "both": {
+    "calls": 50,
+    "empty": 15,
+    "files": 30,
+    "judged": 30,
+    "misleading": 1,
+    "named_by_ocr": 15,
+    "outcome:abandoned": 4,
+    "outcome:read": 25,
+    "outcome:skipped": 1,
+    "recognition": {
+     "cer": 0.5692,
+     "detection_precision": 0.7837,
+     "detection_recall": 0.6201,
+     "files": 30,
+     "found": 564,
+     "wer": 0.6776,
+     "word_f1": 0.5582,
+     "word_precision": 0.7181,
+     "word_recall": 0.4566
+    },
+    "retries": 1,
+    "review": 25,
+    "seconds": {
+     "median": 2.046,
+     "p95": 3.157,
+     "total": 59.5
+    },
+    "used_ocr": 29
+   },
+   "legacy": {
+    "empty": 23,
+    "files": 30,
+    "judged": 30,
+    "misleading": 3,
+    "named_by_ocr": 7,
+    "outcome:none": 30,
+    "recognition": {
+     "cer": 0.74,
+     "detection_precision": 0.8671,
+     "detection_recall": 0.2828,
+     "files": 30,
+     "found": 407,
+     "wer": 0.8647,
+     "word_f1": 0.3385,
+     "word_precision": 0.5381,
+     "word_recall": 0.2469
+    },
+    "review": 8,
+    "used_ocr": 30
+   }
+  },
+  "receipt": {
+   "adaptive": {
+    "calls": 15,
+    "date_right": 8,
+    "dates": 15,
+    "files": 15,
+    "judged": 15,
+    "named_by_ocr": 15,
+    "outcome:read": 15,
+    "recognition": {
+     "cer": 0.1267,
+     "detection_precision": 0.7759,
+     "detection_recall": 0.9316,
+     "files": 15,
+     "found": 1517,
+     "wer": 0.2541,
+     "word_f1": 0.8095,
+     "word_precision": 0.8247,
+     "word_recall": 0.7948
+    },
+    "review": 15,
+    "seconds": {
+     "median": 0.623,
+     "p95": 1.727,
+     "total": 11.7
+    },
+    "title_any": 5,
+    "title_top": 5,
+    "titled": 15,
+    "used_ocr": 15
+   },
+   "both": {
+    "calls": 15,
+    "date_right": 8,
+    "dates": 15,
+    "files": 15,
+    "judged": 15,
+    "named_by_ocr": 15,
+    "outcome:read": 15,
+    "recognition": {
+     "cer": 0.1267,
+     "detection_precision": 0.7759,
+     "detection_recall": 0.9316,
+     "files": 15,
+     "found": 1517,
+     "wer": 0.2541,
+     "word_f1": 0.8095,
+     "word_precision": 0.8247,
+     "word_recall": 0.7948
+    },
+    "review": 15,
+    "seconds": {
+     "median": 0.576,
+     "p95": 1.603,
+     "total": 10.7
+    },
+    "title_any": 5,
+    "title_top": 5,
+    "titled": 15,
+    "used_ocr": 15
+   },
+   "legacy": {
+    "dates": 15,
+    "empty": 1,
+    "files": 15,
+    "judged": 15,
+    "misleading": 2,
+    "named_by_ocr": 14,
+    "outcome:none": 15,
+    "recognition": {
+     "cer": 0.1786,
+     "detection_precision": 0.9108,
+     "detection_recall": 0.8618,
+     "files": 15,
+     "found": 1522,
+     "wer": 0.331,
+     "word_f1": 0.759,
+     "word_precision": 0.772,
+     "word_recall": 0.7465
+    },
+    "review": 14,
+    "title_any": 2,
+    "title_top": 2,
+    "titled": 15,
+    "used_ocr": 15
+   }
+  },
+  "rot180": {
+   "adaptive": {
+    "calls": 24,
+    "files": 12,
+    "judged": 12,
+    "named_by_ocr": 12,
+    "outcome:read": 12,
+    "recognition": {
+     "cer": 0.6585,
+     "detection_precision": 0.8349,
+     "detection_recall": 0.9933,
+     "files": 12,
+     "found": 3267,
+     "wer": 0.8671,
+     "word_f1": 0.9276,
+     "word_precision": 0.9241,
+     "word_recall": 0.9312
+    },
+    "retries": 12,
+    "review": 12,
+    "seconds": {
+     "median": 2.448,
+     "p95": 2.945,
+     "total": 28.2
+    },
+    "title_any": 11,
+    "title_top": 8,
+    "titled": 12,
+    "used_ocr": 12
+   },
+   "both": {
+    "calls": 24,
+    "files": 12,
+    "judged": 12,
+    "named_by_ocr": 12,
+    "outcome:read": 12,
+    "recognition": {
+     "cer": 0.6585,
+     "detection_precision": 0.8349,
+     "detection_recall": 0.9933,
+     "files": 12,
+     "found": 3267,
+     "wer": 0.8671,
+     "word_f1": 0.9276,
+     "word_precision": 0.9241,
+     "word_recall": 0.9312
+    },
+    "retries": 12,
+    "review": 12,
+    "seconds": {
+     "median": 2.393,
+     "p95": 2.988,
+     "total": 27.6
+    },
+    "title_any": 11,
+    "title_top": 8,
+    "titled": 12,
+    "used_ocr": 12
+   },
+   "legacy": {
+    "empty": 1,
+    "files": 12,
+    "judged": 12,
+    "misleading": 11,
+    "named_by_ocr": 11,
+    "outcome:none": 12,
+    "recognition": {
+     "cer": 0.7888,
+     "detection_precision": 0.9545,
+     "detection_recall": 0.8153,
+     "files": 12,
+     "found": 3289,
+     "wer": 1.0358,
+     "word_f1": 0.0242,
+     "word_precision": 0.024,
+     "word_recall": 0.0244
+    },
+    "review": 11,
+    "titled": 12,
+    "used_ocr": 12
+   }
+  },
+  "rot270": {
+   "adaptive": {
+    "calls": 24,
+    "files": 12,
+    "judged": 12,
+    "named_by_ocr": 12,
+    "outcome:read": 12,
+    "recognition": {
+     "cer": 0.7623,
+     "detection_precision": 0.8256,
+     "detection_recall": 0.9942,
+     "files": 12,
+     "found": 3267,
+     "wer": 0.9528,
+     "word_f1": 0.9276,
+     "word_precision": 0.9241,
+     "word_recall": 0.9312
+    },
+    "retries": 12,
+    "review": 12,
+    "seconds": {
+     "median": 2.434,
+     "p95": 3.006,
+     "total": 28.5
+    },
+    "title_any": 11,
+    "title_top": 8,
+    "titled": 12,
+    "used_ocr": 12
+   },
+   "both": {
+    "calls": 24,
+    "files": 12,
+    "judged": 12,
+    "named_by_ocr": 12,
+    "outcome:read": 12,
+    "recognition": {
+     "cer": 0.7623,
+     "detection_precision": 0.8256,
+     "detection_recall": 0.9942,
+     "files": 12,
+     "found": 3267,
+     "wer": 0.9528,
+     "word_f1": 0.9276,
+     "word_precision": 0.9241,
+     "word_recall": 0.9312
+    },
+    "retries": 12,
+    "review": 12,
+    "seconds": {
+     "median": 2.397,
+     "p95": 2.944,
+     "total": 27.8
+    },
+    "title_any": 11,
+    "title_top": 8,
+    "titled": 12,
+    "used_ocr": 12
+   },
+   "legacy": {
+    "empty": 1,
+    "files": 12,
+    "judged": 12,
+    "named_by_ocr": 11,
+    "outcome:none": 12,
+    "recognition": {
+     "cer": 0.3293,
+     "detection_precision": 0.9669,
+     "detection_recall": 0.8404,
+     "files": 12,
+     "found": 3185,
+     "wer": 0.413,
+     "word_f1": 0.8688,
+     "word_precision": 0.8766,
+     "word_recall": 0.8612
+    },
+    "review": 11,
+    "title_any": 5,
+    "title_top": 5,
+    "titled": 12,
+    "used_ocr": 12
+   }
+  },
+  "rot90": {
+   "adaptive": {
+    "calls": 12,
+    "files": 12,
+    "judged": 12,
+    "named_by_ocr": 12,
+    "outcome:read": 12,
+    "recognition": {
+     "cer": 0.7577,
+     "detection_precision": 0.8256,
+     "detection_recall": 0.9942,
+     "files": 12,
+     "found": 3267,
+     "wer": 0.9543,
+     "word_f1": 0.9276,
+     "word_precision": 0.9241,
+     "word_recall": 0.9312
+    },
+    "review": 12,
+    "seconds": {
+     "median": 1.119,
+     "p95": 1.405,
+     "total": 12.6
+    },
+    "title_any": 11,
+    "title_top": 8,
+    "titled": 12,
+    "used_ocr": 12
+   },
+   "both": {
+    "calls": 12,
+    "files": 12,
+    "judged": 12,
+    "named_by_ocr": 12,
+    "outcome:read": 12,
+    "recognition": {
+     "cer": 0.7577,
+     "detection_precision": 0.8256,
+     "detection_recall": 0.9942,
+     "files": 12,
+     "found": 3267,
+     "wer": 0.9543,
+     "word_f1": 0.9276,
+     "word_precision": 0.9241,
+     "word_recall": 0.9312
+    },
+    "review": 12,
+    "seconds": {
+     "median": 1.013,
+     "p95": 1.322,
+     "total": 12.3
+    },
+    "title_any": 11,
+    "title_top": 8,
+    "titled": 12,
+    "used_ocr": 12
+   },
+   "legacy": {
+    "empty": 1,
+    "files": 12,
+    "judged": 12,
+    "misleading": 11,
+    "named_by_ocr": 11,
+    "outcome:none": 12,
+    "recognition": {
+     "cer": 0.8027,
+     "detection_precision": 0.9503,
+     "detection_recall": 0.8349,
+     "files": 12,
+     "found": 3272,
+     "wer": 1.0382,
+     "word_f1": 0.0224,
+     "word_precision": 0.0223,
+     "word_recall": 0.0225
+    },
+    "review": 11,
+    "titled": 12,
+    "used_ocr": 12
+   }
+  },
+  "screenshot": {
+   "adaptive": {
+    "calls": 12,
+    "files": 12,
+    "judged": 12,
+    "named_by_ocr": 12,
+    "outcome:read": 12,
+    "recognition": {
+     "cer": 0.0043,
+     "detection_precision": 0.9952,
+     "detection_recall": 0.9967,
+     "files": 12,
+     "found": 5211,
+     "wer": 0.004,
+     "word_f1": 0.9981,
+     "word_precision": 0.9996,
+     "word_recall": 0.9967
+    },
+    "review": 12,
+    "seconds": {
+     "median": 1.22,
+     "p95": 1.504,
+     "total": 14.5
+    },
+    "title_any": 12,
+    "title_top": 12,
+    "titled": 12,
+    "used_ocr": 12
+   },
+   "both": {
+    "calls": 12,
+    "files": 12,
+    "judged": 12,
+    "named_by_ocr": 12,
+    "outcome:read": 12,
+    "recognition": {
+     "cer": 0.0043,
+     "detection_precision": 0.9952,
+     "detection_recall": 0.9967,
+     "files": 12,
+     "found": 5211,
+     "wer": 0.004,
+     "word_f1": 0.9981,
+     "word_precision": 0.9996,
+     "word_recall": 0.9967
+    },
+    "review": 12,
+    "seconds": {
+     "median": 1.095,
+     "p95": 1.348,
+     "total": 13.1
+    },
+    "title_any": 12,
+    "title_top": 12,
+    "titled": 12,
+    "used_ocr": 12
+   },
+   "legacy": {
+    "files": 12,
+    "judged": 12,
+    "named_by_ocr": 12,
+    "outcome:none": 12,
+    "recognition": {
+     "cer": 0.0067,
+     "detection_precision": 0.9992,
+     "detection_recall": 0.9966,
+     "files": 12,
+     "found": 5200,
+     "wer": 0.0233,
+     "word_f1": 0.9791,
+     "word_precision": 0.9815,
+     "word_recall": 0.9767
+    },
+    "review": 12,
+    "titled": 12,
+    "used_ocr": 12
+   }
+  },
+  "shadow": {
+   "adaptive": {
+    "calls": 12,
+    "files": 12,
+    "judged": 12,
+    "named_by_ocr": 12,
+    "outcome:read": 12,
+    "recognition": {
+     "cer": 0.0585,
+     "detection_precision": 0.8329,
+     "detection_recall": 0.9939,
+     "files": 12,
+     "found": 3262,
+     "wer": 0.1181,
+     "word_f1": 0.9234,
+     "word_precision": 0.9206,
+     "word_recall": 0.9263
+    },
+    "review": 12,
+    "seconds": {
+     "median": 1.094,
+     "p95": 1.474,
+     "total": 13.9
+    },
+    "title_any": 11,
+    "title_top": 8,
+    "titled": 12,
+    "used_ocr": 12
+   },
+   "both": {
+    "calls": 12,
+    "files": 12,
+    "judged": 12,
+    "named_by_ocr": 12,
+    "outcome:read": 12,
+    "recognition": {
+     "cer": 0.0585,
+     "detection_precision": 0.8329,
+     "detection_recall": 0.9939,
+     "files": 12,
+     "found": 3262,
+     "wer": 0.1181,
+     "word_f1": 0.9234,
+     "word_precision": 0.9206,
+     "word_recall": 0.9263
+    },
+    "review": 12,
+    "seconds": {
+     "median": 1.119,
+     "p95": 1.361,
+     "total": 13.1
+    },
+    "title_any": 11,
+    "title_top": 8,
+    "titled": 12,
+    "used_ocr": 12
+   },
+   "legacy": {
+    "empty": 1,
+    "files": 12,
+    "judged": 12,
+    "named_by_ocr": 11,
+    "outcome:none": 12,
+    "recognition": {
+     "cer": 0.4468,
+     "detection_precision": 0.979,
+     "detection_recall": 0.5085,
+     "files": 12,
+     "found": 1893,
+     "wer": 0.5025,
+     "word_f1": 0.6684,
+     "word_precision": 0.9065,
+     "word_recall": 0.5293
+    },
+    "review": 11,
+    "titled": 12,
+    "used_ocr": 12
+   }
+  },
+  "skew3": {
+   "adaptive": {
+    "calls": 12,
+    "files": 12,
+    "judged": 12,
+    "named_by_ocr": 12,
+    "outcome:read": 12,
+    "recognition": {
+     "cer": 0.5317,
+     "detection_precision": 0.711,
+     "detection_recall": 0.9974,
+     "files": 12,
+     "found": 3250,
+     "wer": 0.6737,
+     "word_f1": 0.9193,
+     "word_precision": 0.9182,
+     "word_recall": 0.9204
+    },
+    "review": 12,
+    "seconds": {
+     "median": 1.223,
+     "p95": 1.468,
+     "total": 13.7
+    },
+    "title_any": 11,
+    "title_top": 8,
+    "titled": 12,
+    "used_ocr": 12
+   },
+   "both": {
+    "calls": 12,
+    "files": 12,
+    "judged": 12,
+    "named_by_ocr": 12,
+    "outcome:read": 12,
+    "recognition": {
+     "cer": 0.5317,
+     "detection_precision": 0.711,
+     "detection_recall": 0.9974,
+     "files": 12,
+     "found": 3250,
+     "wer": 0.6737,
+     "word_f1": 0.9193,
+     "word_precision": 0.9182,
+     "word_recall": 0.9204
+    },
+    "review": 12,
+    "seconds": {
+     "median": 1.089,
+     "p95": 1.442,
+     "total": 13.2
+    },
+    "title_any": 11,
+    "title_top": 8,
+    "titled": 12,
+    "used_ocr": 12
+   },
+   "legacy": {
+    "files": 12,
+    "judged": 12,
+    "misleading": 2,
+    "named_by_ocr": 12,
+    "outcome:none": 12,
+    "recognition": {
+     "cer": 0.5309,
+     "detection_precision": 0.9653,
+     "detection_recall": 0.5272,
+     "files": 12,
+     "found": 2226,
+     "wer": 0.636,
+     "word_f1": 0.6532,
+     "word_precision": 0.8023,
+     "word_recall": 0.5509
+    },
+    "review": 12,
+    "title_any": 4,
+    "title_top": 4,
+    "titled": 12,
+    "used_ocr": 12
+   }
+  },
+  "skew8": {
+   "adaptive": {
+    "calls": 12,
+    "files": 12,
+    "judged": 12,
+    "named_by_ocr": 12,
+    "outcome:read": 12,
+    "recognition": {
+     "cer": 0.6615,
+     "detection_precision": 0.7431,
+     "detection_recall": 0.998,
+     "files": 12,
+     "found": 3255,
+     "wer": 0.8353,
+     "word_f1": 0.9201,
+     "word_precision": 0.9183,
+     "word_recall": 0.922
+    },
+    "review": 12,
+    "seconds": {
+     "median": 1.314,
+     "p95": 1.539,
+     "total": 14.7
+    },
+    "title_any": 9,
+    "title_top": 7,
+    "titled": 12,
+    "used_ocr": 12
+   },
+   "both": {
+    "calls": 12,
+    "files": 12,
+    "judged": 12,
+    "named_by_ocr": 12,
+    "outcome:read": 12,
+    "recognition": {
+     "cer": 0.6615,
+     "detection_precision": 0.7431,
+     "detection_recall": 0.998,
+     "files": 12,
+     "found": 3255,
+     "wer": 0.8353,
+     "word_f1": 0.9201,
+     "word_precision": 0.9183,
+     "word_recall": 0.922
+    },
+    "review": 12,
+    "seconds": {
+     "median": 1.152,
+     "p95": 1.498,
+     "total": 14.1
+    },
+    "title_any": 9,
+    "title_top": 7,
+    "titled": 12,
+    "used_ocr": 12
+   },
+   "legacy": {
+    "empty": 3,
+    "files": 12,
+    "judged": 12,
+    "misleading": 3,
+    "named_by_ocr": 9,
+    "outcome:none": 12,
+    "recognition": {
+     "cer": 0.7689,
+     "detection_precision": 0.9626,
+     "detection_recall": 0.2554,
+     "files": 12,
+     "found": 1109,
+     "wer": 0.863,
+     "word_f1": 0.3332,
+     "word_precision": 0.6537,
+     "word_recall": 0.2236
+    },
+    "review": 10,
+    "title_any": 1,
+    "title_top": 1,
+    "titled": 12,
+    "used_ocr": 12
+   }
+  },
+  "small": {
+   "adaptive": {
+    "calls": 12,
+    "empty": 3,
+    "files": 12,
+    "judged": 12,
+    "named_by_ocr": 9,
+    "outcome:abandoned": 3,
+    "outcome:read": 9,
+    "recognition": {
+     "cer": 0.1871,
+     "detection_precision": 0.8571,
+     "detection_recall": 0.8489,
+     "files": 12,
+     "found": 2728,
+     "wer": 0.2458,
+     "word_f1": 0.8445,
+     "word_precision": 0.9241,
+     "word_recall": 0.7776
+    },
+    "review": 9,
+    "seconds": {
+     "median": 0.985,
+     "p95": 1.522,
+     "total": 9.7
+    },
+    "title_any": 8,
+    "title_top": 7,
+    "titled": 12,
+    "used_ocr": 12
+   },
+   "both": {
+    "calls": 15,
+    "files": 12,
+    "judged": 12,
+    "named_by_ocr": 12,
+    "outcome:read": 12,
+    "recognition": {
+     "cer": 0.0752,
+     "detection_precision": 0.8451,
+     "detection_recall": 0.9825,
+     "files": 12,
+     "found": 3164,
+     "wer": 0.1564,
+     "word_f1": 0.8835,
+     "word_precision": 0.8944,
+     "word_recall": 0.8729
+    },
+    "review": 12,
+    "seconds": {
+     "median": 1.099,
+     "p95": 7.386,
+     "total": 26.6
+    },
+    "title_any": 10,
+    "title_top": 8,
+    "titled": 12,
+    "used_ocr": 12
+   },
+   "legacy": {
+    "empty": 1,
+    "files": 12,
+    "judged": 12,
+    "misleading": 4,
+    "named_by_ocr": 11,
+    "outcome:none": 12,
+    "recognition": {
+     "cer": 0.2317,
+     "detection_precision": 0.9582,
+     "detection_recall": 0.7408,
+     "files": 12,
+     "found": 2613,
+     "wer": 0.3316,
+     "word_f1": 0.7686,
+     "word_precision": 0.8611,
+     "word_recall": 0.694
+    },
+    "review": 11,
+    "title_any": 4,
+    "title_top": 4,
+    "titled": 12,
+    "used_ocr": 12
+   }
+  },
+  "speckle": {
+   "adaptive": {
+    "calls": 13,
+    "files": 12,
+    "judged": 12,
+    "named_by_ocr": 12,
+    "outcome:read": 12,
+    "recognition": {
+     "cer": 0.0892,
+     "detection_precision": 0.7756,
+     "detection_recall": 0.993,
+     "files": 12,
+     "found": 3304,
+     "wer": 0.2088,
+     "word_f1": 0.835,
+     "word_precision": 0.8272,
+     "word_recall": 0.843
+    },
+    "retries": 1,
+    "review": 12,
+    "seconds": {
+     "median": 1.326,
+     "p95": 3.247,
+     "total": 17.0
+    },
+    "title_any": 10,
+    "title_top": 10,
+    "titled": 12,
+    "used_ocr": 12
+   },
+   "both": {
+    "calls": 13,
+    "files": 12,
+    "judged": 12,
+    "named_by_ocr": 12,
+    "outcome:read": 12,
+    "recognition": {
+     "cer": 0.0892,
+     "detection_precision": 0.7756,
+     "detection_recall": 0.993,
+     "files": 12,
+     "found": 3304,
+     "wer": 0.2088,
+     "word_f1": 0.835,
+     "word_precision": 0.8272,
+     "word_recall": 0.843
+    },
+    "retries": 1,
+    "review": 12,
+    "seconds": {
+     "median": 1.246,
+     "p95": 3.271,
+     "total": 16.6
+    },
+    "title_any": 10,
+    "title_top": 10,
+    "titled": 12,
+    "used_ocr": 12
+   },
+   "legacy": {
+    "empty": 2,
+    "files": 12,
+    "judged": 12,
+    "misleading": 4,
+    "named_by_ocr": 10,
+    "outcome:none": 12,
+    "recognition": {
+     "cer": 0.37,
+     "detection_precision": 0.6447,
+     "detection_recall": 0.9041,
+     "files": 12,
+     "found": 3195,
+     "wer": 0.7116,
+     "word_f1": 0.5068,
+     "word_precision": 0.5105,
+     "word_recall": 0.5031
+    },
+    "review": 11,
+    "title_any": 5,
+    "title_top": 4,
+    "titled": 12,
+    "used_ocr": 12
+   }
+  }
+ },
+ "unlabelled": {
+  "adaptive": {
+   "pdf-m3a": {
+    "action:extract": 32,
+    "empty_before": 5,
+    "evidence_added": 22,
+    "files": 32,
+    "filled": 0,
+    "outcome:read": 23,
+    "outcome:skipped": 9,
+    "read": 23,
+    "top_changed": 1,
+    "top_lost": 0
+   },
+   "web": {
+    "action:ocr": 254,
+    "action:review": 46,
+    "empty_before": 300,
+    "evidence_added": 42,
+    "files": 300,
+    "filled": 37,
+    "outcome:abandoned": 99,
+    "outcome:read": 45,
+    "outcome:skipped": 156,
+    "read": 144,
+    "top_changed": 0,
+    "top_lost": 0
+   },
+   "webp-m3a": {
+    "action:ocr": 40,
+    "empty_before": 40,
+    "evidence_added": 0,
+    "files": 40,
+    "filled": 0,
+    "outcome:abandoned": 33,
+    "outcome:skipped": 7,
+    "read": 33,
+    "top_changed": 0,
+    "top_lost": 0
+   }
+  },
+  "with_second_engine": {
+   "pdf-m3a": {
+    "action:extract": 32,
+    "empty_before": 5,
+    "evidence_added": 22,
+    "files": 32,
+    "filled": 0,
+    "outcome:read": 23,
+    "outcome:skipped": 9,
+    "read": 23,
+    "top_changed": 1,
+    "top_lost": 0
+   },
+   "web": {
+    "action:ocr": 206,
+    "action:review": 94,
+    "empty_before": 300,
+    "evidence_added": 90,
+    "files": 300,
+    "filled": 59,
+    "outcome:abandoned": 81,
+    "outcome:read": 91,
+    "outcome:skipped": 128,
+    "read": 172,
+    "top_changed": 0,
+    "top_lost": 0
+   },
+   "webp-m3a": {
+    "action:ocr": 36,
+    "action:review": 4,
+    "empty_before": 40,
+    "evidence_added": 4,
+    "files": 40,
+    "filled": 2,
+    "outcome:abandoned": 31,
+    "outcome:read": 4,
+    "outcome:skipped": 5,
+    "read": 35,
+    "top_changed": 0,
+    "top_lost": 0
+   }
+  }
+ },
+ "version": "m4b1-1"
+}

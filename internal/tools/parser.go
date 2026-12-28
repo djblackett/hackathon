@@ -10,8 +10,13 @@ import (
 	"time"
 )
 
+// Parser is a persistent child process that answers one JSON request at a
+// time. By default it is this program, started with Flag. Command names
+// another program instead, such as an optional recognition engine.
 type Parser struct {
 	Flag    string
+	Command []string
+	Env     []string // added to the restricted environment
 	cmd     *exec.Cmd
 	send    *json.Encoder
 	receive *json.Decoder
@@ -26,12 +31,17 @@ func (p *Parser) Close() {
 }
 
 func (p *Parser) start() error {
-	exe, err := os.Executable()
-	if err != nil {
-		return err
+	run := p.Command
+	if len(run) == 0 {
+		exe, err := os.Executable()
+		if err != nil {
+			return err
+		}
+		run = []string{exe, p.Flag}
 	}
-	cmd := exec.Command(exe, p.Flag)
+	cmd := exec.Command(run[0], run[1:]...)
 	cmd.Env = []string{"PATH=" + os.Getenv("PATH"), "SystemRoot=" + os.Getenv("SystemRoot"), "GORACE=atexit_sleep_ms=0", "GOMEMLIMIT=256MiB"}
+	cmd.Env = append(cmd.Env, p.Env...)
 	input, err := cmd.StdinPipe()
 	if err != nil {
 		return err

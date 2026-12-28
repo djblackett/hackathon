@@ -6,6 +6,9 @@ import (
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
+	"image"
+	"image/draw"
+	"image/png"
 	"io"
 	"os"
 	"path/filepath"
@@ -18,10 +21,145 @@ import (
 	"github.com/djblackett/bootdev-hackathon/internal/evidence"
 	"github.com/djblackett/bootdev-hackathon/internal/imaging"
 	"github.com/djblackett/bootdev-hackathon/internal/naming"
+	"github.com/djblackett/bootdev-hackathon/internal/ocr"
 	"github.com/djblackett/bootdev-hackathon/internal/plan"
+	"golang.org/x/image/font"
+	"golang.org/x/image/font/basicfont"
+	"golang.org/x/image/math/fixed"
 )
 
-func TestMain(m *testing.M) { nativeWorker(); imaging.WorkerMain(); os.Exit(m.Run()) }
+func TestMain(m *testing.M) {
+	nativeWorker()
+	imaging.WorkerMain()
+	ocr.WorkerMain()
+	testEngine()
+	os.Exit(m.Run())
+}
+
+// testEngine is a recognition program that answers every picture alike.
+func testEngine() {
+	if len(os.Args) != 2 || os.Args[1] != "--test-engine" {
+		return
+	}
+	in := json.NewDecoder(os.Stdin)
+	for {
+		var j struct{ Width int }
+		if in.Decode(&j) != nil {
+			os.Exit(0)
+		}
+		fmt.Println(`{"engine":"test","lines":[{"text":"Harbour Lighting Review","conf":0.98,"box":[10,10,300,50]},{"text":"the council met to discuss the lamps","conf":0.97,"box":[10,80,300,100]}]}`)
+	}
+}
+
+// textPicture draws several lines of large letters.
+func textPicture(t *testing.T) []byte {
+	t.Helper()
+	small := image.NewGray(image.Rect(0, 0, 300, 120))
+	draw.Draw(small, small.Rect, image.White, image.Point{}, draw.Src)
+	d := font.Drawer{Dst: small, Src: image.Black, Face: basicfont.Face7x13}
+	for y := 20; y < 120; y += 18 {
+		d.Dot = fixed.P(10, y)
+		d.DrawString("Harbour lighting review notes")
+	}
+	m := image.NewGray(image.Rect(0, 0, 900, 360))
+	for y := range 360 {
+		for x := range 900 {
+			m.SetGray(x, y, small.GrayAt(x/3, y/3))
+		}
+	}
+	var b bytes.Buffer
+	if err := png.Encode(&b, m); err != nil {
+		t.Fatal(err)
+	}
+	return b.Bytes()
+}
+
+func TestLocalOCRAddsEvidenceWithoutChangingNames(t *testing.T) {
+	t.Setenv("PATH", t.TempDir()) // without Tesseract, the program reads everything
+	exe, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir, out := t.TempDir(), t.TempDir()
+	b := textPicture(t)
+	mustWriteFile(t, filepath.Join(dir, "f1"), string(b))
+	mustWriteFile(t, filepath.Join(dir, "f2.txt"), "Meeting notes for the harbour lamps")
+	scan := func(name string, flags ...string) plan.Plan {
+		path := filepath.Join(out, name)
+		if err := runApp(append([]string{"recovername", "scan", "--out", path, dir}, flags...)); err != nil {
+			t.Fatal(err)
+		}
+		p, err := plan.Read(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return p
+	}
+	before, after := scan("before.json"), scan("after.json", "--local-ocr", "--ocr-command="+exe+" --test-engine")
+	for i, item := range after.Items {
+		if item.SuggestedPath != before.Items[i].SuggestedPath || item.Confidence != before.Items[i].Confidence || item.Evidence.TextPreview != before.Items[i].Evidence.TextPreview {
+			t.Errorf("default suggestion changed: %+v", item)
+		}
+	}
+	got := after.Items[0].Evidence
+	if got.Reading == nil || got.Reading.Outcome != evidence.ReadText || got.Reading.Regions != nil || len(got.Facts) == 0 || after.Items[1].Evidence.Reading != nil || before.Items[0].Evidence.Reading != nil {
+		t.Fatalf("%+v", got)
+	}
+	var review bytes.Buffer
+	naming.ExplainUnified(&review, naming.FromRecovery(got), 80, false)
+	if !strings.Contains(review.String(), "harbour-lighting-review") || !strings.Contains(review.String(), "action=review") {
+		t.Fatal(review.String())
+	}
+	if err := runApp([]string{"recovername", "scan", "--out", filepath.Join(out, "x"), "--ocr-command", "x", dir}); err == nil {
+		t.Fatal("--ocr-command worked alone")
+	}
+}
+
+func TestOCRCommandReportsEveryFile(t *testing.T) {
+	t.Setenv("PATH", t.TempDir()) // without Tesseract, the program reads everything
+	exe, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	b := textPicture(t)
+	mustWriteFile(t, filepath.Join(dir, "a.png"), string(b))
+	mustWriteFile(t, filepath.Join(dir, "b.txt"), "plain words")
+	mustWriteFile(t, filepath.Join(dir, "c.png"), string(b[:50]))
+	engine := ocr.Config{Command: []string{exe, "--test-engine"}, Pages: 3, Timeout: time.Minute}
+	files, err := app.ReadText(t.Context(), []string{dir, filepath.Join(dir, "a.png")}, engine, 3)
+	if err != nil || len(files) != 3 {
+		t.Fatalf("%d files, %v", len(files), err)
+	}
+	var out bytes.Buffer
+	if err := listReadings(&out, files, false); err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"files=3", "read:1", "failed:1", "not applicable:1", "harbour-lighting-review"} {
+		if !strings.Contains(out.String(), want) {
+			t.Errorf("missing %q in %s", want, out.String())
+		}
+	}
+	out.Reset()
+	if err := listReadings(&out, files, true); err != nil || !json.Valid(out.Bytes()) {
+		t.Fatal(err)
+	}
+	if entries, _ := os.ReadDir(dir); len(entries) != 3 {
+		t.Fatal("the command wrote files")
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	if files, err := app.ReadText(ctx, []string{dir}, engine, 2); err == nil || len(files) != 3 {
+		t.Fatalf("cancelled: %d files, %v", len(files), err)
+	}
+	if _, err := app.ReadText(t.Context(), []string{dir}, engine, 0); err == nil {
+		t.Fatal("zero workers were accepted")
+	}
+	if err := runApp([]string{"recovername", "ocr"}); err == nil {
+		t.Fatal("missing path was accepted")
+	}
+}
+
 func TestScanAcceptsFlagsAfterDirectory(t *testing.T) {
 	root := t.TempDir()
 	if err := os.WriteFile(filepath.Join(root, "file000421"), []byte("%PDF-1.7\nbody"), 0644); err != nil {

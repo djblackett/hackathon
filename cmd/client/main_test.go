@@ -7,6 +7,9 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"image"
+	"image/draw"
+	"image/png"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -19,11 +22,19 @@ import (
 
 	"github.com/djblackett/bootdev-hackathon/internal/ai"
 	"github.com/djblackett/bootdev-hackathon/internal/config"
+	"github.com/djblackett/bootdev-hackathon/internal/ocr"
 	"github.com/djblackett/bootdev-hackathon/internal/report"
+	"golang.org/x/image/font"
+	"golang.org/x/image/font/basicfont"
+	"golang.org/x/image/math/fixed"
 )
 
 func TestMain(m *testing.M) {
 	parserMain()
+	ocr.WorkerMain()
+	if len(os.Args) == 2 && os.Args[1] == "--test-engine" {
+		testEngine()
+	}
 	if len(os.Args) > 1 && os.Args[1] == "--test-client" {
 		os.Args = append([]string{"client"}, os.Args[2:]...)
 		main()
@@ -31,6 +42,76 @@ func TestMain(m *testing.M) {
 	}
 	os.Exit(m.Run())
 }
+
+// testEngine answers every picture with the same two lines.
+func testEngine() {
+	in := json.NewDecoder(os.Stdin)
+	for {
+		var j struct{ Width int }
+		if in.Decode(&j) != nil {
+			os.Exit(0)
+		}
+		fmt.Println(`{"engine":"test","lines":[{"text":"Harbour Lighting Review","conf":0.98,"box":[10,10,300,50]},{"text":"the council met to discuss the lamps","conf":0.97,"box":[10,80,300,100]}]}`)
+	}
+}
+
+// textPicture draws several lines of large letters.
+func textPicture(t *testing.T) []byte {
+	t.Helper()
+	small := image.NewGray(image.Rect(0, 0, 300, 120))
+	draw.Draw(small, small.Rect, image.White, image.Point{}, draw.Src)
+	d := font.Drawer{Dst: small, Src: image.Black, Face: basicfont.Face7x13}
+	for y := 20; y < 120; y += 18 {
+		d.Dot = fixed.P(10, y)
+		d.DrawString("Harbour lighting review notes")
+	}
+	m := image.NewGray(image.Rect(0, 0, 900, 360))
+	for y := range 360 {
+		for x := range 900 {
+			m.SetGray(x, y, small.GrayAt(x/3, y/3))
+		}
+	}
+	var b bytes.Buffer
+	if err := png.Encode(&b, m); err != nil {
+		t.Fatal(err)
+	}
+	return b.Bytes()
+}
+
+func TestLocalOCRIsAnOptInPreview(t *testing.T) {
+	t.Setenv("PATH", t.TempDir()) // without Tesseract, the program reads everything
+	exe, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(t.TempDir(), "picture.png")
+	if err := os.WriteFile(path, textPicture(t), 0600); err != nil {
+		t.Fatal(err)
+	}
+	explain := func(show previews) string {
+		var b bytes.Buffer
+		if err := explainNames(t.Context(), path, &b, 30*time.Second, show, 80, false); err != nil {
+			t.Fatal(err)
+		}
+		return b.String()
+	}
+	plain := explain(previews{})
+	got := explain(previews{unified: true, text: true, engine: []string{exe, "--test-engine"}})
+	for _, want := range []string{"ocr: read", "engine=test", "harbour-lighting-review class=informative", "action=review"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("missing %q in %s", want, got)
+		}
+	}
+	if strings.Contains(plain, "ocr: ") || !strings.HasSuffix(got, plain) {
+		t.Errorf("default text changed\n%s\n%s", plain, got)
+	}
+	for flag, want := range map[string]string{"--local-ocr": "--explain", "--ocr-command=x": "--local-ocr"} {
+		if err := runApp([]string{"client", flag}); err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("%s: %v", flag, err)
+		}
+	}
+}
+
 func TestClientDryRunReportRecoveredCorpus(t *testing.T) {
 	root := repoRoot(t)
 	outputDir := t.TempDir()

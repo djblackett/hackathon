@@ -3,6 +3,7 @@ package app
 import (
 	"time"
 
+	"github.com/djblackett/bootdev-hackathon/internal/ocr"
 	"github.com/djblackett/bootdev-hackathon/internal/tika"
 )
 
@@ -28,6 +29,7 @@ type ScanConfig struct {
 	UsePDFOCR        bool
 	PDFOCRPages      int
 	PDFOCRTimeout    time.Duration
+	LocalOCR         *ocr.Config // routed recognition, off when nil
 	UseSiegfried     bool
 	SiegfriedTimeout time.Duration
 	Hash             bool

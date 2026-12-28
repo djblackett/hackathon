@@ -17,6 +17,7 @@ import (
 	"github.com/djblackett/bootdev-hackathon/internal/extractors/siegfried"
 	"github.com/djblackett/bootdev-hackathon/internal/extractors/tesseract"
 	"github.com/djblackett/bootdev-hackathon/internal/extractors/tikaextractor"
+	"github.com/djblackett/bootdev-hackathon/internal/ocr"
 	"github.com/djblackett/bootdev-hackathon/internal/plan"
 	"github.com/djblackett/bootdev-hackathon/internal/privacy"
 	"github.com/djblackett/bootdev-hackathon/internal/tika"
@@ -129,6 +130,14 @@ func Scan(ctx context.Context, cfg ScanConfig) (plan.Plan, error) {
 				tikaExtractor = nil
 			}
 		}
+	}
+
+	var textReader *ocr.Reader
+	if cfg.LocalOCR != nil {
+		if textReader, err = cfg.LocalOCR.Open(ctx); err != nil {
+			return plan.Plan{}, err
+		}
+		defer textReader.Close()
 	}
 
 	files := make([]evidence.FileEvidence, 0, len(paths))
@@ -262,6 +271,13 @@ func Scan(ctx context.Context, cfg ScanConfig) (plan.Plan, error) {
 				} else {
 					ev = evidence.Merge(ev, partial)
 				}
+			}
+		}
+
+		if textReader != nil && ctx.Err() == nil {
+			readText(ctx, textReader, &ev)
+			if ev.Reading != nil {
+				ev.Reading.Regions = nil // the plan keeps the chosen facts, not the page
 			}
 		}
 

@@ -42,7 +42,7 @@ I also learned that investing time in proper infrastructure really pays off. The
 
 **Challenges and trade-offs:**
 
-The main limitation as the deadline approached was file type support. While the plugin-based extractor system is designed for easy extensibility, I prioritized building a solid foundation over breadth of formats. The current implementation handles common text files, PDFs, scanned PDF OCR, JSON, CSV, HTML, XML, MusicXML, Office documents, email, image metadata, and media metadata. Deeper OCR post-processing and language detection remain on the roadmap.
+The main limitation as the deadline approached was file type support. While the plugin-based extractor system is designed for easy extensibility, I prioritized building a solid foundation over breadth of formats. The current implementation handles common text files, PDFs, scanned PDF OCR, JSON, CSV, HTML, XML, MusicXML, Office documents, email, image metadata, and media metadata. A newer opt-in OCR preview is described [below](#local-text-recognition).
 
 Another consideration is that AI calls should be used sparingly. The current client now extracts local metadata and high-signal snippets first, then sends compact evidence to AI only when the local confidence is low. This keeps token use down and avoids sending full file contents by default.
 
@@ -193,6 +193,27 @@ go run ./cmd/client --image-analysis --explain photo.webp
 
 No model is involved and nothing is sent anywhere. It rarely suggests a name, because pixels alone do not say what a picture shows. JSON output can contain embedded text, so treat it as private. See [M4a](docs/m4a.md) for supported formats, accuracy and limits.
 
+### Local text recognition
+
+`ocr` reads the text in pictures and scanned PDFs with a locally installed Tesseract. It decides per file whether recognition is worthwhile, prepares the picture when that helps (turning, straightening, removing shadows or specks) and reports why each file was read, skipped, retried or given up:
+
+```sh
+go run ./cmd/recovername ocr ./recovered
+go run ./cmd/recovername ocr --json ./recovered > text.json
+go run ./cmd/client --local-ocr --explain scan.pdf
+```
+
+To see how recognised text would change suggested names, collect it during a scan and preview the plan:
+
+```sh
+go run ./cmd/recovername scan ./recovered --out rename-plan.json --local-ocr
+go run ./cmd/recovername list-review --unified-naming --all rename-plan.json
+```
+
+Everything runs offline. Suggested names in the plan itself do not change, and names based on recognised text always need review. The output can contain sensitive text from your documents, so treat it as private. PDFs also need `pdftoppm`. The older `--ocr` and `--ocr-pdf` flags below are separate and still feed the plan's own suggestions.
+
+Photos of signs and labels need a second engine, passed with `--ocr-command`. See [M4b.1](docs/m4b-1.md) for accuracy, speed, setup and limits.
+
 Use `cmd/client` when you want AI fallback or the older report-review workflow. Use `recovername scan` and `recovername apply` when you want the safer recovered-files workflow: scan first, inspect the plan, then copy reviewed names into a new output directory.
 
 Optional Tika evidence can be added without making Tika mandatory:
@@ -283,8 +304,8 @@ The app works without external metadata tools, but recovered media, image, and s
 | ffprobe | Audio/video technical metadata and tags | media duration, codecs, title/date tags | `ffmpeg` |
 | Siegfried | Format identification for recovered files | PRONOM-style format IDs | `siegfried` / `sf` |
 | JHOVE | Preservation validation | validation status and warnings | `jhove` |
-| Tesseract | OCR for image-like files | cautious text evidence from scans | `tesseract-ocr` |
-| Poppler `pdftoppm` | PDF page rasterization | `--ocr-pdf` scanned PDF OCR | `poppler-utils` / `poppler` |
+| Tesseract | OCR for image-like files | `ocr`, `--local-ocr`, `--ocr` | `tesseract-ocr`, plus `tesseract-ocr-fra` for French |
+| Poppler `pdftoppm` | PDF page rasterization | scanned PDFs in `ocr`, `--local-ocr` and `--ocr-pdf` | `poppler-utils` / `poppler` |
 
 On Debian/Ubuntu-style systems, the common local tools are usually:
 

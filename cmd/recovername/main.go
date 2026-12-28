@@ -20,6 +20,7 @@ import (
 	"github.com/djblackett/bootdev-hackathon/internal/extractors/native"
 	"github.com/djblackett/bootdev-hackathon/internal/imaging"
 	"github.com/djblackett/bootdev-hackathon/internal/naming"
+	"github.com/djblackett/bootdev-hackathon/internal/ocr"
 	"github.com/djblackett/bootdev-hackathon/internal/plan"
 	"github.com/djblackett/bootdev-hackathon/internal/tika"
 	"github.com/djblackett/bootdev-hackathon/internal/tools"
@@ -48,6 +49,7 @@ func nativeWorker() {
 func main() {
 	nativeWorker()
 	imaging.WorkerMain()
+	ocr.WorkerMain()
 	if err := runApp(os.Args); err != nil {
 		log.Fatal(err)
 	}
@@ -145,6 +147,8 @@ func runApp(args []string) error {
 						Value: 90 * time.Second,
 						Usage: "timeout for PDF rasterization and OCR",
 					},
+					&cli.BoolFlag{Name: "local-ocr", Usage: "read pictures and scanned pages when worthwhile, for list-review --unified-naming; suggested names do not change"},
+					&cli.StringFlag{Name: "ocr-command", Usage: "with --local-ocr, ask this local engine program about pictures Tesseract cannot read"},
 					&cli.BoolFlag{
 						Name:  "siegfried",
 						Usage: "run Siegfried format identification when sf is available",
@@ -198,6 +202,14 @@ func runApp(args []string) error {
 						Hash:             c.Bool("hash"),
 						MaxTextPreview:   c.Int("max-text-preview"),
 						NoTimestamp:      c.Bool("no-timestamp"),
+					}
+					if c.Bool("local-ocr") {
+						cfg.LocalOCR = &ocr.Config{Command: ocr.SplitCommand(c.String("ocr-command")), Pages: 3, Timeout: time.Minute}
+						if c.IsSet("ocr-lang") {
+							cfg.LocalOCR.Languages = c.String("ocr-lang")
+						}
+					} else if c.IsSet("ocr-command") {
+						return fmt.Errorf("--ocr-command requires --local-ocr")
 					}
 					trailingArgs := c.Args().Slice()[1:]
 					reviewOut := c.String("review-out")
@@ -330,6 +342,32 @@ func runApp(args []string) error {
 				},
 			},
 			{
+				Name:      "ocr",
+				Usage:     "read pictures and scanned PDFs locally where worthwhile and propose names; writes nothing",
+				ArgsUsage: "<file or directory>...",
+				Flags: []cli.Flag{
+					&cli.BoolFlag{Name: "json", Usage: "print every decision, line and fact as JSON; treat as private"},
+					&cli.StringFlag{Name: "lang", Usage: "Tesseract languages (default eng+fra, limited to those installed)"},
+					&cli.StringFlag{Name: "ocr-command", Usage: "ask this local engine program about pictures Tesseract cannot read"},
+					&cli.IntFlag{Name: "pages", Value: 3, Usage: "pages recognised per document (1-12)"},
+					&cli.IntFlag{Name: "workers", Value: 4, Usage: "files read in parallel (1-32)"},
+					&cli.DurationFlag{Name: "timeout", Value: time.Minute, Usage: "hard deadline per file"},
+				},
+				Action: func(c *cli.Context) error {
+					if c.NArg() == 0 {
+						return fmt.Errorf("ocr requires a file or directory")
+					}
+					ctx, stop := signal.NotifyContext(c.Context, os.Interrupt)
+					defer stop()
+					files, err := app.ReadText(ctx, c.Args().Slice(), ocr.Config{Languages: c.String("lang"), Command: ocr.SplitCommand(c.String("ocr-command")),
+						Pages: c.Int("pages"), Timeout: c.Duration("timeout")}, c.Int("workers"))
+					if err != nil {
+						return err
+					}
+					return listReadings(os.Stdout, files, c.Bool("json"))
+				},
+			},
+			{
 				Name:  "doctor",
 				Usage: "check optional extractor tools and configured services",
 				Flags: []cli.Flag{
@@ -401,8 +439,8 @@ func runDoctor(ctx context.Context, cfg DoctorConfig) DoctorSummary {
 		{Name: "ExifTool", Command: "exiftool", VersionArgs: []string{"-ver"}, Enables: "--exiftool image/media metadata"},
 		{Name: "ffprobe", Command: "ffprobe", VersionArgs: []string{"-version"}, Enables: "--ffprobe audio/video metadata"},
 		{Name: "JHOVE", Command: "jhove", VersionArgs: []string{"-v"}, Enables: "--validate preservation validation"},
-		{Name: "Tesseract", Command: "tesseract", VersionArgs: []string{"--version"}, Enables: "--ocr image OCR and --ocr-pdf text recognition"},
-		{Name: "Poppler pdftoppm", Command: "pdftoppm", VersionArgs: []string{"-v"}, Enables: "--ocr-pdf PDF rasterization"},
+		{Name: "Tesseract", Command: "tesseract", VersionArgs: []string{"--version"}, Enables: "the ocr command, --local-ocr, --ocr and --ocr-pdf"},
+		{Name: "Poppler pdftoppm", Command: "pdftoppm", VersionArgs: []string{"-v"}, Enables: "scanned PDFs in the ocr command, --local-ocr and --ocr-pdf"},
 		{Name: "Siegfried", Command: "sf", VersionArgs: []string{"-version"}, Enables: "--siegfried format identification"},
 	}
 
@@ -787,6 +825,27 @@ func listImages(ctx context.Context, out io.Writer, roots []string, workers int,
 	return nil
 }
 
+func listReadings(out io.Writer, files []evidence.FileEvidence, asJSON bool) error {
+	if asJSON {
+		enc := json.NewEncoder(out)
+		enc.SetIndent("", " ")
+		return enc.Encode(files)
+	}
+	outcomes := map[evidence.ReadOutcome]int{}
+	for _, ev := range files {
+		if ev.Reading == nil {
+			outcomes["not applicable"]++
+			continue
+		}
+		outcomes[ev.Reading.Outcome]++
+		fmt.Fprintf(out, "%q\n", ev.Path)
+		ocr.Describe(out, *ev.Reading)
+		naming.ExplainUnified(out, naming.FromRecovery(ev), 80, false)
+	}
+	fmt.Fprintf(out, "files=%d ocr=%v\n", len(files), outcomes)
+	return nil
+}
+
 func trailingBoolFlag(args []string, name string) bool {
 	flag := "--" + name
 	for _, arg := range args {
@@ -991,6 +1050,15 @@ func applyTrailingScanFlags(args []string, cfg *app.ScanConfig) error {
 			cfg.UseOCR = true
 		case arg == "--ocr-pdf":
 			cfg.UsePDFOCR = true
+		case arg == "--local-ocr":
+			if cfg.LocalOCR == nil {
+				cfg.LocalOCR = &ocr.Config{Pages: 3, Timeout: time.Minute}
+			}
+		case strings.HasPrefix(arg, "--ocr-command="):
+			if cfg.LocalOCR == nil {
+				return fmt.Errorf("--ocr-command requires --local-ocr")
+			}
+			cfg.LocalOCR.Command = ocr.SplitCommand(strings.TrimPrefix(arg, "--ocr-command="))
 		case arg == "--siegfried":
 			cfg.UseSiegfried = true
 		case arg == "--no-timestamp":

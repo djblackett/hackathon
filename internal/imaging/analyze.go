@@ -37,43 +37,56 @@ var Defaults = Limits{FileBytes: 64 << 20, Pixels: 100_000_000, DecodeBytes: 192
 const prefix = 1 << 20
 
 func AnalyzeFile(ctx context.Context, path string, lim Limits) (evidence.ImageAnalysis, error) {
+	a, _, err := InspectFile(ctx, path, lim)
+	return a, err
+}
+
+// InspectFile also returns the decoded picture, or the readable part of a
+// damaged one. The picture is nil when nothing could be decoded.
+func InspectFile(ctx context.Context, path string, lim Limits) (evidence.ImageAnalysis, image.Image, error) {
 	f, err := os.Open(path)
 	if err != nil {
-		return evidence.ImageAnalysis{}, err
+		return evidence.ImageAnalysis{}, nil, err
 	}
 	defer f.Close()
 	st, err := f.Stat()
 	if err != nil {
-		return evidence.ImageAnalysis{}, err
+		return evidence.ImageAnalysis{}, nil, err
 	}
 	if !st.Mode().IsRegular() {
-		return evidence.ImageAnalysis{}, errors.New("not a regular file")
+		return evidence.ImageAnalysis{}, nil, errors.New("not a regular file")
 	}
 	if st.Size() <= lim.FileBytes {
 		b := make([]byte, st.Size())
 		if _, err := io.ReadFull(f, b); err != nil {
-			return evidence.ImageAnalysis{}, err
+			return evidence.ImageAnalysis{}, nil, err
 		}
-		return Analyze(ctx, b, lim), nil
+		a, m := inspect(ctx, b, lim)
+		return a, m, nil
 	}
 	head := make([]byte, min(prefix, lim.FileBytes))
 	if _, err := io.ReadFull(f, head); err != nil {
-		return evidence.ImageAnalysis{}, err
+		return evidence.ImageAnalysis{}, nil, err
 	}
 	lim.Pixels = 0
 	a := Analyze(ctx, head, lim)
 	if a.Status == evidence.ImageLimited {
 		a.Problem = "file exceeds the read limit"
 	}
-	return a, nil
+	return a, nil, nil
 }
 
 // Analyze reports on one picture held in memory. It never fails: problems are
 // part of the result.
-func Analyze(ctx context.Context, b []byte, lim Limits) (a evidence.ImageAnalysis) {
+func Analyze(ctx context.Context, b []byte, lim Limits) evidence.ImageAnalysis {
+	a, _ := inspect(ctx, b, lim)
+	return a
+}
+
+func inspect(ctx context.Context, b []byte, lim Limits) (a evidence.ImageAnalysis, picture image.Image) {
 	a = evidence.ImageAnalysis{Version: Version, Format: Sniff(b), Status: evidence.ImageUnknown, Next: "none"}
 	if a.Format == "" {
-		return a
+		return a, nil
 	}
 	d := details{o: &evidence.ImageObserved{}}
 	a.Observed = d.o
@@ -81,6 +94,7 @@ func Analyze(ctx context.Context, b []byte, lim Limits) (a evidence.ImageAnalysi
 		if recover() != nil {
 			a.Status, a.Problem = evidence.ImageDamaged, "decoder failed on this input"
 			d.o.Pixels = nil
+			picture = nil
 		}
 		a.Embedded = d.fields
 		a.Inferred = infer(a)
@@ -119,7 +133,7 @@ func Analyze(ctx context.Context, b []byte, lim Limits) (a evidence.ImageAnalysi
 		default:
 			a.Status = evidence.ImageDamaged
 		}
-		return a
+		return a, nil
 	}
 	m, err := decode(bytes.NewReader(data))
 	rows := 0
@@ -133,13 +147,13 @@ func Analyze(ctx context.Context, b []byte, lim Limits) (a evidence.ImageAnalysi
 	}
 	if ctx.Err() != nil {
 		a.Status, a.Problem = evidence.ImageDamaged, "cancelled"
-		return a
+		return a, nil
 	}
 	if m != nil {
 		d.o.Pixels = Measure(m, lim.Side)
 		d.o.Pixels.RecoveredRows = rows
 	}
-	return a
+	return a, m
 }
 
 var (

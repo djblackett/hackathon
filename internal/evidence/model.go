@@ -29,6 +29,7 @@ type FileEvidence struct {
 	TextPreview string            `json:"textPreview,omitempty"`
 	TextSignals []string          `json:"textSignals,omitempty"`
 	Facts       []Fact            `json:"facts,omitempty"`
+	Reading     *Reading          `json:"reading,omitempty"`
 
 	Media      *MediaEvidence    `json:"media,omitempty"`
 	Image      *ImageEvidence    `json:"image,omitempty"`
