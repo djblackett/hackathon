@@ -108,7 +108,7 @@ class Truth:
 
 
 def cases(name):
-    split = name.split("-")[0]
+    split = name.removeprefix("f16-").split("-")[0]  # f16-: the same model with a slower encoder file
     return {c["id"]: c for c in json.loads((WORK / f"cases/{split}.json").read_text())}
 
 
@@ -203,6 +203,100 @@ def names(n, *only):
         new = a["answer"].get("name", "")
         truth = (c["captions"] or [c["word"] or c["scene"] or ", ".join(c["labels"][:6]) or c["what_kind"]])[0]
         print(f"{a['id'][-3:]} {c['stratum'][:9]:9} {a['config'][:18]:18} {t.judge(a['current']):7} {a['current'][:30]:30} -> {t.judge(new):7} {new or a.get('problem') or '(none)':45} | {truth[:80]}")
+
+
+def runs(prefix):
+    """Finished runs whose name starts with prefix, split by question."""
+    for f in sorted((WORK / "runs").glob(prefix + "*.json")):
+        if f.stem == "performance":
+            continue
+        run = json.loads(f.read_text())
+        by = defaultdict(list)
+        for a in run["answers"]:
+            by[a["config"]].append(a)
+        for config, rows in by.items():
+            yield f.stem, config, rows
+
+
+def table(prefix):
+    return {f"{n} {config}": dict(summary(judged(cases(n), rows)), cost=cost(rows)) for n, config, rows in runs(prefix)}
+
+
+def strata(rows):
+    """Results per kind of picture, for one run."""
+    out = {}
+    for s in dict.fromkeys(o["stratum"] for o in rows):
+        g = [o for o in rows if o["stratum"] == s]
+        out[s] = dict(files=len(g), before=dict(Counter(o["before"] for o in g)), model=dict(Counter(o["after"] for o in g)), improved=sum(o["improved"] for o in g), harmed=sum(o["harmed"] for o in g), refused=sum(o["refused"] for o in g))
+    return out
+
+
+def policies(rows, corpus):
+    """What each policy would have gained, from recorded answers, without asking again.
+
+    The sample is stratified, so the share of pictures asked about comes from
+    counting the whole held-out corpus, which needs no model."""
+    pictures = corpus["picture"]
+    mean = statistics.mean(o["ms"] for o in rows if o["asked"])
+    photos = [o for o in rows if o["stratum"] in SEEN]
+    out = {}
+    for p in ("never", "unnamed", "doubt", "picture", "vague", "always"):
+        hit = [o for o in photos if o["asked"] and p in o["policies"]]
+        share_ = pictures.get(p, 0) / pictures["files"]
+        out[p] = dict(asked_in_sample=len(hit), improved=sum(o["improved"] for o in hit), harmed=sum(o["harmed"] for o in hit), wrong_after=sum(o["after"] == "wrong" for o in hit), right_names_asked_about=sum(o["before"] == "right" for o in hit), share_of_all_pictures=round(share_, 3), estimated_minutes_per_1000_pictures=round(1000 * share_ * mean / 60000, 1), estimated_hours_per_10000_pictures=round(10000 * share_ * mean / 3600000, 2))
+    return out
+
+
+def budgets(rows, corpus):
+    """Improvements per picture asked about, by the group a limit would spend itself on first."""
+    pictures, out = corpus["picture"], {}
+    for s, n in (("unnamed", pictures["unnamed"]), ("category", pictures["picture"] - pictures["unnamed"]), ("good photo name", pictures["files"] - pictures["picture"])):
+        g = [o for o in rows if o["stratum"] == s and o["asked"]]
+        if g:
+            out[s] = dict(pictures_per_1000=round(1000 * n / pictures["files"]), asked_in_sample=len(g), named_right_after=sum(o["after"] == "right" for o in g), improved=sum(o["improved"] for o in g), harmed=sum(o["harmed"] for o in g), wrong_after=sum(o["after"] == "wrong" for o in g))
+    return out
+
+
+def earlier():
+    """M5a's recorded 4B answers on its own 80 pictures, by the rules used here."""
+    files = json.loads((WORK / "cases/old.json").read_text())
+    files = {c["id"]: c for c in files}
+    now = {a["id"]: a for n, _, rows in runs("old-") for a in rows}
+    got = [json.loads(l) for l in open(ROOT / ".m3-llm/answers-held-looks.jsonl")]
+    out = {}
+    for m in sorted({a["model"] for a in got}):
+        rows = [dict(dict(problem="", raw="", prepMs=0, policies=[]), **a, current=now[a["id"]]["current"]) for a in got if a["model"] == m and a["id"] in files and a["id"] in now]
+        if rows:
+            out["m5a " + m] = dict(summary(judged(files, rows)), by_kind=strata(judged(files, rows)), cost=cost(rows))
+    for n, config, rows in runs("old-"):
+        out[f"m5b {n} {config}"] = dict(summary(judged(files, rows)), by_kind=strata(judged(files, rows)), cost=cost(rows))
+    return out
+
+
+def publish():
+    corpus = json.loads((WORK / "runs/counts.txt").read_text())
+    performance = json.loads((WORK / "runs/performance.json").read_text())
+    held = {}
+    for n, config, rows in runs("held-"):
+        j = judged(cases(n), rows)
+        held[f"{n[5:]} {config}"] = dict(summary(j), by_kind=strata(j), policies=policies(j, corpus), by_need=budgets(j, corpus), cost=cost(rows))
+    out = dict(
+        version="m5b",
+        note="Names are compared with captions, classes, scenes and labels published with the datasets. No model judged an answer and nobody rated the names. 'unknown' means that the annotations do not say. Estimates per 1,000 and 10,000 pictures are extrapolations.",
+        samples={n: dict(Counter(c["stratum"] for c in json.loads((WORK / f"cases/{n}.json").read_text()))) for n in ("dev", "held", "old")},
+        development=table("dev-"),
+        held_out=held,
+        slower_encoder_file=table("f16-"),
+        against_m5a=earlier(),
+        corpus=corpus,
+        performance=performance,
+    )
+    path = ROOT / "evaluation/results/m5b.json"
+    text = json.dumps(out, indent=1, sort_keys=False) + "\n"
+    if re.search(r"/home/|\.jpg|\.png", text):
+        raise SystemExit("the results hold paths; nothing was written")
+    path.write_text(text)
+    print(path.relative_to(ROOT), len(text) >> 10, "KB")
 
 
 if __name__ == "__main__":

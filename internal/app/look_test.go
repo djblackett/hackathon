@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/djblackett/bootdev-hackathon/internal/ai"
 	"github.com/djblackett/bootdev-hackathon/internal/evidence"
@@ -21,10 +22,12 @@ func (sameBytes) Prepare(_ context.Context, path string) ([]byte, error) { retur
 // script answers in turn, with an error where there is one.
 type script struct {
 	errs  []error
+	takes time.Duration
 	asked []ai.Prompt
 }
 
 func (s *script) Ask(_ context.Context, p ai.Prompt) (ai.Reply, error) {
+	time.Sleep(s.takes)
 	n := len(s.asked)
 	s.asked = append(s.asked, p)
 	if n < len(s.errs) && s.errs[n] != nil {
@@ -77,17 +80,18 @@ func TestLookStopsInOrderAndKeepsEveryName(t *testing.T) {
 	for name, c := range map[string]struct {
 		look    Looking
 		errs    []error
+		takes   time.Duration
 		asked   int
 		answers int
 		stopped string
 	}{
 		"limit":        {look: Looking{Limit: 2}, asked: 2, answers: 2, stopped: "limit of 2 pictures"},
-		"budget":       {look: Looking{Budget: 1}, stopped: "time limit"},
+		"budget":       {look: Looking{Budget: 50 * time.Millisecond}, takes: 100 * time.Millisecond, asked: 1, answers: 1, stopped: "time limit"},
 		"short":        {errs: []error{nil, vlm.ErrShort}, asked: 1, answers: 1, stopped: "too little memory"},
 		"gone":         {errs: []error{vlm.ErrGone}, stopped: "keeps failing"},
 		"one bad case": {errs: []error{vlm.TimedOut}, asked: 3, answers: 2},
 	} {
-		c.look.Model, c.look.Pictures = &script{errs: c.errs}, sameBytes{}
+		c.look.Model, c.look.Pictures = &script{errs: c.errs, takes: c.takes}, sameBytes{}
 		r, err := Escalate(t.Context(), album(t), EscalateScan{Look: &c.look})
 		if err != nil || r.Asked != c.asked || !strings.Contains(r.Stopped, c.stopped) || (r.Stopped == "") != (c.stopped == "") {
 			t.Errorf("%s: asked %d, stopped %q, %v", name, r.Asked, r.Stopped, err)

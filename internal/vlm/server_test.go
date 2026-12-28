@@ -278,3 +278,21 @@ func TestOpenRejectsBadSettingsAndMissingParts(t *testing.T) {
 		t.Error("the setup text is incomplete")
 	}
 }
+
+func TestRejectedModelsAreOnlyForTheEvaluation(t *testing.T) {
+	if m, err := find("", false); err != nil || m.Unfit != "" {
+		t.Errorf("the default model is %q, %v", m.Name, err)
+	}
+	for _, m := range Models {
+		if _, err := find(m.Name, true); err != nil {
+			t.Error(err)
+		}
+		_, err := find(m.Name, false)
+		if (err != nil) != (m.Unfit != "") {
+			t.Errorf("%s: %v", m.Name, err)
+		}
+		if strings.Contains(Setup("x"), m.Weights.Name) != (m.Unfit == "") {
+			t.Errorf("setup and choice disagree about %s", m.Name)
+		}
+	}
+}

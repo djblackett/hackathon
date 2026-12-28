@@ -246,7 +246,16 @@ go run ./cmd/recovername suggest --json ./recovered > report.json   # private
 go run ./cmd/recovername escalate report.json
 ```
 
-In tests, small text models did not improve names enough to be worth using. Small models that look at pictures did much better, but `escalate` does not send pictures yet. See [M5a](docs/m5a.md).
+In tests, small text models did not improve names enough to be worth using. See [M5a](docs/m5a.md).
+
+Models that look at pictures did much better. `--look` shows pictures to an optional vision-language model, for names such as `cat-on-jeep-hood` instead of `car`:
+
+```sh
+go run ./cmd/recovername escalate --setup              # lists the files to install
+go run ./cmd/recovername escalate --look report.json   # asks about pictures without a descriptive name
+```
+
+The program starts the model itself, without network access where the system allows it, and stops it again when memory runs short. A graphics card is strongly recommended; the processor is used only with `--device cpu`. **Every such name is a guess that needs review, and nothing is renamed.** See [M5b](docs/m5b.md) for models, speed, accuracy and limits.
 
 Use `cmd/client` when you want AI fallback or the older report-review workflow. Use `recovername scan` and `recovername apply` when you want the safer recovered-files workflow: scan first, inspect the plan, then copy reviewed names into a new output directory.
 

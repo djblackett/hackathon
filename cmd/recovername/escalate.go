@@ -36,7 +36,7 @@ func escalateCommand() *cli.Command {
 			&cli.BoolFlag{Name: "look", Usage: "show pictures to an optional vision-language model that this program runs itself, without network access"},
 			&cli.StringFlag{Name: "vlm-dir", Usage: "with --look, folder with the runtime and the models (default " + vlm.DefaultDir() + ")"},
 			&cli.StringFlag{Name: "vlm-model", Usage: "with --look, one of the models that --setup lists (default: the first)"},
-			&cli.StringFlag{Name: "device", Value: "gpu", Usage: "with --look, gpu or cpu; the processor is several times slower and never chosen automatically"},
+			&cli.StringFlag{Name: "device", Value: "gpu", Usage: "with --look, gpu or cpu; the processor is about four times slower and never chosen automatically"},
 			&cli.StringFlag{Name: "hint", Usage: "with --look, what to tell the model besides the picture: nothing (default), labels, text, all, names or problem"},
 			&cli.StringFlag{Name: "journal", Usage: "with --look, keep answers in this file, and take known ones from it when run again; private"},
 			&cli.IntFlag{Name: "max-pictures", Usage: "with --look, ask about this many pictures at most (0 for all)"},

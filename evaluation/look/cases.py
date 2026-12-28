@@ -1,6 +1,7 @@
 """Chooses the M5b pictures from the M4 corpora. No new pictures are collected.
 
     .m3-vision/venv/bin/python -P evaluation/look/cases.py     # .m3-vlm/cases/{dev,held}.json
+    .m3-vision/venv/bin/python -P evaluation/look/cases.py old # the 80 pictures of M5a
 
 "dev" comes from the tuning halves and was used to choose questions, picture
 sizes and models. "held" comes from the held-out halves, leaves out every
@@ -86,10 +87,41 @@ def fresh(paths):
     return {str((ROOT / f["path"]).resolve()): f for f in json.loads(r.stdout)["files"]}
 
 
+class Said:
+    """Finds what people wrote about a picture."""
+
+    def __init__(self):
+        self.captions = json.loads((WORK / "data/coco-captions.json").read_text())
+        self.rows = {str((ROOT / ".m3-vision" / r["path"]).resolve()): r for r in json.loads((ROOT / ".m3-vision/manifest.json").read_text())}
+        self.stem = {(r["group"], Path(p).name): r for p, r in self.rows.items()}
+
+    def add(self, c):
+        real = c.get("original") or c["source"]
+        base = Path(real).name.split("__")[-1]
+        row = next((self.stem[g, b] for g in {c["group"], *SCENES} for b in (base, Path(real).name, Path(real).name.partition("__")[2]) if (g, b) in self.stem), {})
+        c.update(captions=self.captions.get(Path(base).stem, []) if row.get("group") == "coco" else [], objects=[[o["name"], o["area"]] for o in row.get("objects", [])], word=row.get("word", ""), scene=row.get("scene", ""), labels=row.get("yes", []), ruled_out=row.get("no", []), what_kind=row.get("kind", ""))
+
+
+def old():
+    """The 80 pictures of M5a, with its recorded answers, for a comparison on equal terms."""
+    people, out = Said(), []
+    verdict = {}
+    for l in open(ROOT / ".m3-llm/cases/held-triage.jsonl"):
+        t = json.loads(l)
+        verdict[t["id"]] = t["verdict"]["case"]
+    names = {"unidentifiable": "unnamed", "picture-category": "category", "good-name": "good photo name"}
+    for c in json.loads((ROOT / ".m3-llm/cases/held-looks.json").read_text()):
+        why = "wrong stored title" if c["group"] == "title is wrong" else c["group"] if c["kind"] == "dispute" else names.get(verdict[c["id"]], "other")
+        c = dict(id=c["id"], stratum=why, group=c["group"], evidence=c["evidence"], source=c["source"], yes=c["yes"], no=c["no"])
+        people.add(c)
+        out.append(c)
+    (WORK / "cases/old.json").write_text(json.dumps(out))
+    print("old", len(out), dict(Counter(c["stratum"] for c in out)), "with captions", sum(bool(c["captions"]) for c in out))
+
+
 def main():
-    captions = json.loads((WORK / "data/coco-captions.json").read_text())
-    rows = {str((ROOT / ".m3-vision" / r["path"]).resolve()): r for r in json.loads((ROOT / ".m3-vision/manifest.json").read_text())}
-    stem = {(r["group"], Path(p).name): r for p, r in rows.items()}
+    people = Said()
+    rows = people.rows
     asked = {c["source"] for n in ("dev-looks", "held-looks", "held-looks80") for c in json.loads((ROOT / f".m3-llm/cases/{n}.json").read_text())}
     for n, (split, name) in enumerate((("tune", "dev"), ("held", "held"))):
         rng = random.Random(52001 + n)
@@ -144,14 +176,12 @@ def main():
             c["evidence"] = {k: v for k, v in f.items() if k not in ("name", "unresolved", "steps", "millis")}
         out += made
         for i, c in enumerate(out):
-            real = c.get("original") or c["source"]
-            base = Path(real).name.split("__")[-1]
-            row = next((stem[g, b] for g in {c["group"], *SCENES} for b in (base, Path(real).name, Path(real).name.partition("__")[2]) if (g, b) in stem), {})
-            c.update(id=f"{name}/{i:03d}", captions=captions.get(Path(base).stem, []) if row.get("group") == "coco" else [], objects=[[o["name"], o["area"]] for o in row.get("objects", [])], word=row.get("word", ""), scene=row.get("scene", ""), labels=row.get("yes", []), ruled_out=row.get("no", []), what_kind=row.get("kind", ""))
+            c["id"] = f"{name}/{i:03d}"
+            people.add(c)
         (WORK / f"cases/{name}.json").write_text(json.dumps(out))
         print(name, len(out), dict(Counter(c["stratum"] for c in out)))
         print("  with captions", sum(bool(c["captions"]) for c in out), "class", sum(bool(c["word"]) for c in out), "scene", sum(bool(c["scene"]) for c in out), "labels", sum(bool(c["labels"]) for c in out))
 
 
 if __name__ == "__main__":
-    main()
+    old() if sys.argv[1:] == ["old"] else main()

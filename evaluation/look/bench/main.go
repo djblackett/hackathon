@@ -57,11 +57,12 @@ type answer struct {
 
 func main() {
 	vlm.WorkerMain()
-	c := vlm.Config{}
+	c := vlm.Config{Evaluation: true}
 	flag.StringVar(&c.Dir, "dir", ".m3-vlm/models", "folder with the runtime and the models")
 	flag.StringVar(&c.Model, "model", "", "model")
 	flag.StringVar(&c.Device, "device", "gpu", "gpu or cpu")
 	flag.IntVar(&c.Side, "side", 0, "longest side of the pictures")
+	flag.IntVar(&c.Tokens, "tokens", 0, "least number of tokens per picture")
 	flag.IntVar(&c.Layers, "layers", 0, "layers on the graphics card")
 	flag.IntVar(&c.Threads, "threads", 0, "processor threads")
 	flag.IntVar(&c.Recycle, "recycle", 0, "requests before the server is replaced")
@@ -70,7 +71,14 @@ func main() {
 	out := flag.String("out", ".m3-vlm/runs", "folder for journals and results")
 	limit := flag.Int("limit", 0, "first files only")
 	repeat := flag.Int("repeat", 1, "ask everything this often, without the journal, to watch memory")
+	count := flag.Bool("count", false, "only count what each policy would ask about, without a model")
 	flag.Parse()
+	if *count {
+		if err := counts(); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	if err := run(ctx, c, strings.Split(*configs, ","), *name, *out, *limit, *repeat); err != nil {
@@ -155,6 +163,37 @@ func run(ctx context.Context, c vlm.Config, configs []string, name, out string, 
 	}
 	fmt.Printf("%s: %d answers in %.0f s, %d reused, %+v\n", name, len(all), time.Since(begin).Seconds(), model.Reused, st)
 	return journal.End(name, len(all))
+}
+
+// counts applies the policies to every file, which needs no model.
+func counts() error {
+	var files []struct {
+		Kind, Group string
+		Evidence    evidence.FileEvidence
+	}
+	if err := json.NewDecoder(os.Stdin).Decode(&files); err != nil {
+		return err
+	}
+	out := map[string]map[string]int{}
+	for _, f := range files {
+		s := naming.See(f.Evidence)
+		r := naming.Fuse(s, naming.FuseOptions{Mentions: vision.Mentions})
+		m := out[f.Kind]
+		if m == nil {
+			m = map[string]int{}
+			out[f.Kind] = m
+		}
+		m["files"]++
+		if r.Suggested == "" {
+			m["without a name"]++
+		}
+		for _, p := range reason.LookPolicies {
+			if ok, _ := p.Looks(s, r); ok {
+				m[string(p)]++
+			}
+		}
+	}
+	return json.NewEncoder(os.Stdout).Encode(out)
 }
 
 type pending struct {

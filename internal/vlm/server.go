@@ -40,10 +40,11 @@ type Config struct {
 	Runtime string // folder with llama-server, Dir/runtime when empty
 	Model   string // a name from Models, empty for the first
 	// Device is gpu or cpu. There is no automatic choice: a model that quietly
-	// moves to the processor takes three to ten times as long.
+	// moves to the processor takes about four times as long.
 	Device  string
 	Layers  int           // layers kept on the graphics card, 0 for all
 	Side    int           // longest side of a picture, 0 for the model's own
+	Tokens  int           // least number of tokens per picture, 0 for the model's own
 	Timeout time.Duration // per request, a minute when zero and five on the processor
 	Load    time.Duration // to start the server, three minutes when zero
 	Threads int           // processor threads, 0 for the runtime's choice
@@ -55,7 +56,8 @@ type Config struct {
 	// Patience is how long to wait for memory before giving up, a minute when zero.
 	Patience time.Duration
 
-	Command []string // replaces the server program, for tests
+	Command    []string // replaces the server program, for tests
+	Evaluation bool     // also accept models that were measured and rejected
 }
 
 const (
@@ -89,7 +91,7 @@ var (
 	// ErrGone means that the server keeps failing and is not started again.
 	ErrGone = errors.New("the model server keeps failing")
 	// ErrNoGPU means that the runtime cannot use a graphics card.
-	ErrNoGPU = errors.New("the model runtime found no usable graphics card; choose the processor explicitly if several times the time is acceptable")
+	ErrNoGPU = errors.New("the model runtime found no usable graphics card; choose the processor explicitly if about four times the time is acceptable")
 )
 
 // Stats describes a run.
@@ -139,7 +141,7 @@ type Server struct {
 // Open checks the settings, the files and the free memory, and loads the
 // model, so that a broken installation is reported before any work.
 func (c Config) Open(ctx context.Context) (*Server, error) {
-	m, err := find(c.Model)
+	m, err := find(c.Model, c.Evaluation)
 	if err != nil {
 		return nil, err
 	}
@@ -158,6 +160,7 @@ func (c Config) Open(ctx context.Context) (*Server, error) {
 		}
 	}
 	or(&c.Side, m.Side)
+	or(&c.Tokens, m.Tokens)
 	or(&c.Keep, 4096)
 	or(&c.Recycle, 500)
 	or(&c.Queue, 4)
@@ -178,6 +181,8 @@ func (c Config) Open(ctx context.Context) (*Server, error) {
 		return nil, errors.New("the device must be gpu or cpu")
 	case c.Side < 128 || c.Side > 1536:
 		return nil, errors.New("the picture size must be 128-1536 pixels")
+	case c.Tokens < 0 || c.Tokens > contextTokens/2:
+		return nil, errors.New("the number of tokens per picture is out of range")
 	case c.Keep < 512 || c.Memory < 0 || c.Memory > 0 && c.Memory < 512:
 		return nil, errors.New("memory limits must be at least 512 MB")
 	case c.Recycle < 1 || c.Queue < 1 || c.Queue > 64 || c.Layers < 0 || c.Threads < 0 || c.Threads > 256 || c.Timeout < 0 || c.Load < 0 || c.Patience < 0:
@@ -220,7 +225,11 @@ func (c Config) Open(ctx context.Context) (*Server, error) {
 
 // Settings identifies everything about this server that can change an answer.
 func (s *Server) Settings() string {
-	return strings.Join([]string{Version, s.model.Name, s.model.Weights.SHA256, s.model.Eyes.SHA256, s.stats.Runtime, s.c.Device, strconv.Itoa(s.c.Layers), strconv.Itoa(s.c.Side), strconv.Itoa(contextTokens)}, "|")
+	side := strconv.Itoa(s.c.Side)
+	if s.c.Tokens > 0 {
+		side += "+" + strconv.Itoa(s.c.Tokens)
+	}
+	return strings.Join([]string{Version, s.model.Name, s.model.Weights.SHA256, s.model.Eyes.SHA256, s.stats.Runtime, s.c.Device, strconv.Itoa(s.c.Layers), side, strconv.Itoa(contextTokens)}, "|")
 }
 
 // Side is the longest side of a picture that the model should be shown.
@@ -494,6 +503,9 @@ func (s *Server) start(ctx context.Context) error {
 		args = append(args, "-dev", id, "-ngl", layers)
 	} else {
 		args = append(args, "-dev", "none", "-ngl", "0", "--no-mmproj-offload")
+	}
+	if s.c.Tokens > 0 {
+		args = append(args, "--image-min-tokens", strconv.Itoa(s.c.Tokens))
 	}
 	if s.c.Threads > 0 {
 		args = append(args, "-t", strconv.Itoa(s.c.Threads))

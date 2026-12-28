@@ -1,5 +1,6 @@
 """python3 -B -m unittest discover -s evaluation/vision (no corpus or model needed)"""
 
+import importlib.util
 import json
 import sys
 import unittest
@@ -51,7 +52,7 @@ class Lock(unittest.TestCase):
         self.assertGreaterEqual(text.count("sha256"), 10)
 
 
-@unittest.skipUnless(__import__("importlib").util.find_spec("numpy"), "needs numpy")
+@unittest.skipUnless(importlib.util.find_spec("numpy"), "needs numpy")
 class Decisions(unittest.TestCase):
     def setUp(self):
         import numpy as np
