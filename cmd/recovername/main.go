@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -25,6 +26,7 @@ import (
 	"github.com/djblackett/bootdev-hackathon/internal/tika"
 	"github.com/djblackett/bootdev-hackathon/internal/tools"
 	"github.com/djblackett/bootdev-hackathon/internal/utils"
+	"github.com/djblackett/bootdev-hackathon/internal/vision"
 	"github.com/urfave/cli/v2"
 )
 
@@ -50,6 +52,7 @@ func main() {
 	nativeWorker()
 	imaging.WorkerMain()
 	ocr.WorkerMain()
+	vision.WorkerMain()
 	if err := runApp(os.Args); err != nil {
 		log.Fatal(err)
 	}
@@ -149,6 +152,9 @@ func runApp(args []string) error {
 					},
 					&cli.BoolFlag{Name: "local-ocr", Usage: "read pictures and scanned pages when worthwhile, for list-review --unified-naming; suggested names do not change"},
 					&cli.StringFlag{Name: "ocr-command", Usage: "with --local-ocr, ask this local engine program about pictures Tesseract cannot read"},
+					&cli.BoolFlag{Name: "local-vision", Usage: "recognise pictures that nothing else names, for list-review --unified-naming; suggested names do not change"},
+					&cli.StringFlag{Name: "vision-dir", Usage: "with --local-vision, folder with the worker, runtime and model"},
+					&cli.StringFlag{Name: "vision-device", Usage: "with --local-vision, cpu, cuda or auto (default cpu)"},
 					&cli.BoolFlag{
 						Name:  "siegfried",
 						Usage: "run Siegfried format identification when sf is available",
@@ -210,6 +216,11 @@ func runApp(args []string) error {
 						}
 					} else if c.IsSet("ocr-command") {
 						return fmt.Errorf("--ocr-command requires --local-ocr")
+					}
+					if c.Bool("local-vision") {
+						cfg.LocalVision = &vision.Config{Dir: c.String("vision-dir"), Device: c.String("vision-device")}
+					} else if c.IsSet("vision-dir") || c.IsSet("vision-device") {
+						return fmt.Errorf("--vision-dir and --vision-device require --local-vision")
 					}
 					trailingArgs := c.Args().Slice()[1:]
 					reviewOut := c.String("review-out")
@@ -368,6 +379,53 @@ func runApp(args []string) error {
 				},
 			},
 			{
+				Name:      "vision",
+				Usage:     "suggest what pictures show with an optional local model; writes nothing and downloads nothing",
+				ArgsUsage: "<file or directory>...",
+				Flags: []cli.Flag{
+					&cli.BoolFlag{Name: "setup", Usage: "explain which files to install, and stop"},
+					&cli.BoolFlag{Name: "json", Usage: "print every label and fact as JSON; treat as private"},
+					&cli.StringFlag{Name: "vision-dir", Usage: "folder with the worker, runtime and model (default " + vision.DefaultDir() + ")"},
+					&cli.StringFlag{Name: "model", Usage: "model file in that folder, when there are several"},
+					&cli.StringFlag{Name: "device", Value: "cpu", Usage: "cpu, cuda, or auto to prefer the GPU and fall back"},
+					&cli.StringFlag{Name: "cuda-libraries", Usage: "folder with CUDA libraries that the system lacks (default: cuda inside the vision folder)"},
+					&cli.IntFlag{Name: "threads", Usage: "processor threads for the model (0 lets the runtime choose)"},
+					&cli.IntFlag{Name: "batch", Value: 16, Usage: "pictures per model call at most (1-256)"},
+					&cli.IntFlag{Name: "workers", Value: 4, Usage: "files decoded in parallel (1-32)"},
+					&cli.DurationFlag{Name: "timeout", Value: time.Minute, Usage: "hard deadline per file and per batch"},
+					&cli.BoolFlag{Name: "ocr", Usage: "read text first, and look only at pictures that it does not name"},
+					&cli.BoolFlag{Name: "always", Usage: "look at every picture, even when other evidence names it"},
+				},
+				Action: func(c *cli.Context) error {
+					if c.Bool("setup") {
+						dir := c.String("vision-dir")
+						if dir == "" {
+							dir = vision.DefaultDir()
+						}
+						fmt.Fprint(os.Stdout, vision.Setup(dir))
+						return nil
+					}
+					if c.NArg() == 0 {
+						return fmt.Errorf("vision requires a file or directory")
+					}
+					ctx, stop := signal.NotifyContext(c.Context, os.Interrupt)
+					defer stop()
+					scan := app.VisionScan{Workers: c.Int("workers"), Always: c.Bool("always"), Vision: vision.Config{Dir: c.String("vision-dir"), Model: c.String("model"), Device: c.String("device"),
+						CUDA: c.String("cuda-libraries"), Threads: c.Int("threads"), Batch: c.Int("batch"), Timeout: c.Duration("timeout")}}
+					if c.Bool("ocr") {
+						scan.OCR = &ocr.Config{Pages: 3, Timeout: c.Duration("timeout")}
+					}
+					r, err := app.Look(ctx, c.Args().Slice(), scan)
+					if errors.Is(err, vision.ErrNotInstalled) {
+						return fmt.Errorf("%w\nrun \"recovername vision --setup\" for instructions", err)
+					}
+					if err != nil {
+						return err
+					}
+					return listVisuals(os.Stdout, r, c.Bool("json"))
+				},
+			},
+			{
 				Name:  "doctor",
 				Usage: "check optional extractor tools and configured services",
 				Flags: []cli.Flag{
@@ -457,6 +515,23 @@ func runDoctor(ctx context.Context, cfg DoctorConfig) DoctorSummary {
 		default:
 			summary.Failed++
 		}
+	}
+
+	recognition := doctorResult{Status: "skipped", Detail: "optional and not installed; see recovername vision --setup"}
+	if name, err := vision.Installed(""); err == nil {
+		recognition = doctorResult{Status: "ok", Detail: name}
+	} else if !errors.Is(err, vision.ErrNotInstalled) {
+		recognition = doctorResult{Status: "failed", Detail: err.Error()}
+	}
+	writeDoctorResult(out, "Image recognition", "the vision command and --local-vision", recognition)
+	summary.Total++
+	switch recognition.Status {
+	case "ok":
+		summary.OK++
+	case "skipped":
+		summary.Skipped++
+	default:
+		summary.Failed++
 	}
 
 	tikaResult := checkDoctorTika(ctx, cfg.Timeout, cfg.TikaURL)
@@ -846,6 +921,34 @@ func listReadings(out io.Writer, files []evidence.FileEvidence, asJSON bool) err
 	return nil
 }
 
+func listVisuals(out io.Writer, r app.VisionReport, asJSON bool) error {
+	if asJSON {
+		enc := json.NewEncoder(out)
+		enc.SetIndent("", " ")
+		return enc.Encode(r)
+	}
+	outcomes := map[string]int{}
+	for _, ev := range r.Files {
+		if ev.Visual == nil {
+			outcomes["not a picture"]++
+			continue
+		}
+		result := string(ev.Visual.Outcome)
+		if ev.Visual.Grade != "" {
+			result = string(ev.Visual.Grade)
+		}
+		outcomes[result]++
+		fmt.Fprintf(out, "%q\n", ev.Path)
+		vision.Describe(out, *ev.Visual)
+		naming.ExplainUnified(out, naming.FromRecovery(ev), 80, false)
+	}
+	fmt.Fprintf(out, "files=%d vision=%v device=%s runtime=%s\n", len(r.Files), outcomes, r.Device, r.Runtime)
+	if r.Note != "" {
+		fmt.Fprintf(out, "note: %s\n", r.Note)
+	}
+	return nil
+}
+
 func trailingBoolFlag(args []string, name string) bool {
 	flag := "--" + name
 	for _, arg := range args {
@@ -1059,6 +1162,19 @@ func applyTrailingScanFlags(args []string, cfg *app.ScanConfig) error {
 				return fmt.Errorf("--ocr-command requires --local-ocr")
 			}
 			cfg.LocalOCR.Command = ocr.SplitCommand(strings.TrimPrefix(arg, "--ocr-command="))
+		case arg == "--local-vision":
+			if cfg.LocalVision == nil {
+				cfg.LocalVision = &vision.Config{}
+			}
+		case strings.HasPrefix(arg, "--vision-dir="), strings.HasPrefix(arg, "--vision-device="):
+			if cfg.LocalVision == nil {
+				return fmt.Errorf("--vision-dir and --vision-device require --local-vision")
+			}
+			if dir, ok := strings.CutPrefix(arg, "--vision-dir="); ok {
+				cfg.LocalVision.Dir = dir
+			} else {
+				cfg.LocalVision.Device = strings.TrimPrefix(arg, "--vision-device=")
+			}
 		case arg == "--siegfried":
 			cfg.UseSiegfried = true
 		case arg == "--no-timestamp":

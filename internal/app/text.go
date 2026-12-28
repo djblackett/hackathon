@@ -36,16 +36,10 @@ func ReadText(ctx context.Context, roots []string, c ocr.Config, workers int) ([
 	if workers < 1 || workers > 32 {
 		return nil, errors.New("workers must be 1-32")
 	}
-	var paths []string
-	for _, root := range roots {
-		found, err := walk.Files(root)
-		if err != nil {
-			return nil, err
-		}
-		paths = append(paths, found...)
+	paths, err := inputs(roots)
+	if err != nil {
+		return nil, err
 	}
-	slices.Sort(paths)
-	paths = slices.Compact(paths)
 	workers = min(workers, max(1, len(paths)))
 	readers := make([]*ocr.Reader, workers)
 	for i := range readers {
@@ -76,11 +70,34 @@ func ReadText(ctx context.Context, roots []string, c ocr.Config, workers int) ([
 	return out, ctx.Err()
 }
 
+// inputs lists every file once, in path order.
+func inputs(roots []string) ([]string, error) {
+	var paths []string
+	for _, root := range roots {
+		found, err := walk.Files(root)
+		if err != nil {
+			return nil, err
+		}
+		paths = append(paths, found...)
+	}
+	slices.Sort(paths)
+	return slices.Compact(paths), nil
+}
+
 func textEvidence(ctx context.Context, native *tools.Parser, r *ocr.Reader, path string) evidence.FileEvidence {
+	ev, ok := nativeEvidence(ctx, native, path)
+	if ok {
+		readText(ctx, r, &ev)
+	}
+	return ev
+}
+
+// nativeEvidence returns false for files that must not be opened again.
+func nativeEvidence(ctx context.Context, native *tools.Parser, path string) (evidence.FileEvidence, bool) {
 	ev := baseEvidence(path)
-	fail := func(message string) evidence.FileEvidence {
+	fail := func(message string) (evidence.FileEvidence, bool) {
 		ev.Errors = append(ev.Errors, evidence.ToolError{Source: evidence.SourceNativeMIME, Message: message})
-		return ev
+		return ev, false
 	}
 	if st, err := os.Lstat(path); err != nil || !st.Mode().IsRegular() || utils.CheckPath(path) != nil {
 		return fail("unreadable or unsafe input")
@@ -94,6 +111,5 @@ func textEvidence(ctx context.Context, native *tools.Parser, r *ocr.Reader, path
 	} else {
 		ev = evidence.Merge(ev, partial)
 	}
-	readText(ctx, r, &ev)
-	return ev
+	return ev, true
 }

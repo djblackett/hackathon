@@ -23,6 +23,8 @@ import (
 	"github.com/djblackett/bootdev-hackathon/internal/naming"
 	"github.com/djblackett/bootdev-hackathon/internal/ocr"
 	"github.com/djblackett/bootdev-hackathon/internal/plan"
+	"github.com/djblackett/bootdev-hackathon/internal/vision"
+	"github.com/djblackett/bootdev-hackathon/internal/vision/visiontest"
 	"golang.org/x/image/font"
 	"golang.org/x/image/font/basicfont"
 	"golang.org/x/image/math/fixed"
@@ -32,6 +34,8 @@ func TestMain(m *testing.M) {
 	nativeWorker()
 	imaging.WorkerMain()
 	ocr.WorkerMain()
+	vision.WorkerMain()
+	visiontest.Main()
 	testEngine()
 	os.Exit(m.Run())
 }
@@ -157,6 +161,100 @@ func TestOCRCommandReportsEveryFile(t *testing.T) {
 	}
 	if err := runApp([]string{"recovername", "ocr"}); err == nil {
 		t.Fatal("missing path was accepted")
+	}
+}
+
+func recognises(t *testing.T, concept string) vision.Config {
+	t.Helper()
+	exe, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	golden, err := filepath.Abs("../../internal/vision/testdata/golden.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return vision.Config{Command: visiontest.Command(exe, golden, concept)}
+}
+
+func TestLocalVisionAddsEvidenceWithoutChangingNames(t *testing.T) {
+	dir, out := t.TempDir(), t.TempDir()
+	mustWriteFile(t, filepath.Join(dir, "f1"), string(textPicture(t)))
+	mustWriteFile(t, filepath.Join(dir, "f2.txt"), "Meeting notes for the harbour lamps")
+	see := recognises(t, "castle")
+	scan := func(name string, v *vision.Config) plan.Plan {
+		p, err := app.Scan(t.Context(), app.ScanConfig{IsolateNative: true, Root: dir, OutPath: filepath.Join(out, name), NoTimestamp: true, LocalVision: v})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return p
+	}
+	before, after := scan("before.json", nil), scan("after.json", &see)
+	for i, item := range after.Items {
+		if item.SuggestedPath != before.Items[i].SuggestedPath || item.Confidence != before.Items[i].Confidence {
+			t.Errorf("default suggestion changed: %+v", item)
+		}
+	}
+	got := after.Items[0].Evidence
+	if got.Visual == nil || got.Visual.Description != "castle" || got.Visual.Embeddings != nil || after.Items[1].Evidence.Visual != nil || before.Items[0].Evidence.Visual != nil {
+		t.Fatalf("%+v", got.Visual)
+	}
+	raw, err := os.ReadFile(filepath.Join(out, "before.json"))
+	if err != nil || strings.Contains(string(raw), `"visual"`) {
+		t.Fatal("the default plan changed", err)
+	}
+	var review bytes.Buffer
+	naming.ExplainUnified(&review, naming.FromRecovery(got), 80, false)
+	if !strings.Contains(review.String(), "castle class=generic") || !strings.Contains(review.String(), "action=review") {
+		t.Fatal(review.String())
+	}
+	for _, args := range [][]string{{"--vision-dir", "x", dir}, {"--local-vision", "--vision-dir", t.TempDir(), dir}, {dir, "--local-vision", "--vision-dir=" + t.TempDir()}, {dir, "--vision-device=cpu"}} {
+		if err := runApp(append([]string{"recovername", "scan", "--out", filepath.Join(out, "x")}, args...)); err == nil {
+			t.Errorf("accepted %v", args)
+		}
+	}
+}
+
+func TestVisionCommand(t *testing.T) {
+	dir := t.TempDir()
+	b := textPicture(t)
+	mustWriteFile(t, filepath.Join(dir, "a.png"), string(b))
+	mustWriteFile(t, filepath.Join(dir, "b.txt"), "plain words")
+	mustWriteFile(t, filepath.Join(dir, "c.png"), string(b[:50]))
+	see := app.VisionScan{Vision: recognises(t, "cat"), Workers: 3}
+	r, err := app.Look(t.Context(), []string{dir, filepath.Join(dir, "a.png")}, see)
+	if err != nil || len(r.Files) != 3 || r.Device != "cpu" || r.Batches != 1 {
+		t.Fatalf("%+v, %v", r, err)
+	}
+	var out bytes.Buffer
+	if err := listVisuals(&out, r, false); err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"files=3", "generic:1", "failed:1", "not a picture:1", "cat class=generic", "unverified"} {
+		if !strings.Contains(out.String(), want) {
+			t.Errorf("missing %q in %s", want, out.String())
+		}
+	}
+	out.Reset()
+	if err := listVisuals(&out, r, true); err != nil || !json.Valid(out.Bytes()) {
+		t.Fatal(err)
+	}
+	if entries, _ := os.ReadDir(dir); len(entries) != 3 {
+		t.Fatal("the command wrote files")
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	if _, err := app.Look(ctx, []string{dir}, see); err == nil {
+		t.Error("cancellation was ignored")
+	}
+	if err := runApp([]string{"recovername", "vision"}); err == nil {
+		t.Error("missing path was accepted")
+	}
+	if err := runApp([]string{"recovername", "vision", "--vision-dir", t.TempDir(), dir}); err == nil || !strings.Contains(err.Error(), "--setup") {
+		t.Errorf("no advice for a missing installation: %v", err)
+	}
+	if err := runApp([]string{"recovername", "vision", "--setup"}); err != nil {
+		t.Error(err)
 	}
 }
 
@@ -449,6 +547,8 @@ func TestRunDoctorReportsOptionalTools(t *testing.T) {
 		writeFakeDoctorTool(t, dir, name, name+" version 1.2.3")
 	}
 	t.Setenv("PATH", dir)
+	t.Setenv("XDG_CONFIG_HOME", dir) // hides an installed image model
+	t.Setenv("HOME", dir)
 
 	var out bytes.Buffer
 	got := runDoctor(context.Background(), DoctorConfig{
@@ -456,10 +556,10 @@ func TestRunDoctorReportsOptionalTools(t *testing.T) {
 		Timeout: time.Second,
 	})
 
-	if got.OK != 6 || got.Skipped != 1 || got.Missing != 0 || got.Failed != 0 {
+	if got.OK != 6 || got.Skipped != 2 || got.Missing != 0 || got.Failed != 0 {
 		t.Fatalf("summary = %+v\n%s", got, out.String())
 	}
-	for _, want := range []string{"Recovername doctor", "ExifTool: ok", "Poppler pdftoppm: ok", "Apache Tika: skipped", "Summary: ok=6 missing=0 failed=0 skipped=1"} {
+	for _, want := range []string{"Recovername doctor", "ExifTool: ok", "Poppler pdftoppm: ok", "Apache Tika: skipped", "Summary: ok=6 missing=0 failed=0 skipped=2"} {
 		if !strings.Contains(out.String(), want) {
 			t.Fatalf("doctor output missing %q:\n%s", want, out.String())
 		}

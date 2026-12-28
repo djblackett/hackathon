@@ -36,7 +36,7 @@ go run ./cmd/client --local --model mistral --dry-run
 fly deploy
 ```
 
-Tests live beside the packages in `*_test.go` files. Run `go test ./...`, `go vet ./...`, `go test -race ./...` and `gofmt -l cmd internal`. Tests include local HTTP servers and disposable parser subprocesses. Run the full packages with `go run ./cmd/client` and `go run ./cmd/recovername`.
+Tests live beside the packages in `*_test.go` files. Run `go test ./...`, `go vet ./...`, `go test -race ./...` and `gofmt -l cmd internal`. Tests include local HTTP servers and disposable parser subprocesses. The nested module needs its own run: `go test -C workers/vision ./...`. Run the full packages with `go run ./cmd/client` and `go run ./cmd/recovername`.
 
 ## Architecture
 
@@ -44,7 +44,8 @@ Tests live beside the packages in `*_test.go` files. Run `go test ./...`, `go ve
 - `internal/extractors` owns the client registry and structured evidence. `internal/app` coordinates the separate recovername scan, which has its own evidence model and native worker.
 - `internal/naming` holds the frozen M1/M2 naming paths and the opt-in unified pipeline (`Unify`). New local evidence producers should emit `evidence.Fact` values instead of adding naming rules. See [M3.5](docs/m3.5.md).
 - `internal/imaging` analyses pictures locally for `recovername images` and the opt-in `--image-analysis` preview, in disposable workers. `internal/evidence/image.go` separates observed, embedded and inferred values; only stored text may become a `Fact`. Importing it registers extra decoders globally, so existing extractors must check the format they accept. Rust under `evaluation/image/rust` is benchmark code only. See [M4a](docs/m4a.md).
-- `internal/ocr` decides whether a picture or PDF page needs recognition, prepares it in a disposable worker and runs Tesseract or an optional engine program, for `recovername ocr` and the opt-in `--local-ocr` previews. `internal/evidence/reading.go` records every decision. Recognised text is always an inferred `Fact`, so it can suggest a name for review but never an accepted one. `internal/evidence/visual.go` is the contract for later vision models. The older `--ocr` and `--ocr-pdf` extractors feed M1 plans and must keep their output. See [M4b.1](docs/m4b-1.md).
+- `internal/ocr` decides whether a picture or PDF page needs recognition, prepares it in a disposable worker and runs Tesseract or an optional engine program, for `recovername ocr` and the opt-in `--local-ocr` previews. `internal/evidence/reading.go` records every decision. Recognised text is always an inferred `Fact`, so it can suggest a name for review but never an accepted one. The older `--ocr` and `--ocr-pdf` extractors feed M1 plans and must keep their output. See [M4b.1](docs/m4b-1.md).
+- `internal/vision` suggests what pictures show, for `recovername vision` and the opt-in `--local-vision` previews. Pictures are decoded in a disposable worker; `workers/vision` is a separate Go module whose program runs the image model through ONNX Runtime. Nothing is downloaded, and everything else works without it. `vocabulary.json` holds every word that can appear; after changing it, rebuild `pack.json` with `evaluation/vision/pack.py`, which also refreshes the golden test shared by `decide.go` and `decide.py`. Results use `evidence.Visual`; they are always inferred, never accepted, and embeddings are never stored. See [M4b.2](docs/m4b-2.md).
 - `internal/privacy` enforces HTTP destination policy for AI and Tika. `internal/ai` uses the configured model and provider. Credentials and URLs alone must never authorize cloud processing.
 - `internal/report` and `internal/plan` persist private review artifacts. Treat plans as sensitive. See [M0](docs/m0.md) for flags and invariants.
 

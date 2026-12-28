@@ -35,6 +35,42 @@ type Visual struct {
 	Reason     string      `json:"reason"`
 	Inferences []Inference `json:"inferences,omitempty"`
 	Embeddings []Embedding `json:"embeddings,omitempty"`
+
+	// Description joins the convincing labels of independent kinds. Certainty
+	// is the score of the weakest one. Neither has been checked by a person.
+	Description string      `json:"description,omitempty"`
+	Grade       VisualGrade `json:"grade,omitempty"`
+	Certainty   float64     `json:"certainty,omitempty"`
+	Notes       []string    `json:"notes,omitempty"`
+	Conflicts   []string    `json:"conflicts,omitempty"` // with other evidence
+
+	Model      string `json:"model,omitempty"`      // file and start of its SHA-256
+	Vocabulary string `json:"vocabulary,omitempty"` // version and start of its SHA-256
+	Device     string `json:"device,omitempty"`
+	Millis     int64  `json:"millis,omitempty"`
+}
+
+// VisualGrade tells how much a description narrows down the file.
+type VisualGrade string
+
+const (
+	VisualDescriptive VisualGrade = "descriptive" // two or more kinds of label
+	VisualGeneric     VisualGrade = "generic"     // one label, true of many files
+)
+
+// NamingFacts offers the description for review. A generic one is a label, so
+// it ranks below anything that tells files apart.
+func (v Visual) NamingFacts() []Fact {
+	f := Fact{Producer: v.Producer, Origin: OriginInferred, Text: v.Description, Reliability: visualTrust * min(1, v.Certainty), Note: "recognised, not verified"}
+	switch v.Grade {
+	case VisualDescriptive:
+		f.Role = RoleProposal
+	case VisualGeneric:
+		f.Role = RoleLabel
+	default:
+		return nil
+	}
+	return []Fact{f}
 }
 
 // maxVisualFacts and visualTrust keep recognition below anything that was read.

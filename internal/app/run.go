@@ -23,6 +23,7 @@ import (
 	"github.com/djblackett/bootdev-hackathon/internal/tika"
 	"github.com/djblackett/bootdev-hackathon/internal/tools"
 	"github.com/djblackett/bootdev-hackathon/internal/utils"
+	"github.com/djblackett/bootdev-hackathon/internal/vision"
 	"github.com/djblackett/bootdev-hackathon/internal/walk"
 )
 
@@ -138,6 +139,17 @@ func Scan(ctx context.Context, cfg ScanConfig) (plan.Plan, error) {
 			return plan.Plan{}, err
 		}
 		defer textReader.Close()
+	}
+
+	var model *vision.Model
+	var eyes *vision.Reader
+	if cfg.LocalVision != nil {
+		if model, err = cfg.LocalVision.Open(ctx); err != nil {
+			return plan.Plan{}, err
+		}
+		defer model.Close()
+		eyes = model.Reader()
+		defer eyes.Close()
 	}
 
 	files := make([]evidence.FileEvidence, 0, len(paths))
@@ -278,6 +290,12 @@ func Scan(ctx context.Context, cfg ScanConfig) (plan.Plan, error) {
 			readText(ctx, textReader, &ev)
 			if ev.Reading != nil {
 				ev.Reading.Regions = nil // the plan keeps the chosen facts, not the page
+			}
+		}
+
+		if model != nil && ctx.Err() == nil {
+			if finish := look(ctx, model, eyes, &ev, false); finish != nil {
+				finish()
 			}
 		}
 

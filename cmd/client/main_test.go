@@ -24,6 +24,8 @@ import (
 	"github.com/djblackett/bootdev-hackathon/internal/config"
 	"github.com/djblackett/bootdev-hackathon/internal/ocr"
 	"github.com/djblackett/bootdev-hackathon/internal/report"
+	"github.com/djblackett/bootdev-hackathon/internal/vision"
+	"github.com/djblackett/bootdev-hackathon/internal/vision/visiontest"
 	"golang.org/x/image/font"
 	"golang.org/x/image/font/basicfont"
 	"golang.org/x/image/math/fixed"
@@ -32,6 +34,8 @@ import (
 func TestMain(m *testing.M) {
 	parserMain()
 	ocr.WorkerMain()
+	vision.WorkerMain()
+	visiontest.Main()
 	if len(os.Args) == 2 && os.Args[1] == "--test-engine" {
 		testEngine()
 	}
@@ -109,6 +113,46 @@ func TestLocalOCRIsAnOptInPreview(t *testing.T) {
 		if err := runApp([]string{"client", flag}); err == nil || !strings.Contains(err.Error(), want) {
 			t.Errorf("%s: %v", flag, err)
 		}
+	}
+}
+
+func TestLocalVisionIsAnOptInPreview(t *testing.T) {
+	exe, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	golden, err := filepath.Abs("../../internal/vision/testdata/golden.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(t.TempDir(), "picture.png")
+	if err := os.WriteFile(path, textPicture(t), 0600); err != nil {
+		t.Fatal(err)
+	}
+	explain := func(show previews) string {
+		var b bytes.Buffer
+		if err := explainNames(t.Context(), path, &b, 30*time.Second, show, 80, false); err != nil {
+			t.Fatal(err)
+		}
+		return b.String()
+	}
+	plain := explain(previews{})
+	got := explain(previews{unified: true, vision: &vision.Config{Command: visiontest.Command(exe, golden, "castle")}})
+	for _, want := range []string{`unverified generic description: "castle"`, "castle class=generic", "action=review"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("missing %q in %s", want, got)
+		}
+	}
+	if strings.Contains(plain, "vision: ") || !strings.HasSuffix(got, plain) {
+		t.Errorf("default text changed\n%s\n%s", plain, got)
+	}
+	for _, c := range [][]string{{"--local-vision", "--explain"}, {"--vision-dir=x", "--local-vision"}, {"--vision-device=cpu", "--local-vision"}} {
+		if err := runApp([]string{"client", c[0]}); err == nil || !strings.Contains(err.Error(), c[1]) {
+			t.Errorf("%s: %v", c[0], err)
+		}
+	}
+	if err := runApp([]string{"client", "--explain", path, "--local-vision", "--vision-dir", t.TempDir()}); err == nil || !strings.Contains(err.Error(), "not installed") {
+		t.Error(err)
 	}
 }
 

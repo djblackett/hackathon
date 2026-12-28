@@ -5,6 +5,7 @@ import (
 
 	"github.com/djblackett/bootdev-hackathon/internal/ocr"
 	"github.com/djblackett/bootdev-hackathon/internal/tika"
+	"github.com/djblackett/bootdev-hackathon/internal/vision"
 )
 
 type ScanConfig struct {
@@ -29,7 +30,8 @@ type ScanConfig struct {
 	UsePDFOCR        bool
 	PDFOCRPages      int
 	PDFOCRTimeout    time.Duration
-	LocalOCR         *ocr.Config // routed recognition, off when nil
+	LocalOCR         *ocr.Config    // routed recognition, off when nil
+	LocalVision      *vision.Config // picture recognition, off when nil
 	UseSiegfried     bool
 	SiegfriedTimeout time.Duration
 	Hash             bool

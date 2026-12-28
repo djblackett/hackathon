@@ -28,6 +28,7 @@ import (
 	"github.com/djblackett/bootdev-hackathon/internal/report"
 	"github.com/djblackett/bootdev-hackathon/internal/tools"
 	"github.com/djblackett/bootdev-hackathon/internal/utils"
+	"github.com/djblackett/bootdev-hackathon/internal/vision"
 	"github.com/joho/godotenv"
 	"github.com/urfave/cli/v2"
 )
@@ -37,6 +38,7 @@ var newAIClient = ai.NewClient
 func main() {
 	parserMain()
 	ocr.WorkerMain()
+	vision.WorkerMain()
 	if err := runApp(os.Args); err != nil {
 		log.Fatal(err)
 	}
@@ -161,6 +163,9 @@ func runApp(args []string) error {
 			&cli.BoolFlag{Name: "image-analysis", Usage: "include local picture measurements and stored titles in --explain"},
 			&cli.BoolFlag{Name: "local-ocr", Usage: "read a picture or scanned PDF locally when worthwhile, in --explain"},
 			&cli.StringFlag{Name: "ocr-command", Usage: "with --local-ocr, ask this local engine program about pictures Tesseract cannot read"},
+			&cli.BoolFlag{Name: "local-vision", Usage: "suggest what a picture shows with an optional local model, in --explain"},
+			&cli.StringFlag{Name: "vision-dir", Usage: "with --local-vision, folder with the worker, runtime and model"},
+			&cli.StringFlag{Name: "vision-device", Usage: "with --local-vision, cpu, cuda or auto (default cpu)"},
 			&cli.BoolFlag{Name: "ascii-names", Usage: "restrict preview bases to ASCII"},
 			&cli.IntFlag{Name: "name-bytes", Value: 80, Usage: "preview base limit (1-80 bytes)"},
 			&cli.StringFlag{
@@ -276,11 +281,21 @@ func runApp(args []string) error {
 			if c.String("ocr-command") != "" && !c.Bool("local-ocr") {
 				return errors.New("--ocr-command requires --local-ocr")
 			}
+			if c.Bool("local-vision") && explainPath == "" {
+				return errors.New("--local-vision requires --explain")
+			}
+			if (c.String("vision-dir") != "" || c.String("vision-device") != "") && !c.Bool("local-vision") {
+				return errors.New("--vision-dir and --vision-device require --local-vision")
+			}
 			if explainPath != "" {
 				if c.Int("name-bytes") < 1 || c.Int("name-bytes") > 80 {
 					return errors.New("--name-bytes must be 1-80")
 				}
-				return explainNames(c.Context, explainPath, os.Stdout, c.Duration("parser-timeout"), previews{m2: c.Bool("experimental-naming"), unified: c.Bool("unified-naming"), images: c.Bool("image-analysis"), text: c.Bool("local-ocr"), engine: ocr.SplitCommand(c.String("ocr-command"))}, c.Int("name-bytes"), c.Bool("ascii-names"))
+				show := previews{m2: c.Bool("experimental-naming"), unified: c.Bool("unified-naming"), images: c.Bool("image-analysis"), text: c.Bool("local-ocr"), engine: ocr.SplitCommand(c.String("ocr-command"))}
+				if c.Bool("local-vision") {
+					show.vision = &vision.Config{Dir: c.String("vision-dir"), Device: c.String("vision-device")}
+				}
+				return explainNames(c.Context, explainPath, os.Stdout, c.Duration("parser-timeout"), show, c.Int("name-bytes"), c.Bool("ascii-names"))
 			}
 			if setReviewStatusPath != "" {
 				return updateReviewStatus(setReviewStatusPath, reviewEntries, reviewNotes)
@@ -595,6 +610,7 @@ func explainIsolated(ctx context.Context, path string, out io.Writer, timeout ti
 type previews struct {
 	m2, unified, images, text bool
 	engine                    []string // asked when Tesseract cannot read a picture
+	vision                    *vision.Config
 }
 
 func explainNames(ctx context.Context, path string, out io.Writer, timeout time.Duration, show previews, limit int, ascii bool) error {
@@ -629,6 +645,27 @@ func explainNames(ctx context.Context, path string, out io.Writer, timeout time.
 			ocr.Describe(out, found.Reading)
 		}
 	}
+	var seen evidence.Visual
+	if show.vision != nil {
+		model, err := show.vision.Open(ctx)
+		if err != nil {
+			return err
+		}
+		defer model.Close()
+		eyes := model.Reader()
+		defer eyes.Close()
+		found, analysis, relevant := eyes.Look(ctx, abs)
+		if relevant {
+			// Asked for one picture, it looks even when a name exists. Ranking
+			// keeps every stated name above the suggestion.
+			seen = found
+			parsed.Info.Facts = append(slices.Clone(parsed.Info.Facts), seen.NamingFacts()...)
+			if analysis != nil && parsed.Image == nil {
+				parsed.Image = analysis
+			}
+			vision.Describe(out, seen)
+		}
+	}
 	if show.m2 {
 		doc := naming.Client(parsed.Info)
 		doc.Failed = parsed.Failed
@@ -639,7 +676,7 @@ func explainNames(ctx context.Context, path string, out io.Writer, timeout time.
 		naming.ExplainUnified(out, naming.FromClientReading(info, failed, reading), limit, ascii)
 	}
 	if parsed.Failed {
-		if parsed.Image != nil || reading != nil {
+		if parsed.Image != nil || reading != nil || seen.Outcome != "" {
 			return nil // described above, and the default client has no name for it
 		}
 		return errors.New("no extractor or extraction failed")

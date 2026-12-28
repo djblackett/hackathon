@@ -214,6 +214,18 @@ Everything runs offline. Suggested names in the plan itself do not change, and n
 
 Photos of signs and labels need a second engine, passed with `--ocr-command`. See [M4b.1](docs/m4b-1.md) for accuracy, speed, setup and limits.
 
+### Local picture recognition
+
+`vision` suggests what a picture shows, such as `boat harbour` or `chart`, when nothing in the file names it. It uses an optional 70 MB image model that you install yourself. The model compares pictures with a fixed list of 367 words. It cannot write text, and it often says nothing:
+
+```sh
+go run ./cmd/recovername vision --setup          # lists the three files to install
+go run ./cmd/recovername vision ./recovered
+go run ./cmd/recovername vision --ocr ./recovered   # read text first, look only where that fails
+```
+
+The program never downloads anything and sends nothing anywhere. **Every suggestion is unverified and needs review.** Between one in eight and one in four is wrong at least in part, depending on the pictures. `--local-vision` adds the same evidence to `recovername scan` and `client --explain`. Suggested names in the plan do not change. See [M4b.2](docs/m4b-2.md) for setup, GPU use, accuracy and limits.
+
 Use `cmd/client` when you want AI fallback or the older report-review workflow. Use `recovername scan` and `recovername apply` when you want the safer recovered-files workflow: scan first, inspect the plan, then copy reviewed names into a new output directory.
 
 Optional Tika evidence can be added without making Tika mandatory:
@@ -306,6 +318,7 @@ The app works without external metadata tools, but recovered media, image, and s
 | JHOVE | Preservation validation | validation status and warnings | `jhove` |
 | Tesseract | OCR for image-like files | `ocr`, `--local-ocr`, `--ocr` | `tesseract-ocr`, plus `tesseract-ocr-fra` for French |
 | Poppler `pdftoppm` | PDF page rasterization | scanned PDFs in `ocr`, `--local-ocr` and `--ocr-pdf` | `poppler-utils` / `poppler` |
+| SigLIP 2 with ONNX Runtime | labels for pictures | `vision`, `--local-vision` | see `recovername vision --setup` |
 
 On Debian/Ubuntu-style systems, the common local tools are usually:
 

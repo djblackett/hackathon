@@ -83,8 +83,9 @@ func propose(f evidence.Fact, body string, counts map[string]int, limit int, asc
 		f.Text, f.Partial = evidence.Clip(f.Text, maxFactBytes), true
 	}
 	text := norm.NFKC.String(strings.TrimSpace(f.Text))
-	// Declared names such as "io" are short but exact.
-	declared := f.Role == evidence.RoleName && declaredName.MatchString(text)
+	// Declared names such as "io" are short but exact, and so is a recognised
+	// "cat". Generic labels rank last either way.
+	declared := (f.Role == evidence.RoleName || f.Role == evidence.RoleLabel && f.Origin == evidence.OriginInferred) && declaredName.MatchString(text)
 	if !declared && !usable(text) {
 		return Proposal{}, false
 	}
