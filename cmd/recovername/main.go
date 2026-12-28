@@ -486,6 +486,7 @@ func runApp(args []string) error {
 					return listSuggestions(os.Stdout, r, c.Bool("json"))
 				},
 			},
+			escalateCommand(),
 			{
 				Name:  "doctor",
 				Usage: "check optional extractor tools and configured services",
