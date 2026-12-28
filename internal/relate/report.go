@@ -1,5 +1,7 @@
 package relate
 
+import "time"
+
 // Result is everything found, in a stable order.
 type Result struct {
 	Summary Summary `json:"summary"`
@@ -18,6 +20,8 @@ type Result struct {
 	Partly []Gap `json:"partly,omitempty"`
 	// Limits say what each kind of relation does not mean.
 	Limits map[Type]string `json:"limits"`
+	// Took is for measurements. It would make equal reports differ.
+	Took map[string]time.Duration `json:"-"`
 }
 
 // Group is a set of files with the same bytes.

@@ -252,6 +252,19 @@ The profile sets the amount of work. Which names you want is a separate choice: 
 
 Put options before the files. Reports and journals hold private text. See [M5c](docs/m5c.md) for accuracy, times and limits of each profile.
 
+### Which files belong together
+
+`relate` finds files with the same content and, with `--inspect`, files that also sit inside documents and archives, sidecars and checksum lists. Every relation says what it rests on, from `proven` (equal checksums) to `insufficient` (several files fit).
+
+```sh
+go run ./cmd/recovername relate ./recovered                       # copies
+go run ./cmd/recovername relate --inspect ./recovered             # also inside ZIP, TAR, Office, OpenDocument and PDF files
+go run ./cmd/recovername relate --from names.json                 # from a report of analyze, without opening a file
+go run ./cmd/client relate ./recovered                            # the same command
+```
+
+It deletes, moves and renames nothing, and doesn't claim to know which copy is the original. Damaged or re-saved copies aren't found yet. Reports hold paths and stored names, and the journal more than that, so keep both private. See [M6a](docs/m6a.md).
+
 ### Names from all local evidence
 
 `suggest` combines stored titles, page text and what a picture shows. It starts with the cheapest evidence and stops when a name is good enough:

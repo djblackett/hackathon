@@ -185,6 +185,7 @@ All files kept their checksums. Two complete runs of all 449 files gave the same
 
 - **Nobody rated the names.** Published annotations confirm the main subject and rarely contradict a name. For about 3 in 10 pictures they don't say.
 - **The held-out pictures aren't new.** M5b was measured on them too. Its model and question were chosen on other files, and so were these profiles.
+- **Corrected in [M6a](m6a.md#a-correction-to-names):** words on a picture no longer become a confirmed title only because they stand at the top. The numbers here are from before that.
 - **`confirm` isn't a guarantee.** Of 83 names with that mark whose file has annotations, 56 were confirmed, 2 were wrong and 25 can't be judged.
 - **`balanced` isn't faster than the two older commands.** Its gain is one command with limits, reasons and a way to go on.
 - **Times are from one computer** (i7-12700K, 32 GB, GTX 1660 Ti with 6 GB, WSL2), with other programs open. Each figure is one run; a second run differed by up to 8 s for `balanced`, but `fast` took twice as long while the computer was busy.
@@ -194,7 +195,7 @@ All files kept their checksums. Two complete runs of all 449 files gave the same
 
 ## Next
 
-[M6](m6-proposal.md) would find how files belong together: copies, versions, damaged twins and collections. Reports already hold what it needs first: ids, checksums, picture fingerprints, the origin of every name part and the settings behind each result.
+[M6a](m6a.md) finds copies, embedded copies and sidecars. The [rest of M6](m6-proposal.md) would add versions, damaged twins and collections. Reports already hold what it needs first: ids, checksums, picture fingerprints, the origin of every name part and the settings behind each result.
 
 ## Repeat the evaluation
 

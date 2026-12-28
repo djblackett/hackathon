@@ -1,0 +1,614 @@
+{
+ "schema": "m6a-1",
+ "controlled": {
+  "files": 1475,
+  "complete": true,
+  "copies": {
+   "groups": {
+    "expected": 50,
+    "found": 50,
+    "correct": 50,
+    "false": 0,
+    "missed": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "pairs": {
+    "expected": 175,
+    "found": 175,
+    "correct": 175,
+    "false": 0,
+    "missed": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   }
+  },
+  "relations": {
+   "derived-from likely": {
+    "expected": 25,
+    "found": 25,
+    "correct": 25,
+    "false": 0,
+    "missed": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "describes insufficient": {
+    "expected": 25,
+    "found": 25,
+    "correct": 25,
+    "false": 0,
+    "missed": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "describes likely": {
+    "expected": 25,
+    "found": 25,
+    "correct": 25,
+    "false": 0,
+    "missed": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "describes possible": {
+    "expected": 25,
+    "found": 25,
+    "correct": 25,
+    "false": 0,
+    "missed": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "holds proven": {
+    "expected": 300,
+    "found": 300,
+    "correct": 300,
+    "false": 0,
+    "missed": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "lists proven": {
+    "expected": 25,
+    "found": 25,
+    "correct": 25,
+    "false": 0,
+    "missed": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "mentions insufficient": {
+    "expected": 25,
+    "found": 25,
+    "correct": 25,
+    "false": 0,
+    "missed": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "mentions possible": {
+    "expected": 50,
+    "found": 50,
+    "correct": 50,
+    "false": 0,
+    "missed": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "preview-of likely": {
+    "expected": 25,
+    "found": 25,
+    "correct": 25,
+    "false": 0,
+    "missed": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   }
+  },
+  "proven": {
+   "expected": 325,
+   "found": 325,
+   "correct": 325,
+   "false": 0,
+   "missed": 0,
+   "precision": 1.0,
+   "recall": 1.0
+  },
+  "shared": {
+   "expected": 25,
+   "found": 25,
+   "correct": 25,
+   "false": 0,
+   "missed": 0,
+   "precision": 1.0,
+   "recall": 1.0
+  },
+  "empty": {
+   "expected": 25,
+   "found": 25,
+   "correct": 25,
+   "false": 0,
+   "missed": 0,
+   "precision": 1.0,
+   "recall": 1.0
+  },
+  "partly": {
+   "expected": 125,
+   "found": 125,
+   "correct": 125,
+   "false": 0,
+   "missed": 0,
+   "precision": 1.0,
+   "recall": 1.0
+  },
+  "traps": {
+   "pairs": 125,
+   "related": 0
+  },
+  "documented_misses": {
+   "relations": 25,
+   "found": 0
+  },
+  "provenance": {
+   "relations": 525,
+   "with_evidence": 525,
+   "evidence": 550,
+   "complete": 550
+  },
+  "private_ids_in_report": 0,
+  "same_with_any_order_and_workers": true,
+  "inputs_unchanged": true
+ },
+ "real": {
+  "seconds": 1.8,
+  "complete": true,
+  "summary": {
+   "files": 7556,
+   "unique": 6005,
+   "groups": 563,
+   "instances": 1545,
+   "extra": 982,
+   "empty": 6,
+   "unread": 0,
+   "linked": 250,
+   "spareBytes": 260329146,
+   "reclaimableBytes": 226657660,
+   "looked": 6568,
+   "outcomes": {
+    "complete": 85,
+    "nothing-inside": 6457,
+    "partial": 2,
+    "unsupported": 24
+   },
+   "parts": 2014,
+   "relations": {
+    "holds": {
+     "proven": 468
+    }
+   },
+   "unmatched": {
+    "derived-from": 33
+   },
+   "shared": 11
+  },
+  "megabytes": 2287,
+  "copies": {
+   "expected": 563,
+   "found": 563,
+   "correct": 563,
+   "false": 0,
+   "missed": 0,
+   "precision": 1.0,
+   "recall": 1.0
+  },
+  "linked": {
+   "expected": 250,
+   "found": 250,
+   "correct": 250,
+   "false": 0,
+   "missed": 0,
+   "precision": 1.0,
+   "recall": 1.0
+  },
+  "holds": {
+   "expected": 468,
+   "found": 468,
+   "correct": 468,
+   "false": 0,
+   "missed": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "exif_thumbnails_not_compared": 0,
+   "false_but_bytes_occur": 0
+  },
+  "containers": {
+   "zip read": 54,
+   "zip with components": 28,
+   "other read": 0,
+   "other with components": 0,
+   "pdf read": 151,
+   "pdf with components": 10
+  },
+  "every_component": {
+   "pdf": {
+    "expected": 90,
+    "found": 90,
+    "correct": 90,
+    "false": 0,
+    "missed": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "zip": {
+    "expected": 1807,
+    "found": 1807,
+    "correct": 1807,
+    "false": 0,
+    "missed": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "difference": {
+    "missed": {},
+    "only_relate": {}
+   }
+  },
+  "other_relations": {},
+  "without_inspect": {
+   "seconds": 0.2,
+   "hashed": 1936,
+   "same_groups": true
+  }
+ },
+ "scale": [
+  {
+   "added_mb": 0.163184,
+   "components": 0,
+   "correct": true,
+   "groups": 20,
+   "phases_ms": {
+    "group": 0.017,
+    "index": 0.376,
+    "match": 0.004
+   },
+   "relate_ms": 0.423,
+   "relations": 0,
+   "report_mb": 0.005376,
+   "report_ms": 0.205,
+   "signatures": 1000,
+   "signatures_mb": 0.757464,
+   "workload": "mostly-unique"
+  },
+  {
+   "added_mb": 3.575856,
+   "components": 0,
+   "correct": true,
+   "groups": 200,
+   "phases_ms": {
+    "group": 0.538,
+    "index": 5.195,
+    "match": 0.041
+   },
+   "relate_ms": 5.961,
+   "relations": 0,
+   "report_mb": 0.046164,
+   "report_ms": 0.48,
+   "signatures": 10000,
+   "signatures_mb": 3.75584,
+   "workload": "mostly-unique"
+  },
+  {
+   "added_mb": 32.975984,
+   "components": 0,
+   "correct": true,
+   "groups": 2000,
+   "phases_ms": {
+    "group": 2.236,
+    "index": 76.379,
+    "match": 0.663
+   },
+   "relate_ms": 80.423,
+   "relations": 0,
+   "report_mb": 0.455772,
+   "report_ms": 1.535,
+   "signatures": 100000,
+   "signatures_mb": 34.025768,
+   "workload": "mostly-unique"
+  },
+  {
+   "added_mb": 0.711552,
+   "components": 0,
+   "correct": true,
+   "groups": 333,
+   "phases_ms": {
+    "group": 0.342,
+    "index": 0.3,
+    "match": 0.002
+   },
+   "relate_ms": 0.664,
+   "relations": 0,
+   "report_mb": 0.08268,
+   "report_ms": 0.585,
+   "signatures": 1000,
+   "signatures_mb": 0.757464,
+   "workload": "small-groups"
+  },
+  {
+   "added_mb": 5.977096,
+   "components": 0,
+   "correct": true,
+   "groups": 3330,
+   "phases_ms": {
+    "group": 4.766,
+    "index": 3.956,
+    "match": 0.014
+   },
+   "relate_ms": 8.89,
+   "relations": 0,
+   "report_mb": 0.82228,
+   "report_ms": 5.256,
+   "signatures": 10000,
+   "signatures_mb": 3.756032,
+   "workload": "small-groups"
+  },
+  {
+   "added_mb": 59.393168,
+   "components": 0,
+   "correct": true,
+   "groups": 33300,
+   "phases_ms": {
+    "group": 42.462,
+    "index": 46.638,
+    "match": 0.447
+   },
+   "relate_ms": 90.95,
+   "relations": 0,
+   "report_mb": 8.248178,
+   "report_ms": 35.466,
+   "signatures": 100000,
+   "signatures_mb": 34.020816,
+   "workload": "small-groups"
+  },
+  {
+   "added_mb": 0.169808,
+   "components": 0,
+   "correct": true,
+   "groups": 3,
+   "phases_ms": {
+    "group": 0.257,
+    "index": 0.22,
+    "match": 0.002
+   },
+   "relate_ms": 0.499,
+   "relations": 0,
+   "report_mb": 0.018561,
+   "report_ms": 0.285,
+   "signatures": 1000,
+   "signatures_mb": 0.762784,
+   "workload": "huge-groups"
+  },
+  {
+   "added_mb": 3.187536,
+   "components": 0,
+   "correct": true,
+   "groups": 3,
+   "phases_ms": {
+    "group": 4.002,
+    "index": 1.95,
+    "match": 0.006
+   },
+   "relate_ms": 6.123,
+   "relations": 0,
+   "report_mb": 0.172482,
+   "report_ms": 0.886,
+   "signatures": 10000,
+   "signatures_mb": 3.756016,
+   "workload": "huge-groups"
+  },
+  {
+   "added_mb": 53.185456,
+   "components": 0,
+   "correct": true,
+   "groups": 3,
+   "phases_ms": {
+    "group": 87.608,
+    "index": 25.195,
+    "match": 0.035
+   },
+   "relate_ms": 114.141,
+   "relations": 0,
+   "report_mb": 1.711503,
+   "report_ms": 12.161,
+   "signatures": 100000,
+   "signatures_mb": 34.026152,
+   "workload": "huge-groups"
+  },
+  {
+   "added_mb": 0.665408,
+   "components": 0,
+   "correct": true,
+   "groups": 0,
+   "phases_ms": {
+    "group": 0,
+    "index": 0.34,
+    "match": 0.753
+   },
+   "relate_ms": 1.116,
+   "relations": 100,
+   "report_mb": 0.024724,
+   "report_ms": 0.372,
+   "signatures": 1000,
+   "signatures_mb": 1.008664,
+   "workload": "repeated-ids"
+  },
+  {
+   "added_mb": 7.728936,
+   "components": 0,
+   "correct": true,
+   "groups": 0,
+   "phases_ms": {
+    "group": 0.029,
+    "index": 5.33,
+    "match": 10.854
+   },
+   "relate_ms": 16.358,
+   "relations": 1000,
+   "report_mb": 0.23943,
+   "report_ms": 2.236,
+   "signatures": 10000,
+   "signatures_mb": 6.268352,
+   "workload": "repeated-ids"
+  },
+  {
+   "added_mb": 86.32608,
+   "components": 0,
+   "correct": true,
+   "groups": 0,
+   "phases_ms": {
+    "group": 0.492,
+    "index": 67.592,
+    "match": 88.436
+   },
+   "relate_ms": 157.53,
+   "relations": 10000,
+   "report_mb": 2.390936,
+   "report_ms": 18.646,
+   "signatures": 100000,
+   "signatures_mb": 59.177928,
+   "workload": "repeated-ids"
+  },
+  {
+   "added_mb": 3.131232,
+   "components": 10000,
+   "correct": true,
+   "groups": 0,
+   "phases_ms": {
+    "group": 0,
+    "index": 0.531,
+    "match": 5.625
+   },
+   "relate_ms": 6.187,
+   "relations": 500,
+   "report_mb": 0.093905,
+   "report_ms": 1.237,
+   "signatures": 1000,
+   "signatures_mb": 2.403784,
+   "workload": "embedded"
+  },
+  {
+   "added_mb": 28.678232,
+   "components": 100000,
+   "correct": true,
+   "groups": 0,
+   "phases_ms": {
+    "group": 0.046,
+    "index": 4.585,
+    "match": 96.174
+   },
+   "relate_ms": 101.105,
+   "relations": 5000,
+   "report_mb": 0.930911,
+   "report_ms": 3.7,
+   "signatures": 10000,
+   "signatures_mb": 20.138984,
+   "workload": "embedded"
+  },
+  {
+   "added_mb": 305.071096,
+   "components": 1000000,
+   "correct": true,
+   "groups": 0,
+   "phases_ms": {
+    "group": 0.238,
+    "index": 46.925,
+    "match": 959.561
+   },
+   "relate_ms": 1008.126,
+   "relations": 50000,
+   "report_mb": 9.300917,
+   "report_ms": 50.912,
+   "signatures": 100000,
+   "signatures_mb": 197.710608,
+   "workload": "embedded"
+  },
+  {
+   "added_mb": 0.157808,
+   "components": 0,
+   "correct": true,
+   "groups": 20,
+   "phases_ms": {
+    "group": 0.013,
+    "index": 0.368,
+    "match": 0.004
+   },
+   "relate_ms": 0.427,
+   "relations": 0,
+   "report_mb": 0.005376,
+   "report_ms": 0.204,
+   "signatures": 1000,
+   "signatures_mb": 0.762944,
+   "workload": "mixed"
+  },
+  {
+   "added_mb": 11.714136,
+   "components": 20000,
+   "correct": true,
+   "groups": 709,
+   "phases_ms": {
+    "group": 1.078,
+    "index": 3.187,
+    "match": 12.436
+   },
+   "relate_ms": 16.904,
+   "relations": 1200,
+   "report_mb": 0.442302,
+   "report_ms": 2.269,
+   "signatures": 10000,
+   "signatures_mb": 7.537624,
+   "workload": "mixed"
+  },
+  {
+   "added_mb": 105.158872,
+   "components": 200000,
+   "correct": true,
+   "groups": 7063,
+   "phases_ms": {
+    "group": 10.982,
+    "index": 43.043,
+    "match": 152.457
+   },
+   "relate_ms": 207.381,
+   "relations": 12000,
+   "report_mb": 4.416738,
+   "report_ms": 18.888,
+   "signatures": 100000,
+   "signatures_mb": 71.775576,
+   "workload": "mixed"
+  }
+ ],
+ "reading": {
+  "files": 20000,
+  "bytes_each": 20000,
+  "without_inspect": {
+   "seconds": 0.5,
+   "hashed": 20000,
+   "groups": 1
+  },
+  "inspect": {
+   "seconds": 0.7,
+   "hashed": 20000,
+   "groups": 1
+  }
+ },
+ "naming": {
+  "note": "suggest names of 581 pictures and scans, profile fast, before and after the correction",
+  "names": 581,
+  "changed": 11,
+  "confirm_to_check": 11,
+  "right_before_and_lost": 0,
+  "right_after": 3,
+  "wrong_after_but_marked_check": 1,
+  "unjudged_after": 7
+ }
+}

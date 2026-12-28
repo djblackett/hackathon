@@ -54,7 +54,7 @@ func tree(t *testing.T, dir string) (out []string) {
 		if err != nil {
 			return err
 		}
-		st, err := d.Info()
+		st, err := os.Lstat(p) // a folder listing can be out of date on Windows
 		if err != nil {
 			return err
 		}

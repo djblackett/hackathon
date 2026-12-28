@@ -113,7 +113,7 @@ func TestLimitsStopHostileContainers(t *testing.T) {
 	}
 	other := append([]byte("different"), half...)
 	short := Defaults
-	short.Time = time.Nanosecond
+	short.Time = -1 // over before it begins, however coarse the clock
 	for _, c := range []struct {
 		name    string
 		data    []byte

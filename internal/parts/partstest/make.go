@@ -166,9 +166,10 @@ func PDF(text string, pictures [][]byte, attached ...Entry) []byte {
 // Picture is a small image that differs with its seed.
 func Picture(seed int) image.Image {
 	m := image.NewRGBA(image.Rect(0, 0, 48, 32))
+	far := seed / 256 * 29 // the rest repeats after 256 seeds
 	for y := range 32 {
 		for x := range 48 {
-			m.Set(x, y, color.RGBA{uint8(x*5 + seed*37), uint8(y*7 + seed*11), uint8(x*y + seed*3), 255})
+			m.Set(x, y, color.RGBA{uint8(x*5 + seed*37 + far), uint8(y*7 + seed*11), uint8(x*y + seed*3), 255})
 		}
 	}
 	return m

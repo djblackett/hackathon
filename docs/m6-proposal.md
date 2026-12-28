@@ -1,6 +1,8 @@
 # M6 · Proposal: how recovered files belong together
 
-**Proposal only. Nothing here is built.** M5c names each file by itself. M6 would find relations between files: copies, versions, damaged twins, sidecars and collections. It would report them and, later, use them to improve names.
+**Status:** M6a is built and described in [M6a](m6a.md). M6b has a [refined plan](m6b-plan.md). The rest is a proposal.
+
+M5c names each file by itself. M6 finds relations between files: copies, versions, damaged twins, sidecars and collections. It would report them and, later, use them to improve names.
 
 **Recommendation:** start with M6a, the relations that can be proven from hashes and stored ids. They need no model, no database and no guessing.
 
@@ -65,6 +67,8 @@ Each step can ship alone and changes no default.
 - **Hostile files.** Stored ids can be forged, so an id alone is `likely`. Only equal content is `proven`. Embedded parts are counted and limited like archives are today.
 
 ## Decisions for the owner
+
+**All three are decided:** text signatures only in private journals; archives one level deep, within limits; copies first.
 
 1. **Is a text signature acceptable in saved reports?** It cannot be turned back into text, but it can show that two people hold the same document. I'd store it only in the journal.
 2. **May M6 read inside archives?** Embedded copies need it. I'd reuse the present archive limits and go one level deep.

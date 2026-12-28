@@ -49,11 +49,17 @@ func Relate(ctx context.Context, files []File) (Result, error) {
 	e := &engine{ctx: ctx, files: files, byHash: make(map[string]int, len(files))}
 	e.out = Result{Copies: []Group{}, Relations: []Relation{}, Limits: limits}
 	e.out.Summary = Summary{Files: len(files), Outcomes: map[Outcome]int{}, Relations: map[Type]map[Strength]int{}, Unmatched: map[Type]int{}}
-	for _, step := range []func(){e.collect, e.copies, e.look, e.holds, e.shared, e.claims} {
+	e.out.Took = map[string]time.Duration{}
+	for _, step := range []struct {
+		phase string
+		do    func()
+	}{{"index", e.collect}, {"group", e.copies}, {"index", e.look}, {"match", e.holds}, {"match", e.shared}, {"match", e.claims}} {
 		if err := ctx.Err(); err != nil {
 			return Result{}, err
 		}
-		step()
+		begin := time.Now()
+		step.do()
+		e.out.Took[step.phase] += time.Since(begin)
 	}
 	return e.out, ctx.Err()
 }
