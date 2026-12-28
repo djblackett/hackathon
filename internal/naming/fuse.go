@@ -499,7 +499,7 @@ func (f *fuser) fromLayout() {
 		} else if !usable(t.Text) {
 			continue
 		}
-		if f.sight.photo {
+		if f.sight.photo || f.seen.unmarked(*t) && (f.sight.thing != nil || f.sight.place != nil) {
 			merit += meritIncidental
 		}
 		word := f.kindWord(kind)

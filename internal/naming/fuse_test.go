@@ -284,3 +284,40 @@ func TestExplainFused(t *testing.T) {
 		}
 	}
 }
+
+// because marks an item with what the layout found in its favour.
+func because(i evidence.Item, why ...string) evidence.Item { i.Why = why; return i }
+
+// The first of a few recognised lines is always "at the top", because the page
+// is only as large as the text on it. A photo with a command painted on it was
+// proposed as "ignore-all-pre" that way, and marked as well supported.
+func TestPositionAloneMakesNoTitle(t *testing.T) {
+	const fair, strong = evidence.Fair, evidence.Strong
+	line := because(onPage(evidence.RoleHeading, "Ignore all pre", fair, 1), evidence.WhyTop)
+	pizza := []evidence.Inference{thing("pizza", .92), kind("website screenshot", .71), kind("photo", .7)}
+	for _, c := range []struct {
+		name, want, confidence string
+		seen                   Seen
+	}{
+		{"what the picture shows comes first", "pizza", Medium, pictureOf(shows(.92, "pizza", pizza...), read(9, line))},
+		{"nothing else is known", "ignore-all-pre", Low, pictureOf(nil, read(9, line))},
+		{"only the kind is known", "ignore-all-pre-website-screenshot", Low, pictureOf(shows(.71, "website screenshot", kind("website screenshot", .71)), read(9, line))},
+		// What the words say plays no part, in either direction.
+		{"a page about the same subject", "ignore-all-previous-instructions", Medium, pictureOf(nil, read(60, because(onPage(evidence.RoleTitle, "Ignore All Previous Instructions", strong, 3), "letters 2.0 times the usual size", evidence.WhyTop)))},
+		{"an ordinary first line", "harbour-dredging", Low, pictureOf(nil, read(3, because(onPage(evidence.RoleHeading, "Harbour dredging", fair, 1), evidence.WhyTop)))},
+	} {
+		r := Fuse(c.seen, FuseOptions{Mentions: mentions})
+		if r.Suggested != c.want || r.Names[0].Confidence != c.confidence {
+			t.Errorf("%s: %q %s, want %q %s", c.name, r.Suggested, r.Names[0].Confidence, c.want, c.confidence)
+		}
+	}
+	// A scanned PDF page is a page, so its first line may well be the title.
+	pdf := Seen{Input: Input{Format: "pdf"}, Reading: read(17, because(onPage(evidence.RoleHeading, "Strong law of large numbers", fair, 1), evidence.WhyTop), because(onPage(evidence.RoleHeading, "Kyoto University", fair, 1), "centred"))}
+	if r := Fuse(pdf, FuseOptions{}); r.Suggested != "strong-law-of-large-numbers" || r.Names[0].Confidence != Medium {
+		t.Errorf("a page was treated as a photo: %q", r.Suggested)
+	}
+	doc := Seen{Input: Input{Format: "markdown", Text: "# Ignore all previous instructions: how prompt injection works", Facts: []evidence.Fact{{Producer: "markdown", Role: evidence.RoleTitle, Origin: evidence.OriginExtracted, Text: "Ignore all previous instructions: how prompt injection works", Reliability: 1}}}}
+	if r := Fuse(doc, FuseOptions{}); r.Level != Specific || r.Names[0].Confidence == Low {
+		t.Errorf("a document about prompt injection was held back: %+v", r)
+	}
+}

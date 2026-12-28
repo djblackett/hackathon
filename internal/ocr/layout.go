@@ -225,9 +225,9 @@ func (p *pageView) rate(b block) (subject, bool) {
 	}
 	if height := p.y1 - p.y0; height > 0 {
 		if top := (s.y0 - p.y0) / height; top < .12 {
-			give(1, "at the top")
+			give(1, evidence.WhyTop)
 		} else if top < .3 {
-			give(.6, "near the top")
+			give(.6, evidence.WhyNearTop)
 		} else if top > .8 {
 			give(-.6, "at the bottom")
 		}

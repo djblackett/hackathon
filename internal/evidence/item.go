@@ -27,6 +27,13 @@ type Place struct {
 	Box  *[4]float64 `json:"box,omitempty"`
 }
 
+// Reasons that a layout gives for a phrase which rest on its place alone. The
+// place is relative to the text that was found, not to the picture.
+const (
+	WhyTop     = "at the top"
+	WhyNearTop = "near the top"
+)
+
 // Channel groups evidence that can be wrong for the same reason. Two items
 // corroborate each other only across channels.
 type Channel string

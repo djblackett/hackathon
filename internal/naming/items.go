@@ -37,7 +37,12 @@ func (s Seen) items() []evidence.Item {
 		out = append(out, itemOf(f))
 	}
 	if s.Reading != nil {
-		out = append(out, s.Reading.Layout...)
+		for _, i := range s.Reading.Layout {
+			if s.unmarked(i) {
+				i.Strength = evidence.Weak
+			}
+			out = append(out, i)
+		}
 	}
 	if v := s.Visual; v != nil {
 		for _, i := range v.Inferences {
@@ -64,6 +69,13 @@ func (s Seen) items() []evidence.Item {
 		}
 	}
 	return out
+}
+
+// unmarked reports words on a picture that nothing but their place speaks for.
+// Some line is always the first, so that makes it legible and not a title.
+func (s Seen) unmarked(i evidence.Item) bool {
+	return s.Picture && len(i.Why) > 0 && (i.Role == evidence.RoleTitle || i.Role == evidence.RoleHeading) &&
+		!slices.ContainsFunc(i.Why, func(w string) bool { return w != evidence.WhyTop && w != evidence.WhyNearTop })
 }
 
 func placeOf(i evidence.Inference) *evidence.Place {
