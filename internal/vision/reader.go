@@ -1,6 +1,7 @@
 package vision
 
 import (
+	"cmp"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -133,6 +134,26 @@ func verify(ctx context.Context, path, want string) error {
 		return fmt.Errorf("%s does not match its expected SHA-256; download it again", path)
 	}
 	return nil
+}
+
+// Identity names what decides the labels of a picture: the model, the
+// vocabulary and the device. It opens nothing.
+func (c Config) Identity() string {
+	p, err := loadPack()
+	if err != nil {
+		return Version
+	}
+	name := "custom"
+	if len(c.Command) == 0 {
+		dir := c.Dir
+		if dir == "" {
+			dir = DefaultDir()
+		}
+		if f, err := p.locate(dir, c.Model); err == nil {
+			name = f.Name + "@" + f.SHA256[:12]
+		}
+	}
+	return strings.Join([]string{Version, name, p.Vocabulary + "@" + p.VocabularySHA[:12], cmp.Or(c.Device, "cpu")}, "|")
 }
 
 // Model is a loaded model with its vocabulary. It is safe for concurrent use.

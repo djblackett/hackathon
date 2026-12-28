@@ -51,13 +51,15 @@ type Config struct {
 
 	Keep    int // megabytes to leave for everything else, 4096 when zero
 	Memory  int // megabytes the server may hold before it is replaced, 0 for a limit that fits the model
+	KeepGPU int // megabytes of graphics memory to leave as well, none when zero
 	Recycle int // requests before the server is replaced anyway, 500 when zero
 	Queue   int // requests that may wait, 4 when zero
 	// Patience is how long to wait for memory before giving up, a minute when zero.
 	Patience time.Duration
 
-	Command    []string // replaces the server program, for tests
-	Evaluation bool     // also accept models that were measured and rejected
+	Command    []string                             // replaces the server program, for tests
+	Free       func(context.Context) resources.Free // replaces the measurement, for tests
+	Evaluation bool                                 // also accept models that were measured and rejected
 }
 
 const (
@@ -141,6 +143,42 @@ type Server struct {
 // Open checks the settings, the files and the free memory, and loads the
 // model, so that a broken installation is reported before any work.
 func (c Config) Open(ctx context.Context) (*Server, error) {
+	s, err := c.locate()
+	if err != nil {
+		return nil, err
+	}
+	for path, f := range map[string]File{s.weights: s.model.Weights, s.eyes: s.model.Eyes} {
+		if path == "" {
+			continue // a test server has no files
+		}
+		if err := verify(ctx, path, f.SHA256); err != nil {
+			return nil, err
+		}
+	}
+	s.stats.Runtime = s.version(ctx)
+	if err := s.ready(ctx); err != nil {
+		s.Close()
+		return nil, err
+	}
+	return s, nil
+}
+
+// Probe checks the settings, the files by size and, for the graphics card,
+// that the runtime finds one. It takes well under a second and loads nothing.
+func (c Config) Probe(ctx context.Context) (model, device string, err error) {
+	s, err := c.locate()
+	if err != nil {
+		return "", "", err
+	}
+	device = "processor"
+	if s.c.Device == "gpu" {
+		_, device, _, err = s.card(ctx)
+	}
+	return s.model.Name, device, err
+}
+
+// locate fills in the defaults and finds the files.
+func (c Config) locate() (*Server, error) {
 	m, err := find(c.Model, c.Evaluation)
 	if err != nil {
 		return nil, err
@@ -183,14 +221,16 @@ func (c Config) Open(ctx context.Context) (*Server, error) {
 		return nil, errors.New("the picture size must be 128-1536 pixels")
 	case c.Tokens < 0 || c.Tokens > contextTokens/2:
 		return nil, errors.New("the number of tokens per picture is out of range")
-	case c.Keep < 512 || c.Memory < 0 || c.Memory > 0 && c.Memory < 512:
+	case c.Keep < 512 || c.KeepGPU < 0 || c.Memory < 0 || c.Memory > 0 && c.Memory < 512:
 		return nil, errors.New("memory limits must be at least 512 MB")
 	case c.Recycle < 1 || c.Queue < 1 || c.Queue > 64 || c.Layers < 0 || c.Threads < 0 || c.Threads > 256 || c.Timeout < 0 || c.Load < 0 || c.Patience < 0:
 		return nil, errors.New("a limit is out of range")
 	}
 	s := &Server{c: c, model: m, command: c.Command, turn: make(chan struct{}, 1)}
 	s.stats = Stats{Model: m.Name, Lowest: resources.Free{Memory: resources.Unknown, Commit: resources.Unknown, Disk: resources.Unknown, GPU: resources.Unknown}}
-	s.free = func(ctx context.Context) resources.Free { return resources.Read(ctx, c.Dir) }
+	if s.free = c.Free; s.free == nil {
+		s.free = func(ctx context.Context) resources.Free { return resources.Read(ctx, c.Dir) }
+	}
 	if len(s.command) == 0 {
 		// A linked runtime folder is resolved, since the libraries are looked for
 		// next to the real program.
@@ -208,17 +248,7 @@ func (c Config) Open(ctx context.Context) (*Server, error) {
 		if s.weights, s.eyes, err = m.locate(c.Dir); err != nil {
 			return nil, err
 		}
-		for path, f := range map[string]File{s.weights: m.Weights, s.eyes: m.Eyes} {
-			if err := verify(ctx, path, f.SHA256); err != nil {
-				return nil, err
-			}
-		}
 		s.env = environment(c.Dir, folder)
-	}
-	s.stats.Runtime = s.version(ctx)
-	if err := s.ready(ctx); err != nil {
-		s.Close()
-		return nil, err
 	}
 	return s, nil
 }
@@ -495,7 +525,7 @@ func (s *Server) start(ctx context.Context) error {
 			t.Lowest = lowest(t.Lowest, resources.Free{Memory: resources.Unknown, Commit: resources.Unknown, Disk: resources.Unknown, GPU: free})
 		})
 		layers := "999"
-		if need := s.model.megabytes() + overhead; s.c.Layers > 0 {
+		if need := s.model.megabytes() + overhead + s.c.KeepGPU; s.c.Layers > 0 {
 			layers = strconv.Itoa(s.c.Layers)
 		} else if free < need {
 			return fmt.Errorf("%w: graphics memory: %d MB free, %d MB needed", ErrShort, free, need)

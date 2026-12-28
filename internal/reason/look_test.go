@@ -137,3 +137,24 @@ func TestLookPoliciesPickPictures(t *testing.T) {
 		t.Error("a damaged file is for a person")
 	}
 }
+
+func TestPhotosAsksAboutMoreThanPicture(t *testing.T) {
+	castle := photo("castle", .95)
+	broken := photo("castle", .95)
+	broken.Failed = true
+	page := scan([]evidence.Item{heading("Harbour dredging survey", evidence.Strong, evidence.RoleTitle)}, "Harbour dredging survey")
+	for name, c := range map[string]struct {
+		s               naming.Seen
+		picture, photos bool
+	}{"category": {castle, true, true}, "damaged": {broken, false, true}, "page": {page, false, false}, "text": {naming.Seen{}, false, false}} {
+		a, _ := Picture.Looks(c.s, fuse(c.s))
+		b, why := Photos.Looks(c.s, fuse(c.s))
+		if a != c.picture || b != c.photos || why == "" {
+			t.Errorf("%s: picture=%t photos=%t (%s)", name, a, b, why)
+		}
+	}
+	// It belongs to the profiles. The older command does not offer it.
+	if _, err := ParsePolicy(string(Photos)); err == nil || slices.Contains(LookPolicies, Photos) {
+		t.Error("escalate offers a new policy")
+	}
+}

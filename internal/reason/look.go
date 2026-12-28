@@ -195,6 +195,11 @@ func repeats(name, more string) bool {
 // that the text contradicts. It is Combined for pictures.
 const Picture Policy = "picture"
 
+// Photos is Picture, and also asks about photos whose name only lists what a
+// small model recognised, and about damaged pictures without a name of their
+// own. It is meant for a run that may take longer.
+const Photos Policy = "photos"
+
 // LookPolicies are the policies that make sense for a look, cheapest first.
 var LookPolicies = []Policy{Never, Unnamed, Doubt, Picture, Vague, Always}
 
@@ -207,7 +212,7 @@ func (p Policy) Looks(s naming.Seen, r naming.Fused) (bool, string) {
 	if !s.Picture {
 		return false, "it is not a picture"
 	}
-	if p != Picture && p != Combined {
+	if p != Picture && p != Combined && p != Photos {
 		return p.Asks(s, r)
 	}
 	switch v := Triage(s, r); {
@@ -215,7 +220,17 @@ func (p Policy) Looks(s naming.Seen, r naming.Fused) (bool, string) {
 		return true, v.Why[0]
 	case v.Case == CaseNothing, v.Case == CaseNoisy && r.Suggested == "":
 		return true, "nothing else could name the picture"
+	case p == Photos && v.Case == CaseDamaged && r.Level < naming.Descriptive:
+		return true, "part of the picture is missing, and what is left can still be looked at"
+	case p == Photos && OnlySeen(r) && naming.Scene(s):
+		return true, "the name only lists what the small picture model recognised"
 	default:
 		return false, v.Why[0]
 	}
+}
+
+// OnlySeen reports that the first name rests on a picture model alone, so that
+// nothing stored or written in the file supports it.
+func OnlySeen(r naming.Fused) bool {
+	return len(r.Names) > 0 && !slices.ContainsFunc(r.Names[0].Parts, func(p naming.Part) bool { return p.Channel != evidence.ChannelSeen })
 }

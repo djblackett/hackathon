@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	pipeline "github.com/djblackett/bootdev-hackathon/internal/app"
 	"image"
 	"image/draw"
 	"image/png"
@@ -22,7 +23,6 @@ import (
 
 	"github.com/djblackett/bootdev-hackathon/internal/ai"
 	"github.com/djblackett/bootdev-hackathon/internal/config"
-	"github.com/djblackett/bootdev-hackathon/internal/ocr"
 	"github.com/djblackett/bootdev-hackathon/internal/report"
 	"github.com/djblackett/bootdev-hackathon/internal/vision"
 	"github.com/djblackett/bootdev-hackathon/internal/vision/visiontest"
@@ -33,8 +33,7 @@ import (
 
 func TestMain(m *testing.M) {
 	parserMain()
-	ocr.WorkerMain()
-	vision.WorkerMain()
+	pipeline.WorkerMain()
 	visiontest.Main()
 	if len(os.Args) == 2 && os.Args[1] == "--test-engine" {
 		testEngine()

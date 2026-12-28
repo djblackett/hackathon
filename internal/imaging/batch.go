@@ -44,6 +44,28 @@ func WorkerMain() {
 	}
 }
 
+// Analyst analyses one picture at a time in a process of its own. Give each
+// goroutine its own.
+type Analyst struct{ parser tools.Parser }
+
+func NewAnalyst() *Analyst { return &Analyst{tools.Parser{Flag: workerFlag}} }
+
+func (a *Analyst) Close() { a.parser.Close() }
+
+// Analyze returns a status for every file, also when the parser had to be
+// stopped. Only cancellation is an error.
+func (a *Analyst) Analyze(ctx context.Context, path string, timeout time.Duration) (evidence.ImageAnalysis, error) {
+	path, err := filepath.Abs(path)
+	if err != nil {
+		return failed("path cannot be resolved"), nil
+	}
+	var out evidence.ImageAnalysis
+	if err := a.parser.Call(ctx, timeout, request{path}, &out); err != nil {
+		return failed("parser stopped: " + err.Error()), ctx.Err()
+	}
+	return out, nil
+}
+
 func failed(problem string) evidence.ImageAnalysis {
 	return evidence.ImageAnalysis{Version: Version, Status: evidence.ImageDamaged, Problem: problem, Next: "inspect"}
 }
@@ -153,12 +175,8 @@ func one(ctx context.Context, parser *tools.Parser, path string, timeout time.Du
 func (r *Report) group() {
 	r.Summary = Summary{Files: len(r.Files), Status: map[string]int{}, Format: map[string]int{}, Next: map[string]int{}}
 	same := map[string][]string{}
-	type cluster struct {
-		first fingerprint
-		paths []string
-	}
-	var near []cluster
-	for _, e := range r.Files {
+	pictures := make([]*evidence.ImageAnalysis, len(r.Files))
+	for i, e := range r.Files {
 		r.Summary.Status[string(e.Analysis.Status)]++
 		r.Summary.Next[e.Analysis.Next]++
 		if e.Analysis.Format == "" {
@@ -169,24 +187,18 @@ func (r *Report) group() {
 		if len(same[e.SHA256]) > 1 {
 			continue
 		}
-		// Compare with the first member only, so that a chain of small
-		// differences cannot join unrelated pictures.
-		if f, ok := fingerprintOf(e.Analysis); ok {
-			if i := slices.IndexFunc(near, func(c cluster) bool { return c.first.near(f) }); i >= 0 {
-				near[i].paths = append(near[i].paths, e.Path)
-			} else {
-				near = append(near, cluster{f, []string{e.Path}})
-			}
-		}
+		pictures[i] = &r.Files[i].Analysis
 	}
 	for _, e := range r.Files {
 		if g := same[e.SHA256]; len(g) > 1 && g[0] == e.Path {
 			r.Exact = append(r.Exact, g)
 		}
 	}
-	for _, c := range near {
-		if len(c.paths) > 1 {
-			r.Near = append(r.Near, c.paths)
+	for _, group := range Alike(pictures) {
+		var paths []string
+		for _, i := range group {
+			paths = append(paths, r.Files[i].Path)
 		}
+		r.Near = append(r.Near, paths)
 	}
 }

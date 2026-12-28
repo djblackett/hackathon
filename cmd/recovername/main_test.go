@@ -25,7 +25,6 @@ import (
 	"github.com/djblackett/bootdev-hackathon/internal/plan"
 	"github.com/djblackett/bootdev-hackathon/internal/vision"
 	"github.com/djblackett/bootdev-hackathon/internal/vision/visiontest"
-	"github.com/djblackett/bootdev-hackathon/internal/vlm"
 	"github.com/djblackett/bootdev-hackathon/internal/vlm/vlmtest"
 	"golang.org/x/image/font"
 	"golang.org/x/image/font/basicfont"
@@ -33,12 +32,8 @@ import (
 )
 
 func TestMain(m *testing.M) {
-	nativeWorker()
-	imaging.WorkerMain()
-	ocr.WorkerMain()
-	vision.WorkerMain()
+	app.WorkerMain()
 	visiontest.Main()
-	vlm.WorkerMain()
 	vlmtest.Main()
 	testEngine()
 	os.Exit(m.Run())
@@ -560,10 +555,10 @@ func TestRunDoctorReportsOptionalTools(t *testing.T) {
 		Timeout: time.Second,
 	})
 
-	if got.OK != 6 || got.Skipped != 2 || got.Missing != 0 || got.Failed != 0 {
+	if got.OK != 6 || got.Skipped != 3 || got.Missing != 0 || got.Failed != 0 {
 		t.Fatalf("summary = %+v\n%s", got, out.String())
 	}
-	for _, want := range []string{"Recovername doctor", "ExifTool: ok", "Poppler pdftoppm: ok", "Apache Tika: skipped", "Summary: ok=6 missing=0 failed=0 skipped=2"} {
+	for _, want := range []string{"Recovername doctor", "ExifTool: ok", "Poppler pdftoppm: ok", "Apache Tika: skipped", "Summary: ok=6 missing=0 failed=0 skipped=3"} {
 		if !strings.Contains(out.String(), want) {
 			t.Fatalf("doctor output missing %q:\n%s", want, out.String())
 		}

@@ -139,3 +139,6 @@ func conflictsOf(s Seen) []string {
 	}
 	return s.Visual.Conflicts
 }
+
+// Tied reports that another, unrelated name is about as well supported.
+func (r Fused) Tied() bool { return closeCall(r) }

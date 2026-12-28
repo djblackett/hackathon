@@ -18,6 +18,8 @@ import (
 
 	"github.com/djblackett/bootdev-hackathon/internal/ai"
 	"github.com/djblackett/bootdev-hackathon/internal/analysis"
+	"github.com/djblackett/bootdev-hackathon/internal/analyzecmd"
+	pipeline "github.com/djblackett/bootdev-hackathon/internal/app"
 	"github.com/djblackett/bootdev-hackathon/internal/config"
 	"github.com/djblackett/bootdev-hackathon/internal/evidence"
 	"github.com/djblackett/bootdev-hackathon/internal/extractors"
@@ -37,10 +39,10 @@ var newAIClient = ai.NewClient
 
 func main() {
 	parserMain()
-	ocr.WorkerMain()
-	vision.WorkerMain()
+	pipeline.WorkerMain()
 	if err := runApp(os.Args); err != nil {
-		log.Fatal(err)
+		log.Print(err)
+		os.Exit(analyzecmd.ExitCode(err))
 	}
 }
 
@@ -56,8 +58,9 @@ func runApp(args []string) error {
 
 	// Define CLI application.
 	app := &cli.App{
-		Name:  "ai-file-renamer",
-		Usage: "verified copy by default; local analysis unless explicitly authorized",
+		Name:     "ai-file-renamer",
+		Usage:    "verified copy by default; local analysis unless explicitly authorized",
+		Commands: []*cli.Command{analyzecmd.Command()},
 		Flags: []cli.Flag{
 			&cli.IntFlag{Name: "workers", Value: 4, Usage: "parallel file workers (1-32)"},
 			&cli.DurationFlag{Name: "parser-timeout", Value: 30 * time.Second, Usage: "hard native parser deadline per file"},

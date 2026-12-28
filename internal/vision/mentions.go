@@ -49,3 +49,42 @@ func containsRun(words, run []string) bool {
 	}
 	return false
 }
+
+// Match is how a phrase relates to what was recognised in a picture.
+type Match int
+
+const (
+	Unclear Match = iota // the vocabulary cannot tell
+	Agree                // both name the same thing, or one is a kind of the other
+	Differ               // both name a thing or a place, and not the same
+)
+
+// Compare relates words that something else wrote about a picture to the
+// labels in its description. Both can be wrong in the same way, so agreement
+// is a hint and not a proof.
+func Compare(phrase string, v evidence.Visual) Match {
+	kin := func(i evidence.Inference) []string {
+		out := []string{i.Label}
+		for _, b := range i.Basis {
+			out = append(out, strings.TrimPrefix(b, "is "))
+		}
+		return out
+	}
+	found, differ := Mentions(phrase), false
+	for _, i := range v.Inferences {
+		theirs := kin(i)
+		if !slices.ContainsFunc(theirs, func(l string) bool { return containsRun(wordsOf(v.Description), wordsOf(l)) }) {
+			continue // listed, but too doubtful to be said
+		}
+		for _, m := range found {
+			if slices.Contains(theirs, m.Label) || slices.Contains(kin(m), i.Label) {
+				return Agree
+			}
+			differ = differ || i.Kind == m.Kind && i.Kind != evidence.InferCategory
+		}
+	}
+	if differ {
+		return Differ
+	}
+	return Unclear
+}

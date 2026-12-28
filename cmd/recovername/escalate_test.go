@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"image"
 	"image/color"
@@ -15,6 +16,7 @@ import (
 
 	"github.com/djblackett/bootdev-hackathon/internal/app"
 	"github.com/djblackett/bootdev-hackathon/internal/evidence"
+	"github.com/djblackett/bootdev-hackathon/internal/resources"
 	"github.com/djblackett/bootdev-hackathon/internal/vlm/vlmtest"
 )
 
@@ -42,10 +44,14 @@ func capture(t *testing.T, args ...string) (string, error) {
 	}
 	os.Stdout = w
 	defer func() { os.Stdout = old }()
+	all := make(chan string)
+	go func() { // a pipe holds little on Windows
+		b, _ := io.ReadAll(r)
+		all <- string(b)
+	}()
 	err = runApp(append([]string{"recovername"}, args...))
 	w.Close()
-	b, _ := io.ReadAll(r)
-	return string(b), err
+	return <-all, err
 }
 
 func TestEscalateCommand(t *testing.T) {
@@ -121,15 +127,15 @@ func TestEscalateLooksAtPictures(t *testing.T) {
 	}
 	state := t.TempDir()
 	vlmCommand = vlmtest.Command(exe, state, `{"name":"red kite"}`, "")
-	defer func() { vlmCommand = nil }()
+	vlmFree = func(context.Context) resources.Free {
+		return resources.Free{Memory: 1 << 20, Commit: 1 << 20, Disk: 1 << 20, GPU: resources.Unknown}
+	}
+	defer func() { vlmCommand, vlmFree = nil, nil }()
 	journal := filepath.Join(t.TempDir(), "answers")
 	look := []string{"escalate", "--look", "--keep-free", "512", "--journal", journal}
 	out, err := capture(t, append(look, report)...)
 	if err != nil {
 		t.Fatal(err)
-	}
-	if strings.Contains(out, "too little memory") {
-		t.Skip(out)
 	}
 	for _, want := range []string{"model=red-kite (generate", "only the model claims to see: [red kite]", "a suggestion to check", "policy=picture", "wanted=3 asked=3", `device="Test Card"`} {
 		if !strings.Contains(out, want) {

@@ -296,3 +296,26 @@ func TestRejectedModelsAreOnlyForTheEvaluation(t *testing.T) {
 		}
 	}
 }
+
+func TestProbeLoadsNothing(t *testing.T) {
+	c, dir := config(t, "")
+	c.Device = "gpu"
+	if model, device, err := c.Probe(t.Context()); err != nil || model != Models[0].Name || device != "Test Card" {
+		t.Errorf("%q %q %v", model, device, err)
+	}
+	if vlmtest.Arguments(dir) != "" {
+		t.Error("the server was started")
+	}
+	c, _ = config(t, "nogpu")
+	c.Device = "gpu"
+	if _, _, err := c.Probe(t.Context()); !errors.Is(err, ErrNoGPU) {
+		t.Error(err)
+	}
+	c.Device = "cpu"
+	if _, _, err := c.Probe(t.Context()); err != nil {
+		t.Error(err)
+	}
+	if _, _, err := (Config{Dir: t.TempDir()}).Probe(t.Context()); !errors.Is(err, ErrNotInstalled) {
+		t.Error(err)
+	}
+}

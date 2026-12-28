@@ -16,3 +16,7 @@ func lock(f *os.File) error {
 	}
 	return nil
 }
+
+// unlock does nothing: Windows releases the lock with the handle, which no
+// child inherits.
+func unlock(*os.File) {}

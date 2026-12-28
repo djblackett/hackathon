@@ -35,6 +35,7 @@ type Config struct {
 	Languages string   // Tesseract language codes joined with +
 	Command   []string // optional engine program for pictures Tesseract cannot read
 	Pages     int      // recognised per document
+	Tries     int      // attempts per picture or page at most, 0 for every preparation that exists
 	Timeout   time.Duration
 	Policy    Policy // for evaluation only
 }
@@ -45,10 +46,10 @@ func SplitCommand(s string) []string { return strings.Fields(s) }
 
 // Open checks the settings and finds the engine.
 func (c Config) Open(ctx context.Context) (*Reader, error) {
-	if c.Timeout <= 0 || c.Timeout > time.Hour || c.Pages < 1 || c.Pages > renderPages {
-		return nil, fmt.Errorf("pages must be 1-%d and the timeout positive and at most an hour", renderPages)
+	if c.Timeout <= 0 || c.Timeout > time.Hour || c.Pages < 1 || c.Pages > renderPages || c.Tries < 0 {
+		return nil, fmt.Errorf("pages must be 1-%d, tries not negative, and the timeout positive and at most an hour", renderPages)
 	}
-	o := Options{Timeout: c.Timeout, Pages: c.Pages, Policy: c.Policy}
+	o := Options{Timeout: c.Timeout, Pages: c.Pages, Tries: c.Tries, Policy: c.Policy}
 	if len(c.Command) > 0 {
 		w, err := NewWorker(c.Command)
 		if err != nil {
@@ -75,6 +76,7 @@ type Options struct {
 	Scene   Engine
 	Timeout time.Duration // for one file, including every attempt
 	Pages   int           // pages recognised per document, 3 when zero
+	Tries   int           // see Config
 	Policy  Policy
 }
 
@@ -100,6 +102,16 @@ func NewReader(o Options) *Reader {
 		o.Pages = 3
 	}
 	return &Reader{o: o, parser: tools.Parser{Flag: workerFlag}, render: renderPage}
+}
+
+// Identity names everything about this reader that can change what it returns
+// for the same bytes. The command of a second engine stands for its version.
+func (c Config) Identity(r *Reader) string {
+	engine := "none"
+	if r.o.Engine != nil {
+		engine = r.o.Engine.Name()
+	}
+	return fmt.Sprintf("%s|%s|%q|%d|%d|%+v", Version, engine, c.Command, c.Pages, c.Tries, c.Policy)
 }
 
 func (r *Reader) Close() {
@@ -232,7 +244,7 @@ func (r *Reader) recognise(ctx context.Context, e Engine, page int, reason strin
 		// Upright text of any quality gives more reliable words than this, and
 		// upside-down text still gives plenty of unreliable ones.
 		enough := most >= 3 && most*8 >= step.Words || step.Words < 5
-		if try++; enough || try >= a.Tries || r.o.Policy.Plain {
+		if try++; enough || try >= a.Tries || r.o.Tries > 0 && try >= r.o.Tries || r.o.Policy.Plain {
 			return best, back
 		}
 		again.Try = try

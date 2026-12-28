@@ -661,3 +661,16 @@ func TestMentions(t *testing.T) {
 		}
 	}
 }
+
+func TestCompareRelatesPhrasesToLabels(t *testing.T) {
+	v := evidence.Visual{Description: "dog on a beach", Inferences: []evidence.Inference{
+		{Kind: evidence.InferObject, Label: "dog", Basis: []string{"is animal"}}, {Kind: evidence.InferObject, Label: "horse"}}}
+	for phrase, want := range map[string]Match{"brown dog running": Agree, "red car": Differ, "nice afternoon": Unclear, "": Unclear} {
+		if got := Compare(phrase, v); got != want {
+			t.Errorf("%q: %d, want %d", phrase, got, want)
+		}
+	}
+	if Compare("dog", evidence.Visual{}) != Unclear {
+		t.Error("nothing was recognised, so nothing can be compared")
+	}
+}

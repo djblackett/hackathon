@@ -16,9 +16,9 @@ import (
 	"strings"
 	"time"
 
+	"github.com/djblackett/bootdev-hackathon/internal/analyzecmd"
 	"github.com/djblackett/bootdev-hackathon/internal/app"
 	"github.com/djblackett/bootdev-hackathon/internal/evidence"
-	"github.com/djblackett/bootdev-hackathon/internal/extractors/native"
 	"github.com/djblackett/bootdev-hackathon/internal/imaging"
 	"github.com/djblackett/bootdev-hackathon/internal/naming"
 	"github.com/djblackett/bootdev-hackathon/internal/ocr"
@@ -31,32 +31,11 @@ import (
 	"github.com/urfave/cli/v2"
 )
 
-func nativeWorker() {
-	if len(os.Args) != 2 || os.Args[1] != "--internal-native" {
-		return
-	}
-	tools.WatchParserMemory()
-	dec, enc := json.NewDecoder(os.Stdin), json.NewEncoder(os.Stdout)
-	for {
-		var in app.NativeRequest
-		if dec.Decode(&in) != nil {
-			os.Exit(0)
-		}
-		out, err := (native.Extractor{MaxTextPreview: in.Limit}).Extract(context.Background(), in.Path)
-		if err != nil || enc.Encode(out) != nil {
-			os.Exit(2)
-		}
-	}
-}
-
 func main() {
-	nativeWorker()
-	imaging.WorkerMain()
-	ocr.WorkerMain()
-	vision.WorkerMain()
-	vlm.WorkerMain()
+	app.WorkerMain()
 	if err := runApp(os.Args); err != nil {
-		log.Fatal(err)
+		log.Print(err)
+		os.Exit(analyzecmd.ExitCode(err))
 	}
 }
 
@@ -65,6 +44,7 @@ func runApp(args []string) error {
 		Name:  "recovername",
 		Usage: "create safe rename plans for recovered files",
 		Commands: []*cli.Command{
+			analyzecmd.Command(),
 			{
 				Name:      "scan",
 				Usage:     "scan a directory and write rename-plan.json",
@@ -590,6 +570,23 @@ func runDoctor(ctx context.Context, cfg DoctorConfig) DoctorSummary {
 	writeDoctorResult(out, "Image recognition", "the vision command and --local-vision", recognition)
 	summary.Total++
 	switch recognition.Status {
+	case "ok":
+		summary.OK++
+	case "skipped":
+		summary.Skipped++
+	default:
+		summary.Failed++
+	}
+
+	describes := doctorResult{Status: "skipped", Detail: "optional and not installed; see recovername escalate --setup"}
+	if name, device, err := (vlm.Config{Device: "cpu"}).Probe(ctx); err == nil {
+		describes = doctorResult{Status: "ok", Detail: name + ", checked for the " + device}
+	} else if !errors.Is(err, vlm.ErrNotInstalled) {
+		describes = doctorResult{Status: "failed", Detail: err.Error()}
+	}
+	writeDoctorResult(out, "Picture descriptions", "analyze with the profiles balanced and deep, and escalate --look", describes)
+	summary.Total++
+	switch describes.Status {
 	case "ok":
 		summary.OK++
 	case "skipped":

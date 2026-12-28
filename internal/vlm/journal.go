@@ -28,7 +28,10 @@ type Journal struct {
 	entries map[string]Entry
 	begun   map[string]int // requests without an outcome, and how often they were begun
 	last    string         // the run that ended last without anything after it
-	Damaged int            // unreadable lines that were ignored
+	kept    map[string]span
+	loose   map[string][]byte // kept without a file
+	size    int64
+	Damaged int // unreadable lines that were ignored
 }
 
 // State says how far a request got.
@@ -40,21 +43,30 @@ const (
 	Failed State = "failed" // no usable answer, and asking again would not help
 	Ended  State = "ended"  // the whole run finished
 
+	kept      State = "kept"      // work of another kind, see Keep
 	withdrawn State = "withdrawn" // stopped in good order, as if never begun
 )
 
 // Entry is one line.
 type Entry struct {
-	Key     string    `json:"key"`
-	State   State     `json:"state"`
-	Reply   *ai.Reply `json:"reply,omitempty"`
-	Problem string    `json:"problem,omitempty"`
-	Count   int       `json:"count,omitempty"` // files in a run that ended
+	Key     string          `json:"key"`
+	State   State           `json:"state"`
+	Reply   *ai.Reply       `json:"reply,omitempty"`
+	Problem string          `json:"problem,omitempty"`
+	Count   int             `json:"count,omitempty"` // files in a run that ended
+	Data    json.RawMessage `json:"data,omitempty"`
 }
 
 type line struct {
 	Entry json.RawMessage `json:"entry"`
 	Sum   uint32          `json:"sum"`
+}
+
+// span is where a line starts and how long it is. Kept work can be large, so
+// only its place is remembered.
+type span struct {
+	at int64
+	n  int
 }
 
 const maxLine = 1 << 20
@@ -81,7 +93,7 @@ func Key(settings string, p ai.Prompt) string {
 // still spares copies of a picture.
 func OpenJournal(path string) (*Journal, error) {
 	if path == "" {
-		return &Journal{entries: map[string]Entry{}, begun: map[string]int{}}, nil
+		return newJournal(nil), nil
 	}
 	f, err := os.OpenFile(path, os.O_RDWR|os.O_CREATE|os.O_APPEND, 0o600)
 	if err != nil {
@@ -91,12 +103,14 @@ func OpenJournal(path string) (*Journal, error) {
 		f.Close()
 		return nil, errors.New("another run is using this journal")
 	}
-	j := &Journal{f: f, entries: map[string]Entry{}, begun: map[string]int{}}
+	j := newJournal(f)
 	in := bufio.NewScanner(f)
 	in.Buffer(nil, maxLine)
 	some, whole := false, true
 	for in.Scan() {
 		some = true
+		at := j.size
+		j.size += int64(len(in.Bytes())) + 1
 		var l line
 		var e Entry
 		whole = json.Unmarshal(in.Bytes(), &l) == nil && crc32.ChecksumIEEE(l.Entry) == l.Sum && json.Unmarshal(l.Entry, &e) == nil
@@ -107,13 +121,13 @@ func OpenJournal(path string) (*Journal, error) {
 			}
 			continue
 		}
-		j.note(e)
+		j.note(e, span{at, len(in.Bytes())})
 	}
 	if err := in.Err(); err != nil {
 		f.Close()
 		return nil, errors.New("this is not a journal of this program")
 	}
-	if j.Damaged > 0 && len(j.entries)+len(j.begun) == 0 {
+	if j.Damaged > 0 && len(j.entries)+len(j.begun)+len(j.kept) == 0 {
 		f.Close()
 		return nil, errors.New("this is not a journal of this program")
 	}
@@ -126,9 +140,19 @@ func OpenJournal(path string) (*Journal, error) {
 	return j, nil
 }
 
-func (j *Journal) note(e Entry) {
+func newJournal(f *os.File) *Journal {
+	return &Journal{f: f, entries: map[string]Entry{}, begun: map[string]int{}, kept: map[string]span{}, loose: map[string][]byte{}}
+}
+
+func (j *Journal) note(e Entry, s span) {
 	j.last = ""
 	switch e.State {
+	case kept:
+		if j.f == nil {
+			j.loose[e.Key] = e.Data
+		} else {
+			j.kept[e.Key] = s
+		}
 	case Begun:
 		j.begun[e.Key]++
 	case withdrawn:
@@ -145,7 +169,7 @@ func (j *Journal) write(e Entry) error {
 	j.mu.Lock()
 	defer j.mu.Unlock()
 	if j.f == nil {
-		j.note(e)
+		j.note(e, span{})
 		return nil
 	}
 	raw, err := json.Marshal(e)
@@ -162,8 +186,50 @@ func (j *Journal) write(e Entry) error {
 	if _, err := j.f.Write(append(b, '\n')); err != nil {
 		return err
 	}
-	j.note(e)
+	st, err := j.f.Stat() // a torn line may have been closed when the file was opened
+	if err != nil {
+		return err
+	}
+	j.note(e, span{st.Size() - int64(len(b)) - 1, len(b)})
 	return j.f.Sync()
+}
+
+// Keep stores finished work of any kind under a key that covers everything
+// the result depends on. Work too large for one line is not kept, which only
+// means that a later run repeats it.
+func (j *Journal) Keep(key string, v any) error {
+	data, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	if len(data) >= maxLine-1024 {
+		return nil
+	}
+	return j.write(Entry{Key: key, State: kept, Data: data})
+}
+
+// Recall reads kept work back. Anything unreadable counts as not kept.
+func (j *Journal) Recall(key string, v any) bool {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	data, ok := j.loose[key]
+	if s, stored := j.kept[key]; stored {
+		b := make([]byte, s.n)
+		var l line
+		var e Entry
+		if _, err := j.f.ReadAt(b, s.at); err != nil || json.Unmarshal(b, &l) != nil || crc32.ChecksumIEEE(l.Entry) != l.Sum || json.Unmarshal(l.Entry, &e) != nil || e.Key != key {
+			return false
+		}
+		data, ok = e.Data, true
+	}
+	return ok && json.Unmarshal(data, v) == nil
+}
+
+// Kept counts stored work other than answers.
+func (j *Journal) Kept() int {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	return len(j.kept) + len(j.loose)
 }
 
 // Find returns a finished request.
@@ -210,6 +276,7 @@ func (j *Journal) Close() error {
 	if j.f == nil {
 		return nil
 	}
+	unlock(j.f)
 	return j.f.Close()
 }
 

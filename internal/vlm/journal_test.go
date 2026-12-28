@@ -233,3 +233,52 @@ func TestPicturesAreShrunkUprightAndBare(t *testing.T) {
 		}
 	}
 }
+
+func TestJournalKeepsOtherWork(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "j")
+	type work struct{ Words []string }
+	j := journal(t, path)
+	var got work
+	if j.Recall("a", &got) {
+		t.Error("unknown work was found")
+	}
+	for key, w := range map[string]work{"a": {[]string{"one"}}, "b": {[]string{"two"}}, "big": {[]string{strings.Repeat("x", 2<<20)}}} {
+		if err := j.Keep(key, w); err != nil {
+			t.Fatal(key, err)
+		}
+	}
+	if err := j.Keep("a", work{[]string{"newer"}}); err != nil {
+		t.Fatal(err)
+	}
+	check := func(j *Journal) {
+		t.Helper()
+		var a, b, big work
+		if !j.Recall("a", &a) || a.Words[0] != "newer" || !j.Recall("b", &b) || b.Words[0] != "two" || j.Recall("big", &big) || j.Kept() != 2 || j.Answers() != 0 {
+			t.Errorf("%v %v kept=%d answers=%d", a, b, j.Kept(), j.Answers())
+		}
+	}
+	check(j)
+	j.Close()
+
+	// A crash leaves half a line. What came before is still good.
+	f, err := os.OpenFile(path, os.O_APPEND|os.O_WRONLY, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.WriteString("0000 {\"key\":\"c\",\"sta"); err != nil {
+		t.Fatal(err)
+	}
+	f.Close()
+	j = journal(t, path)
+	check(j)
+	if j.Damaged != 1 {
+		t.Errorf("%d damaged lines", j.Damaged)
+	}
+	if err := j.Keep("c", work{[]string{"three"}}); err != nil || !j.Recall("c", &got) || got.Words[0] != "three" {
+		t.Errorf("%v %v", got, err)
+	}
+	// Without a file, work is not kept, and nothing fails.
+	if j = journal(t, ""); j.Keep("a", got) != nil {
+		t.Error("a run without a journal failed")
+	}
+}

@@ -16,6 +16,7 @@ import (
 	"github.com/djblackett/bootdev-hackathon/internal/evidence"
 	"github.com/djblackett/bootdev-hackathon/internal/naming"
 	"github.com/djblackett/bootdev-hackathon/internal/reason"
+	"github.com/djblackett/bootdev-hackathon/internal/resources"
 	"github.com/djblackett/bootdev-hackathon/internal/vlm"
 )
 
@@ -111,7 +112,7 @@ func escalateCommand() *cli.Command {
 					return err
 				}
 				defer journal.Close()
-				server, err = vlm.Config{Dir: c.String("vlm-dir"), Model: c.String("vlm-model"), Device: c.String("device"), Keep: c.Int("keep-free"), Command: vlmCommand}.Open(ctx)
+				server, err = vlm.Config{Dir: c.String("vlm-dir"), Model: c.String("vlm-model"), Device: c.String("device"), Keep: c.Int("keep-free"), Command: vlmCommand, Free: vlmFree}.Open(ctx)
 				if err != nil {
 					// The names from the report are still worth showing.
 					if errors.Is(err, vlm.ErrNotInstalled) {
@@ -147,8 +148,11 @@ func escalateCommand() *cli.Command {
 	}
 }
 
-// vlmCommand replaces the model server in tests.
-var vlmCommand []string
+// These replace the model server and the measured memory in tests.
+var (
+	vlmCommand []string
+	vlmFree    func(context.Context) resources.Free
+)
 
 // unavailable stands in for a model that could not be opened, so that the
 // report still lists every file with its current name.

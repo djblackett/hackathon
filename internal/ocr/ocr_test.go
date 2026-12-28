@@ -446,3 +446,29 @@ func TestPageRasterParsing(t *testing.T) {
 		}
 	}
 }
+
+func TestAttemptsCanBeLimited(t *testing.T) {
+	garbage := tokens(.3, strings.Repeat("xq ", 40))
+	path := save(t, page(t, "Harbour Safety Review", 20))
+	e := &fakeEngine{answers: [][]Token{garbage, tokens(.95, "#Harbour Safety Review", sentence)}}
+	if res := read(t, e, path, func(r *Reader) { r.o.Tries = 1 }); len(e.seen) != 1 || res.Reading.Outcome != evidence.ReadAbandoned {
+		t.Errorf("%d attempts: %+v", len(e.seen), res.Reading)
+	}
+	if _, err := (Config{Pages: 1, Tries: -1, Timeout: time.Minute, Command: []string{"x"}}).Open(t.Context()); err == nil {
+		t.Error("a negative number of attempts was accepted")
+	}
+}
+
+func TestIdentityCoversWhatChangesAReading(t *testing.T) {
+	r := NewReader(Options{Engine: &fakeEngine{}, Timeout: time.Minute, Pages: 3})
+	defer r.Close()
+	base := Config{Pages: 3, Tries: 2}
+	seen := map[string]bool{base.Identity(r): true}
+	for _, c := range []Config{{Pages: 1, Tries: 2}, {Pages: 3, Tries: 1}, {Pages: 3, Tries: 2, Command: []string{"x"}}, {Pages: 3, Tries: 2, Policy: Policy{Always: true}}} {
+		if id := c.Identity(r); seen[id] {
+			t.Errorf("%+v shares %s", c, id)
+		} else {
+			seen[id] = true
+		}
+	}
+}

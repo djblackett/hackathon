@@ -1,0 +1,44 @@
+package app
+
+import (
+	"context"
+	"encoding/json"
+	"os"
+
+	"github.com/djblackett/bootdev-hackathon/internal/extractors/native"
+	"github.com/djblackett/bootdev-hackathon/internal/imaging"
+	"github.com/djblackett/bootdev-hackathon/internal/ocr"
+	"github.com/djblackett/bootdev-hackathon/internal/tools"
+	"github.com/djblackett/bootdev-hackathon/internal/vision"
+	"github.com/djblackett/bootdev-hackathon/internal/vlm"
+)
+
+const nativeFlag = "--internal-native"
+
+// WorkerMain turns the process into one of the disposable parsers when asked
+// to. Call it first in main, in every program that uses this package.
+func WorkerMain() {
+	nativeWorker()
+	imaging.WorkerMain()
+	ocr.WorkerMain()
+	vision.WorkerMain()
+	vlm.WorkerMain()
+}
+
+func nativeWorker() {
+	if len(os.Args) != 2 || os.Args[1] != nativeFlag {
+		return
+	}
+	tools.WatchParserMemory()
+	dec, enc := json.NewDecoder(os.Stdin), json.NewEncoder(os.Stdout)
+	for {
+		var in NativeRequest
+		if dec.Decode(&in) != nil {
+			os.Exit(0)
+		}
+		out, err := (native.Extractor{MaxTextPreview: in.Limit}).Extract(context.Background(), in.Path)
+		if err != nil || enc.Encode(out) != nil {
+			os.Exit(2)
+		}
+	}
+}

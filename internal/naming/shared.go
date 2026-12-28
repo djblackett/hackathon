@@ -32,3 +32,7 @@ func SameSubject(a, b string) bool { return related(a, b) }
 
 // Scene reports that recognition saw a scene or thing, not a page.
 func Scene(s Seen) bool { return (&fuser{seen: s}).look().photo }
+
+// Page reports that recognition saw a page of text, a drawing of data or a
+// screen, where words are the subject.
+func Page(s Seen) bool { return (&fuser{seen: s}).look().page }

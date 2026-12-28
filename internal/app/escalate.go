@@ -38,9 +38,11 @@ type Looking struct {
 		Prepare(ctx context.Context, path string) ([]byte, error)
 	}
 	Hint   reason.Hint
-	Limit  int           // pictures to ask about at most, 0 for all
-	Budget time.Duration // no new question after this time, 0 for no limit
-	Reused func() int    // answers that needed no model so far, may be nil
+	Limit  int                             // pictures to ask about at most, 0 for all
+	Budget time.Duration                   // no new question after this time, 0 for no limit
+	Reused func() int                      // answers that needed no model so far, may be nil
+	Each   func(path string) time.Duration // for one picture, nil for the model's own limit
+	Tell   func(done, total int)
 }
 
 // Escalation is one file with the verdict on asking a model, and the checked
@@ -58,6 +60,8 @@ type Escalation struct {
 	Millis   int64          `json:"millis,omitempty"`
 	Category string         `json:"category,omitempty"` // from the small picture model
 	Reused   bool           `json:"reused,omitempty"`   // the answer was known already
+
+	late bool // the time for one picture ran out
 }
 
 // EscalateReport is a preview for a person. Nothing reads it back.
@@ -71,6 +75,7 @@ type EscalateReport struct {
 	// Stopped says why some wanted files were not asked about. The answers that
 	// did come are valid.
 	Stopped string     `json:"stopped,omitempty"`
+	Cause   Cause      `json:"cause,omitempty"` // of Stopped, when it was a limit
 	Worker  *vlm.Stats `json:"worker,omitempty"`
 }
 
@@ -178,11 +183,23 @@ func (r *EscalateReport) look(ctx context.Context, looks []showing, c EscalateSc
 			return ctx.Err()
 		case r.Stopped != "":
 		case c.Look.Limit > 0 && r.Asked >= c.Look.Limit:
+			r.Cause = CausePictures
 			r.Stopped = fmt.Sprintf("the limit of %d pictures was reached with %d left", c.Look.Limit, len(looks)-n)
 		case c.Look.Budget > 0 && time.Since(start) >= c.Look.Budget:
+			r.Cause = CauseTime
 			r.Stopped = fmt.Sprintf("the time limit was reached with %d pictures left", len(looks)-n)
 		default:
-			if err := e.look(ctx, l, c, r); err != nil {
+			err := e.look(ctx, l, c, r)
+			if ctx.Err() != nil {
+				return ctx.Err()
+			}
+			if c.Look.Tell != nil {
+				c.Look.Tell(n+1, len(looks))
+			}
+			if err != nil {
+				if errors.Is(err, vlm.ErrShort) {
+					r.Cause = CauseMemory
+				}
 				r.Stopped = fmt.Sprintf("%v; %d pictures left", err, len(looks)-n)
 			}
 		}
@@ -194,7 +211,7 @@ func (r *EscalateReport) look(ctx context.Context, looks []showing, c EscalateSc
 }
 
 // look returns an error only when asking about other pictures is pointless.
-func (e *Escalation) look(ctx context.Context, l showing, c EscalateScan, r *EscalateReport) error {
+func (e *Escalation) look(ctx context.Context, l showing, c EscalateScan, r *EscalateReport) (stop error) {
 	q, err := reason.BuildLook(l.seen, l.fused, c.Task, c.Look.Hint)
 	if err != nil {
 		if errors.Is(err, reason.ErrNothingToAsk) {
@@ -208,6 +225,17 @@ func (e *Escalation) look(ctx context.Context, l showing, c EscalateScan, r *Esc
 		return nil
 	}
 	start := time.Now()
+	if whole := ctx; c.Look.Each != nil {
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, c.Look.Each(e.Path))
+		defer cancel()
+		defer func() {
+			if stop != nil && ctx.Err() != nil && whole.Err() == nil {
+				// This picture took too long. Others may not.
+				stop, e.Problem, e.late, e.Millis = nil, CauseFileTime.String(), true, time.Since(start).Milliseconds()
+			}
+		}()
+	}
 	picture, err := c.Look.Pictures.Prepare(ctx, e.Path)
 	if err != nil {
 		e.Problem = err.Error()
