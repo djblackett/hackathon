@@ -1,4 +1,5 @@
-// Package analyzecmd is the analyze command. Both programs offer the same one.
+// Package analyzecmd holds the commands analyze and relate. Both programs offer
+// the same ones.
 package analyzecmd
 
 import (

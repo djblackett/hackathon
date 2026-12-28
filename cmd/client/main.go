@@ -46,6 +46,11 @@ func main() {
 	}
 }
 
+// commands are the ones this program shares with recovername.
+func commands() []*cli.Command {
+	return []*cli.Command{analyzecmd.Command(), analyzecmd.RelateCommand()}
+}
+
 func runApp(args []string) error {
 	// Load environment variables from .env (useful during local dev).
 	_ = godotenv.Load() // Ignore errors if .env is not present - for docker
@@ -60,7 +65,7 @@ func runApp(args []string) error {
 	app := &cli.App{
 		Name:     "ai-file-renamer",
 		Usage:    "verified copy by default; local analysis unless explicitly authorized",
-		Commands: []*cli.Command{analyzecmd.Command()},
+		Commands: commands(),
 		Flags: []cli.Flag{
 			&cli.IntFlag{Name: "workers", Value: 4, Usage: "parallel file workers (1-32)"},
 			&cli.DurationFlag{Name: "parser-timeout", Value: 30 * time.Second, Usage: "hard native parser deadline per file"},

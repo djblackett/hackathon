@@ -26,6 +26,8 @@ const (
 type details struct {
 	o      *evidence.ImageObserved
 	fields []evidence.ImageField
+	packet []byte // the first XMP packet, for Embedded
+	tiff   []byte // the first EXIF block, for Embedded
 }
 
 // text accepts UTF-8, falling back to Windows-1252 as older cameras and
@@ -201,6 +203,9 @@ func (d *details) captured(s string) {
 
 // exif reads a TIFF directory structure with fixed bounds.
 func (d *details) exif(b []byte) {
+	if d.tiff == nil {
+		d.tiff = b
+	}
 	if len(b) < 8 {
 		return
 	}
@@ -268,6 +273,9 @@ func (d *details) exif(b []byte) {
 }
 
 func (d *details) xmp(b []byte) {
+	if d.packet == nil {
+		d.packet = b
+	}
 	dec := xml.NewDecoder(bytes.NewReader(b[:min(len(b), maxBlock)]))
 	dec.Strict = false
 	want := func(n xml.Name) string {

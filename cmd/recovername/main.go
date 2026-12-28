@@ -45,6 +45,7 @@ func runApp(args []string) error {
 		Usage: "create safe rename plans for recovered files",
 		Commands: []*cli.Command{
 			analyzecmd.Command(),
+			analyzecmd.RelateCommand(),
 			{
 				Name:      "scan",
 				Usage:     "scan a directory and write rename-plan.json",

@@ -4,8 +4,11 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
+
+	"github.com/urfave/cli/v2"
 
 	"github.com/djblackett/bootdev-hackathon/internal/analyzecmd"
 )
@@ -36,6 +39,9 @@ func TestAnalyzeCommandIsShared(t *testing.T) {
 	out := <-all
 	if err != nil || !strings.Contains(out, "propose=orchard-irrigation-plan.md level=specific basis=file review=confirm") {
 		t.Fatalf("%v\n%s", err, out)
+	}
+	if !slices.ContainsFunc(commands(), func(c *cli.Command) bool { return c.Name == "relate" }) {
+		t.Error("relate is missing")
 	}
 	// Nothing of the ordinary run happened.
 	if left, _ := filepath.Glob(filepath.Join(dir, "*")); len(left) != 1 {

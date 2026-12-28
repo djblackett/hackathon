@@ -8,6 +8,7 @@ import (
 	"github.com/djblackett/bootdev-hackathon/internal/extractors/native"
 	"github.com/djblackett/bootdev-hackathon/internal/imaging"
 	"github.com/djblackett/bootdev-hackathon/internal/ocr"
+	"github.com/djblackett/bootdev-hackathon/internal/parts"
 	"github.com/djblackett/bootdev-hackathon/internal/tools"
 	"github.com/djblackett/bootdev-hackathon/internal/vision"
 	"github.com/djblackett/bootdev-hackathon/internal/vlm"
@@ -23,6 +24,7 @@ func WorkerMain() {
 	ocr.WorkerMain()
 	vision.WorkerMain()
 	vlm.WorkerMain()
+	parts.WorkerMain()
 }
 
 func nativeWorker() {
