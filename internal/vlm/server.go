@@ -128,39 +128,74 @@ type Server struct {
 	turn    chan struct{}
 	waiting atomic.Int32
 
-	mu      sync.Mutex // guards stats
-	stats   Stats
-	daemon  *tools.Daemon
-	client  *http.Client
-	folder  string // holds the socket
-	key     string
-	served  int
-	failed  int
-	checked time.Time
-	broken  error
+	mu       sync.Mutex // guards stats
+	stats    Stats
+	daemon   *tools.Daemon
+	client   *http.Client
+	folder   string // holds the socket
+	key      string
+	served   int
+	failed   int
+	checked  time.Time
+	broken   error
+	verified bool // the files have the published checksums
 }
 
 // Open checks the settings, the files and the free memory, and loads the
 // model, so that a broken installation is reported before any work.
 func (c Config) Open(ctx context.Context) (*Server, error) {
+	s, err := c.Prepare(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if err := s.Ready(ctx); err != nil {
+		s.Close()
+		return nil, err
+	}
+	return s, nil
+}
+
+// Prepare checks the settings and finds the files, but loads nothing. The
+// model is checked and loaded by Ready or by the first question, so a run whose
+// answers are all known needs neither memory nor the graphics card.
+func (c Config) Prepare(ctx context.Context) (*Server, error) {
 	s, err := c.locate()
 	if err != nil {
 		return nil, err
+	}
+	s.stats.Runtime = s.version(ctx)
+	return s, nil
+}
+
+// Ready loads the model unless it is loaded, and waits for free memory first.
+func (s *Server) Ready(ctx context.Context) error {
+	select {
+	case s.turn <- struct{}{}:
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+	defer func() { <-s.turn }()
+	if s.broken != nil {
+		return s.broken
+	}
+	return s.ready(ctx)
+}
+
+// verify compares the files with the published checksums, once.
+func (s *Server) verify(ctx context.Context) error {
+	if s.verified {
+		return nil
 	}
 	for path, f := range map[string]File{s.weights: s.model.Weights, s.eyes: s.model.Eyes} {
 		if path == "" {
 			continue // a test server has no files
 		}
 		if err := verify(ctx, path, f.SHA256); err != nil {
-			return nil, err
+			return err
 		}
 	}
-	s.stats.Runtime = s.version(ctx)
-	if err := s.ready(ctx); err != nil {
-		s.Close()
-		return nil, err
-	}
-	return s, nil
+	s.verified = true
+	return nil
 }
 
 // Probe checks the settings, the files by size and, for the graphics card,
@@ -361,6 +396,9 @@ var graphicsMemory = regexp.MustCompile(`(?i)out of memory|failed to allocate (?
 
 // ready makes sure that a healthy server runs and that there is room for it.
 func (s *Server) ready(ctx context.Context) error {
+	if err := s.verify(ctx); err != nil {
+		return err
+	}
 	if s.daemon != nil {
 		select {
 		case <-s.daemon.Done(): // died while idle

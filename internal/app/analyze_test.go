@@ -528,6 +528,7 @@ func TestCancelledRunGoesOnFromItsJournal(t *testing.T) {
 	whole := names(analyze(t, dir, c))
 	pictures := len(vlmtest.Requests(state))
 	path := filepath.Join(t.TempDir(), "journal")
+	started := func(state string) bool { return vlmtest.Arguments(state) != "" }
 	run := func(ctx context.Context, path string, tell func(Stage, int, int)) (Analysis, error, int) {
 		j, err := vlm.OpenJournal(path)
 		if err != nil {
@@ -537,6 +538,9 @@ func TestCancelledRunGoesOnFromItsJournal(t *testing.T) {
 		c, state := setup(t, Balanced, "chart", `{"name":"castle on green hill"}`, "")
 		c.Journal, c.Tell = j, tell
 		r, err := Analyze(ctx, []string{dir}, c)
+		if asked := len(vlmtest.Requests(state)); asked == 0 && started(state) {
+			t.Error("the model was loaded for nothing")
+		}
 		return r, err, len(vlmtest.Requests(state))
 	}
 	var wg sync.WaitGroup // subtests cannot run in parallel once PATH is set

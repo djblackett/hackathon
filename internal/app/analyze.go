@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/djblackett/bootdev-hackathon/internal/ai"
 	"github.com/djblackett/bootdev-hackathon/internal/evidence"
 	"github.com/djblackett/bootdev-hackathon/internal/imaging"
 	"github.com/djblackett/bootdev-hackathon/internal/naming"
@@ -229,7 +230,7 @@ func (p *pipeline) describe(ctx context.Context, c AnalyzeScan, out *Analysis, b
 	if p.shut(ctx, StageDescribe, which) != CauseNone {
 		return
 	}
-	server, err := c.VLM.Open(ctx)
+	server, err := c.VLM.Prepare(ctx)
 	if err != nil {
 		if ctx.Err() != nil {
 			p.shut(ctx, StageDescribe, which)
@@ -256,6 +257,12 @@ func (p *pipeline) describe(ctx context.Context, c AnalyzeScan, out *Analysis, b
 	}
 	r, err := Escalate(ctx, files, EscalateScan{Policy: c.Effort.Describe, Goal: c.Naming.Goal, Look: &Looking{
 		Model: model, Pictures: eyes, Limit: c.Effort.Pictures, Budget: p.gate.left(), Reused: func() int { return model.Reused },
+		Load: func(ctx context.Context, q ai.Prompt) error {
+			if model.Knows(q) {
+				return nil
+			}
+			return server.Ready(ctx)
+		},
 		Each: func(path string) time.Duration { return max(time.Millisecond, p.perFile-spent[path]) },
 		Tell: func(done, total int) {
 			if p.tell != nil {
@@ -287,7 +294,7 @@ func (p *pipeline) describe(ctx context.Context, c AnalyzeScan, out *Analysis, b
 		case e.Problem == "not asked" && r.Cause != CauseNone:
 			u.limited(StageDescribe, r.Cause)
 		case e.Problem == "not asked":
-			u.log(StageDescribe, DidMiss, r.Stopped, 0)
+			u.log(StageDescribe, DidMiss, strings.SplitN(r.Stopped, ";", 2)[0], 0)
 		case strings.HasPrefix(e.Problem, vlm.ErrSkipped.Error()):
 			u.log(StageDescribe, DidSkip, e.Problem, took)
 		case e.Problem != "":

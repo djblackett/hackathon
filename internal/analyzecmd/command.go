@@ -320,7 +320,7 @@ func list(w io.Writer, r app.Analysis) error {
 		}
 		out.f(" seconds=%.1f\n", x.Seconds)
 	}
-	if m := r.Model; m != nil {
+	if m := r.Model; m != nil && m.Starts > 0 {
 		out.f("model=%s device=%q offline=%t loaded in %.1f s, at most %d MB\n", m.Model, m.Device, m.Offline, float64(m.LoadMS)/1000, m.PeakMB)
 	}
 	for _, why := range r.Incomplete {

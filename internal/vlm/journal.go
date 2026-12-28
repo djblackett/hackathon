@@ -296,6 +296,13 @@ type Remembering struct {
 
 const stuckAfter = 2
 
+// Knows tells whether Ask will answer without the model.
+func (r *Remembering) Knows(p ai.Prompt) bool {
+	key := Key(r.Settings, p)
+	_, ok := r.Journal.Find(key)
+	return ok || r.Journal.Interrupted(key) >= stuckAfter
+}
+
 // Ask looks for a finished answer first. A request that was cut off twice is
 // not tried a third time, since it may be what brings the machine down.
 func (r *Remembering) Ask(ctx context.Context, p ai.Prompt) (ai.Reply, error) {

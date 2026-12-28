@@ -38,10 +38,11 @@ type Looking struct {
 		Prepare(ctx context.Context, path string) ([]byte, error)
 	}
 	Hint   reason.Hint
-	Limit  int                             // pictures to ask about at most, 0 for all
-	Budget time.Duration                   // no new question after this time, 0 for no limit
-	Reused func() int                      // answers that needed no model so far, may be nil
-	Each   func(path string) time.Duration // for one picture, nil for the model's own limit
+	Limit  int                                    // pictures to ask about at most, 0 for all
+	Budget time.Duration                          // no new question after this time, 0 for no limit
+	Reused func() int                             // answers that needed no model so far, may be nil
+	Each   func(path string) time.Duration        // for one picture, nil for the model's own limit
+	Load   func(context.Context, ai.Prompt) error // before a question, may be nil; its time is not the picture's
 	Tell   func(done, total int)
 }
 
@@ -211,7 +212,7 @@ func (r *EscalateReport) look(ctx context.Context, looks []showing, c EscalateSc
 }
 
 // look returns an error only when asking about other pictures is pointless.
-func (e *Escalation) look(ctx context.Context, l showing, c EscalateScan, r *EscalateReport) (stop error) {
+func (e *Escalation) look(ctx context.Context, l showing, c EscalateScan, r *EscalateReport) error {
 	q, err := reason.BuildLook(l.seen, l.fused, c.Task, c.Look.Hint)
 	if err != nil {
 		if errors.Is(err, reason.ErrNothingToAsk) {
@@ -224,30 +225,60 @@ func (e *Escalation) look(ctx context.Context, l showing, c EscalateScan, r *Esc
 		e.Problem = "the file is missing or has changed since the report was made"
 		return nil
 	}
-	start := time.Now()
-	if whole := ctx; c.Look.Each != nil {
-		var cancel context.CancelFunc
-		ctx, cancel = context.WithTimeout(ctx, c.Look.Each(e.Path))
-		defer cancel()
-		defer func() {
-			if stop != nil && ctx.Err() != nil && whole.Err() == nil {
-				// This picture took too long. Others may not.
-				stop, e.Problem, e.late, e.Millis = nil, CauseFileTime.String(), true, time.Since(start).Milliseconds()
-			}
-		}()
+	var spent time.Duration
+	allowed := time.Duration(0)
+	if c.Look.Each != nil {
+		allowed = c.Look.Each(e.Path)
 	}
-	picture, err := c.Look.Pictures.Prepare(ctx, e.Path)
+	// timed runs one step within what is left of the picture's time.
+	timed := func(step func(context.Context) error) error {
+		whole, begin := ctx, time.Now()
+		if c.Look.Each != nil {
+			limited, cancel := context.WithTimeout(ctx, max(time.Millisecond, allowed-spent))
+			defer cancel()
+			ctx = limited
+		}
+		err := step(ctx)
+		late := err != nil && ctx.Err() != nil && whole.Err() == nil
+		ctx = whole
+		spent += time.Since(begin)
+		e.Millis = spent.Milliseconds()
+		if late { // this picture took too long. Others may not.
+			e.Problem, e.late = CauseFileTime.String(), true
+		}
+		return err
+	}
+	var picture []byte
+	err = timed(func(ctx context.Context) (err error) {
+		picture, err = c.Look.Pictures.Prepare(ctx, e.Path)
+		return err
+	})
 	if err != nil {
-		e.Problem = err.Error()
+		if !e.late {
+			e.Problem = err.Error()
+		}
 		return ctx.Err()
 	}
 	e.Withheld = q.Withheld
+	prompt := ai.Prompt{System: q.System, User: q.Prompt, Schema: q.Schema, Images: [][]byte{picture}}
+	if c.Look.Load != nil {
+		if err := c.Look.Load(ctx, prompt); err != nil {
+			return err
+		}
+	}
 	before := 0
 	if c.Look.Reused != nil {
 		before = c.Look.Reused()
 	}
-	reply, err := c.Look.Model.Ask(ctx, ai.Prompt{System: q.System, User: q.Prompt, Schema: q.Schema, Images: [][]byte{picture}})
-	e.Millis, e.Tokens = time.Since(start).Milliseconds(), reply.In+reply.Out
+	var reply ai.Reply
+	err = timed(func(ctx context.Context) (err error) {
+		reply, err = c.Look.Model.Ask(ctx, prompt)
+		return err
+	})
+	if e.late {
+		return nil
+	}
+	e.Tokens = reply.In + reply.Out
 	e.Reused = c.Look.Reused != nil && c.Look.Reused() > before
 	var lasting vlm.Lasting
 	if err != nil && !errors.As(err, &lasting) {
