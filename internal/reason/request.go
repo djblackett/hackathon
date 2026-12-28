@@ -73,6 +73,7 @@ type Request struct {
 	Schema     json.RawMessage    `json:"schema"`
 	Image      bool               `json:"image,omitempty"` // the caller attaches the picture
 	Withheld   []string           `json:"withheld,omitempty"`
+	look       bool               // made by BuildLook
 }
 
 // ErrNothingToAsk means that a request could not lead to a better name.
@@ -187,10 +188,13 @@ func (q *Request) schema() json.RawMessage {
 		}
 		return json.RawMessage(`{"type":"object","properties":{` + strings.Join(props, ",") + `},"required":` + list(names) + `,"additionalProperties":false}`)
 	}
+	enum := func(ids ...string) string { return `{"type":"string","enum":` + list(ids) + `}` }
+	if q.look {
+		return q.lookSchema(object, enum)
+	}
 	if q.Image { // small image models mix up any larger form
 		return object("name", `{"type":"string","maxLength":80}`)
 	}
-	enum := func(ids ...string) string { return `{"type":"string","enum":` + list(ids) + `}` }
 	if q.Task == Select {
 		return object("choice", enum(append(q.ids()[:len(q.Candidates):len(q.Candidates)], none)...))
 	}
@@ -294,9 +298,10 @@ func withoutKind(n naming.FusedName) string {
 }
 
 func describe(i evidence.Item) string {
-	source := map[evidence.Channel]string{evidence.ChannelContent: "in the text", evidence.ChannelStored: "stored in the file", evidence.ChannelRecognised: "read from the page", evidence.ChannelSeen: "seen by an image model"}[i.Channel]
-	return fmt.Sprintf("%s, %s, %s", i.Role, source, i.Strength)
+	return fmt.Sprintf("%s, %s, %s", i.Role, describedAs[i.Channel], i.Strength)
 }
+
+var describedAs = map[evidence.Channel]string{evidence.ChannelContent: "in the text", evidence.ChannelStored: "stored in the file", evidence.ChannelRecognised: "read from the page", evidence.ChannelSeen: "seen by an image model"}
 
 type textLine struct {
 	text  string

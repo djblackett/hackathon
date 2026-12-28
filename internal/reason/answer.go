@@ -59,8 +59,8 @@ const maxAnswer = 2000
 // as untrusted as the file, whatever the schema promised.
 func (q Request) Check(raw string) (Answer, error) {
 	var a struct {
-		Choice, Decision, Name, Subject, Detail *string
-		Evidence                                []string
+		Choice, Decision, Name, Subject, Detail, Trait, Place *string
+		Evidence                                              []string
 	}
 	dec := json.NewDecoder(bytes.NewReader([]byte(raw)))
 	dec.DisallowUnknownFields()
@@ -69,6 +69,9 @@ func (q Request) Check(raw string) (Answer, error) {
 	}
 	if _, err := dec.Token(); err != io.EOF {
 		return Answer{}, NotJSON
+	}
+	if q.look {
+		return q.checkLook(lookAnswer{a.Choice, a.Decision, a.Name, a.Subject, a.Trait, a.Place})
 	}
 	if q.Image {
 		if a.Name == nil {

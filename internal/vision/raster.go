@@ -3,6 +3,7 @@ package vision
 import (
 	"context"
 	"encoding/json"
+	"image"
 	"math"
 	"os"
 
@@ -61,31 +62,37 @@ func rasterise(j job) raster {
 		return raster{}
 	}
 	r := raster{Analysis: &a}
-	if picture == nil {
-		switch a.Status {
-		case evidence.ImageUnsupported:
-			r.Skip = "no local decoder for this format"
-		case evidence.ImageLimited:
-			r.Skip = "picture exceeds the decoding budget"
-		default:
-			r.Problem = "damaged picture with nothing recovered"
-		}
-		return r
-	}
-	size := picture.Bounds()
-	switch p := a.Observed.Pixels; {
-	case min(size.Dx(), size.Dy()) < smallest:
-		r.Skip = "too small to recognise"
-	case p != nil && p.RecoveredRows > 0 && p.RecoveredRows*3 < a.Observed.Height:
-		// With a fifth of the rows, 4 of 13 checkable tuning labels were wrong.
-		r.Skip = "less than a third of the picture could be read"
-	case p != nil && p.Blank:
-		r.Skip = "the picture is blank"
-	default:
+	r.Skip, r.Problem = Usable(a, picture)
+	if r.Skip == "" && r.Problem == "" {
 		m := pixel.Reduce(picture, 4*j.Side)
 		r.Pixels = orient(stretch(m.RGB, m.W, m.H, j.Side), j.Side, a.Observed.Orientation)
 	}
 	return r
+}
+
+// Usable says why a decoded file is not worth recognising, as a reason to skip
+// it or as a problem with the file. Both are empty for a usable picture.
+func Usable(a evidence.ImageAnalysis, picture image.Image) (skip, problem string) {
+	if picture == nil {
+		switch a.Status {
+		case evidence.ImageUnsupported:
+			return "no local decoder for this format", ""
+		case evidence.ImageLimited:
+			return "picture exceeds the decoding budget", ""
+		}
+		return "", "damaged picture with nothing recovered"
+	}
+	size := picture.Bounds()
+	switch p := a.Observed.Pixels; {
+	case min(size.Dx(), size.Dy()) < smallest:
+		return "too small to recognise", ""
+	case p != nil && p.RecoveredRows > 0 && p.RecoveredRows*3 < a.Observed.Height:
+		// With a fifth of the rows, 4 of 13 checkable tuning labels were wrong.
+		return "less than a third of the picture could be read", ""
+	case p != nil && p.Blank:
+		return "the picture is blank", ""
+	}
+	return "", ""
 }
 
 // stretch resizes to a square with a triangle filter that widens when it

@@ -27,6 +27,7 @@ import (
 	"github.com/djblackett/bootdev-hackathon/internal/tools"
 	"github.com/djblackett/bootdev-hackathon/internal/utils"
 	"github.com/djblackett/bootdev-hackathon/internal/vision"
+	"github.com/djblackett/bootdev-hackathon/internal/vlm"
 	"github.com/urfave/cli/v2"
 )
 
@@ -53,6 +54,7 @@ func main() {
 	imaging.WorkerMain()
 	ocr.WorkerMain()
 	vision.WorkerMain()
+	vlm.WorkerMain()
 	if err := runApp(os.Args); err != nil {
 		log.Fatal(err)
 	}

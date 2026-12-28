@@ -25,6 +25,8 @@ import (
 	"github.com/djblackett/bootdev-hackathon/internal/plan"
 	"github.com/djblackett/bootdev-hackathon/internal/vision"
 	"github.com/djblackett/bootdev-hackathon/internal/vision/visiontest"
+	"github.com/djblackett/bootdev-hackathon/internal/vlm"
+	"github.com/djblackett/bootdev-hackathon/internal/vlm/vlmtest"
 	"golang.org/x/image/font"
 	"golang.org/x/image/font/basicfont"
 	"golang.org/x/image/math/fixed"
@@ -36,6 +38,8 @@ func TestMain(m *testing.M) {
 	ocr.WorkerMain()
 	vision.WorkerMain()
 	visiontest.Main()
+	vlm.WorkerMain()
+	vlmtest.Main()
 	testEngine()
 	os.Exit(m.Run())
 }
