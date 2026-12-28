@@ -281,6 +281,9 @@ func structured(ctx context.Context, f file, local *ai.Local, config string, a *
 	p.System, p.User, p.Schema = q.System, q.Prompt, q.Schema
 	reply, err := local.Ask(ctx, p)
 	a.In, a.Out, a.LoadMS, a.ReadMS, a.WriteMS, a.Raw = reply.In, reply.Out, ms(reply.Load), ms(reply.Read), ms(reply.Write), reply.Text
+	if err != nil && reply.In == 0 {
+		return err // the service is gone, which says nothing about the model
+	}
 	if err != nil {
 		a.Problem = err.Error()
 		return nil
@@ -298,6 +301,9 @@ func twice(ctx context.Context, local *ai.Local, q reason.Request, a *answer) er
 	for i, q := range []reason.Request{q, q.Reversed()} {
 		reply, err := local.Ask(ctx, ai.Prompt{System: q.System, User: q.Prompt, Schema: q.Schema})
 		a.In, a.Out, a.LoadMS, a.ReadMS, a.WriteMS, a.Raw = a.In+reply.In, a.Out+reply.Out, a.LoadMS+ms(reply.Load), a.ReadMS+ms(reply.Read), a.WriteMS+ms(reply.Write), a.Raw+reply.Text
+		if err != nil && reply.In == 0 {
+			return err
+		}
 		if err == nil {
 			got[i], err = q.Check(reply.Text)
 		}

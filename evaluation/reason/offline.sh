@@ -13,6 +13,7 @@ shift
 ip link set lo up
 [ "$(ip -o link | wc -l)" = 1 ] || { echo "another network device is present" >&2; exit 1; }
 export HOME=$LLM_HOME/home OLLAMA_MODELS=$LLM_HOME/models OLLAMA_NO_CLOUD=1 OLLAMA_NUM_PARALLEL=${OLLAMA_NUM_PARALLEL:-1} OLLAMA_MAX_LOADED_MODELS=1
+export LLAMA_ARG_CACHE_RAM=0 # else old prompts pile up in memory, up to 8 GB
 port=${LLM_PORT:-11555}
 OLLAMA_HOST=127.0.0.1:$port "$LLM_HOME/ollama/bin/ollama" serve >"$LLM_HOME/serve.log" 2>&1 &
 server=$!

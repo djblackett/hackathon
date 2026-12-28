@@ -368,9 +368,21 @@ func TestWordsFromAPictureStayUnverified(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	a, err := q.Check(`{"decision":"generate","name":"castle beside a frozen lake","evidence":["image"]}`)
-	if err != nil || a.Name != "castle-beside-a-frozen-lake" || !slices.Equal(a.Unverified, []string{"beside", "frozen", "lake"}) {
+	// Only a name is asked for. Small image models mix up any larger form.
+	if string(q.Schema) != `{"type":"object","properties":{"name":{"type":"string","maxLength":80}},"required":["name"],"additionalProperties":false}` {
+		t.Error(string(q.Schema))
+	}
+	a, err := q.Check(`{"name":"castle beside a frozen lake"}`)
+	if err != nil || a.Name != "castle-beside-a-frozen-lake" || !slices.Equal(a.Unverified, []string{"beside", "frozen", "lake"}) || !slices.Equal(a.Evidence, []string{"image"}) {
 		t.Errorf("%+v, %v", a, err)
+	}
+	if a, err = q.Check(`{"name":""}`); err != nil || a.Decision != Abstain {
+		t.Errorf("%+v, %v", a, err)
+	}
+	for _, bad := range []string{`{}`, `{"name":"castle from 1743"}`, `{"name":"../castle"}`} { // numbers can only come from the file
+		if a, err = q.Check(bad); err == nil {
+			t.Errorf("%s became %+v", bad, a)
+		}
 	}
 }
 

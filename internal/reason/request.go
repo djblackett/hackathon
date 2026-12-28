@@ -89,7 +89,7 @@ var ask = map[Task]string{
 	Generate:  `Write a file name of 2 to 8 words that says what the whole file is about, from its title or main subject. Decide generate, write it in name and list the ids it comes from in evidence. If the data does not say what the file is, decide abstain.`,
 }
 
-const askImage = `Name this picture in 2 to 7 plain words: the main subject and what sets it apart. Do not name people, and do not guess places, brands or dates. Decide generate, write the words in name and list image in evidence. If the picture shows nothing recognisable, decide abstain.`
+const askImage = `Name this picture in 2 to 7 plain words: the main subject and what sets it apart. Do not name people, and do not guess places, brands or dates. Leave name empty if the picture shows nothing recognisable.`
 
 // Build prepares a request. It returns ErrNothingToAsk instead of a request
 // that no answer could improve.
@@ -186,6 +186,9 @@ func (q *Request) schema() json.RawMessage {
 			names, props = append(names, fields[i]), append(props, fmt.Sprintf("%q:%s", fields[i], fields[i+1]))
 		}
 		return json.RawMessage(`{"type":"object","properties":{` + strings.Join(props, ",") + `},"required":` + list(names) + `,"additionalProperties":false}`)
+	}
+	if q.Image { // small image models mix up any larger form
+		return object("name", `{"type":"string","maxLength":80}`)
 	}
 	enum := func(ids ...string) string { return `{"type":"string","enum":` + list(ids) + `}` }
 	if q.Task == Select {

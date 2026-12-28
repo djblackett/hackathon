@@ -122,6 +122,11 @@ def tally(rows):
     return dict(c)
 
 
+def by_source(rows):
+    """The same, counting a page and its altered copies once."""
+    return {f"source_pages_{k}": len({c["page"] for c, o in rows if o[k]}) for k in ("fixed", "broken")}
+
+
 def cost(used):
     """Medians over warm requests."""
     used = [a for a in used if a["asked"]]
@@ -183,22 +188,37 @@ def subset():
                 rest.append(c)
         elif c["kind"] == "dispute":
             rest.append(c)
-    looks = {"picture-category": 60, "unidentifiable": 25, "good-name": 10, "competing-names": 10}
+    # The first draw was spent on a question that turned out to be badly posed,
+    # so the pictures come from a second one.
+    first = {"picture-category": 60, "unidentifiable": 25, "good-name": 10, "competing-names": 10}
+    second = {"picture-category": 36, "unidentifiable": 12, "good-name": 6, "competing-names": 6}
     shots, have = [], Counter()
     for i in ids:
         c, case = files[i], marks[i]["verdict"]["case"]
-        if c["kind"] == "picture" and have[case] < looks.get(case, 0) and (c["group"] in ("coco", "oi", "places", "imagenet") or case in ("good-name", "competing-names")):
+        if c["kind"] == "picture" and have[case] < first.get(case, 0) + second.get(case, 0) and (c["group"] in ("coco", "oi", "places", "imagenet") or case in ("good-name", "competing-names")):
             have[case] += 1
-            shots.append(c)
+            if have[case] > first[case]:
+                shots.append(c)
     sys.path.append(str(Path(__file__).resolve().parent))
     import cases
 
     titled = [files[i] for i in sorted(files) if files[i].get("truth") == "title"]
-    disputes = [c for c in rest if c["kind"] == "dispute"]
+    disputes = [c for c in rest if c["kind"] == "dispute"][::2]
     cases.write("held-pages", pages)
     cases.write("held-titles", titled)
     cases.write("held-other", rest)
     cases.write("held-looks", shots + disputes, images={c["id"] for c in shots + disputes})
+
+
+def trial(n="16"):
+    """Tuning pictures to try the picture question on."""
+    files, marks = load("dev-all")
+    ids = sorted(i for i, c in files.items() if c["kind"] == "picture" and c["group"] in ("coco", "oi", "places", "imagenet") and marks[i]["verdict"]["case"] in ("picture-category", "unidentifiable"))
+    random.Random(51004).shuffle(ids)
+    sys.path.append(str(Path(__file__).resolve().parent))
+    import cases
+
+    cases.write("dev-looks", [files[i] for i in ids[: int(n)]], images=set(ids[: int(n)]))
 
 
 def routing(name="held-all"):
@@ -237,12 +257,13 @@ def policies(model, config, name="held-titles"):
     out = {}
     best = {i for i in files if (a := got.get((model, config, i))) and outcome(files[i], marks[i], a)["fixed"]}
     for p in POLICIES:
-        rows, ms, foreign, kept, tokens = [], 0, 0, 0, 0
+        rows, pairs, ms, foreign, kept, tokens = [], [], 0, 0, 0, 0
         for i, c in files.items():
             t, a = marks[i], got.get((model, config, i))
             use = a if t["asks"][p] else None
             o = outcome(c, t, use)
             rows.append(o)
+            pairs.append((c, o))
             if o["asked"]:
                 ms += a["wallMs"]
                 tokens += a["in"] + a["out"]
@@ -250,10 +271,23 @@ def policies(model, config, name="held-titles"):
                 foreign += bool(o["changed"] and invented(c, new))
                 kept += not o["changed"]
         r = tally(rows)
-        r.update(share_asked=share(r["asked"], r["files"]), no_change=kept, new_names_with_words_not_on_the_page=foreign, missed=sum(not marks[i]["asks"][p] for i in best), seconds=round(ms / 1000, 1), tokens=tokens, net=r["fixed"] - r["broken"],
+        r.update(by_source(pairs), share_asked=share(r["asked"], r["files"]), no_change=kept, new_names_with_words_not_on_the_page=foreign, missed=sum(not marks[i]["asks"][p] for i in best), seconds=round(ms / 1000, 1), tokens=tokens, net=r["fixed"] - r["broken"],
                  seconds_per_name_fixed=round(ms / 1000 / r["fixed"], 1) if r["fixed"] else None)
         out[p] = r
     return out
+
+
+def adds(was, new):
+    """The new name has a word that is neither in the old one nor filler."""
+    return bool(set(words(new)) - set(words(was)) - {"photo", "picture", "image", "in", "on", "with", "at", "of", "a", "the"})
+
+
+def written(a):
+    """The name in a raw answer, whether or not it was accepted."""
+    try:
+        return "-".join(words(json.loads(a["raw"]).get("name", "")))
+    except (KeyError, ValueError, AttributeError):
+        return ""
 
 
 def looks(name="held-looks"):
@@ -275,6 +309,8 @@ def looks(name="held-looks"):
             g["files"] += 1
             g["before_" + judge(c, t["suggest"])] += 1
             g["refused" if a.get("problem") else "after_" + judge(c, new)] += 1
+            g["as_written_" + judge(c, written(a))] += 1  # before any check
+            g["says_more_than_before"] += adds(t["suggest"], new)
             if c["kind"] == "dispute" and new:
                 g["repeats_the_stored_title"] += bool(said(c["title"]) & said(new))
             if new:
@@ -373,13 +409,14 @@ def publish():
     files, _ = load("held-titles")
     result = dict(
         version="m5a-1",
-        note="Replayed on evidence recorded for M4c. Names are compared with published titles, dataset labels and the owner's M3b ratings. No person rated the new names and no model judged them.",
+        note="Replayed on evidence recorded for M4c. Names are compared with published titles, dataset labels and the owner's M3b ratings. No person rated the new names and no model judged them. In the pictures, ignore the group 'picture model is wrong': its labels turned out to be incomplete.",
         rules_frozen={p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted((ROOT / "internal/reason").glob("*.go")) if "_test" not in p.name},
         files=dict(pages_with_one_title=len(files), different_source_pages=len({c["page"] for c in files.values()})),
         routing=routing(), triage_against_titles=triage_quality(),
         questions=matrix("held-pages"), development=matrix("dev-mini"),
         policies={f"{m} {c}": policies(m, c) for m, c in full},
         pictures=looks(), native=natives(), attacks=attacks(), details_about_people_in_requests=exposure(),
+        chosen_on_tuning_pages=["qwen3.5:4b generate:3", "qwen3:1.7b refine:3"], exploratory=["qwen3.5:4b select:2"],
         performance=json.loads((WORK / "performance.json").read_text()) if (WORK / "performance.json").exists() else {},
     )
     route = result["routing"]
@@ -388,6 +425,10 @@ def publish():
     for m, c in full:
         ms = cost([a for k, a in answers("held-titles").items() if k[:2] == (m, c)])["mean_ms"]
         result["workloads"][f"{m} {c}"] = {p: {kind: workload(v["asked"][p] / v["files"], ms) for kind, v in route.items()} for p in ("always", "combined")}
+    result["picture_workloads"] = {}
+    for m in sorted({k[0] for k in answers("held-looks")}):
+        ms = cost([a for k, a in answers("held-looks").items() if k[0] == m])["mean_ms"]
+        result["picture_workloads"][m] = workload(route["picture"]["needs"]["image-model"] / route["picture"]["files"], ms)
     result["share_asked_overall"] = {p: share(sum(v["asked"][p] for v in route.values()), total) for p in POLICIES}
     text = json.dumps(result, indent=1) + "\n"
     if str(Path.home()) in text or ".m3-" in text:

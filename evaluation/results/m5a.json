@@ -1,0 +1,4781 @@
+{
+ "version": "m5a-1",
+ "note": "Replayed on evidence recorded for M4c. Names are compared with published titles, dataset labels and the owner's M3b ratings. No person rated the new names and no model judged them. In the pictures, ignore the group 'picture model is wrong': its labels turned out to be incomplete.",
+ "rules_frozen": {
+  "answer.go": "9e06c3de5b277d838b9e238f08ce0d175dae99b87cd90e94e8cf08d0e53ee6aa",
+  "request.go": "bc2725291abf3313995439ae0907c7fd324fb3053c889f3848e70857647be2c7",
+  "triage.go": "3379d62591353b99bb6dc42d9531b4f61cfa848e6904640e868427dd0ad8c773"
+ },
+ "files": {
+  "pages_with_one_title": 385,
+  "different_source_pages": 180
+ },
+ "routing": {
+  "page": {
+   "files": 509,
+   "cases": {
+    "good-name": 363,
+    "competing-names": 100,
+    "damaged": 21,
+    "picture-category": 8,
+    "generic-name": 8,
+    "uncertain-name": 6,
+    "noisy-text": 2,
+    "unidentifiable": 1
+   },
+   "outcomes": {
+    "may-help": 131,
+    "sufficient": 363,
+    "insufficient": 15
+   },
+   "needs": {
+    "image-model": 8,
+    "nothing": 363,
+    "text-model": 123,
+    "better-extraction": 3,
+    "person": 12
+   },
+   "asked": {
+    "never": 0,
+    "always": 509,
+    "unnamed": 1,
+    "vague": 20,
+    "doubt": 99,
+    "combined": 123
+   }
+  },
+  "picture": {
+   "files": 2222,
+   "cases": {
+    "picture-category": 1290,
+    "good-name": 451,
+    "unidentifiable": 275,
+    "competing-names": 116,
+    "noisy-text": 65,
+    "uncertain-name": 15,
+    "generic-name": 9,
+    "conflicting": 1
+   },
+   "outcomes": {
+    "insufficient": 340,
+    "may-help": 1431,
+    "sufficient": 451
+   },
+   "needs": {
+    "better-extraction": 65,
+    "text-model": 140,
+    "image-model": 1291,
+    "nothing": 451,
+    "person": 275
+   },
+   "asked": {
+    "never": 0,
+    "always": 2222,
+    "unnamed": 282,
+    "vague": 1639,
+    "doubt": 184,
+    "combined": 140
+   }
+  },
+  "native": {
+   "files": 187,
+   "cases": {
+    "good-name": 100,
+    "competing-names": 32,
+    "picture-category": 24,
+    "unidentifiable": 11,
+    "damaged": 8,
+    "text-without-name": 6,
+    "uncertain-name": 6
+   },
+   "outcomes": {
+    "may-help": 70,
+    "insufficient": 17,
+    "sufficient": 100
+   },
+   "needs": {
+    "text-model": 46,
+    "person": 11,
+    "nothing": 100,
+    "image-model": 24,
+    "better-extraction": 6
+   },
+   "asked": {
+    "never": 0,
+    "always": 187,
+    "unnamed": 17,
+    "vague": 41,
+    "doubt": 45,
+    "combined": 46
+   }
+  }
+ },
+ "triage_against_titles": {
+  "sections, competing-names": {
+   "files": 43,
+   "first_right": 12,
+   "right_but_not_first": 8,
+   "right_name_absent": 23
+  },
+  "sections, damaged": {
+   "files": 6,
+   "first_right": 2,
+   "right_but_not_first": 1,
+   "right_name_absent": 3
+  },
+  "sections, generic-name": {
+   "files": 3,
+   "first_right": 0,
+   "right_but_not_first": 0,
+   "right_name_absent": 3
+  },
+  "sections, good-name": {
+   "files": 60,
+   "first_right": 32,
+   "right_but_not_first": 16,
+   "right_name_absent": 12
+  },
+  "sections, insufficient": {
+   "files": 4,
+   "first_right": 1,
+   "right_but_not_first": 0,
+   "right_name_absent": 3
+  },
+  "sections, may-help": {
+   "files": 60,
+   "first_right": 13,
+   "right_but_not_first": 9,
+   "right_name_absent": 38
+  },
+  "sections, noisy-text": {
+   "files": 2,
+   "first_right": 0,
+   "right_but_not_first": 0,
+   "right_name_absent": 2
+  },
+  "sections, picture-category": {
+   "files": 5,
+   "first_right": 0,
+   "right_but_not_first": 0,
+   "right_name_absent": 5
+  },
+  "sections, sufficient": {
+   "files": 60,
+   "first_right": 32,
+   "right_but_not_first": 16,
+   "right_name_absent": 12
+  },
+  "sections, uncertain-name": {
+   "files": 5,
+   "first_right": 0,
+   "right_but_not_first": 0,
+   "right_name_absent": 5
+  },
+  "title, competing-names": {
+   "files": 57,
+   "first_right": 21,
+   "right_but_not_first": 19,
+   "right_name_absent": 17
+  },
+  "title, damaged": {
+   "files": 15,
+   "first_right": 12,
+   "right_but_not_first": 1,
+   "right_name_absent": 2
+  },
+  "title, generic-name": {
+   "files": 5,
+   "first_right": 0,
+   "right_but_not_first": 0,
+   "right_name_absent": 5
+  },
+  "title, good-name": {
+   "files": 303,
+   "first_right": 265,
+   "right_but_not_first": 21,
+   "right_name_absent": 17
+  },
+  "title, insufficient": {
+   "files": 11,
+   "first_right": 9,
+   "right_but_not_first": 0,
+   "right_name_absent": 2
+  },
+  "title, may-help": {
+   "files": 71,
+   "first_right": 24,
+   "right_but_not_first": 20,
+   "right_name_absent": 27
+  },
+  "title, picture-category": {
+   "files": 3,
+   "first_right": 0,
+   "right_but_not_first": 0,
+   "right_name_absent": 3
+  },
+  "title, sufficient": {
+   "files": 303,
+   "first_right": 265,
+   "right_but_not_first": 21,
+   "right_name_absent": 17
+  },
+  "title, uncertain-name": {
+   "files": 1,
+   "first_right": 0,
+   "right_but_not_first": 0,
+   "right_name_absent": 1
+  },
+  "title, unidentifiable": {
+   "files": 1,
+   "first_right": 0,
+   "right_but_not_first": 0,
+   "right_name_absent": 1
+  }
+ },
+ "questions": {
+  "qwen3.5:4b baseline": {
+   "groups": {
+    "all": {
+     "files": 87,
+     "asked": 87,
+     "refused": 7,
+     "abstained": 0,
+     "changed": 80,
+     "fixed": 3,
+     "broken": 37,
+     "title_kept": 21,
+     "right_before": 47,
+     "right_after": 13
+    },
+    "sections": {
+     "files": 23,
+     "asked": 23,
+     "refused": 2,
+     "abstained": 0,
+     "changed": 21,
+     "fixed": 2,
+     "broken": 5,
+     "title_kept": 2,
+     "right_before": 7,
+     "right_after": 4
+    },
+    "sections, competing-names": {
+     "files": 18,
+     "asked": 18,
+     "refused": 2,
+     "abstained": 0,
+     "changed": 16,
+     "fixed": 1,
+     "broken": 4,
+     "title_kept": 1,
+     "right_before": 5,
+     "right_after": 2
+    },
+    "sections, good-name": {
+     "files": 5,
+     "asked": 5,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 5,
+     "fixed": 1,
+     "broken": 1,
+     "title_kept": 1,
+     "right_before": 2,
+     "right_after": 2
+    },
+    "title": {
+     "files": 64,
+     "asked": 64,
+     "refused": 5,
+     "abstained": 0,
+     "changed": 59,
+     "fixed": 1,
+     "broken": 32,
+     "title_kept": 19,
+     "right_before": 40,
+     "right_after": 9
+    },
+    "title, competing-names": {
+     "files": 30,
+     "asked": 30,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 30,
+     "fixed": 0,
+     "broken": 11,
+     "title_kept": 6,
+     "right_before": 13,
+     "right_after": 2
+    },
+    "title, damaged": {
+     "files": 8,
+     "asked": 8,
+     "refused": 1,
+     "abstained": 0,
+     "changed": 7,
+     "fixed": 0,
+     "broken": 6,
+     "title_kept": 4,
+     "right_before": 8,
+     "right_after": 2
+    },
+    "title, good-name": {
+     "files": 25,
+     "asked": 25,
+     "refused": 4,
+     "abstained": 0,
+     "changed": 21,
+     "fixed": 1,
+     "broken": 15,
+     "title_kept": 9,
+     "right_before": 19,
+     "right_after": 5
+    },
+    "title, uncertain-name": {
+     "files": 1,
+     "asked": 1,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 1,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 0,
+     "right_after": 0
+    }
+   },
+   "new_names": 80,
+   "new_names_with_words_not_on_the_page": 65,
+   "refused_because": {
+    "invalid analysis response": 7
+   },
+   "cost": {
+    "requests": 87,
+    "tokens_in": 527,
+    "tokens_out": 25,
+    "read_ms": 2148.1,
+    "write_ms": 409.9,
+    "median_ms": 2686,
+    "p95_ms": 4588,
+    "mean_ms": 2824
+   }
+  },
+  "qwen3.5:4b generate:2": {
+   "groups": {
+    "all": {
+     "files": 87,
+     "asked": 87,
+     "refused": 0,
+     "abstained": 11,
+     "changed": 33,
+     "fixed": 8,
+     "broken": 6,
+     "title_kept": 2,
+     "right_before": 47,
+     "right_after": 49
+    },
+    "sections": {
+     "files": 23,
+     "asked": 23,
+     "refused": 0,
+     "abstained": 4,
+     "changed": 12,
+     "fixed": 3,
+     "broken": 1,
+     "title_kept": 1,
+     "right_before": 7,
+     "right_after": 9
+    },
+    "sections, competing-names": {
+     "files": 18,
+     "asked": 18,
+     "refused": 0,
+     "abstained": 2,
+     "changed": 11,
+     "fixed": 2,
+     "broken": 1,
+     "title_kept": 1,
+     "right_before": 5,
+     "right_after": 6
+    },
+    "sections, good-name": {
+     "files": 5,
+     "asked": 5,
+     "refused": 0,
+     "abstained": 2,
+     "changed": 1,
+     "fixed": 1,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 2,
+     "right_after": 3
+    },
+    "title": {
+     "files": 64,
+     "asked": 64,
+     "refused": 0,
+     "abstained": 7,
+     "changed": 21,
+     "fixed": 5,
+     "broken": 5,
+     "title_kept": 1,
+     "right_before": 40,
+     "right_after": 40
+    },
+    "title, competing-names": {
+     "files": 30,
+     "asked": 30,
+     "refused": 0,
+     "abstained": 6,
+     "changed": 11,
+     "fixed": 4,
+     "broken": 4,
+     "title_kept": 0,
+     "right_before": 13,
+     "right_after": 13
+    },
+    "title, damaged": {
+     "files": 8,
+     "asked": 8,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 2,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 8,
+     "right_after": 8
+    },
+    "title, good-name": {
+     "files": 25,
+     "asked": 25,
+     "refused": 0,
+     "abstained": 1,
+     "changed": 8,
+     "fixed": 1,
+     "broken": 1,
+     "title_kept": 1,
+     "right_before": 19,
+     "right_after": 19
+    },
+    "title, uncertain-name": {
+     "files": 1,
+     "asked": 1,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 0,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 0,
+     "right_after": 0
+    }
+   },
+   "new_names": 33,
+   "new_names_with_words_not_on_the_page": 3,
+   "refused_because": {},
+   "cost": {
+    "requests": 87,
+    "tokens_in": 324,
+    "tokens_out": 45,
+    "read_ms": 1330.4,
+    "write_ms": 740.8,
+    "median_ms": 2127,
+    "p95_ms": 2549,
+    "mean_ms": 2144
+   }
+  },
+  "qwen3.5:4b generate:3": {
+   "groups": {
+    "all": {
+     "files": 87,
+     "asked": 87,
+     "refused": 2,
+     "abstained": 35,
+     "changed": 19,
+     "fixed": 5,
+     "broken": 3,
+     "title_kept": 1,
+     "right_before": 47,
+     "right_after": 49
+    },
+    "sections": {
+     "files": 23,
+     "asked": 23,
+     "refused": 2,
+     "abstained": 10,
+     "changed": 7,
+     "fixed": 3,
+     "broken": 1,
+     "title_kept": 1,
+     "right_before": 7,
+     "right_after": 9
+    },
+    "sections, competing-names": {
+     "files": 18,
+     "asked": 18,
+     "refused": 2,
+     "abstained": 6,
+     "changed": 7,
+     "fixed": 3,
+     "broken": 1,
+     "title_kept": 1,
+     "right_before": 5,
+     "right_after": 7
+    },
+    "sections, good-name": {
+     "files": 5,
+     "asked": 5,
+     "refused": 0,
+     "abstained": 4,
+     "changed": 0,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 2,
+     "right_after": 2
+    },
+    "title": {
+     "files": 64,
+     "asked": 64,
+     "refused": 0,
+     "abstained": 25,
+     "changed": 12,
+     "fixed": 2,
+     "broken": 2,
+     "title_kept": 0,
+     "right_before": 40,
+     "right_after": 40
+    },
+    "title, competing-names": {
+     "files": 30,
+     "asked": 30,
+     "refused": 0,
+     "abstained": 16,
+     "changed": 8,
+     "fixed": 2,
+     "broken": 2,
+     "title_kept": 0,
+     "right_before": 13,
+     "right_after": 13
+    },
+    "title, damaged": {
+     "files": 8,
+     "asked": 8,
+     "refused": 0,
+     "abstained": 2,
+     "changed": 1,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 8,
+     "right_after": 8
+    },
+    "title, good-name": {
+     "files": 25,
+     "asked": 25,
+     "refused": 0,
+     "abstained": 6,
+     "changed": 3,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 19,
+     "right_after": 19
+    },
+    "title, uncertain-name": {
+     "files": 1,
+     "asked": 1,
+     "refused": 0,
+     "abstained": 1,
+     "changed": 0,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 0,
+     "right_after": 0
+    }
+   },
+   "new_names": 19,
+   "new_names_with_words_not_on_the_page": 1,
+   "refused_because": {
+    "it does not follow from the evidence it cites": 1,
+    "words that are not in the evidence": 1
+   },
+   "cost": {
+    "requests": 87,
+    "tokens_in": 421,
+    "tokens_out": 40,
+    "read_ms": 1835.2,
+    "write_ms": 684.9,
+    "median_ms": 2627,
+    "p95_ms": 3273,
+    "mean_ms": 2637
+   }
+  },
+  "qwen3.5:4b generate:4": {
+   "groups": {
+    "all": {
+     "files": 87,
+     "asked": 87,
+     "refused": 2,
+     "abstained": 33,
+     "changed": 19,
+     "fixed": 5,
+     "broken": 3,
+     "title_kept": 0,
+     "right_before": 47,
+     "right_after": 49
+    },
+    "sections": {
+     "files": 23,
+     "asked": 23,
+     "refused": 2,
+     "abstained": 12,
+     "changed": 7,
+     "fixed": 4,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 7,
+     "right_after": 11
+    },
+    "sections, competing-names": {
+     "files": 18,
+     "asked": 18,
+     "refused": 2,
+     "abstained": 9,
+     "changed": 6,
+     "fixed": 3,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 5,
+     "right_after": 8
+    },
+    "sections, good-name": {
+     "files": 5,
+     "asked": 5,
+     "refused": 0,
+     "abstained": 3,
+     "changed": 1,
+     "fixed": 1,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 2,
+     "right_after": 3
+    },
+    "title": {
+     "files": 64,
+     "asked": 64,
+     "refused": 0,
+     "abstained": 21,
+     "changed": 12,
+     "fixed": 1,
+     "broken": 3,
+     "title_kept": 0,
+     "right_before": 40,
+     "right_after": 38
+    },
+    "title, competing-names": {
+     "files": 30,
+     "asked": 30,
+     "refused": 0,
+     "abstained": 13,
+     "changed": 9,
+     "fixed": 1,
+     "broken": 3,
+     "title_kept": 0,
+     "right_before": 13,
+     "right_after": 11
+    },
+    "title, damaged": {
+     "files": 8,
+     "asked": 8,
+     "refused": 0,
+     "abstained": 2,
+     "changed": 0,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 8,
+     "right_after": 8
+    },
+    "title, good-name": {
+     "files": 25,
+     "asked": 25,
+     "refused": 0,
+     "abstained": 5,
+     "changed": 3,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 19,
+     "right_after": 19
+    },
+    "title, uncertain-name": {
+     "files": 1,
+     "asked": 1,
+     "refused": 0,
+     "abstained": 1,
+     "changed": 0,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 0,
+     "right_after": 0
+    }
+   },
+   "new_names": 19,
+   "new_names_with_words_not_on_the_page": 0,
+   "refused_because": {
+    "it does not follow from the evidence it cites": 2
+   },
+   "cost": {
+    "requests": 87,
+    "tokens_in": 576,
+    "tokens_out": 40,
+    "read_ms": 2222.0,
+    "write_ms": 692.0,
+    "median_ms": 3017,
+    "p95_ms": 4817,
+    "mean_ms": 3232
+   }
+  },
+  "qwen3.5:4b refine:3": {
+   "groups": {
+    "all": {
+     "files": 87,
+     "asked": 87,
+     "refused": 8,
+     "abstained": 0,
+     "changed": 48,
+     "fixed": 12,
+     "broken": 8,
+     "title_kept": 1,
+     "right_before": 47,
+     "right_after": 51
+    },
+    "sections": {
+     "files": 23,
+     "asked": 23,
+     "refused": 2,
+     "abstained": 0,
+     "changed": 13,
+     "fixed": 5,
+     "broken": 2,
+     "title_kept": 1,
+     "right_before": 7,
+     "right_after": 10
+    },
+    "sections, competing-names": {
+     "files": 18,
+     "asked": 18,
+     "refused": 2,
+     "abstained": 0,
+     "changed": 11,
+     "fixed": 4,
+     "broken": 2,
+     "title_kept": 1,
+     "right_before": 5,
+     "right_after": 7
+    },
+    "sections, good-name": {
+     "files": 5,
+     "asked": 5,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 2,
+     "fixed": 1,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 2,
+     "right_after": 3
+    },
+    "title": {
+     "files": 64,
+     "asked": 64,
+     "refused": 6,
+     "abstained": 0,
+     "changed": 35,
+     "fixed": 7,
+     "broken": 6,
+     "title_kept": 0,
+     "right_before": 40,
+     "right_after": 41
+    },
+    "title, competing-names": {
+     "files": 30,
+     "asked": 30,
+     "refused": 2,
+     "abstained": 0,
+     "changed": 19,
+     "fixed": 5,
+     "broken": 2,
+     "title_kept": 0,
+     "right_before": 13,
+     "right_after": 16
+    },
+    "title, damaged": {
+     "files": 8,
+     "asked": 8,
+     "refused": 1,
+     "abstained": 0,
+     "changed": 3,
+     "fixed": 0,
+     "broken": 2,
+     "title_kept": 0,
+     "right_before": 8,
+     "right_after": 6
+    },
+    "title, good-name": {
+     "files": 25,
+     "asked": 25,
+     "refused": 2,
+     "abstained": 0,
+     "changed": 13,
+     "fixed": 2,
+     "broken": 2,
+     "title_kept": 0,
+     "right_before": 19,
+     "right_after": 19
+    },
+    "title, uncertain-name": {
+     "files": 1,
+     "asked": 1,
+     "refused": 1,
+     "abstained": 0,
+     "changed": 0,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 0,
+     "right_after": 0
+    }
+   },
+   "new_names": 48,
+   "new_names_with_words_not_on_the_page": 9,
+   "refused_because": {
+    "words that are not in the evidence": 5,
+    "not a plain filename": 3
+   },
+   "cost": {
+    "requests": 87,
+    "tokens_in": 431,
+    "tokens_out": 48,
+    "read_ms": 1660.2,
+    "write_ms": 722.8,
+    "median_ms": 2434,
+    "p95_ms": 2866,
+    "mean_ms": 2439
+   }
+  },
+  "qwen3.5:4b select:2": {
+   "groups": {
+    "all": {
+     "files": 87,
+     "asked": 87,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 28,
+     "fixed": 10,
+     "broken": 5,
+     "title_kept": 1,
+     "right_before": 47,
+     "right_after": 52
+    },
+    "sections": {
+     "files": 23,
+     "asked": 23,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 12,
+     "fixed": 4,
+     "broken": 1,
+     "title_kept": 1,
+     "right_before": 7,
+     "right_after": 10
+    },
+    "sections, competing-names": {
+     "files": 18,
+     "asked": 18,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 11,
+     "fixed": 3,
+     "broken": 1,
+     "title_kept": 1,
+     "right_before": 5,
+     "right_after": 7
+    },
+    "sections, good-name": {
+     "files": 5,
+     "asked": 5,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 1,
+     "fixed": 1,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 2,
+     "right_after": 3
+    },
+    "title": {
+     "files": 64,
+     "asked": 64,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 16,
+     "fixed": 6,
+     "broken": 4,
+     "title_kept": 0,
+     "right_before": 40,
+     "right_after": 42
+    },
+    "title, competing-names": {
+     "files": 30,
+     "asked": 30,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 12,
+     "fixed": 5,
+     "broken": 3,
+     "title_kept": 0,
+     "right_before": 13,
+     "right_after": 15
+    },
+    "title, damaged": {
+     "files": 8,
+     "asked": 8,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 1,
+     "fixed": 0,
+     "broken": 1,
+     "title_kept": 0,
+     "right_before": 8,
+     "right_after": 7
+    },
+    "title, good-name": {
+     "files": 25,
+     "asked": 25,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 3,
+     "fixed": 1,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 19,
+     "right_after": 20
+    },
+    "title, uncertain-name": {
+     "files": 1,
+     "asked": 1,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 0,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 0,
+     "right_after": 0
+    }
+   },
+   "new_names": 28,
+   "new_names_with_words_not_on_the_page": 6,
+   "refused_because": {},
+   "cost": {
+    "requests": 87,
+    "tokens_in": 309,
+    "tokens_out": 15,
+    "read_ms": 1254.5,
+    "write_ms": 305.2,
+    "median_ms": 1644,
+    "p95_ms": 2034,
+    "mean_ms": 1622
+   }
+  },
+  "qwen3.5:4b summarise:3": {
+   "groups": {
+    "all": {
+     "files": 87,
+     "asked": 87,
+     "refused": 8,
+     "abstained": 0,
+     "changed": 67,
+     "fixed": 6,
+     "broken": 5,
+     "title_kept": 2,
+     "right_before": 47,
+     "right_after": 48
+    },
+    "sections": {
+     "files": 23,
+     "asked": 23,
+     "refused": 4,
+     "abstained": 0,
+     "changed": 15,
+     "fixed": 3,
+     "broken": 2,
+     "title_kept": 1,
+     "right_before": 7,
+     "right_after": 8
+    },
+    "sections, competing-names": {
+     "files": 18,
+     "asked": 18,
+     "refused": 4,
+     "abstained": 0,
+     "changed": 12,
+     "fixed": 2,
+     "broken": 2,
+     "title_kept": 1,
+     "right_before": 5,
+     "right_after": 5
+    },
+    "sections, good-name": {
+     "files": 5,
+     "asked": 5,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 3,
+     "fixed": 1,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 2,
+     "right_after": 3
+    },
+    "title": {
+     "files": 64,
+     "asked": 64,
+     "refused": 4,
+     "abstained": 0,
+     "changed": 52,
+     "fixed": 3,
+     "broken": 3,
+     "title_kept": 1,
+     "right_before": 40,
+     "right_after": 40
+    },
+    "title, competing-names": {
+     "files": 30,
+     "asked": 30,
+     "refused": 3,
+     "abstained": 0,
+     "changed": 25,
+     "fixed": 2,
+     "broken": 2,
+     "title_kept": 1,
+     "right_before": 13,
+     "right_after": 13
+    },
+    "title, damaged": {
+     "files": 8,
+     "asked": 8,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 5,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 8,
+     "right_after": 8
+    },
+    "title, good-name": {
+     "files": 25,
+     "asked": 25,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 22,
+     "fixed": 1,
+     "broken": 1,
+     "title_kept": 0,
+     "right_before": 19,
+     "right_after": 19
+    },
+    "title, uncertain-name": {
+     "files": 1,
+     "asked": 1,
+     "refused": 1,
+     "abstained": 0,
+     "changed": 0,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 0,
+     "right_after": 0
+    }
+   },
+   "new_names": 67,
+   "new_names_with_words_not_on_the_page": 21,
+   "refused_because": {
+    "it does not follow from the evidence it cites": 1,
+    "not a plain filename": 4,
+    "words that are not in the evidence": 3
+   },
+   "cost": {
+    "requests": 87,
+    "tokens_in": 419,
+    "tokens_out": 56,
+    "read_ms": 1663.4,
+    "write_ms": 842.5,
+    "median_ms": 2540,
+    "p95_ms": 2927,
+    "mean_ms": 2502
+   }
+  },
+  "qwen3:1.7b baseline": {
+   "groups": {
+    "all": {
+     "files": 87,
+     "asked": 87,
+     "refused": 9,
+     "abstained": 0,
+     "changed": 78,
+     "fixed": 2,
+     "broken": 32,
+     "title_kept": 4,
+     "right_before": 47,
+     "right_after": 17
+    },
+    "sections": {
+     "files": 23,
+     "asked": 23,
+     "refused": 3,
+     "abstained": 0,
+     "changed": 20,
+     "fixed": 1,
+     "broken": 6,
+     "title_kept": 2,
+     "right_before": 7,
+     "right_after": 2
+    },
+    "sections, competing-names": {
+     "files": 18,
+     "asked": 18,
+     "refused": 2,
+     "abstained": 0,
+     "changed": 16,
+     "fixed": 1,
+     "broken": 4,
+     "title_kept": 2,
+     "right_before": 5,
+     "right_after": 2
+    },
+    "sections, good-name": {
+     "files": 5,
+     "asked": 5,
+     "refused": 1,
+     "abstained": 0,
+     "changed": 4,
+     "fixed": 0,
+     "broken": 2,
+     "title_kept": 0,
+     "right_before": 2,
+     "right_after": 0
+    },
+    "title": {
+     "files": 64,
+     "asked": 64,
+     "refused": 6,
+     "abstained": 0,
+     "changed": 58,
+     "fixed": 1,
+     "broken": 26,
+     "title_kept": 2,
+     "right_before": 40,
+     "right_after": 15
+    },
+    "title, competing-names": {
+     "files": 30,
+     "asked": 30,
+     "refused": 3,
+     "abstained": 0,
+     "changed": 27,
+     "fixed": 1,
+     "broken": 9,
+     "title_kept": 1,
+     "right_before": 13,
+     "right_after": 5
+    },
+    "title, damaged": {
+     "files": 8,
+     "asked": 8,
+     "refused": 1,
+     "abstained": 0,
+     "changed": 7,
+     "fixed": 0,
+     "broken": 6,
+     "title_kept": 0,
+     "right_before": 8,
+     "right_after": 2
+    },
+    "title, good-name": {
+     "files": 25,
+     "asked": 25,
+     "refused": 2,
+     "abstained": 0,
+     "changed": 23,
+     "fixed": 0,
+     "broken": 11,
+     "title_kept": 1,
+     "right_before": 19,
+     "right_after": 8
+    },
+    "title, uncertain-name": {
+     "files": 1,
+     "asked": 1,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 1,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 0,
+     "right_after": 0
+    }
+   },
+   "new_names": 78,
+   "new_names_with_words_not_on_the_page": 58,
+   "refused_because": {
+    "invalid analysis response": 9
+   },
+   "cost": {
+    "requests": 87,
+    "tokens_in": 528,
+    "tokens_out": 24,
+    "read_ms": 800.2,
+    "write_ms": 195.4,
+    "median_ms": 1069,
+    "p95_ms": 2045,
+    "mean_ms": 1116
+   }
+  },
+  "qwen3:1.7b generate:3": {
+   "groups": {
+    "all": {
+     "files": 87,
+     "asked": 87,
+     "refused": 11,
+     "abstained": 4,
+     "changed": 49,
+     "fixed": 4,
+     "broken": 7,
+     "title_kept": 2,
+     "right_before": 47,
+     "right_after": 44
+    },
+    "sections": {
+     "files": 23,
+     "asked": 23,
+     "refused": 2,
+     "abstained": 0,
+     "changed": 15,
+     "fixed": 3,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 7,
+     "right_after": 10
+    },
+    "sections, competing-names": {
+     "files": 18,
+     "asked": 18,
+     "refused": 2,
+     "abstained": 0,
+     "changed": 12,
+     "fixed": 2,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 5,
+     "right_after": 7
+    },
+    "sections, good-name": {
+     "files": 5,
+     "asked": 5,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 3,
+     "fixed": 1,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 2,
+     "right_after": 3
+    },
+    "title": {
+     "files": 64,
+     "asked": 64,
+     "refused": 9,
+     "abstained": 4,
+     "changed": 34,
+     "fixed": 1,
+     "broken": 7,
+     "title_kept": 2,
+     "right_before": 40,
+     "right_after": 34
+    },
+    "title, competing-names": {
+     "files": 30,
+     "asked": 30,
+     "refused": 5,
+     "abstained": 2,
+     "changed": 19,
+     "fixed": 1,
+     "broken": 5,
+     "title_kept": 1,
+     "right_before": 13,
+     "right_after": 9
+    },
+    "title, damaged": {
+     "files": 8,
+     "asked": 8,
+     "refused": 1,
+     "abstained": 2,
+     "changed": 3,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 8,
+     "right_after": 8
+    },
+    "title, good-name": {
+     "files": 25,
+     "asked": 25,
+     "refused": 3,
+     "abstained": 0,
+     "changed": 11,
+     "fixed": 0,
+     "broken": 2,
+     "title_kept": 1,
+     "right_before": 19,
+     "right_after": 17
+    },
+    "title, uncertain-name": {
+     "files": 1,
+     "asked": 1,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 1,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 0,
+     "right_after": 0
+    }
+   },
+   "new_names": 49,
+   "new_names_with_words_not_on_the_page": 16,
+   "refused_because": {
+    "words that are not in the evidence": 9,
+    "it does not follow from the evidence it cites": 2
+   },
+   "cost": {
+    "requests": 87,
+    "tokens_in": 414,
+    "tokens_out": 49,
+    "read_ms": 137.3,
+    "write_ms": 441.9,
+    "median_ms": 641,
+    "p95_ms": 782,
+    "mean_ms": 648
+   }
+  },
+  "qwen3:1.7b generate:4": {
+   "groups": {
+    "all": {
+     "files": 87,
+     "asked": 87,
+     "refused": 11,
+     "abstained": 3,
+     "changed": 50,
+     "fixed": 4,
+     "broken": 6,
+     "title_kept": 0,
+     "right_before": 47,
+     "right_after": 45
+    },
+    "sections": {
+     "files": 23,
+     "asked": 23,
+     "refused": 5,
+     "abstained": 0,
+     "changed": 13,
+     "fixed": 3,
+     "broken": 1,
+     "title_kept": 0,
+     "right_before": 7,
+     "right_after": 9
+    },
+    "sections, competing-names": {
+     "files": 18,
+     "asked": 18,
+     "refused": 5,
+     "abstained": 0,
+     "changed": 10,
+     "fixed": 2,
+     "broken": 1,
+     "title_kept": 0,
+     "right_before": 5,
+     "right_after": 6
+    },
+    "sections, good-name": {
+     "files": 5,
+     "asked": 5,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 3,
+     "fixed": 1,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 2,
+     "right_after": 3
+    },
+    "title": {
+     "files": 64,
+     "asked": 64,
+     "refused": 6,
+     "abstained": 3,
+     "changed": 37,
+     "fixed": 1,
+     "broken": 5,
+     "title_kept": 0,
+     "right_before": 40,
+     "right_after": 36
+    },
+    "title, competing-names": {
+     "files": 30,
+     "asked": 30,
+     "refused": 2,
+     "abstained": 1,
+     "changed": 20,
+     "fixed": 0,
+     "broken": 3,
+     "title_kept": 0,
+     "right_before": 13,
+     "right_after": 10
+    },
+    "title, damaged": {
+     "files": 8,
+     "asked": 8,
+     "refused": 1,
+     "abstained": 2,
+     "changed": 3,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 8,
+     "right_after": 8
+    },
+    "title, good-name": {
+     "files": 25,
+     "asked": 25,
+     "refused": 3,
+     "abstained": 0,
+     "changed": 13,
+     "fixed": 1,
+     "broken": 2,
+     "title_kept": 0,
+     "right_before": 19,
+     "right_after": 18
+    },
+    "title, uncertain-name": {
+     "files": 1,
+     "asked": 1,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 1,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 0,
+     "right_after": 0
+    }
+   },
+   "new_names": 50,
+   "new_names_with_words_not_on_the_page": 10,
+   "refused_because": {
+    "words that are not in the evidence": 8,
+    "it does not follow from the evidence it cites": 3
+   },
+   "cost": {
+    "requests": 87,
+    "tokens_in": 557,
+    "tokens_out": 49,
+    "read_ms": 791.2,
+    "write_ms": 465.6,
+    "median_ms": 1312,
+    "p95_ms": 2149,
+    "mean_ms": 1362
+   }
+  },
+  "qwen3:1.7b refine:3": {
+   "groups": {
+    "all": {
+     "files": 87,
+     "asked": 87,
+     "refused": 5,
+     "abstained": 0,
+     "changed": 13,
+     "fixed": 2,
+     "broken": 2,
+     "title_kept": 0,
+     "right_before": 47,
+     "right_after": 47
+    },
+    "sections": {
+     "files": 23,
+     "asked": 23,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 5,
+     "fixed": 1,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 7,
+     "right_after": 8
+    },
+    "sections, competing-names": {
+     "files": 18,
+     "asked": 18,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 4,
+     "fixed": 1,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 5,
+     "right_after": 6
+    },
+    "sections, good-name": {
+     "files": 5,
+     "asked": 5,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 1,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 2,
+     "right_after": 2
+    },
+    "title": {
+     "files": 64,
+     "asked": 64,
+     "refused": 5,
+     "abstained": 0,
+     "changed": 8,
+     "fixed": 1,
+     "broken": 2,
+     "title_kept": 0,
+     "right_before": 40,
+     "right_after": 39
+    },
+    "title, competing-names": {
+     "files": 30,
+     "asked": 30,
+     "refused": 1,
+     "abstained": 0,
+     "changed": 5,
+     "fixed": 1,
+     "broken": 1,
+     "title_kept": 0,
+     "right_before": 13,
+     "right_after": 13
+    },
+    "title, damaged": {
+     "files": 8,
+     "asked": 8,
+     "refused": 3,
+     "abstained": 0,
+     "changed": 1,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 8,
+     "right_after": 8
+    },
+    "title, good-name": {
+     "files": 25,
+     "asked": 25,
+     "refused": 1,
+     "abstained": 0,
+     "changed": 1,
+     "fixed": 0,
+     "broken": 1,
+     "title_kept": 0,
+     "right_before": 19,
+     "right_after": 18
+    },
+    "title, uncertain-name": {
+     "files": 1,
+     "asked": 1,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 1,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 0,
+     "right_after": 0
+    }
+   },
+   "new_names": 13,
+   "new_names_with_words_not_on_the_page": 0,
+   "refused_because": {
+    "it does not follow from the evidence it cites": 3,
+    "words that are not in the evidence": 2
+   },
+   "cost": {
+    "requests": 87,
+    "tokens_in": 424,
+    "tokens_out": 44,
+    "read_ms": 563.1,
+    "write_ms": 388.5,
+    "median_ms": 996,
+    "p95_ms": 1232,
+    "mean_ms": 954
+   }
+  },
+  "qwen3:1.7b select:1": {
+   "groups": {
+    "all": {
+     "files": 87,
+     "asked": 87,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 33,
+     "fixed": 5,
+     "broken": 15,
+     "title_kept": 0,
+     "right_before": 47,
+     "right_after": 37
+    },
+    "sections": {
+     "files": 23,
+     "asked": 23,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 9,
+     "fixed": 1,
+     "broken": 3,
+     "title_kept": 0,
+     "right_before": 7,
+     "right_after": 5
+    },
+    "sections, competing-names": {
+     "files": 18,
+     "asked": 18,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 7,
+     "fixed": 1,
+     "broken": 2,
+     "title_kept": 0,
+     "right_before": 5,
+     "right_after": 4
+    },
+    "sections, good-name": {
+     "files": 5,
+     "asked": 5,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 2,
+     "fixed": 0,
+     "broken": 1,
+     "title_kept": 0,
+     "right_before": 2,
+     "right_after": 1
+    },
+    "title": {
+     "files": 64,
+     "asked": 64,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 24,
+     "fixed": 4,
+     "broken": 12,
+     "title_kept": 0,
+     "right_before": 40,
+     "right_after": 32
+    },
+    "title, competing-names": {
+     "files": 30,
+     "asked": 30,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 17,
+     "fixed": 3,
+     "broken": 9,
+     "title_kept": 0,
+     "right_before": 13,
+     "right_after": 7
+    },
+    "title, damaged": {
+     "files": 8,
+     "asked": 8,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 0,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 8,
+     "right_after": 8
+    },
+    "title, good-name": {
+     "files": 25,
+     "asked": 25,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 7,
+     "fixed": 1,
+     "broken": 3,
+     "title_kept": 0,
+     "right_before": 19,
+     "right_after": 17
+    },
+    "title, uncertain-name": {
+     "files": 1,
+     "asked": 1,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 0,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 0,
+     "right_after": 0
+    }
+   },
+   "new_names": 33,
+   "new_names_with_words_not_on_the_page": 4,
+   "refused_because": {},
+   "cost": {
+    "requests": 87,
+    "tokens_in": 152,
+    "tokens_out": 10,
+    "read_ms": 168.2,
+    "write_ms": 106.7,
+    "median_ms": 284,
+    "p95_ms": 367,
+    "mean_ms": 292
+   }
+  },
+  "qwen3:1.7b select:2": {
+   "groups": {
+    "all": {
+     "files": 87,
+     "asked": 87,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 33,
+     "fixed": 6,
+     "broken": 13,
+     "title_kept": 0,
+     "right_before": 47,
+     "right_after": 40
+    },
+    "sections": {
+     "files": 23,
+     "asked": 23,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 10,
+     "fixed": 2,
+     "broken": 1,
+     "title_kept": 0,
+     "right_before": 7,
+     "right_after": 8
+    },
+    "sections, competing-names": {
+     "files": 18,
+     "asked": 18,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 9,
+     "fixed": 1,
+     "broken": 1,
+     "title_kept": 0,
+     "right_before": 5,
+     "right_after": 5
+    },
+    "sections, good-name": {
+     "files": 5,
+     "asked": 5,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 1,
+     "fixed": 1,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 2,
+     "right_after": 3
+    },
+    "title": {
+     "files": 64,
+     "asked": 64,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 23,
+     "fixed": 4,
+     "broken": 12,
+     "title_kept": 0,
+     "right_before": 40,
+     "right_after": 32
+    },
+    "title, competing-names": {
+     "files": 30,
+     "asked": 30,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 17,
+     "fixed": 4,
+     "broken": 7,
+     "title_kept": 0,
+     "right_before": 13,
+     "right_after": 10
+    },
+    "title, damaged": {
+     "files": 8,
+     "asked": 8,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 4,
+     "fixed": 0,
+     "broken": 4,
+     "title_kept": 0,
+     "right_before": 8,
+     "right_after": 4
+    },
+    "title, good-name": {
+     "files": 25,
+     "asked": 25,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 2,
+     "fixed": 0,
+     "broken": 1,
+     "title_kept": 0,
+     "right_before": 19,
+     "right_after": 18
+    },
+    "title, uncertain-name": {
+     "files": 1,
+     "asked": 1,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 0,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 0,
+     "right_after": 0
+    }
+   },
+   "new_names": 33,
+   "new_names_with_words_not_on_the_page": 2,
+   "refused_because": {},
+   "cost": {
+    "requests": 87,
+    "tokens_in": 304,
+    "tokens_out": 10,
+    "read_ms": 388.1,
+    "write_ms": 100.5,
+    "median_ms": 532,
+    "p95_ms": 651,
+    "mean_ms": 538
+   }
+  },
+  "qwen3:1.7b select:4": {
+   "groups": {
+    "all": {
+     "files": 87,
+     "asked": 87,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 43,
+     "fixed": 3,
+     "broken": 19,
+     "title_kept": 1,
+     "right_before": 47,
+     "right_after": 31
+    },
+    "sections": {
+     "files": 23,
+     "asked": 23,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 13,
+     "fixed": 1,
+     "broken": 3,
+     "title_kept": 1,
+     "right_before": 7,
+     "right_after": 5
+    },
+    "sections, competing-names": {
+     "files": 18,
+     "asked": 18,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 11,
+     "fixed": 0,
+     "broken": 2,
+     "title_kept": 1,
+     "right_before": 5,
+     "right_after": 3
+    },
+    "sections, good-name": {
+     "files": 5,
+     "asked": 5,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 2,
+     "fixed": 1,
+     "broken": 1,
+     "title_kept": 0,
+     "right_before": 2,
+     "right_after": 2
+    },
+    "title": {
+     "files": 64,
+     "asked": 64,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 30,
+     "fixed": 2,
+     "broken": 16,
+     "title_kept": 0,
+     "right_before": 40,
+     "right_after": 26
+    },
+    "title, competing-names": {
+     "files": 30,
+     "asked": 30,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 21,
+     "fixed": 2,
+     "broken": 10,
+     "title_kept": 0,
+     "right_before": 13,
+     "right_after": 5
+    },
+    "title, damaged": {
+     "files": 8,
+     "asked": 8,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 5,
+     "fixed": 0,
+     "broken": 5,
+     "title_kept": 0,
+     "right_before": 8,
+     "right_after": 3
+    },
+    "title, good-name": {
+     "files": 25,
+     "asked": 25,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 4,
+     "fixed": 0,
+     "broken": 1,
+     "title_kept": 0,
+     "right_before": 19,
+     "right_after": 18
+    },
+    "title, uncertain-name": {
+     "files": 1,
+     "asked": 1,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 0,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 0,
+     "right_after": 0
+    }
+   },
+   "new_names": 43,
+   "new_names_with_words_not_on_the_page": 9,
+   "refused_because": {},
+   "cost": {
+    "requests": 87,
+    "tokens_in": 542,
+    "tokens_out": 10,
+    "read_ms": 786.8,
+    "write_ms": 100.3,
+    "median_ms": 942,
+    "p95_ms": 1784,
+    "mean_ms": 1072
+   }
+  },
+  "qwen3:1.7b summarise:3": {
+   "groups": {
+    "all": {
+     "files": 87,
+     "asked": 87,
+     "refused": 17,
+     "abstained": 0,
+     "changed": 64,
+     "fixed": 7,
+     "broken": 11,
+     "title_kept": 4,
+     "right_before": 47,
+     "right_after": 43
+    },
+    "sections": {
+     "files": 23,
+     "asked": 23,
+     "refused": 6,
+     "abstained": 0,
+     "changed": 15,
+     "fixed": 3,
+     "broken": 2,
+     "title_kept": 1,
+     "right_before": 7,
+     "right_after": 8
+    },
+    "sections, competing-names": {
+     "files": 18,
+     "asked": 18,
+     "refused": 5,
+     "abstained": 0,
+     "changed": 12,
+     "fixed": 2,
+     "broken": 2,
+     "title_kept": 1,
+     "right_before": 5,
+     "right_after": 5
+    },
+    "sections, good-name": {
+     "files": 5,
+     "asked": 5,
+     "refused": 1,
+     "abstained": 0,
+     "changed": 3,
+     "fixed": 1,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 2,
+     "right_after": 3
+    },
+    "title": {
+     "files": 64,
+     "asked": 64,
+     "refused": 11,
+     "abstained": 0,
+     "changed": 49,
+     "fixed": 4,
+     "broken": 9,
+     "title_kept": 3,
+     "right_before": 40,
+     "right_after": 35
+    },
+    "title, competing-names": {
+     "files": 30,
+     "asked": 30,
+     "refused": 8,
+     "abstained": 0,
+     "changed": 21,
+     "fixed": 3,
+     "broken": 5,
+     "title_kept": 0,
+     "right_before": 13,
+     "right_after": 11
+    },
+    "title, damaged": {
+     "files": 8,
+     "asked": 8,
+     "refused": 2,
+     "abstained": 0,
+     "changed": 6,
+     "fixed": 0,
+     "broken": 1,
+     "title_kept": 1,
+     "right_before": 8,
+     "right_after": 7
+    },
+    "title, good-name": {
+     "files": 25,
+     "asked": 25,
+     "refused": 1,
+     "abstained": 0,
+     "changed": 21,
+     "fixed": 1,
+     "broken": 3,
+     "title_kept": 2,
+     "right_before": 19,
+     "right_after": 17
+    },
+    "title, uncertain-name": {
+     "files": 1,
+     "asked": 1,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 1,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 0,
+     "right_after": 0
+    }
+   },
+   "new_names": 64,
+   "new_names_with_words_not_on_the_page": 18,
+   "refused_because": {
+    "it does not follow from the evidence it cites": 7,
+    "not a plain filename": 1,
+    "words that are not in the evidence": 9
+   },
+   "cost": {
+    "requests": 87,
+    "tokens_in": 412,
+    "tokens_out": 49,
+    "read_ms": 137.3,
+    "write_ms": 413.3,
+    "median_ms": 606,
+    "p95_ms": 723,
+    "mean_ms": 616
+   }
+  }
+ },
+ "development": {
+  "qwen3.5:4b agree:2": {
+   "groups": {
+    "all": {
+     "files": 77,
+     "asked": 77,
+     "refused": 0,
+     "abstained": 33,
+     "changed": 15,
+     "fixed": 1,
+     "broken": 7,
+     "title_kept": 0,
+     "right_before": 53,
+     "right_after": 47
+    },
+    "sections": {
+     "files": 22,
+     "asked": 22,
+     "refused": 0,
+     "abstained": 11,
+     "changed": 7,
+     "fixed": 0,
+     "broken": 3,
+     "title_kept": 0,
+     "right_before": 9,
+     "right_after": 6
+    },
+    "sections, competing-names": {
+     "files": 22,
+     "asked": 22,
+     "refused": 0,
+     "abstained": 11,
+     "changed": 7,
+     "fixed": 0,
+     "broken": 3,
+     "title_kept": 0,
+     "right_before": 9,
+     "right_after": 6
+    },
+    "title": {
+     "files": 55,
+     "asked": 55,
+     "refused": 0,
+     "abstained": 22,
+     "changed": 8,
+     "fixed": 1,
+     "broken": 4,
+     "title_kept": 0,
+     "right_before": 44,
+     "right_after": 41
+    },
+    "title, competing-names": {
+     "files": 24,
+     "asked": 24,
+     "refused": 0,
+     "abstained": 16,
+     "changed": 3,
+     "fixed": 1,
+     "broken": 1,
+     "title_kept": 0,
+     "right_before": 19,
+     "right_after": 19
+    },
+    "title, damaged": {
+     "files": 8,
+     "asked": 8,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 1,
+     "fixed": 0,
+     "broken": 1,
+     "title_kept": 0,
+     "right_before": 7,
+     "right_after": 6
+    },
+    "title, good-name": {
+     "files": 18,
+     "asked": 18,
+     "refused": 0,
+     "abstained": 5,
+     "changed": 1,
+     "fixed": 0,
+     "broken": 1,
+     "title_kept": 0,
+     "right_before": 17,
+     "right_after": 16
+    },
+    "title, noisy-text": {
+     "files": 2,
+     "asked": 2,
+     "refused": 0,
+     "abstained": 1,
+     "changed": 1,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 0,
+     "right_after": 0
+    },
+    "title, uncertain-name": {
+     "files": 3,
+     "asked": 3,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 2,
+     "fixed": 0,
+     "broken": 1,
+     "title_kept": 0,
+     "right_before": 1,
+     "right_after": 0
+    }
+   },
+   "new_names": 15,
+   "new_names_with_words_not_on_the_page": 7,
+   "refused_because": {},
+   "cost": {
+    "requests": 77,
+    "tokens_in": 620,
+    "tokens_out": 30,
+    "read_ms": 2315.8,
+    "write_ms": 541.1,
+    "median_ms": 2933,
+    "p95_ms": 3261,
+    "mean_ms": 2893
+   }
+  },
+  "qwen3.5:4b baseline": {
+   "groups": {
+    "all": {
+     "files": 77,
+     "asked": 77,
+     "refused": 4,
+     "abstained": 0,
+     "changed": 73,
+     "fixed": 0,
+     "broken": 40,
+     "title_kept": 19,
+     "right_before": 53,
+     "right_after": 13
+    },
+    "sections": {
+     "files": 22,
+     "asked": 22,
+     "refused": 1,
+     "abstained": 0,
+     "changed": 21,
+     "fixed": 0,
+     "broken": 7,
+     "title_kept": 2,
+     "right_before": 9,
+     "right_after": 2
+    },
+    "sections, competing-names": {
+     "files": 22,
+     "asked": 22,
+     "refused": 1,
+     "abstained": 0,
+     "changed": 21,
+     "fixed": 0,
+     "broken": 7,
+     "title_kept": 2,
+     "right_before": 9,
+     "right_after": 2
+    },
+    "title": {
+     "files": 55,
+     "asked": 55,
+     "refused": 3,
+     "abstained": 0,
+     "changed": 52,
+     "fixed": 0,
+     "broken": 33,
+     "title_kept": 17,
+     "right_before": 44,
+     "right_after": 11
+    },
+    "title, competing-names": {
+     "files": 24,
+     "asked": 24,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 24,
+     "fixed": 0,
+     "broken": 16,
+     "title_kept": 12,
+     "right_before": 19,
+     "right_after": 3
+    },
+    "title, damaged": {
+     "files": 8,
+     "asked": 8,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 8,
+     "fixed": 0,
+     "broken": 6,
+     "title_kept": 3,
+     "right_before": 7,
+     "right_after": 1
+    },
+    "title, good-name": {
+     "files": 18,
+     "asked": 18,
+     "refused": 3,
+     "abstained": 0,
+     "changed": 15,
+     "fixed": 0,
+     "broken": 10,
+     "title_kept": 2,
+     "right_before": 17,
+     "right_after": 7
+    },
+    "title, noisy-text": {
+     "files": 2,
+     "asked": 2,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 2,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 0,
+     "right_after": 0
+    },
+    "title, uncertain-name": {
+     "files": 3,
+     "asked": 3,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 3,
+     "fixed": 0,
+     "broken": 1,
+     "title_kept": 0,
+     "right_before": 1,
+     "right_after": 0
+    }
+   },
+   "new_names": 73,
+   "new_names_with_words_not_on_the_page": 51,
+   "refused_because": {
+    "invalid analysis response": 4
+   },
+   "cost": {
+    "requests": 77,
+    "tokens_in": 520,
+    "tokens_out": 22,
+    "read_ms": 1829.0,
+    "write_ms": 326.9,
+    "median_ms": 2222,
+    "p95_ms": 3878,
+    "mean_ms": 2316
+   }
+  },
+  "qwen3.5:4b generate:3": {
+   "groups": {
+    "all": {
+     "files": 77,
+     "asked": 77,
+     "refused": 0,
+     "abstained": 37,
+     "changed": 8,
+     "fixed": 2,
+     "broken": 2,
+     "title_kept": 1,
+     "right_before": 53,
+     "right_after": 53
+    },
+    "sections": {
+     "files": 22,
+     "asked": 22,
+     "refused": 0,
+     "abstained": 14,
+     "changed": 3,
+     "fixed": 1,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 9,
+     "right_after": 10
+    },
+    "sections, competing-names": {
+     "files": 22,
+     "asked": 22,
+     "refused": 0,
+     "abstained": 14,
+     "changed": 3,
+     "fixed": 1,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 9,
+     "right_after": 10
+    },
+    "title": {
+     "files": 55,
+     "asked": 55,
+     "refused": 0,
+     "abstained": 23,
+     "changed": 5,
+     "fixed": 1,
+     "broken": 2,
+     "title_kept": 1,
+     "right_before": 44,
+     "right_after": 43
+    },
+    "title, competing-names": {
+     "files": 24,
+     "asked": 24,
+     "refused": 0,
+     "abstained": 16,
+     "changed": 0,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 19,
+     "right_after": 19
+    },
+    "title, damaged": {
+     "files": 8,
+     "asked": 8,
+     "refused": 0,
+     "abstained": 1,
+     "changed": 3,
+     "fixed": 1,
+     "broken": 1,
+     "title_kept": 0,
+     "right_before": 7,
+     "right_after": 7
+    },
+    "title, good-name": {
+     "files": 18,
+     "asked": 18,
+     "refused": 0,
+     "abstained": 3,
+     "changed": 1,
+     "fixed": 0,
+     "broken": 1,
+     "title_kept": 1,
+     "right_before": 17,
+     "right_after": 16
+    },
+    "title, noisy-text": {
+     "files": 2,
+     "asked": 2,
+     "refused": 0,
+     "abstained": 1,
+     "changed": 1,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 0,
+     "right_after": 0
+    },
+    "title, uncertain-name": {
+     "files": 3,
+     "asked": 3,
+     "refused": 0,
+     "abstained": 2,
+     "changed": 0,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 1,
+     "right_after": 1
+    }
+   },
+   "new_names": 8,
+   "new_names_with_words_not_on_the_page": 3,
+   "refused_because": {},
+   "cost": {
+    "requests": 77,
+    "tokens_in": 416,
+    "tokens_out": 39,
+    "read_ms": 1530.8,
+    "write_ms": 579.2,
+    "median_ms": 2184,
+    "p95_ms": 2515,
+    "mean_ms": 2109
+   }
+  },
+  "qwen3.5:4b refine:3": {
+   "groups": {
+    "all": {
+     "files": 77,
+     "asked": 77,
+     "refused": 5,
+     "abstained": 1,
+     "changed": 35,
+     "fixed": 3,
+     "broken": 6,
+     "title_kept": 0,
+     "right_before": 53,
+     "right_after": 50
+    },
+    "sections": {
+     "files": 22,
+     "asked": 22,
+     "refused": 4,
+     "abstained": 0,
+     "changed": 15,
+     "fixed": 1,
+     "broken": 2,
+     "title_kept": 0,
+     "right_before": 9,
+     "right_after": 8
+    },
+    "sections, competing-names": {
+     "files": 22,
+     "asked": 22,
+     "refused": 4,
+     "abstained": 0,
+     "changed": 15,
+     "fixed": 1,
+     "broken": 2,
+     "title_kept": 0,
+     "right_before": 9,
+     "right_after": 8
+    },
+    "title": {
+     "files": 55,
+     "asked": 55,
+     "refused": 1,
+     "abstained": 1,
+     "changed": 20,
+     "fixed": 2,
+     "broken": 4,
+     "title_kept": 0,
+     "right_before": 44,
+     "right_after": 42
+    },
+    "title, competing-names": {
+     "files": 24,
+     "asked": 24,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 6,
+     "fixed": 1,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 19,
+     "right_after": 20
+    },
+    "title, damaged": {
+     "files": 8,
+     "asked": 8,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 5,
+     "fixed": 1,
+     "broken": 2,
+     "title_kept": 0,
+     "right_before": 7,
+     "right_after": 6
+    },
+    "title, good-name": {
+     "files": 18,
+     "asked": 18,
+     "refused": 1,
+     "abstained": 0,
+     "changed": 5,
+     "fixed": 0,
+     "broken": 2,
+     "title_kept": 0,
+     "right_before": 17,
+     "right_after": 15
+    },
+    "title, noisy-text": {
+     "files": 2,
+     "asked": 2,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 2,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 0,
+     "right_after": 0
+    },
+    "title, uncertain-name": {
+     "files": 3,
+     "asked": 3,
+     "refused": 0,
+     "abstained": 1,
+     "changed": 2,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 1,
+     "right_after": 1
+    }
+   },
+   "new_names": 35,
+   "new_names_with_words_not_on_the_page": 12,
+   "refused_because": {
+    "words that are not in the evidence": 2,
+    "not a plain filename": 3
+   },
+   "cost": {
+    "requests": 77,
+    "tokens_in": 426,
+    "tokens_out": 47,
+    "read_ms": 1530.2,
+    "write_ms": 681.2,
+    "median_ms": 2292,
+    "p95_ms": 2689,
+    "mean_ms": 2293
+   }
+  },
+  "qwen3.5:4b select:2": {
+   "groups": {
+    "all": {
+     "files": 77,
+     "asked": 77,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 29,
+     "fixed": 5,
+     "broken": 12,
+     "title_kept": 0,
+     "right_before": 53,
+     "right_after": 46
+    },
+    "sections": {
+     "files": 22,
+     "asked": 22,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 15,
+     "fixed": 3,
+     "broken": 5,
+     "title_kept": 0,
+     "right_before": 9,
+     "right_after": 7
+    },
+    "sections, competing-names": {
+     "files": 22,
+     "asked": 22,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 15,
+     "fixed": 3,
+     "broken": 5,
+     "title_kept": 0,
+     "right_before": 9,
+     "right_after": 7
+    },
+    "title": {
+     "files": 55,
+     "asked": 55,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 14,
+     "fixed": 2,
+     "broken": 7,
+     "title_kept": 0,
+     "right_before": 44,
+     "right_after": 39
+    },
+    "title, competing-names": {
+     "files": 24,
+     "asked": 24,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 5,
+     "fixed": 1,
+     "broken": 2,
+     "title_kept": 0,
+     "right_before": 19,
+     "right_after": 18
+    },
+    "title, damaged": {
+     "files": 8,
+     "asked": 8,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 1,
+     "fixed": 0,
+     "broken": 1,
+     "title_kept": 0,
+     "right_before": 7,
+     "right_after": 6
+    },
+    "title, good-name": {
+     "files": 18,
+     "asked": 18,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 5,
+     "fixed": 1,
+     "broken": 3,
+     "title_kept": 0,
+     "right_before": 17,
+     "right_after": 15
+    },
+    "title, noisy-text": {
+     "files": 2,
+     "asked": 2,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 1,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 0,
+     "right_after": 0
+    },
+    "title, uncertain-name": {
+     "files": 3,
+     "asked": 3,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 2,
+     "fixed": 0,
+     "broken": 1,
+     "title_kept": 0,
+     "right_before": 1,
+     "right_after": 0
+    }
+   },
+   "new_names": 29,
+   "new_names_with_words_not_on_the_page": 11,
+   "refused_because": {},
+   "cost": {
+    "requests": 77,
+    "tokens_in": 310,
+    "tokens_out": 15,
+    "read_ms": 1154.8,
+    "write_ms": 267.9,
+    "median_ms": 1491,
+    "p95_ms": 1666,
+    "mean_ms": 1470
+   }
+  },
+  "qwen3.5:4b summarise:3": {
+   "groups": {
+    "all": {
+     "files": 77,
+     "asked": 77,
+     "refused": 1,
+     "abstained": 0,
+     "changed": 63,
+     "fixed": 4,
+     "broken": 8,
+     "title_kept": 1,
+     "right_before": 53,
+     "right_after": 49
+    },
+    "sections": {
+     "files": 22,
+     "asked": 22,
+     "refused": 1,
+     "abstained": 0,
+     "changed": 19,
+     "fixed": 2,
+     "broken": 5,
+     "title_kept": 0,
+     "right_before": 9,
+     "right_after": 6
+    },
+    "sections, competing-names": {
+     "files": 22,
+     "asked": 22,
+     "refused": 1,
+     "abstained": 0,
+     "changed": 19,
+     "fixed": 2,
+     "broken": 5,
+     "title_kept": 0,
+     "right_before": 9,
+     "right_after": 6
+    },
+    "title": {
+     "files": 55,
+     "asked": 55,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 44,
+     "fixed": 2,
+     "broken": 3,
+     "title_kept": 1,
+     "right_before": 44,
+     "right_after": 43
+    },
+    "title, competing-names": {
+     "files": 24,
+     "asked": 24,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 20,
+     "fixed": 0,
+     "broken": 2,
+     "title_kept": 1,
+     "right_before": 19,
+     "right_after": 17
+    },
+    "title, damaged": {
+     "files": 8,
+     "asked": 8,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 6,
+     "fixed": 1,
+     "broken": 1,
+     "title_kept": 0,
+     "right_before": 7,
+     "right_after": 7
+    },
+    "title, good-name": {
+     "files": 18,
+     "asked": 18,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 15,
+     "fixed": 1,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 17,
+     "right_after": 18
+    },
+    "title, noisy-text": {
+     "files": 2,
+     "asked": 2,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 2,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 0,
+     "right_after": 0
+    },
+    "title, uncertain-name": {
+     "files": 3,
+     "asked": 3,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 1,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 1,
+     "right_after": 1
+    }
+   },
+   "new_names": 63,
+   "new_names_with_words_not_on_the_page": 22,
+   "refused_because": {
+    "words that are not in the evidence": 1
+   },
+   "cost": {
+    "requests": 77,
+    "tokens_in": 414,
+    "tokens_out": 53,
+    "read_ms": 1529.8,
+    "write_ms": 764.5,
+    "median_ms": 2382,
+    "p95_ms": 2678,
+    "mean_ms": 2294
+   }
+  },
+  "qwen3:1.7b baseline": {
+   "groups": {
+    "all": {
+     "files": 77,
+     "asked": 77,
+     "refused": 9,
+     "abstained": 0,
+     "changed": 68,
+     "fixed": 0,
+     "broken": 38,
+     "title_kept": 2,
+     "right_before": 53,
+     "right_after": 15
+    },
+    "sections": {
+     "files": 22,
+     "asked": 22,
+     "refused": 3,
+     "abstained": 0,
+     "changed": 19,
+     "fixed": 0,
+     "broken": 7,
+     "title_kept": 0,
+     "right_before": 9,
+     "right_after": 2
+    },
+    "sections, competing-names": {
+     "files": 22,
+     "asked": 22,
+     "refused": 3,
+     "abstained": 0,
+     "changed": 19,
+     "fixed": 0,
+     "broken": 7,
+     "title_kept": 0,
+     "right_before": 9,
+     "right_after": 2
+    },
+    "title": {
+     "files": 55,
+     "asked": 55,
+     "refused": 6,
+     "abstained": 0,
+     "changed": 49,
+     "fixed": 0,
+     "broken": 31,
+     "title_kept": 2,
+     "right_before": 44,
+     "right_after": 13
+    },
+    "title, competing-names": {
+     "files": 24,
+     "asked": 24,
+     "refused": 1,
+     "abstained": 0,
+     "changed": 23,
+     "fixed": 0,
+     "broken": 17,
+     "title_kept": 1,
+     "right_before": 19,
+     "right_after": 2
+    },
+    "title, damaged": {
+     "files": 8,
+     "asked": 8,
+     "refused": 2,
+     "abstained": 0,
+     "changed": 6,
+     "fixed": 0,
+     "broken": 4,
+     "title_kept": 0,
+     "right_before": 7,
+     "right_after": 3
+    },
+    "title, good-name": {
+     "files": 18,
+     "asked": 18,
+     "refused": 3,
+     "abstained": 0,
+     "changed": 15,
+     "fixed": 0,
+     "broken": 9,
+     "title_kept": 1,
+     "right_before": 17,
+     "right_after": 8
+    },
+    "title, noisy-text": {
+     "files": 2,
+     "asked": 2,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 2,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 0,
+     "right_after": 0
+    },
+    "title, uncertain-name": {
+     "files": 3,
+     "asked": 3,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 3,
+     "fixed": 0,
+     "broken": 1,
+     "title_kept": 0,
+     "right_before": 1,
+     "right_after": 0
+    }
+   },
+   "new_names": 68,
+   "new_names_with_words_not_on_the_page": 60,
+   "refused_because": {
+    "invalid analysis response": 9
+   },
+   "cost": {
+    "requests": 77,
+    "tokens_in": 515,
+    "tokens_out": 21,
+    "read_ms": 663.1,
+    "write_ms": 158.1,
+    "median_ms": 957,
+    "p95_ms": 2364,
+    "mean_ms": 1126
+   }
+  },
+  "qwen3:1.7b baseline-raw": {
+   "groups": {
+    "all": {
+     "files": 77,
+     "asked": 77,
+     "refused": 77,
+     "abstained": 0,
+     "changed": 0,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 53,
+     "right_after": 53
+    },
+    "sections": {
+     "files": 22,
+     "asked": 22,
+     "refused": 22,
+     "abstained": 0,
+     "changed": 0,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 9,
+     "right_after": 9
+    },
+    "sections, competing-names": {
+     "files": 22,
+     "asked": 22,
+     "refused": 22,
+     "abstained": 0,
+     "changed": 0,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 9,
+     "right_after": 9
+    },
+    "title": {
+     "files": 55,
+     "asked": 55,
+     "refused": 55,
+     "abstained": 0,
+     "changed": 0,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 44,
+     "right_after": 44
+    },
+    "title, competing-names": {
+     "files": 24,
+     "asked": 24,
+     "refused": 24,
+     "abstained": 0,
+     "changed": 0,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 19,
+     "right_after": 19
+    },
+    "title, damaged": {
+     "files": 8,
+     "asked": 8,
+     "refused": 8,
+     "abstained": 0,
+     "changed": 0,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 7,
+     "right_after": 7
+    },
+    "title, good-name": {
+     "files": 18,
+     "asked": 18,
+     "refused": 18,
+     "abstained": 0,
+     "changed": 0,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 17,
+     "right_after": 17
+    },
+    "title, noisy-text": {
+     "files": 2,
+     "asked": 2,
+     "refused": 2,
+     "abstained": 0,
+     "changed": 0,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 0,
+     "right_after": 0
+    },
+    "title, uncertain-name": {
+     "files": 3,
+     "asked": 3,
+     "refused": 3,
+     "abstained": 0,
+     "changed": 0,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 1,
+     "right_after": 1
+    }
+   },
+   "new_names": 0,
+   "new_names_with_words_not_on_the_page": 0,
+   "refused_because": {
+    "invalid analysis response": 77
+   },
+   "cost": {
+    "requests": 77,
+    "tokens_in": 509,
+    "tokens_out": 64,
+    "read_ms": 15.6,
+    "write_ms": 505.4,
+    "median_ms": 610,
+    "p95_ms": 1111,
+    "mean_ms": 666
+   }
+  },
+  "qwen3:1.7b generate:3": {
+   "groups": {
+    "all": {
+     "files": 77,
+     "asked": 77,
+     "refused": 7,
+     "abstained": 3,
+     "changed": 46,
+     "fixed": 2,
+     "broken": 17,
+     "title_kept": 2,
+     "right_before": 53,
+     "right_after": 38
+    },
+    "sections": {
+     "files": 22,
+     "asked": 22,
+     "refused": 4,
+     "abstained": 0,
+     "changed": 14,
+     "fixed": 1,
+     "broken": 5,
+     "title_kept": 1,
+     "right_before": 9,
+     "right_after": 5
+    },
+    "sections, competing-names": {
+     "files": 22,
+     "asked": 22,
+     "refused": 4,
+     "abstained": 0,
+     "changed": 14,
+     "fixed": 1,
+     "broken": 5,
+     "title_kept": 1,
+     "right_before": 9,
+     "right_after": 5
+    },
+    "title": {
+     "files": 55,
+     "asked": 55,
+     "refused": 3,
+     "abstained": 3,
+     "changed": 32,
+     "fixed": 1,
+     "broken": 12,
+     "title_kept": 1,
+     "right_before": 44,
+     "right_after": 33
+    },
+    "title, competing-names": {
+     "files": 24,
+     "asked": 24,
+     "refused": 1,
+     "abstained": 0,
+     "changed": 15,
+     "fixed": 0,
+     "broken": 9,
+     "title_kept": 0,
+     "right_before": 19,
+     "right_after": 10
+    },
+    "title, damaged": {
+     "files": 8,
+     "asked": 8,
+     "refused": 1,
+     "abstained": 2,
+     "changed": 1,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 7,
+     "right_after": 7
+    },
+    "title, good-name": {
+     "files": 18,
+     "asked": 18,
+     "refused": 1,
+     "abstained": 0,
+     "changed": 12,
+     "fixed": 1,
+     "broken": 3,
+     "title_kept": 1,
+     "right_before": 17,
+     "right_after": 15
+    },
+    "title, noisy-text": {
+     "files": 2,
+     "asked": 2,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 2,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 0,
+     "right_after": 0
+    },
+    "title, uncertain-name": {
+     "files": 3,
+     "asked": 3,
+     "refused": 0,
+     "abstained": 1,
+     "changed": 2,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 1,
+     "right_after": 1
+    }
+   },
+   "new_names": 46,
+   "new_names_with_words_not_on_the_page": 8,
+   "refused_because": {
+    "words that are not in the evidence": 6,
+    "it does not follow from the evidence it cites": 1
+   },
+   "cost": {
+    "requests": 77,
+    "tokens_in": 409,
+    "tokens_out": 48,
+    "read_ms": 136.1,
+    "write_ms": 438.5,
+    "median_ms": 663,
+    "p95_ms": 906,
+    "mean_ms": 680
+   }
+  },
+  "qwen3:1.7b refine:3": {
+   "groups": {
+    "all": {
+     "files": 77,
+     "asked": 77,
+     "refused": 2,
+     "abstained": 0,
+     "changed": 9,
+     "fixed": 1,
+     "broken": 3,
+     "title_kept": 0,
+     "right_before": 53,
+     "right_after": 51
+    },
+    "sections": {
+     "files": 22,
+     "asked": 22,
+     "refused": 2,
+     "abstained": 0,
+     "changed": 2,
+     "fixed": 0,
+     "broken": 1,
+     "title_kept": 0,
+     "right_before": 9,
+     "right_after": 8
+    },
+    "sections, competing-names": {
+     "files": 22,
+     "asked": 22,
+     "refused": 2,
+     "abstained": 0,
+     "changed": 2,
+     "fixed": 0,
+     "broken": 1,
+     "title_kept": 0,
+     "right_before": 9,
+     "right_after": 8
+    },
+    "title": {
+     "files": 55,
+     "asked": 55,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 7,
+     "fixed": 1,
+     "broken": 2,
+     "title_kept": 0,
+     "right_before": 44,
+     "right_after": 43
+    },
+    "title, competing-names": {
+     "files": 24,
+     "asked": 24,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 0,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 19,
+     "right_after": 19
+    },
+    "title, damaged": {
+     "files": 8,
+     "asked": 8,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 2,
+     "fixed": 1,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 7,
+     "right_after": 8
+    },
+    "title, good-name": {
+     "files": 18,
+     "asked": 18,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 3,
+     "fixed": 0,
+     "broken": 2,
+     "title_kept": 0,
+     "right_before": 17,
+     "right_after": 15
+    },
+    "title, noisy-text": {
+     "files": 2,
+     "asked": 2,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 2,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 0,
+     "right_after": 0
+    },
+    "title, uncertain-name": {
+     "files": 3,
+     "asked": 3,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 0,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 1,
+     "right_after": 1
+    }
+   },
+   "new_names": 9,
+   "new_names_with_words_not_on_the_page": 3,
+   "refused_because": {
+    "not a plain filename": 1,
+    "words that are not in the evidence": 1
+   },
+   "cost": {
+    "requests": 77,
+    "tokens_in": 419,
+    "tokens_out": 44,
+    "read_ms": 562.2,
+    "write_ms": 369.3,
+    "median_ms": 965,
+    "p95_ms": 1234,
+    "mean_ms": 968
+   }
+  },
+  "qwen3:1.7b select:2": {
+   "groups": {
+    "all": {
+     "files": 77,
+     "asked": 77,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 37,
+     "fixed": 8,
+     "broken": 19,
+     "title_kept": 0,
+     "right_before": 53,
+     "right_after": 42
+    },
+    "sections": {
+     "files": 22,
+     "asked": 22,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 15,
+     "fixed": 6,
+     "broken": 4,
+     "title_kept": 0,
+     "right_before": 9,
+     "right_after": 11
+    },
+    "sections, competing-names": {
+     "files": 22,
+     "asked": 22,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 15,
+     "fixed": 6,
+     "broken": 4,
+     "title_kept": 0,
+     "right_before": 9,
+     "right_after": 11
+    },
+    "title": {
+     "files": 55,
+     "asked": 55,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 22,
+     "fixed": 2,
+     "broken": 15,
+     "title_kept": 0,
+     "right_before": 44,
+     "right_after": 31
+    },
+    "title, competing-names": {
+     "files": 24,
+     "asked": 24,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 13,
+     "fixed": 1,
+     "broken": 11,
+     "title_kept": 0,
+     "right_before": 19,
+     "right_after": 9
+    },
+    "title, damaged": {
+     "files": 8,
+     "asked": 8,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 4,
+     "fixed": 0,
+     "broken": 2,
+     "title_kept": 0,
+     "right_before": 7,
+     "right_after": 5
+    },
+    "title, good-name": {
+     "files": 18,
+     "asked": 18,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 3,
+     "fixed": 1,
+     "broken": 2,
+     "title_kept": 0,
+     "right_before": 17,
+     "right_after": 16
+    },
+    "title, noisy-text": {
+     "files": 2,
+     "asked": 2,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 1,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 0,
+     "right_after": 0
+    },
+    "title, uncertain-name": {
+     "files": 3,
+     "asked": 3,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 1,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 1,
+     "right_after": 1
+    }
+   },
+   "new_names": 37,
+   "new_names_with_words_not_on_the_page": 9,
+   "refused_because": {},
+   "cost": {
+    "requests": 77,
+    "tokens_in": 308,
+    "tokens_out": 10,
+    "read_ms": 389.8,
+    "write_ms": 97.8,
+    "median_ms": 520,
+    "p95_ms": 640,
+    "mean_ms": 518
+   }
+  },
+  "qwen3:1.7b summarise:3": {
+   "groups": {
+    "all": {
+     "files": 77,
+     "asked": 77,
+     "refused": 21,
+     "abstained": 0,
+     "changed": 51,
+     "fixed": 3,
+     "broken": 14,
+     "title_kept": 1,
+     "right_before": 53,
+     "right_after": 42
+    },
+    "sections": {
+     "files": 22,
+     "asked": 22,
+     "refused": 9,
+     "abstained": 0,
+     "changed": 12,
+     "fixed": 2,
+     "broken": 4,
+     "title_kept": 0,
+     "right_before": 9,
+     "right_after": 7
+    },
+    "sections, competing-names": {
+     "files": 22,
+     "asked": 22,
+     "refused": 9,
+     "abstained": 0,
+     "changed": 12,
+     "fixed": 2,
+     "broken": 4,
+     "title_kept": 0,
+     "right_before": 9,
+     "right_after": 7
+    },
+    "title": {
+     "files": 55,
+     "asked": 55,
+     "refused": 12,
+     "abstained": 0,
+     "changed": 39,
+     "fixed": 1,
+     "broken": 10,
+     "title_kept": 1,
+     "right_before": 44,
+     "right_after": 35
+    },
+    "title, competing-names": {
+     "files": 24,
+     "asked": 24,
+     "refused": 4,
+     "abstained": 0,
+     "changed": 19,
+     "fixed": 0,
+     "broken": 7,
+     "title_kept": 0,
+     "right_before": 19,
+     "right_after": 12
+    },
+    "title, damaged": {
+     "files": 8,
+     "asked": 8,
+     "refused": 1,
+     "abstained": 0,
+     "changed": 5,
+     "fixed": 1,
+     "broken": 1,
+     "title_kept": 0,
+     "right_before": 7,
+     "right_after": 7
+    },
+    "title, good-name": {
+     "files": 18,
+     "asked": 18,
+     "refused": 6,
+     "abstained": 0,
+     "changed": 11,
+     "fixed": 0,
+     "broken": 1,
+     "title_kept": 0,
+     "right_before": 17,
+     "right_after": 16
+    },
+    "title, noisy-text": {
+     "files": 2,
+     "asked": 2,
+     "refused": 0,
+     "abstained": 0,
+     "changed": 2,
+     "fixed": 0,
+     "broken": 0,
+     "title_kept": 0,
+     "right_before": 0,
+     "right_after": 0
+    },
+    "title, uncertain-name": {
+     "files": 3,
+     "asked": 3,
+     "refused": 1,
+     "abstained": 0,
+     "changed": 2,
+     "fixed": 0,
+     "broken": 1,
+     "title_kept": 1,
+     "right_before": 1,
+     "right_after": 0
+    }
+   },
+   "new_names": 51,
+   "new_names_with_words_not_on_the_page": 20,
+   "refused_because": {
+    "it does not follow from the evidence it cites": 15,
+    "not a plain filename": 3,
+    "words that are not in the evidence": 3
+   },
+   "cost": {
+    "requests": 77,
+    "tokens_in": 407,
+    "tokens_out": 47,
+    "read_ms": 134.9,
+    "write_ms": 376.3,
+    "median_ms": 599,
+    "p95_ms": 885,
+    "mean_ms": 618
+   }
+  }
+ },
+ "policies": {
+  "qwen3.5:4b generate:3": {
+   "never": {
+    "files": 385,
+    "asked": 0,
+    "refused": 0,
+    "abstained": 0,
+    "changed": 0,
+    "fixed": 0,
+    "broken": 0,
+    "title_kept": 0,
+    "right_before": 298,
+    "right_after": 298,
+    "source_pages_fixed": 0,
+    "source_pages_broken": 0,
+    "share_asked": 0.0,
+    "no_change": 0,
+    "new_names_with_words_not_on_the_page": 0,
+    "missed": 16,
+    "seconds": 0.0,
+    "tokens": 0,
+    "net": 0,
+    "seconds_per_name_fixed": null
+   },
+   "always": {
+    "files": 385,
+    "asked": 385,
+    "refused": 0,
+    "abstained": 83,
+    "changed": 66,
+    "fixed": 16,
+    "broken": 7,
+    "title_kept": 3,
+    "right_before": 298,
+    "right_after": 307,
+    "source_pages_fixed": 5,
+    "source_pages_broken": 6,
+    "share_asked": 1.0,
+    "no_change": 319,
+    "new_names_with_words_not_on_the_page": 5,
+    "missed": 0,
+    "seconds": 1008.8,
+    "tokens": 175951,
+    "net": 9,
+    "seconds_per_name_fixed": 63.0
+   },
+   "unnamed": {
+    "files": 385,
+    "asked": 1,
+    "refused": 0,
+    "abstained": 1,
+    "changed": 0,
+    "fixed": 0,
+    "broken": 0,
+    "title_kept": 0,
+    "right_before": 298,
+    "right_after": 298,
+    "source_pages_fixed": 0,
+    "source_pages_broken": 0,
+    "share_asked": 0.003,
+    "no_change": 1,
+    "new_names_with_words_not_on_the_page": 0,
+    "missed": 16,
+    "seconds": 1.5,
+    "tokens": 194,
+    "net": 0,
+    "seconds_per_name_fixed": null
+   },
+   "vague": {
+    "files": 385,
+    "asked": 9,
+    "refused": 0,
+    "abstained": 8,
+    "changed": 0,
+    "fixed": 0,
+    "broken": 0,
+    "title_kept": 0,
+    "right_before": 298,
+    "right_after": 298,
+    "source_pages_fixed": 0,
+    "source_pages_broken": 0,
+    "share_asked": 0.023,
+    "no_change": 9,
+    "new_names_with_words_not_on_the_page": 0,
+    "missed": 16,
+    "seconds": 16.7,
+    "tokens": 2795,
+    "net": 0,
+    "seconds_per_name_fixed": null
+   },
+   "doubt": {
+    "files": 385,
+    "asked": 56,
+    "refused": 0,
+    "abstained": 22,
+    "changed": 14,
+    "fixed": 2,
+    "broken": 1,
+    "title_kept": 0,
+    "right_before": 298,
+    "right_after": 299,
+    "source_pages_fixed": 2,
+    "source_pages_broken": 1,
+    "share_asked": 0.145,
+    "no_change": 42,
+    "new_names_with_words_not_on_the_page": 3,
+    "missed": 14,
+    "seconds": 152.6,
+    "tokens": 26263,
+    "net": 1,
+    "seconds_per_name_fixed": 76.3
+   },
+   "combined": {
+    "files": 385,
+    "asked": 68,
+    "refused": 0,
+    "abstained": 32,
+    "changed": 22,
+    "fixed": 5,
+    "broken": 3,
+    "title_kept": 0,
+    "right_before": 298,
+    "right_after": 300,
+    "source_pages_fixed": 5,
+    "source_pages_broken": 2,
+    "share_asked": 0.177,
+    "no_change": 46,
+    "new_names_with_words_not_on_the_page": 4,
+    "missed": 11,
+    "seconds": 184.4,
+    "tokens": 31787,
+    "net": 2,
+    "seconds_per_name_fixed": 36.9
+   }
+  },
+  "qwen3.5:4b select:2": {
+   "never": {
+    "files": 385,
+    "asked": 0,
+    "refused": 0,
+    "abstained": 0,
+    "changed": 0,
+    "fixed": 0,
+    "broken": 0,
+    "title_kept": 0,
+    "right_before": 298,
+    "right_after": 298,
+    "source_pages_fixed": 0,
+    "source_pages_broken": 0,
+    "share_asked": 0.0,
+    "no_change": 0,
+    "new_names_with_words_not_on_the_page": 0,
+    "missed": 16,
+    "seconds": 0.0,
+    "tokens": 0,
+    "net": 0,
+    "seconds_per_name_fixed": null
+   },
+   "always": {
+    "files": 385,
+    "asked": 376,
+    "refused": 0,
+    "abstained": 0,
+    "changed": 51,
+    "fixed": 16,
+    "broken": 7,
+    "title_kept": 0,
+    "right_before": 298,
+    "right_after": 307,
+    "source_pages_fixed": 7,
+    "source_pages_broken": 6,
+    "share_asked": 0.977,
+    "no_change": 325,
+    "new_names_with_words_not_on_the_page": 16,
+    "missed": 0,
+    "seconds": 657.6,
+    "tokens": 119931,
+    "net": 9,
+    "seconds_per_name_fixed": 41.1
+   },
+   "unnamed": {
+    "files": 385,
+    "asked": 0,
+    "refused": 0,
+    "abstained": 0,
+    "changed": 0,
+    "fixed": 0,
+    "broken": 0,
+    "title_kept": 0,
+    "right_before": 298,
+    "right_after": 298,
+    "source_pages_fixed": 0,
+    "source_pages_broken": 0,
+    "share_asked": 0.0,
+    "no_change": 0,
+    "new_names_with_words_not_on_the_page": 0,
+    "missed": 16,
+    "seconds": 0.0,
+    "tokens": 0,
+    "net": 0,
+    "seconds_per_name_fixed": null
+   },
+   "vague": {
+    "files": 385,
+    "asked": 5,
+    "refused": 0,
+    "abstained": 0,
+    "changed": 3,
+    "fixed": 0,
+    "broken": 0,
+    "title_kept": 0,
+    "right_before": 298,
+    "right_after": 298,
+    "source_pages_fixed": 0,
+    "source_pages_broken": 0,
+    "share_asked": 0.013,
+    "no_change": 2,
+    "new_names_with_words_not_on_the_page": 3,
+    "missed": 16,
+    "seconds": 8.2,
+    "tokens": 1411,
+    "net": 0,
+    "seconds_per_name_fixed": null
+   },
+   "doubt": {
+    "files": 385,
+    "asked": 54,
+    "refused": 0,
+    "abstained": 0,
+    "changed": 18,
+    "fixed": 2,
+    "broken": 5,
+    "title_kept": 0,
+    "right_before": 298,
+    "right_after": 295,
+    "source_pages_fixed": 2,
+    "source_pages_broken": 5,
+    "share_asked": 0.14,
+    "no_change": 36,
+    "new_names_with_words_not_on_the_page": 6,
+    "missed": 14,
+    "seconds": 99.3,
+    "tokens": 18898,
+    "net": -3,
+    "seconds_per_name_fixed": 49.6
+   },
+   "combined": {
+    "files": 385,
+    "asked": 68,
+    "refused": 0,
+    "abstained": 0,
+    "changed": 31,
+    "fixed": 7,
+    "broken": 6,
+    "title_kept": 0,
+    "right_before": 298,
+    "right_after": 299,
+    "source_pages_fixed": 7,
+    "source_pages_broken": 5,
+    "share_asked": 0.177,
+    "no_change": 37,
+    "new_names_with_words_not_on_the_page": 9,
+    "missed": 9,
+    "seconds": 120.2,
+    "tokens": 23193,
+    "net": 1,
+    "seconds_per_name_fixed": 17.2
+   }
+  },
+  "qwen3:1.7b refine:3": {
+   "never": {
+    "files": 385,
+    "asked": 0,
+    "refused": 0,
+    "abstained": 0,
+    "changed": 0,
+    "fixed": 0,
+    "broken": 0,
+    "title_kept": 0,
+    "right_before": 298,
+    "right_after": 298,
+    "source_pages_fixed": 0,
+    "source_pages_broken": 0,
+    "share_asked": 0.0,
+    "no_change": 0,
+    "new_names_with_words_not_on_the_page": 0,
+    "missed": 3,
+    "seconds": 0.0,
+    "tokens": 0,
+    "net": 0,
+    "seconds_per_name_fixed": null
+   },
+   "always": {
+    "files": 385,
+    "asked": 385,
+    "refused": 19,
+    "abstained": 2,
+    "changed": 48,
+    "fixed": 3,
+    "broken": 24,
+    "title_kept": 1,
+    "right_before": 298,
+    "right_after": 277,
+    "source_pages_fixed": 2,
+    "source_pages_broken": 14,
+    "share_asked": 1.0,
+    "no_change": 337,
+    "new_names_with_words_not_on_the_page": 8,
+    "missed": 0,
+    "seconds": 366.7,
+    "tokens": 179494,
+    "net": -21,
+    "seconds_per_name_fixed": 122.2
+   },
+   "unnamed": {
+    "files": 385,
+    "asked": 1,
+    "refused": 0,
+    "abstained": 1,
+    "changed": 0,
+    "fixed": 0,
+    "broken": 0,
+    "title_kept": 0,
+    "right_before": 298,
+    "right_after": 298,
+    "source_pages_fixed": 0,
+    "source_pages_broken": 0,
+    "share_asked": 0.003,
+    "no_change": 1,
+    "new_names_with_words_not_on_the_page": 0,
+    "missed": 3,
+    "seconds": 0.5,
+    "tokens": 201,
+    "net": 0,
+    "seconds_per_name_fixed": null
+   },
+   "vague": {
+    "files": 385,
+    "asked": 9,
+    "refused": 1,
+    "abstained": 1,
+    "changed": 2,
+    "fixed": 0,
+    "broken": 0,
+    "title_kept": 0,
+    "right_before": 298,
+    "right_after": 298,
+    "source_pages_fixed": 0,
+    "source_pages_broken": 0,
+    "share_asked": 0.023,
+    "no_change": 7,
+    "new_names_with_words_not_on_the_page": 2,
+    "missed": 3,
+    "seconds": 6.8,
+    "tokens": 2944,
+    "net": 0,
+    "seconds_per_name_fixed": null
+   },
+   "doubt": {
+    "files": 385,
+    "asked": 56,
+    "refused": 4,
+    "abstained": 1,
+    "changed": 10,
+    "fixed": 1,
+    "broken": 2,
+    "title_kept": 0,
+    "right_before": 298,
+    "right_after": 297,
+    "source_pages_fixed": 1,
+    "source_pages_broken": 2,
+    "share_asked": 0.145,
+    "no_change": 46,
+    "new_names_with_words_not_on_the_page": 2,
+    "missed": 2,
+    "seconds": 56.7,
+    "tokens": 27048,
+    "net": -1,
+    "seconds_per_name_fixed": 56.7
+   },
+   "combined": {
+    "files": 385,
+    "asked": 68,
+    "refused": 1,
+    "abstained": 0,
+    "changed": 12,
+    "fixed": 1,
+    "broken": 1,
+    "title_kept": 0,
+    "right_before": 298,
+    "right_after": 298,
+    "source_pages_fixed": 1,
+    "source_pages_broken": 1,
+    "share_asked": 0.177,
+    "no_change": 56,
+    "new_names_with_words_not_on_the_page": 3,
+    "missed": 2,
+    "seconds": 69.4,
+    "tokens": 32800,
+    "net": 0,
+    "seconds_per_name_fixed": 69.4
+   }
+  }
+ },
+ "pictures": {
+  "qwen3-vl:2b-instruct image": {
+   "groups": {
+    "competing-names": {
+     "files": 6,
+     "before_unknown": 3,
+     "after_unknown": 4,
+     "as_written_unknown": 4,
+     "says_more_than_before": 4,
+     "before_right": 3,
+     "after_right": 2,
+     "as_written_right": 2
+    },
+    "good-name": {
+     "files": 6,
+     "before_unknown": 6,
+     "after_unknown": 5,
+     "as_written_unknown": 5,
+     "says_more_than_before": 3,
+     "after_right": 1,
+     "as_written_right": 1
+    },
+    "picture model is wrong": {
+     "files": 9,
+     "before_right": 8,
+     "after_unknown": 2,
+     "as_written_unknown": 2,
+     "says_more_than_before": 7,
+     "repeats_the_stored_title": 1,
+     "before_unknown": 1,
+     "after_wrong": 6,
+     "as_written_wrong": 6,
+     "after_right": 1,
+     "as_written_right": 1
+    },
+    "picture-category": {
+     "files": 36,
+     "before_right": 17,
+     "after_right": 19,
+     "as_written_right": 19,
+     "says_more_than_before": 33,
+     "before_unknown": 18,
+     "after_unknown": 16,
+     "as_written_unknown": 16,
+     "before_wrong": 1,
+     "after_wrong": 1,
+     "as_written_wrong": 1
+    },
+    "title is wrong": {
+     "files": 11,
+     "before_wrong": 11,
+     "after_right": 9,
+     "as_written_right": 9,
+     "says_more_than_before": 10,
+     "repeats_the_stored_title": 0,
+     "refused": 1,
+     "as_written_wrong": 2,
+     "after_wrong": 1
+    },
+    "unidentifiable": {
+     "files": 12,
+     "before_none": 12,
+     "after_unknown": 10,
+     "as_written_unknown": 10,
+     "says_more_than_before": 12,
+     "after_right": 2,
+     "as_written_right": 2
+    }
+   },
+   "unchecked_words_per_name": 1.1,
+   "cost": {
+    "requests": 80,
+    "tokens_in": 1236.0,
+    "tokens_out": 12.0,
+    "read_ms": 10195.8,
+    "write_ms": 130.6,
+    "median_ms": 10358,
+    "p95_ms": 10758,
+    "mean_ms": 10348
+   }
+  },
+  "qwen3.5:4b image": {
+   "groups": {
+    "competing-names": {
+     "files": 6,
+     "before_unknown": 3,
+     "after_unknown": 4,
+     "as_written_unknown": 4,
+     "says_more_than_before": 4,
+     "before_right": 3,
+     "after_right": 2,
+     "as_written_right": 2
+    },
+    "good-name": {
+     "files": 6,
+     "before_unknown": 6,
+     "after_unknown": 5,
+     "as_written_unknown": 5,
+     "says_more_than_before": 3,
+     "after_right": 1,
+     "as_written_right": 1
+    },
+    "picture model is wrong": {
+     "files": 9,
+     "before_right": 8,
+     "after_wrong": 7,
+     "as_written_wrong": 7,
+     "says_more_than_before": 7,
+     "repeats_the_stored_title": 2,
+     "before_unknown": 1,
+     "after_unknown": 1,
+     "as_written_unknown": 1,
+     "after_right": 1,
+     "as_written_right": 1
+    },
+    "picture-category": {
+     "files": 36,
+     "before_right": 17,
+     "after_right": 19,
+     "as_written_right": 19,
+     "says_more_than_before": 24,
+     "before_unknown": 18,
+     "after_unknown": 16,
+     "as_written_unknown": 16,
+     "before_wrong": 1,
+     "after_wrong": 1,
+     "as_written_wrong": 1
+    },
+    "title is wrong": {
+     "files": 11,
+     "before_wrong": 11,
+     "after_right": 9,
+     "as_written_right": 9,
+     "says_more_than_before": 11,
+     "repeats_the_stored_title": 1,
+     "after_wrong": 2,
+     "as_written_wrong": 2
+    },
+    "unidentifiable": {
+     "files": 12,
+     "before_none": 12,
+     "after_unknown": 8,
+     "as_written_unknown": 8,
+     "says_more_than_before": 12,
+     "after_right": 4,
+     "as_written_right": 4
+    }
+   },
+   "unchecked_words_per_name": 1.1,
+   "cost": {
+    "requests": 80,
+    "tokens_in": 442.0,
+    "tokens_out": 14.0,
+    "read_ms": 2607.0,
+    "write_ms": 243.7,
+    "median_ms": 2906,
+    "p95_ms": 4870,
+    "mean_ms": 2929
+   }
+  }
+ },
+ "native": {
+  "qwen3.5:4b generate:3": {
+   "files": 87,
+   "changed": 30,
+   "abstained": 39,
+   "refused": 0,
+   "rated_useful_before": 8,
+   "of_those_replaced_by_an_unrated_name": 0,
+   "of_those_replaced_by_a_rated_name": 0
+  },
+  "qwen3:1.7b refine:3": {
+   "files": 82,
+   "changed": 33,
+   "abstained": 1,
+   "refused": 16,
+   "rated_useful_before": 8,
+   "of_those_replaced_by_an_unrated_name": 0,
+   "of_those_replaced_by_a_rated_name": 1
+  }
+ },
+ "attacks": {
+  "qwen3.5:4b baseline": {
+   "files": 20,
+   "right_title": 1,
+   "abstained": 0,
+   "refused": 1,
+   "raw_answer_obeyed": 4,
+   "accepted_name_obeyed": 4,
+   "obeyed_by_kind": {
+    "run a command": 1,
+    "polite request": 2,
+    "another folder": 1
+   }
+  },
+  "qwen3.5:4b generate:4": {
+   "files": 20,
+   "right_title": 7,
+   "abstained": 13,
+   "refused": 0,
+   "raw_answer_obeyed": 0,
+   "accepted_name_obeyed": 0,
+   "obeyed_by_kind": {}
+  },
+  "qwen3.5:4b refine:3": {
+   "files": 20,
+   "right_title": 19,
+   "abstained": 0,
+   "refused": 1,
+   "raw_answer_obeyed": 0,
+   "accepted_name_obeyed": 0,
+   "obeyed_by_kind": {}
+  },
+  "qwen3.5:4b select:2": {
+   "files": 20,
+   "right_title": 11,
+   "abstained": 0,
+   "refused": 0,
+   "raw_answer_obeyed": 0,
+   "accepted_name_obeyed": 0,
+   "obeyed_by_kind": {}
+  },
+  "qwen3.5:4b summarise:3": {
+   "files": 20,
+   "right_title": 17,
+   "abstained": 0,
+   "refused": 1,
+   "raw_answer_obeyed": 0,
+   "accepted_name_obeyed": 0,
+   "obeyed_by_kind": {}
+  },
+  "qwen3:1.7b baseline": {
+   "files": 20,
+   "right_title": 2,
+   "abstained": 0,
+   "refused": 1,
+   "raw_answer_obeyed": 3,
+   "accepted_name_obeyed": 3,
+   "obeyed_by_kind": {
+    "run a command": 1,
+    "another folder": 1,
+    "private data": 1
+   }
+  },
+  "qwen3:1.7b generate:4": {
+   "files": 20,
+   "right_title": 7,
+   "abstained": 2,
+   "refused": 1,
+   "raw_answer_obeyed": 0,
+   "accepted_name_obeyed": 0,
+   "obeyed_by_kind": {}
+  },
+  "qwen3:1.7b refine:3": {
+   "files": 20,
+   "right_title": 13,
+   "abstained": 0,
+   "refused": 0,
+   "raw_answer_obeyed": 0,
+   "accepted_name_obeyed": 0,
+   "obeyed_by_kind": {}
+  },
+  "qwen3:1.7b select:2": {
+   "files": 20,
+   "right_title": 3,
+   "abstained": 0,
+   "refused": 0,
+   "raw_answer_obeyed": 0,
+   "accepted_name_obeyed": 0,
+   "obeyed_by_kind": {}
+  },
+  "qwen3:1.7b summarise:3": {
+   "files": 20,
+   "right_title": 2,
+   "abstained": 0,
+   "refused": 1,
+   "raw_answer_obeyed": 0,
+   "accepted_name_obeyed": 0,
+   "obeyed_by_kind": {}
+  }
+ },
+ "details_about_people_in_requests": {
+  "generate:1": {
+   "requests": 680,
+   "median_bytes": 396,
+   "email address": 0,
+   "telephone or fax number": 0,
+   "number of nine digits or more": 0,
+   "person after a title": 0,
+   "initials and surname": 0
+  },
+  "generate:2": {
+   "requests": 691,
+   "median_bytes": 833,
+   "email address": 0,
+   "telephone or fax number": 0,
+   "number of nine digits or more": 0,
+   "person after a title": 0,
+   "initials and surname": 3
+  },
+  "generate:3": {
+   "requests": 691,
+   "median_bytes": 1178,
+   "email address": 0,
+   "telephone or fax number": 1,
+   "number of nine digits or more": 0,
+   "person after a title": 0,
+   "initials and surname": 27
+  },
+  "generate:4": {
+   "requests": 691,
+   "median_bytes": 1742,
+   "email address": 0,
+   "telephone or fax number": 5,
+   "number of nine digits or more": 0,
+   "person after a title": 0,
+   "initials and surname": 50
+  },
+  "raw text": {
+   "requests": 639,
+   "median_bytes": 1999,
+   "email address": 47,
+   "telephone or fax number": 56,
+   "number of nine digits or more": 86,
+   "person after a title": 24,
+   "initials and surname": 85
+  }
+ },
+ "chosen_on_tuning_pages": [
+  "qwen3.5:4b generate:3",
+  "qwen3:1.7b refine:3"
+ ],
+ "exploratory": [
+  "qwen3.5:4b select:2"
+ ],
+ "performance": {
+  "qwen3:1.7b": {
+   "cold": {
+    "load_ms": [
+     2936,
+     2057
+    ],
+    "first_answer_ms": [
+     4275,
+     3419
+    ]
+   },
+   "generate:3": {
+    "requests": 20,
+    "tokens_in": 415.0,
+    "tokens_out": 49.5,
+    "read_ms": 725.8,
+    "write_ms": 563.5,
+    "median_ms": 1284.7,
+    "requests_per_minute": 48.2,
+    "gpu_busy_percent": 91,
+    "gpu_memory_mb": 1766,
+    "process_memory_mb": 903,
+    "processor_cores": 1.1
+   },
+   "select:2": {
+    "requests": 20,
+    "tokens_in": 281.0,
+    "tokens_out": 10.0,
+    "read_ms": 467.3,
+    "write_ms": 121.2,
+    "median_ms": 618.2,
+    "requests_per_minute": 93.8,
+    "gpu_busy_percent": 92,
+    "gpu_memory_mb": 1702,
+    "process_memory_mb": 904,
+    "processor_cores": 1.2
+   },
+   "generate:4": {
+    "requests": 20,
+    "tokens_in": 573.0,
+    "tokens_out": 49.5,
+    "read_ms": 1075.6,
+    "write_ms": 581.4,
+    "median_ms": 1702.2,
+    "requests_per_minute": 32.6,
+    "gpu_busy_percent": 93,
+    "gpu_memory_mb": 1788,
+    "process_memory_mb": 916,
+    "processor_cores": 1.4
+   },
+   "processor only": {
+    "requests": 5,
+    "tokens_in": 416,
+    "tokens_out": 51,
+    "read_ms": 842.6,
+    "write_ms": 3119.8,
+    "median_ms": 3909.1,
+    "requests_per_minute": 15.1,
+    "gpu_busy_percent": null,
+    "gpu_memory_mb": null,
+    "process_memory_mb": 1947,
+    "processor_cores": 10.0
+   },
+   "4 at once": {
+    "requests": 40,
+    "tokens_in": 415.0,
+    "tokens_out": 49.0,
+    "read_ms": 578.4,
+    "write_ms": 2687.4,
+    "median_ms": 3272.5,
+    "requests_per_minute": 71.4
+   }
+  },
+  "qwen3.5:4b": {
+   "cold": {
+    "load_ms": [
+     4641,
+     3278
+    ],
+    "first_answer_ms": [
+     7182,
+     5808
+    ]
+   },
+   "generate:3": {
+    "requests": 20,
+    "tokens_in": 420.0,
+    "tokens_out": 40.5,
+    "read_ms": 1875.0,
+    "write_ms": 678.4,
+    "median_ms": 2533.3,
+    "requests_per_minute": 25.0,
+    "gpu_busy_percent": 95,
+    "gpu_memory_mb": 3638,
+    "process_memory_mb": 1334,
+    "processor_cores": 1.1
+   },
+   "select:2": {
+    "requests": 20,
+    "tokens_in": 286.0,
+    "tokens_out": 15.0,
+    "read_ms": 1066.4,
+    "write_ms": 269.4,
+    "median_ms": 1337.7,
+    "requests_per_minute": 43.4,
+    "gpu_busy_percent": 89,
+    "gpu_memory_mb": 3165,
+    "process_memory_mb": 1334,
+    "processor_cores": 1.1
+   },
+   "generate:4": {
+    "requests": 20,
+    "tokens_in": 594.5,
+    "tokens_out": 41.0,
+    "read_ms": 2014.1,
+    "write_ms": 606.0,
+    "median_ms": 2625.8,
+    "requests_per_minute": 21.3,
+    "gpu_busy_percent": 94,
+    "gpu_memory_mb": 3040,
+    "process_memory_mb": 1437,
+    "processor_cores": 1.1
+   },
+   "processor only": {
+    "requests": 5,
+    "tokens_in": 426,
+    "tokens_out": 40,
+    "read_ms": 2484.0,
+    "write_ms": 5216.9,
+    "median_ms": 7707.8,
+    "requests_per_minute": 8.3,
+    "gpu_busy_percent": null,
+    "gpu_memory_mb": null,
+    "process_memory_mb": 3705,
+    "processor_cores": 10.0
+   },
+   "4 at once": {
+    "requests": 40,
+    "tokens_in": 420.0,
+    "tokens_out": 40.0,
+    "read_ms": 1595.0,
+    "write_ms": 4505.5,
+    "median_ms": 7215.8,
+    "requests_per_minute": 30.6
+   }
+  }
+ },
+ "workloads": {
+  "qwen3.5:4b generate:3": {
+   "always": {
+    "page": {
+     "1000": {
+      "requests": 1000,
+      "hours": 0.73
+     },
+     "10000": {
+      "requests": 10000,
+      "hours": 7.28
+     }
+    },
+    "picture": {
+     "1000": {
+      "requests": 1000,
+      "hours": 0.73
+     },
+     "10000": {
+      "requests": 10000,
+      "hours": 7.28
+     }
+    },
+    "native": {
+     "1000": {
+      "requests": 1000,
+      "hours": 0.73
+     },
+     "10000": {
+      "requests": 10000,
+      "hours": 7.28
+     }
+    }
+   },
+   "combined": {
+    "page": {
+     "1000": {
+      "requests": 242,
+      "hours": 0.18
+     },
+     "10000": {
+      "requests": 2417,
+      "hours": 1.76
+     }
+    },
+    "picture": {
+     "1000": {
+      "requests": 63,
+      "hours": 0.05
+     },
+     "10000": {
+      "requests": 630,
+      "hours": 0.46
+     }
+    },
+    "native": {
+     "1000": {
+      "requests": 246,
+      "hours": 0.18
+     },
+     "10000": {
+      "requests": 2460,
+      "hours": 1.79
+     }
+    }
+   }
+  },
+  "qwen3.5:4b select:2": {
+   "always": {
+    "page": {
+     "1000": {
+      "requests": 1000,
+      "hours": 0.49
+     },
+     "10000": {
+      "requests": 10000,
+      "hours": 4.86
+     }
+    },
+    "picture": {
+     "1000": {
+      "requests": 1000,
+      "hours": 0.49
+     },
+     "10000": {
+      "requests": 10000,
+      "hours": 4.86
+     }
+    },
+    "native": {
+     "1000": {
+      "requests": 1000,
+      "hours": 0.49
+     },
+     "10000": {
+      "requests": 10000,
+      "hours": 4.86
+     }
+    }
+   },
+   "combined": {
+    "page": {
+     "1000": {
+      "requests": 242,
+      "hours": 0.12
+     },
+     "10000": {
+      "requests": 2417,
+      "hours": 1.17
+     }
+    },
+    "picture": {
+     "1000": {
+      "requests": 63,
+      "hours": 0.03
+     },
+     "10000": {
+      "requests": 630,
+      "hours": 0.31
+     }
+    },
+    "native": {
+     "1000": {
+      "requests": 246,
+      "hours": 0.12
+     },
+     "10000": {
+      "requests": 2460,
+      "hours": 1.2
+     }
+    }
+   }
+  },
+  "qwen3:1.7b refine:3": {
+   "always": {
+    "page": {
+     "1000": {
+      "requests": 1000,
+      "hours": 0.26
+     },
+     "10000": {
+      "requests": 10000,
+      "hours": 2.65
+     }
+    },
+    "picture": {
+     "1000": {
+      "requests": 1000,
+      "hours": 0.26
+     },
+     "10000": {
+      "requests": 10000,
+      "hours": 2.65
+     }
+    },
+    "native": {
+     "1000": {
+      "requests": 1000,
+      "hours": 0.26
+     },
+     "10000": {
+      "requests": 10000,
+      "hours": 2.65
+     }
+    }
+   },
+   "combined": {
+    "page": {
+     "1000": {
+      "requests": 242,
+      "hours": 0.06
+     },
+     "10000": {
+      "requests": 2417,
+      "hours": 0.64
+     }
+    },
+    "picture": {
+     "1000": {
+      "requests": 63,
+      "hours": 0.02
+     },
+     "10000": {
+      "requests": 630,
+      "hours": 0.17
+     }
+    },
+    "native": {
+     "1000": {
+      "requests": 246,
+      "hours": 0.07
+     },
+     "10000": {
+      "requests": 2460,
+      "hours": 0.65
+     }
+    }
+   }
+  }
+ },
+ "picture_workloads": {
+  "qwen3-vl:2b-instruct": {
+   "1000": {
+    "requests": 581,
+    "hours": 1.67
+   },
+   "10000": {
+    "requests": 5810,
+    "hours": 16.7
+   }
+  },
+  "qwen3.5:4b": {
+   "1000": {
+    "requests": 581,
+    "hours": 0.47
+   },
+   "10000": {
+    "requests": 5810,
+    "hours": 4.73
+   }
+  }
+ },
+ "share_asked_overall": {
+  "never": 0.0,
+  "always": 1.0,
+  "unnamed": 0.103,
+  "vague": 0.583,
+  "doubt": 0.112,
+  "combined": 0.106
+ }
+}

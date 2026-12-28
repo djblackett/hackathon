@@ -70,6 +70,15 @@ func (q Request) Check(raw string) (Answer, error) {
 	if _, err := dec.Token(); err != io.EOF {
 		return Answer{}, NotJSON
 	}
+	if q.Image {
+		if a.Name == nil {
+			return Answer{}, NotJSON
+		}
+		if name := strings.TrimSpace(*a.Name); name != "" {
+			return q.accept(Generated, name, []string{imageID})
+		}
+		return Answer{Decision: Abstain}, nil
+	}
 	if q.Task == Select {
 		if a.Choice == nil {
 			return Answer{}, NotJSON

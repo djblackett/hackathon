@@ -47,6 +47,14 @@ class Judging(unittest.TestCase):
         self.assertEqual(E.invented(f, "resultats-de-l-etude"), [])
 
 
+    def test_filler_adds_nothing(self):
+        self.assertEqual([E.adds("bird", n) for n in ("bird-photo", "bird-in-photo", "swallow-in-flight", "")], [False, False, True, False])
+
+    def test_the_name_as_written(self):
+        self.assertEqual(E.written(dict(raw='{"name": "Old Castle, by a lake"}')), "old-castle-by-a-lake")
+        self.assertEqual([E.written(a) for a in (dict(raw="{"), dict(raw="[]"), {})], ["", "", ""])
+
+
 class Outcomes(unittest.TestCase):
     def test_a_longer_name_that_keeps_the_title_is_told_apart(self):
         long = E.outcome(PAGE, mark("harbour-dredging-survey"), reply("harbour-dredging-survey-exact-location-of-samples-2019"))
@@ -63,6 +71,13 @@ class Outcomes(unittest.TestCase):
     def test_fixed_and_broken(self):
         self.assertTrue(E.outcome(PAGE, mark("exact-location"), reply("harbour-dredging-survey"))["fixed"])
         self.assertTrue(E.outcome(PAGE, mark("harbour-dredging-survey"), reply("exact-location"))["broken"])
+
+
+    def test_copies_of_one_page_count_once(self):
+        a, b, c = (dict(PAGE, page=p) for p in ("one", "one", "two"))
+        right, wrong = "harbour-dredging-survey", "exact-location"
+        rows = [(a, E.outcome(a, mark(wrong), reply(right))), (b, E.outcome(b, mark(wrong), reply(right))), (c, E.outcome(c, mark(right), reply(wrong)))]
+        self.assertEqual(E.by_source(rows), dict(source_pages_fixed=1, source_pages_broken=1))
 
 
 class Results(unittest.TestCase):

@@ -237,6 +237,17 @@ go run ./cmd/recovername suggest --ocr --vision ./recovered   # with Tesseract a
 
 Each name comes with its sources, how specific it is, how sure the evidence makes it, and what would help if it isn't good enough. `--goal descriptive` leaves out plain categories such as `castle`, and `--goal specific` adds dates that the file states. The command writes nothing and sends nothing anywhere. **Names are previews and need review.** On test pages with a known heading, about two in three first suggestions were right. `--fused-naming` shows the same names in `client --explain` and `recovername list-review`. See [M4c](docs/m4c.md) for accuracy and limits.
 
+### Would a language model help? (experiment)
+
+`escalate` reads a `suggest --json` report and shows which files could gain from a language model on your own computer, and why. It uses no model unless you name one with `--model`, and it writes nothing:
+
+```sh
+go run ./cmd/recovername suggest --json ./recovered > report.json   # private
+go run ./cmd/recovername escalate report.json
+```
+
+In tests, small text models did not improve names enough to be worth using. Small models that look at pictures did much better, but `escalate` does not send pictures yet. See [M5a](docs/m5a.md).
+
 Use `cmd/client` when you want AI fallback or the older report-review workflow. Use `recovername scan` and `recovername apply` when you want the safer recovered-files workflow: scan first, inspect the plan, then copy reviewed names into a new output directory.
 
 Optional Tika evidence can be added without making Tika mandatory:
