@@ -1,0 +1,1387 @@
+{
+ "version": "m4c-1",
+ "methods": {
+  "m3.5": "M3.5 without recognition",
+  "m4b1": "M4b.1 text recognition",
+  "m4b2": "M4b.2 text, then pictures when unnamed",
+  "fallback": "first source that says anything",
+  "fusion": "fusion of everything",
+  "routed": "fusion, stop when good enough",
+  "routed:any": "fusion, stop at any name",
+  "routed:read-first": "fusion, text before pictures"
+ },
+ "note": "Automated comparison with published labels. No name was rated by a person. Fixtures were used while building; held-out sets were scored after the rules were frozen.",
+ "titles": {
+  "tune": {
+   "methods": {
+    "m3.5": {
+     "files": 274,
+     "first_right": 3,
+     "right_in_three": 3,
+     "right_in_pool": 3,
+     "no_name": 239,
+     "misleading": 32
+    },
+    "m4b1": {
+     "files": 274,
+     "first_right": 180,
+     "right_in_three": 223,
+     "right_in_pool": 229,
+     "no_name": 4,
+     "misleading": 6
+    },
+    "m4b2": {
+     "files": 274,
+     "first_right": 180,
+     "right_in_three": 223,
+     "right_in_pool": 229,
+     "no_name": 0,
+     "misleading": 6
+    },
+    "fallback": {
+     "files": 274,
+     "first_right": 159,
+     "right_in_three": 159,
+     "right_in_pool": 159,
+     "no_name": 0,
+     "misleading": 33
+    },
+    "fusion": {
+     "files": 274,
+     "first_right": 212,
+     "right_in_three": 238,
+     "right_in_pool": 251,
+     "no_name": 0,
+     "misleading": 1
+    },
+    "routed": {
+     "files": 274,
+     "first_right": 212,
+     "right_in_three": 238,
+     "right_in_pool": 251,
+     "no_name": 0,
+     "misleading": 1
+    },
+    "routed:any": {
+     "files": 274,
+     "first_right": 23,
+     "right_in_three": 25,
+     "right_in_pool": 25,
+     "no_name": 0,
+     "misleading": 49
+    },
+    "routed:read-first": {
+     "files": 274,
+     "first_right": 212,
+     "right_in_three": 239,
+     "right_in_pool": 251,
+     "no_name": 0,
+     "misleading": 1
+    }
+   },
+   "first_right_by_group": {
+    "altered": {
+     "m4b1": [
+      114,
+      168
+     ],
+     "fusion": [
+      132,
+      168
+     ],
+     "routed": [
+      132,
+      168
+     ]
+    },
+    "document": {
+     "m4b1": [
+      8,
+      8
+     ],
+     "fusion": [
+      8,
+      8
+     ],
+     "routed": [
+      8,
+      8
+     ]
+    },
+    "form-en": {
+     "m4b1": [
+      10,
+      24
+     ],
+     "fusion": [
+      14,
+      24
+     ],
+     "routed": [
+      14,
+      24
+     ]
+    },
+    "form-fr": {
+     "m4b1": [
+      4,
+      12
+     ],
+     "fusion": [
+      7,
+      12
+     ],
+     "routed": [
+      7,
+      12
+     ]
+    },
+    "pdf": {
+     "m4b1": [
+      24,
+      35
+     ],
+     "fusion": [
+      28,
+      35
+     ],
+     "routed": [
+      28,
+      35
+     ]
+    },
+    "receipt": {
+     "m4b1": [
+      8,
+      15
+     ],
+     "fusion": [
+      11,
+      15
+     ],
+     "routed": [
+      11,
+      15
+     ]
+    },
+    "screenshot": {
+     "m4b1": [
+      12,
+      12
+     ],
+     "fusion": [
+      12,
+      12
+     ],
+     "routed": [
+      12,
+      12
+     ]
+    }
+   },
+   "fusion_against_m4b1": {
+    "neither": 59,
+    "gained": 35,
+    "lost": 3,
+    "both": 177
+   },
+   "fusion_by_own_judgement": {
+    "confidence low": {
+     "files": 20,
+     "first_right": 9
+    },
+    "confidence medium": {
+     "files": 254,
+     "first_right": 203
+    },
+    "level 1": {
+     "files": 6,
+     "first_right": 0
+    },
+    "level 2": {
+     "files": 88,
+     "first_right": 46
+    },
+    "level 3": {
+     "files": 180,
+     "first_right": 166
+    }
+   }
+  },
+  "held": {
+   "methods": {
+    "m3.5": {
+     "files": 509,
+     "first_right": 6,
+     "right_in_three": 6,
+     "right_in_pool": 6,
+     "no_name": 442,
+     "misleading": 61
+    },
+    "m4b1": {
+     "files": 509,
+     "first_right": 306,
+     "right_in_three": 378,
+     "right_in_pool": 397,
+     "no_name": 10,
+     "misleading": 18
+    },
+    "m4b2": {
+     "files": 509,
+     "first_right": 306,
+     "right_in_three": 378,
+     "right_in_pool": 397,
+     "no_name": 0,
+     "misleading": 18
+    },
+    "fallback": {
+     "files": 509,
+     "first_right": 266,
+     "right_in_three": 266,
+     "right_in_pool": 266,
+     "no_name": 0,
+     "misleading": 69
+    },
+    "fusion": {
+     "files": 509,
+     "first_right": 344,
+     "right_in_three": 399,
+     "right_in_pool": 410,
+     "no_name": 0,
+     "misleading": 10
+    },
+    "routed": {
+     "files": 509,
+     "first_right": 344,
+     "right_in_three": 399,
+     "right_in_pool": 410,
+     "no_name": 0,
+     "misleading": 10
+    },
+    "routed:any": {
+     "files": 509,
+     "first_right": 43,
+     "right_in_three": 45,
+     "right_in_pool": 45,
+     "no_name": 0,
+     "misleading": 81
+    },
+    "routed:read-first": {
+     "files": 509,
+     "first_right": 346,
+     "right_in_three": 400,
+     "right_in_pool": 410,
+     "no_name": 0,
+     "misleading": 10
+    }
+   },
+   "first_right_by_group": {
+    "altered": {
+     "m4b1": [
+      183,
+      294
+     ],
+     "fusion": [
+      198,
+      294
+     ],
+     "routed": [
+      198,
+      294
+     ]
+    },
+    "document": {
+     "m4b1": [
+      16,
+      16
+     ],
+     "fusion": [
+      16,
+      16
+     ],
+     "routed": [
+      16,
+      16
+     ]
+    },
+    "form-en": {
+     "m4b1": [
+      12,
+      45
+     ],
+     "fusion": [
+      20,
+      45
+     ],
+     "routed": [
+      20,
+      45
+     ]
+    },
+    "form-fr": {
+     "m4b1": [
+      13,
+      33
+     ],
+     "fusion": [
+      17,
+      33
+     ],
+     "routed": [
+      17,
+      33
+     ]
+    },
+    "pdf": {
+     "m4b1": [
+      46,
+      67
+     ],
+     "fusion": [
+      56,
+      67
+     ],
+     "routed": [
+      56,
+      67
+     ]
+    },
+    "receipt": {
+     "m4b1": [
+      12,
+      30
+     ],
+     "fusion": [
+      13,
+      30
+     ],
+     "routed": [
+      13,
+      30
+     ]
+    },
+    "screenshot": {
+     "m4b1": [
+      24,
+      24
+     ],
+     "fusion": [
+      24,
+      24
+     ],
+     "routed": [
+      24,
+      24
+     ]
+    }
+   },
+   "fusion_against_m4b1": {
+    "neither": 160,
+    "both": 301,
+    "lost": 5,
+    "gained": 43
+   },
+   "fusion_by_own_judgement": {
+    "confidence low": {
+     "files": 48,
+     "first_right": 20
+    },
+    "confidence medium": {
+     "files": 461,
+     "first_right": 324
+    },
+    "level 1": {
+     "files": 20,
+     "first_right": 0
+    },
+    "level 2": {
+     "files": 146,
+     "first_right": 58
+    },
+    "level 3": {
+     "files": 343,
+     "first_right": 286
+    }
+   }
+  }
+ },
+ "pictures": {
+  "tune": {
+   "m3.5": {
+    "pictures": 1113,
+    "no_name": 1110,
+    "words_only": 3,
+    "label_and_words": 0,
+    "words_only_on_a_photo": 3,
+    "descriptive_or_better": 3,
+    "right_when_judged": null
+   },
+   "m4b1": {
+    "pictures": 1113,
+    "words_only": 116,
+    "label_and_words": 0,
+    "words_only_on_a_photo": 14,
+    "descriptive_or_better": 110,
+    "no_name": 997,
+    "right_when_judged": null
+   },
+   "m4b2": {
+    "pictures": 1113,
+    "words_only": 116,
+    "label_and_words": 0,
+    "words_only_on_a_photo": 14,
+    "descriptive_or_better": 291,
+    "label_right": 497,
+    "label_unjudged": 341,
+    "no_name": 134,
+    "label_wrong": 25,
+    "right_when_judged": 0.952
+   },
+   "fallback": {
+    "pictures": 1113,
+    "words_only": 116,
+    "label_and_words": 0,
+    "words_only_on_a_photo": 14,
+    "descriptive_or_better": 291,
+    "label_right": 497,
+    "label_unjudged": 341,
+    "no_name": 134,
+    "label_wrong": 25,
+    "right_when_judged": 0.952
+   },
+   "fusion": {
+    "pictures": 1113,
+    "words_only": 37,
+    "label_and_words": 62,
+    "words_only_on_a_photo": 8,
+    "descriptive_or_better": 264,
+    "label_right": 564,
+    "label_unjudged": 353,
+    "no_name": 134,
+    "label_wrong": 25,
+    "right_when_judged": 0.958
+   },
+   "routed": {
+    "pictures": 1113,
+    "words_only": 37,
+    "label_and_words": 62,
+    "words_only_on_a_photo": 8,
+    "descriptive_or_better": 264,
+    "label_right": 564,
+    "label_unjudged": 353,
+    "no_name": 134,
+    "label_wrong": 25,
+    "right_when_judged": 0.958
+   },
+   "routed:any": {
+    "pictures": 1113,
+    "label_right": 582,
+    "label_and_words": 0,
+    "words_only_on_a_photo": 6,
+    "descriptive_or_better": 173,
+    "label_unjudged": 364,
+    "no_name": 134,
+    "words_only": 8,
+    "label_wrong": 25,
+    "right_when_judged": 0.959
+   },
+   "routed:read-first": {
+    "pictures": 1113,
+    "words_only": 55,
+    "label_and_words": 44,
+    "words_only_on_a_photo": 9,
+    "descriptive_or_better": 264,
+    "label_right": 549,
+    "label_unjudged": 350,
+    "no_name": 134,
+    "label_wrong": 25,
+    "right_when_judged": 0.956
+   }
+  },
+  "held": {
+   "m3.5": {
+    "pictures": 2222,
+    "no_name": 2211,
+    "words_only": 11,
+    "label_and_words": 0,
+    "words_only_on_a_photo": 11,
+    "descriptive_or_better": 9,
+    "right_when_judged": null
+   },
+   "m4b1": {
+    "pictures": 2222,
+    "no_name": 1958,
+    "words_only": 264,
+    "label_and_words": 0,
+    "words_only_on_a_photo": 54,
+    "descriptive_or_better": 250,
+    "right_when_judged": null
+   },
+   "m4b2": {
+    "pictures": 2222,
+    "label_right": 890,
+    "label_and_words": 0,
+    "words_only_on_a_photo": 51,
+    "descriptive_or_better": 614,
+    "words_only": 261,
+    "label_unjudged": 736,
+    "no_name": 284,
+    "label_wrong": 51,
+    "right_when_judged": 0.946
+   },
+   "fallback": {
+    "pictures": 2222,
+    "label_right": 890,
+    "label_and_words": 0,
+    "words_only_on_a_photo": 54,
+    "descriptive_or_better": 611,
+    "words_only": 264,
+    "label_unjudged": 733,
+    "no_name": 284,
+    "label_wrong": 51,
+    "right_when_judged": 0.946
+   },
+   "fusion": {
+    "pictures": 2222,
+    "label_right": 1018,
+    "label_and_words": 156,
+    "words_only_on_a_photo": 20,
+    "descriptive_or_better": 584,
+    "words_only": 83,
+    "label_unjudged": 787,
+    "no_name": 281,
+    "label_wrong": 53,
+    "right_when_judged": 0.951
+   },
+   "routed": {
+    "pictures": 2222,
+    "label_right": 1018,
+    "label_and_words": 156,
+    "words_only_on_a_photo": 20,
+    "descriptive_or_better": 584,
+    "words_only": 83,
+    "label_unjudged": 787,
+    "no_name": 281,
+    "label_wrong": 53,
+    "right_when_judged": 0.951
+   },
+   "routed:any": {
+    "pictures": 2222,
+    "label_right": 1045,
+    "label_and_words": 0,
+    "words_only_on_a_photo": 13,
+    "descriptive_or_better": 363,
+    "label_wrong": 56,
+    "label_unjudged": 822,
+    "words_only": 18,
+    "no_name": 281,
+    "right_when_judged": 0.949
+   },
+   "routed:read-first": {
+    "pictures": 2222,
+    "label_right": 990,
+    "label_and_words": 122,
+    "words_only_on_a_photo": 21,
+    "descriptive_or_better": 584,
+    "words_only": 117,
+    "label_unjudged": 781,
+    "no_name": 281,
+    "label_wrong": 53,
+    "right_when_judged": 0.949
+   }
+  }
+ },
+ "coverage": {
+  "40 WebP": {
+   "fusion": {
+    "files": 40,
+    "abstained": 5,
+    "level_1": 24,
+    "confidence_medium": 35,
+    "level_2": 11
+   },
+   "fusion:descriptive": {
+    "files": 40,
+    "abstained": 29,
+    "level_2": 11,
+    "confidence_medium": 11
+   },
+   "fusion:specific": {
+    "files": 40,
+    "abstained": 5,
+    "level_1": 24,
+    "confidence_medium": 35,
+    "level_2": 11
+   },
+   "m3.5": {
+    "files": 40,
+    "no_name": 40
+   },
+   "m4b1": {
+    "files": 40,
+    "no_name": 40
+   },
+   "m4b2": {
+    "files": 40,
+    "no_name": 5,
+    "generic": 24,
+    "informative": 11
+   },
+   "fallback": {
+    "files": 40,
+    "no_name": 5,
+    "generic": 24,
+    "informative": 11
+   }
+  },
+  "300 web pictures": {
+   "fusion": {
+    "files": 300,
+    "abstained": 69,
+    "level_1": 167,
+    "confidence_medium": 209,
+    "level_2": 54,
+    "confidence_low": 21,
+    "level_3": 10,
+    "confidence_high": 1
+   },
+   "fusion:descriptive": {
+    "files": 300,
+    "abstained": 236,
+    "level_2": 54,
+    "confidence_low": 11,
+    "confidence_medium": 52,
+    "level_3": 10,
+    "confidence_high": 1
+   },
+   "fusion:specific": {
+    "files": 300,
+    "abstained": 69,
+    "level_1": 160,
+    "confidence_medium": 209,
+    "level_2": 51,
+    "confidence_low": 21,
+    "level_3": 20,
+    "confidence_high": 1
+   },
+   "m3.5": {
+    "files": 300,
+    "no_name": 293,
+    "generic": 4,
+    "informative": 3
+   },
+   "m4b1": {
+    "files": 300,
+    "no_name": 254,
+    "informative": 37,
+    "generic": 9
+   },
+   "m4b2": {
+    "files": 300,
+    "no_name": 69,
+    "generic": 152,
+    "informative": 79
+   },
+   "fallback": {
+    "files": 300,
+    "no_name": 69,
+    "generic": 152,
+    "informative": 79
+   }
+  },
+  "32 PDFs": {
+   "fusion": {
+    "files": 32,
+    "level_3": 25,
+    "confidence_medium": 8,
+    "confidence_high": 19,
+    "abstained": 5,
+    "level_2": 2
+   },
+   "fusion:descriptive": {
+    "files": 32,
+    "level_3": 25,
+    "confidence_medium": 8,
+    "confidence_high": 19,
+    "abstained": 5,
+    "level_2": 2
+   },
+   "fusion:specific": {
+    "files": 32,
+    "level_3": 26,
+    "confidence_medium": 15,
+    "abstained": 5,
+    "confidence_high": 8,
+    "level_2": 1,
+    "confidence_low": 4
+   },
+   "m3.5": {
+    "files": 32,
+    "informative": 27,
+    "no_name": 5
+   },
+   "m4b1": {
+    "files": 32,
+    "informative": 27,
+    "no_name": 5
+   },
+   "m4b2": {
+    "files": 32,
+    "informative": 27,
+    "no_name": 5
+   },
+   "fallback": {
+    "files": 32,
+    "informative": 27,
+    "no_name": 5
+   }
+  },
+  "250 extensionless": {
+   "fusion": {
+    "files": 250,
+    "level_3": 108,
+    "confidence_high": 27,
+    "confidence_medium": 144,
+    "abstained": 40,
+    "level_2": 77,
+    "confidence_low": 39,
+    "level_1": 25
+   },
+   "fusion:descriptive": {
+    "files": 250,
+    "level_3": 108,
+    "confidence_high": 27,
+    "confidence_medium": 119,
+    "abstained": 65,
+    "level_2": 77,
+    "confidence_low": 39
+   },
+   "fusion:specific": {
+    "files": 250,
+    "level_3": 109,
+    "confidence_high": 16,
+    "confidence_medium": 151,
+    "abstained": 40,
+    "level_2": 76,
+    "confidence_low": 43,
+    "level_1": 25
+   },
+   "m3.5": {
+    "files": 250,
+    "informative": 174,
+    "no_name": 73,
+    "generic": 3
+   },
+   "m4b1": {
+    "files": 250,
+    "informative": 174,
+    "no_name": 73,
+    "generic": 3
+   },
+   "m4b2": {
+    "files": 250,
+    "informative": 185,
+    "no_name": 38,
+    "generic": 27
+   },
+   "fallback": {
+    "files": 250,
+    "informative": 185,
+    "no_name": 38,
+    "generic": 27
+   }
+  }
+ },
+ "native_names": {
+  "files": 250,
+  "named_before": 212,
+  "first_name_changed": 0
+ },
+ "fixtures": {
+  "object with its model printed on it": {
+   "m3.5": [
+    0,
+    10
+   ],
+   "m4b1": [
+    0,
+    10
+   ],
+   "m4b2": [
+    0,
+    10
+   ],
+   "fallback": [
+    0,
+    10
+   ],
+   "fusion": [
+    3,
+    10
+   ],
+   "routed": [
+    3,
+    10
+   ]
+  },
+  "scene with a sign in the background": {
+   "m3.5": [
+    0,
+    8
+   ],
+   "m4b1": [
+    0,
+    8
+   ],
+   "m4b2": [
+    3,
+    8
+   ],
+   "fallback": [
+    3,
+    8
+   ],
+   "fusion": [
+    5,
+    8
+   ],
+   "routed": [
+    5,
+    8
+   ]
+  },
+  "page with a prominent line that is not its title": {
+   "m3.5": [
+    0,
+    8
+   ],
+   "m4b1": [
+    8,
+    8
+   ],
+   "m4b2": [
+    8,
+    8
+   ],
+   "fallback": [
+    8,
+    8
+   ],
+   "fusion": [
+    8,
+    8
+   ],
+   "routed": [
+    8,
+    8
+   ]
+  },
+  "application window": {
+   "m3.5": [
+    0,
+    8
+   ],
+   "m4b1": [
+    5,
+    8
+   ],
+   "m4b2": [
+    5,
+    8
+   ],
+   "fallback": [
+    5,
+    8
+   ],
+   "fusion": [
+    5,
+    8
+   ],
+   "routed": [
+    5,
+    8
+   ]
+  },
+  "stored title that the picture contradicts": {
+   "m3.5": [
+    0,
+    8
+   ],
+   "m4b1": [
+    0,
+    8
+   ],
+   "m4b2": [
+    0,
+    8
+   ],
+   "fallback": [
+    0,
+    8
+   ],
+   "fusion": [
+    4,
+    8
+   ],
+   "routed": [
+    4,
+    8
+   ]
+  },
+  "stored title that the picture supports": {
+   "m3.5": [
+    6,
+    6
+   ],
+   "m4b1": [
+    6,
+    6
+   ],
+   "m4b2": [
+    6,
+    6
+   ],
+   "fallback": [
+    6,
+    6
+   ],
+   "fusion": [
+    6,
+    6
+   ],
+   "routed": [
+    6,
+    6
+   ]
+  },
+  "damaged photo": {
+   "m3.5": [
+    4,
+    4
+   ],
+   "m4b1": [
+    3,
+    4
+   ],
+   "m4b2": [
+    1,
+    4
+   ],
+   "fallback": [
+    1,
+    4
+   ],
+   "fusion": [
+    4,
+    4
+   ],
+   "routed": [
+    4,
+    4
+   ]
+  },
+  "damaged page": {
+   "m3.5": [
+    4,
+    4
+   ],
+   "m4b1": [
+    0,
+    4
+   ],
+   "m4b2": [
+    0,
+    4
+   ],
+   "fallback": [
+    0,
+    4
+   ],
+   "fusion": [
+    4,
+    4
+   ],
+   "routed": [
+    4,
+    4
+   ]
+  }
+ },
+ "recognition_asked_for": {
+  "titles": {
+   "any": {
+    "files": 649,
+    "look": 564,
+    "read_ms": 128787,
+    "read": 89
+   },
+   "enough": {
+    "files": 649,
+    "look": 564,
+    "read_ms": 759164,
+    "read": 594
+   },
+   "read-first": {
+    "files": 649,
+    "read": 649,
+    "read_ms": 768326,
+    "look": 274
+   },
+   "everything": {
+    "files": 649,
+    "look": 564,
+    "read_ms": 768326,
+    "read": 649
+   }
+  },
+  "pictures": {
+   "any": {
+    "files": 2222,
+    "look": 2213,
+    "read_ms": 83747,
+    "read": 290
+   },
+   "enough": {
+    "files": 2222,
+    "look": 2222,
+    "read_ms": 443114,
+    "read": 1014
+   },
+   "read-first": {
+    "files": 2222,
+    "read": 2214,
+    "read_ms": 737710,
+    "look": 2163
+   },
+   "everything": {
+    "files": 2222,
+    "look": 2222,
+    "read_ms": 738222,
+    "read": 2222
+   }
+  },
+  "web": {
+   "any": {
+    "files": 372,
+    "read": 90,
+    "read_ms": 27217,
+    "look": 326
+   },
+   "enough": {
+    "files": 372,
+    "read": 271,
+    "read_ms": 169139,
+    "look": 340
+   },
+   "read-first": {
+    "files": 372,
+    "read": 369,
+    "read_ms": 199319,
+    "look": 333
+   },
+   "everything": {
+    "files": 372,
+    "read": 372,
+    "read_ms": 202647,
+    "look": 340
+   }
+  }
+ },
+ "performance": {
+  "stop when good enough, GPU": {
+   "files": 159,
+   "seconds": 14.0,
+   "files_per_second": 11.4,
+   "processor_seconds": 88.0,
+   "ran": {
+    "look": 154,
+    "read": 115
+   },
+   "batches": 6,
+   "device": "cuda",
+   "median_ms": 5608,
+   "p95_ms": 10593,
+   "levels": {
+    "specific": 30,
+    "descriptive": 65,
+    "category": 55,
+    "unidentified": 9
+   },
+   "unresolved": {
+    "unclear-subject": 24,
+    "close-call": 4,
+    "category-only": 49,
+    "damaged-file": 2,
+    "illegible-text": 6,
+    "unknown-picture": 8
+   }
+  },
+  "everything, GPU": {
+   "files": 159,
+   "seconds": 14.5,
+   "files_per_second": 11.0,
+   "processor_seconds": 87.6,
+   "ran": {
+    "look": 154,
+    "read": 159
+   },
+   "batches": 7,
+   "device": "cuda",
+   "median_ms": 7427,
+   "p95_ms": 10272,
+   "levels": {
+    "specific": 30,
+    "descriptive": 65,
+    "category": 55,
+    "unidentified": 9
+   },
+   "unresolved": {
+    "unclear-subject": 24,
+    "close-call": 4,
+    "category-only": 49,
+    "damaged-file": 2,
+    "illegible-text": 6,
+    "unknown-picture": 8
+   }
+  },
+  "stop when good enough, CPU": {
+   "files": 159,
+   "seconds": 15.4,
+   "files_per_second": 10.3,
+   "processor_seconds": 152.0,
+   "ran": {
+    "look": 154,
+    "read": 115
+   },
+   "batches": 12,
+   "device": "cpu",
+   "median_ms": 7071,
+   "p95_ms": 9002,
+   "levels": {
+    "specific": 30,
+    "descriptive": 65,
+    "category": 55,
+    "unidentified": 9
+   },
+   "unresolved": {
+    "unclear-subject": 24,
+    "close-call": 4,
+    "category-only": 49,
+    "damaged-file": 2,
+    "illegible-text": 6,
+    "unknown-picture": 8
+   }
+  },
+  "pictures only, GPU": {
+   "files": 159,
+   "seconds": 2.2,
+   "files_per_second": 70.8,
+   "processor_seconds": 10.2,
+   "ran": {
+    "look": 154
+   },
+   "batches": 7,
+   "device": "cuda",
+   "median_ms": 450,
+   "p95_ms": 618,
+   "levels": {
+    "category": 127,
+    "unidentified": 16,
+    "descriptive": 15,
+    "specific": 1
+   },
+   "unresolved": {
+    "category-only": 126,
+    "damaged-file": 2,
+    "unclear-subject": 3,
+    "unknown-picture": 13
+   }
+  },
+  "text only": {
+   "files": 159,
+   "seconds": 13.3,
+   "files_per_second": 11.9,
+   "processor_seconds": 76.4,
+   "ran": {
+    "read": 159
+   },
+   "batches": 0,
+   "device": "",
+   "median_ms": 7801,
+   "p95_ms": 11262,
+   "levels": {
+    "specific": 30,
+    "descriptive": 57,
+    "unidentified": 70,
+    "category": 2
+   },
+   "unresolved": {
+    "close-call": 9,
+    "no-evidence": 67,
+    "unclear-subject": 30,
+    "damaged-file": 2,
+    "illegible-text": 3
+   }
+  },
+  "neither": {
+   "files": 159,
+   "seconds": 0.0,
+   "files_per_second": 5222.0,
+   "processor_seconds": 0.1,
+   "ran": {},
+   "batches": 0,
+   "device": "",
+   "median_ms": 0,
+   "p95_ms": 5,
+   "levels": {
+    "unidentified": 157,
+    "descriptive": 1,
+    "specific": 1
+   },
+   "unresolved": {
+    "no-evidence": 154,
+    "damaged-file": 1,
+    "unclear-subject": 3
+   }
+  }
+ },
+ "detector": {
+  "tune": {
+   "names": {
+    "shipped": {
+     "unjudged": 353,
+     "nothing": 140,
+     "right": 594,
+     "wrong": 26
+    },
+    "veto unseen": {
+     "unjudged": 350,
+     "nothing": 158,
+     "right": 588,
+     "wrong": 17
+    },
+    "largest seen thing": {
+     "unjudged": 326,
+     "right": 628,
+     "nothing": 140,
+     "wrong": 19
+    },
+    "second label": {
+     "unjudged": 352,
+     "nothing": 140,
+     "right": 595,
+     "wrong": 26
+    },
+    "second seen thing": {
+     "unjudged": 336,
+     "right": 609,
+     "nothing": 140,
+     "wrong": 28
+    }
+   },
+   "added_labels": {
+    "second seen thing": {
+     "right": 38,
+     "unjudged": 57,
+     "wrong": 2
+    },
+    "second label": {
+     "unjudged": 4,
+     "right": 5
+    }
+   },
+   "coco_subject": {
+    "shipped": {
+     "something else": 79,
+     "main thing": 63
+    },
+    "veto unseen": {
+     "something else": 73,
+     "main thing": 62,
+     "none": 7
+    },
+    "largest seen thing": {
+     "something else": 67,
+     "main thing": 75
+    },
+    "second label": {
+     "something else": 79,
+     "main thing": 63
+    },
+    "second seen thing": {
+     "something else": 79,
+     "main thing": 63
+    }
+   }
+  },
+  "held": {
+   "names": {
+    "shipped": {
+     "nothing": 273,
+     "unjudged": 834,
+     "wrong": 58,
+     "right": 1057
+    },
+    "veto unseen": {
+     "nothing": 323,
+     "unjudged": 818,
+     "right": 1041,
+     "wrong": 40
+    },
+    "largest seen thing": {
+     "nothing": 273,
+     "unjudged": 777,
+     "wrong": 47,
+     "right": 1125
+    },
+    "second label": {
+     "nothing": 273,
+     "unjudged": 830,
+     "wrong": 60,
+     "right": 1059
+    },
+    "second seen thing": {
+     "nothing": 273,
+     "right": 1083,
+     "wrong": 67,
+     "unjudged": 799
+    }
+   },
+   "added_labels": {
+    "second seen thing": {
+     "right": 72,
+     "wrong": 10,
+     "unjudged": 92
+    },
+    "second label": {
+     "right": 10,
+     "wrong": 2,
+     "unjudged": 8
+    }
+   },
+   "coco_subject": {
+    "shipped": {
+     "something else": 158,
+     "main thing": 145
+    },
+    "veto unseen": {
+     "something else": 143,
+     "none": 19,
+     "main thing": 141
+    },
+    "largest seen thing": {
+     "something else": 138,
+     "main thing": 165
+    },
+    "second label": {
+     "something else": 158,
+     "main thing": 145
+    },
+    "second seen thing": {
+     "something else": 158,
+     "main thing": 145
+    }
+   }
+  }
+ }
+}

@@ -11,6 +11,9 @@ type Reading struct {
 	Steps   []ReadingStep `json:"steps,omitempty"` // every decision, in order
 	Pages   int           `json:"pages,omitempty"` // in the document
 	Regions []TextRegion  `json:"regions,omitempty"`
+	// Layout is the subject and details chosen from the page for fused naming.
+	// Older previews ignore it and use the file's Facts.
+	Layout []Item `json:"layout,omitempty"`
 	// Language is en, fr, en+fr or empty. It is guessed from common words.
 	Language string `json:"language,omitempty"`
 	// Words counts everything the engine returned. Trusted counts the words

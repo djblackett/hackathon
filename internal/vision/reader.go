@@ -262,8 +262,8 @@ func (r *Reader) Prepare(ctx context.Context, path string) (*Picture, bool) {
 }
 
 // Recognise finishes a prepared picture. It keeps no vector.
-func (m *Model) Recognise(ctx context.Context, p *Picture) evidence.Visual {
-	v := p.visual
+func (m *Model) Recognise(ctx context.Context, p *Picture) (v evidence.Visual) {
+	v = p.visual
 	defer func() { v.Millis = time.Since(p.start).Milliseconds() }()
 	if p.pixels == nil {
 		return v

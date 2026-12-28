@@ -156,6 +156,47 @@ func TestLocalVisionIsAnOptInPreview(t *testing.T) {
 	}
 }
 
+func TestFusedNamingIsAnOptInPreview(t *testing.T) {
+	t.Setenv("PATH", t.TempDir())
+	exe, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	golden, err := filepath.Abs("../../internal/vision/testdata/golden.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(t.TempDir(), "picture.png")
+	if err := os.WriteFile(path, textPicture(t), 0600); err != nil {
+		t.Fatal(err)
+	}
+	explain := func(show previews) string {
+		var b bytes.Buffer
+		if err := explainNames(t.Context(), path, &b, 30*time.Second, show, 80, false); err != nil {
+			t.Fatal(err)
+		}
+		return b.String()
+	}
+	plain := explain(previews{})
+	got := explain(previews{fused: true, text: true, engine: []string{exe, "--test-engine"}, vision: &vision.Config{Command: visiontest.Command(exe, golden, "chart")}})
+	for _, want := range []string{"M4c suggest=harbour-lighting-review", "title from recognised", "next local step:"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("missing %q in %s", want, got)
+		}
+	}
+	if strings.Contains(plain, "M4c") || !strings.HasSuffix(got, plain) {
+		t.Errorf("default text changed\n%s\n%s", plain, got)
+	}
+	for _, c := range [][]string{{"--fused-naming", "--explain"}, {"--goal=specific", "--fused-naming"}} {
+		if err := runApp([]string{"client", c[0]}); err == nil || !strings.Contains(err.Error(), c[1]) {
+			t.Errorf("%s: %v", c[0], err)
+		}
+	}
+	if err := runApp([]string{"client", "--explain", path, "--fused-naming", "--goal", "best"}); err == nil {
+		t.Error("accepted an unknown goal")
+	}
+}
+
 func TestClientDryRunReportRecoveredCorpus(t *testing.T) {
 	root := repoRoot(t)
 	outputDir := t.TempDir()

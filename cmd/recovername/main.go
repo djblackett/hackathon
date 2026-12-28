@@ -300,6 +300,8 @@ func runApp(args []string) error {
 				Flags: []cli.Flag{
 					&cli.BoolFlag{Name: "experimental-naming", Usage: "show M2 alternatives from saved local evidence"},
 					&cli.BoolFlag{Name: "unified-naming", Usage: "show unified proposals and their evidence from saved local evidence"},
+					&cli.BoolFlag{Name: "fused-naming", Usage: "show names fused from all saved local evidence, with what is still missing"},
+					&cli.StringFlag{Name: "goal", Usage: "with --fused-naming: recovery (default), descriptive or specific"},
 					&cli.BoolFlag{
 						Name:  "all",
 						Usage: "print every plan entry, not only review candidates",
@@ -314,7 +316,11 @@ func runApp(args []string) error {
 					if err != nil {
 						return err
 					}
-					show := previews{m2: c.Bool("experimental-naming"), unified: c.Bool("unified-naming")}
+					goal, err := naming.ParseGoal(c.String("goal"))
+					if err != nil {
+						return err
+					}
+					show := previews{m2: c.Bool("experimental-naming"), unified: c.Bool("unified-naming"), fused: c.Bool("fused-naming"), goal: goal}
 					return reviewNames(p, os.Stdout, show, c.Bool("all") || trailingBoolFlag(c.Args().Slice()[1:], "all"))
 				},
 			},
@@ -423,6 +429,61 @@ func runApp(args []string) error {
 						return err
 					}
 					return listVisuals(os.Stdout, r, c.Bool("json"))
+				},
+			},
+			{
+				Name:      "suggest",
+				Usage:     "suggest names from all local evidence together, running recognition only where it could help; writes nothing",
+				ArgsUsage: "<file or directory>...",
+				Flags: []cli.Flag{
+					&cli.StringFlag{Name: "goal", Value: string(naming.GoalRecovery), Usage: "recovery accepts a plain category, descriptive does not, specific also adds stated dates"},
+					&cli.BoolFlag{Name: "ocr", Usage: "allow local text recognition"},
+					&cli.BoolFlag{Name: "vision", Usage: "allow the optional local picture model (see \"recovername vision --setup\")"},
+					&cli.BoolFlag{Name: "always", Usage: "run every allowed step on every picture, whatever is known already"},
+					&cli.BoolFlag{Name: "json", Usage: "print evidence, names and unresolved cases as JSON; treat as private"},
+					&cli.StringFlag{Name: "ocr-command", Usage: "with --ocr, ask this local engine program about pictures Tesseract cannot read"},
+					&cli.StringFlag{Name: "vision-dir", Usage: "folder with the worker, runtime and model (default " + vision.DefaultDir() + ")"},
+					&cli.StringFlag{Name: "device", Value: "cpu", Usage: "cpu, cuda, or auto to prefer the GPU and fall back"},
+					&cli.IntFlag{Name: "batch", Value: 16, Usage: "pictures per model call at most (1-256)"},
+					&cli.IntFlag{Name: "workers", Value: 4, Usage: "files handled in parallel (1-32)"},
+					&cli.IntFlag{Name: "name-bytes", Value: 80, Usage: "name limit without extension (1-80 bytes)"},
+					&cli.BoolFlag{Name: "ascii-names", Usage: "restrict names to ASCII"},
+					&cli.DurationFlag{Name: "timeout", Value: time.Minute, Usage: "hard deadline per file and step"},
+				},
+				Action: func(c *cli.Context) error {
+					if c.NArg() == 0 {
+						return fmt.Errorf("suggest requires a file or directory")
+					}
+					goal, err := naming.ParseGoal(c.String("goal"))
+					if err != nil {
+						return err
+					}
+					if n := c.Int("name-bytes"); n < 1 || n > 80 {
+						return errors.New("--name-bytes must be 1-80")
+					}
+					if c.String("ocr-command") != "" && !c.Bool("ocr") {
+						return errors.New("--ocr-command requires --ocr")
+					}
+					if (c.IsSet("vision-dir") || c.IsSet("device") || c.IsSet("batch")) && !c.Bool("vision") {
+						return errors.New("--vision-dir, --device and --batch require --vision")
+					}
+					ctx, stop := signal.NotifyContext(c.Context, os.Interrupt)
+					defer stop()
+					scan := app.SuggestScan{Goal: goal, Always: c.Bool("always"), Workers: c.Int("workers"), Limit: c.Int("name-bytes"), ASCII: c.Bool("ascii-names")}
+					if c.Bool("ocr") {
+						scan.OCR = &ocr.Config{Command: ocr.SplitCommand(c.String("ocr-command")), Pages: 3, Timeout: c.Duration("timeout")}
+					}
+					if c.Bool("vision") {
+						scan.Vision = &vision.Config{Dir: c.String("vision-dir"), Device: c.String("device"), Batch: c.Int("batch"), Timeout: c.Duration("timeout")}
+					}
+					r, err := app.Suggest(ctx, c.Args().Slice(), scan)
+					if errors.Is(err, vision.ErrNotInstalled) {
+						return fmt.Errorf("%w\nrun \"recovername vision --setup\" for instructions", err)
+					}
+					if err != nil {
+						return err
+					}
+					return listSuggestions(os.Stdout, r, c.Bool("json"))
 				},
 			},
 			{
@@ -781,7 +842,10 @@ func reviewWithNames(p plan.Plan, out io.Writer, experimental, includeAll bool) 
 }
 
 // previews selects optional naming output. Neither changes the plan.
-type previews struct{ m2, unified bool }
+type previews struct {
+	m2, unified, fused bool
+	goal               naming.Goal
+}
 
 func reviewNames(p plan.Plan, out io.Writer, show previews, includeAll bool) error {
 	items := reviewItems(p, includeAll)
@@ -795,6 +859,11 @@ func reviewNames(p plan.Plan, out io.Writer, show previews, includeAll bool) err
 		}
 		if show.unified {
 			naming.ExplainUnified(out, naming.FromRecovery(item.Evidence), 80, false)
+		}
+		if show.fused {
+			seen := naming.See(item.Evidence)
+			r := naming.Fuse(seen, naming.FuseOptions{Goal: show.goal, Mentions: vision.Mentions})
+			naming.ExplainFused(out, r, naming.Escalate(seen, r))
 		}
 		if len(item.Reasons) > 0 {
 			fmt.Fprintf(out, "  reasons: %s\n", strings.Join(item.Reasons, "; "))
@@ -943,6 +1012,28 @@ func listVisuals(out io.Writer, r app.VisionReport, asJSON bool) error {
 		naming.ExplainUnified(out, naming.FromRecovery(ev), 80, false)
 	}
 	fmt.Fprintf(out, "files=%d vision=%v device=%s runtime=%s\n", len(r.Files), outcomes, r.Device, r.Runtime)
+	if r.Note != "" {
+		fmt.Fprintf(out, "note: %s\n", r.Note)
+	}
+	return nil
+}
+
+func listSuggestions(out io.Writer, r app.SuggestReport, asJSON bool) error {
+	if asJSON {
+		enc := json.NewEncoder(out)
+		enc.SetIndent("", " ")
+		return enc.Encode(r)
+	}
+	levels, gaps := map[string]int{}, map[naming.Gap]int{}
+	for _, f := range r.Files {
+		fmt.Fprintf(out, "%q\n", f.Path)
+		naming.ExplainFused(out, f.Name, f.Unresolved)
+		levels[f.Name.LevelName]++
+		if f.Unresolved != nil {
+			gaps[f.Unresolved.Gap]++
+		}
+	}
+	fmt.Fprintf(out, "files=%d goal=%s levels=%v ran=%v unresolved=%v\n", len(r.Files), r.Goal, levels, r.Ran, gaps)
 	if r.Note != "" {
 		fmt.Fprintf(out, "note: %s\n", r.Note)
 	}

@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strconv"
 	"strings"
 )
@@ -292,9 +293,20 @@ func PrivateWrite(path string, data []byte, update bool) error {
 	return os.Link(f.Name(), path)
 }
 
+// NameKey is how a path is compared with others that are about to be created.
+// Windows and macOS usually treat names that differ only in case as one.
+func NameKey(path string) string {
+	if runtime.GOOS == "windows" || runtime.GOOS == "darwin" {
+		return strings.ToLower(path)
+	}
+	return path
+}
+
+// UniquePath reserves path, or the first free numbered variant of it. The
+// result depends on the order of calls, so batches must call it in input order.
 func UniquePath(path string, reserved map[string]struct{}) string {
-	if _, ok := reserved[path]; !ok && !fileExists(path) {
-		reserved[path] = struct{}{}
+	if _, ok := reserved[NameKey(path)]; !ok && !fileExists(path) {
+		reserved[NameKey(path)] = struct{}{}
 		return path
 	}
 
@@ -302,13 +314,13 @@ func UniquePath(path string, reserved map[string]struct{}) string {
 	base := strings.TrimSuffix(path, ext)
 	for i := 2; ; i++ {
 		candidate := base + "-" + strconv.Itoa(i) + ext
-		if _, ok := reserved[candidate]; ok {
+		if _, ok := reserved[NameKey(candidate)]; ok {
 			continue
 		}
 		if fileExists(candidate) {
 			continue
 		}
-		reserved[candidate] = struct{}{}
+		reserved[NameKey(candidate)] = struct{}{}
 		return candidate
 	}
 }

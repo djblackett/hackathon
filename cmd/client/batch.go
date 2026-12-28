@@ -139,6 +139,7 @@ func batch(ctx context.Context, o options) error {
 			return err
 		}
 		abs, _ := filepath.Abs(p)
+		abs = utils.NameKey(abs)
 		if _, ok := reserved[abs]; ok {
 			return errors.New("duplicate report path")
 		}
@@ -164,39 +165,32 @@ func batch(ctx context.Context, o options) error {
 	if err != nil {
 		return err
 	}
-	var lock sync.Mutex
-	jobs := make(chan int)
-	var wg sync.WaitGroup
-	for range o.workers {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			worker := tools.Parser{Flag: "--internal-extract"}
-			defer worker.Close()
-			for i := range jobs {
-				e := &entries[i]
-				if ctx.Err() != nil || e.Status == "failed" {
-					continue
-				}
-				err := o.process(ctx, &worker, e, &lock, reserved)
-				if err != nil {
-					e.Status = "failed"
-					e.Reason = err.Error()
-					if ctx.Err() != nil {
-						e.Status = "cancelled"
-					}
-				}
-				if !o.quiet && !o.jsonSummary {
-					fmt.Fprintf(os.Stderr, "[%s] %q -> %q\n", e.Status, e.SourcePath, e.DestinationPath)
-				}
-			}
-		}()
-	}
+	// Names are settled between two concurrent phases, in input order, so a
+	// collision gets the same suffix whichever worker finishes first.
+	planned := make([]string, len(entries))
+	o.each(ctx, entries, func(worker *tools.Parser, i int) (err error) {
+		planned[i], err = o.analyse(ctx, worker, &entries[i])
+		return err
+	}, func(i int) bool { return planned[i] == "" })
 	for i := range entries {
-		jobs <- i
+		if planned[i] != "" && ctx.Err() == nil {
+			o.assign(&entries[i], planned[i], reserved)
+		}
 	}
-	close(jobs)
-	wg.Wait()
+	waiting := func(i int) bool { return planned[i] != "" && !entries[i].Skipped && !o.dry }
+	o.each(ctx, entries, func(_ *tools.Parser, i int) error {
+		if !waiting(i) {
+			return nil
+		}
+		return o.publish(ctx, &entries[i])
+	}, func(i int) bool { return planned[i] != "" })
+	if ctx.Err() != nil {
+		for i := range entries {
+			if s := entries[i].Status; waiting(i) && (s == "planned" || s == "unidentified") {
+				entries[i].Status = "cancelled"
+			}
+		}
+	}
 	summary := report.BuildSummary(entries)
 	summary.Privacy = o.mode
 	summary.Duration = time.Since(start).Milliseconds()
@@ -222,7 +216,42 @@ func batch(ctx context.Context, o options) error {
 	return nil
 }
 
-func (o options) process(ctx context.Context, worker *tools.Parser, e *report.Entry, lock *sync.Mutex, reserved map[string]struct{}) error {
+// each runs one step for every entry that has not failed, on bounded workers.
+// It shows progress for the entries whose outcome is final.
+func (o options) each(ctx context.Context, entries []report.Entry, step func(*tools.Parser, int) error, final func(int) bool) {
+	jobs := make(chan int)
+	var wg sync.WaitGroup
+	for range o.workers {
+		wg.Go(func() {
+			worker := tools.Parser{Flag: "--internal-extract"}
+			defer worker.Close()
+			for i := range jobs {
+				e := &entries[i]
+				if ctx.Err() != nil || e.Status == "failed" {
+					continue
+				}
+				if err := step(&worker, i); err != nil {
+					e.Status, e.Reason = "failed", err.Error()
+					if ctx.Err() != nil {
+						e.Status = "cancelled"
+					}
+				}
+				if final(i) && !o.quiet && !o.jsonSummary {
+					fmt.Fprintf(os.Stderr, "[%s] %q -> %q\n", e.Status, e.SourcePath, e.DestinationPath)
+				}
+			}
+		})
+	}
+	for i := range entries {
+		jobs <- i
+	}
+	close(jobs)
+	wg.Wait()
+}
+
+// analyse extracts evidence and returns the wanted destination, which is empty
+// when the file gets none.
+func (o options) analyse(ctx context.Context, worker *tools.Parser, e *report.Entry) (string, error) {
 	path := e.SourcePath
 	ctx = privacy.Audit(ctx, func(service string) {
 		for _, s := range e.External {
@@ -234,17 +263,17 @@ func (o options) process(ctx context.Context, worker *tools.Parser, e *report.En
 	})
 	sum, err := utils.Digest(ctx, path)
 	if err != nil {
-		return err
+		return "", err
 	}
 	e.SHA256 = sum
 	absolute, err := filepath.Abs(path)
 	if err != nil {
-		return err
+		return "", err
 	}
 	var r result
 	err = worker.Call(ctx, o.timeout, request{Path: absolute, Types: o.types}, &r)
 	if err != nil {
-		return fmt.Errorf("parser stopped: %w", err)
+		return "", fmt.Errorf("parser stopped: %w", err)
 	}
 	e.Observations = r.Info.Observations
 	if e.Observations != nil {
@@ -257,17 +286,17 @@ func (o options) process(ctx context.Context, worker *tools.Parser, e *report.En
 		if r.Info.Path == "" {
 			e.Reason = "excluded by --types"
 		}
-		return nil
+		return "", nil
 	}
 	if r.Failed && (r.Info.Path == "" || o.tika == nil) {
-		return errors.New("extraction failed")
+		return "", errors.New("extraction failed")
 	}
 	if o.tika != nil {
 		if err := utils.CheckPath(absolute); err != nil {
-			return err
+			return "", err
 		}
 		if r.Info.Path != absolute {
-			return errors.New("unexpected parser path")
+			return "", errors.New("unexpected parser path")
 		}
 	}
 	info := extractors.Fallback(ctx, r.Info, o.tika)
@@ -275,9 +304,9 @@ func (o options) process(ctx context.Context, worker *tools.Parser, e *report.En
 		if r.Unsupported {
 			e.Status = "unsupported"
 			e.Reason = "no useful fallback evidence"
-			return nil
+			return "", nil
 		}
-		return errors.New("extraction failed")
+		return "", errors.New("extraction failed")
 	}
 	info.Path = path
 	s := analysis.GenerateFilename(info)
@@ -304,7 +333,7 @@ func (o options) process(ctx context.Context, worker *tools.Parser, e *report.En
 				name, err = client.SuggestFilenameFromEvidence(content)
 			}
 			if ctx.Err() != nil {
-				return ctx.Err()
+				return "", ctx.Err()
 			}
 			if err != nil || !ai.Valid(name) {
 				e.AIError = true
@@ -322,7 +351,7 @@ func (o options) process(ctx context.Context, worker *tools.Parser, e *report.En
 		}
 	}
 	if ctx.Err() != nil {
-		return ctx.Err()
+		return "", ctx.Err()
 	}
 	base := utils.Sanitize(s.Filename)
 	ext := filepath.Ext(path)
@@ -330,26 +359,29 @@ func (o options) process(ctx context.Context, worker *tools.Parser, e *report.En
 		ext = "." + info.SuggestedExtension
 	}
 	if base == "" || !utils.ValidName(base+ext) {
-		return errors.New("invalid filename")
+		return "", errors.New("invalid filename")
 	}
 	e.SuggestedName = base + ext
 	planned := filepath.Join(filepath.Dir(path), e.SuggestedName)
 	if !o.move {
 		planned, err = utils.DestinationPath(o.input, path, o.output, base, ext, o.flatten)
 		if err != nil {
-			return err
+			return "", err
 		}
 	}
 	if err = utils.CheckPath(filepath.Dir(planned)); err != nil {
-		return err
+		return "", err
 	}
 	planned, err = filepath.Abs(planned)
 	if err != nil {
-		return err
+		return "", err
 	}
-	lock.Lock()
+	return planned, nil
+}
+
+// assign gives an entry its final destination. It runs alone, in input order.
+func (o options) assign(e *report.Entry, planned string, reserved map[string]struct{}) {
 	e.DestinationPath = utils.UniquePath(planned, reserved)
-	lock.Unlock()
 	if e.Confidence <= 0.1 {
 		e.Status = "unidentified"
 	} else {
@@ -359,7 +391,7 @@ func (o options) process(ctx context.Context, worker *tools.Parser, e *report.En
 		e.Skipped = true
 		e.SkipReason = "no semantic identification"
 		e.ReviewStatus = "pending"
-		return nil
+		return
 	}
 	if !o.move && e.Confidence < o.minimum {
 		e.Skipped = true
@@ -368,14 +400,11 @@ func (o options) process(ctx context.Context, worker *tools.Parser, e *report.En
 		if e.Status != "unidentified" {
 			e.Status = "skipped"
 		}
-		return nil
 	}
-	if o.dry {
-		return nil
-	}
+}
 
-	_, err = utils.Publish(ctx, path, e.DestinationPath, sum, o.move)
-	if err != nil {
+func (o options) publish(ctx context.Context, e *report.Entry) error {
+	if _, err := utils.Publish(ctx, e.SourcePath, e.DestinationPath, e.SHA256, o.move); err != nil {
 		return err
 	}
 	if o.move {

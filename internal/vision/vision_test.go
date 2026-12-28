@@ -638,3 +638,26 @@ func TestInstalledModel(t *testing.T) {
 	runtime, used, note := m.engine.Status()
 	t.Logf("runtime %s on %s %s: %q %v", runtime, used, note, v.Description, v.Inferences)
 }
+
+func TestMentions(t *testing.T) {
+	for _, c := range []struct{ text, want, kind string }{
+		{"Grandpa's old printers", "printer", evidence.InferObject},
+		{"Tidal chart of 1998", "chart", evidence.InferCategory},
+		{"visit to the castle", "castle", evidence.InferScene},
+	} {
+		found := false
+		for _, m := range Mentions(c.text) {
+			found = found || m.Label == c.want && m.Kind == c.kind
+		}
+		if !found {
+			t.Errorf("%q does not mention %s: %+v", c.text, c.want, Mentions(c.text))
+		}
+	}
+	for _, text := range []string{"", "quarterly budget", "castles-in-the-air" + "x"} {
+		for _, m := range Mentions(text) {
+			if m.Label != "castle" {
+				t.Errorf("%q mentions %s", text, m.Label)
+			}
+		}
+	}
+}

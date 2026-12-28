@@ -196,6 +196,7 @@ func (r *Reader) picture(ctx context.Context, path string, a answer, res *Result
 	}
 	if out.Outcome == evidence.ReadText {
 		res.Facts = facts(lines, out.Engine, 0, partial)
+		out.Layout = layout(lines, out.Engine, 0, back, partial)
 	}
 }
 
@@ -269,6 +270,7 @@ func (r *Reader) document(ctx context.Context, path string, a answer, res *Resul
 		pictures = pictures || p.Picture
 	}
 	var titled, first []line
+	var titledBack, firstBack affine
 	titledPage, firstPage, renders := 0, 0, 0
 	for n := 1; n <= limit && budget > 0 && ctx.Err() == nil; n++ {
 		reason := "the page is a picture without stored text"
@@ -332,10 +334,10 @@ func (r *Reader) document(ctx context.Context, path string, a answer, res *Resul
 		straight = straight || sure >= 20 && len(out.Steps) == before+1
 		out.Words, out.Trusted = out.Words+words, out.Trusted+sure
 		if sure >= 2 && first == nil {
-			first, firstPage = lines, n
+			first, firstPage, firstBack = lines, n, back
 		}
 		if h := headings(lines); len(h) > 0 && h[0].strong() && len(strings.Fields(h[0].text)) >= 2 {
-			titled, titledPage = lines, n
+			titled, titledPage, titledBack = lines, n, back
 			out.log(n, "stop", "a prominent heading was found")
 			break
 		}
@@ -364,9 +366,11 @@ func (r *Reader) document(ctx context.Context, path string, a answer, res *Resul
 	case titled != nil:
 		out.Outcome, out.Reason = evidence.ReadText, "a prominent heading was recognised"
 		res.Facts = facts(titled, engine, titledPage, false)
+		out.Layout = layout(titled, engine, titledPage, titledBack, false)
 	case first != nil:
 		out.Outcome, out.Reason = evidence.ReadText, "text was recognised without a prominent heading"
 		res.Facts = facts(first, engine, firstPage, false)
+		out.Layout = layout(first, engine, firstPage, firstBack, false)
 	case native > 0 && len(out.Regions) == 0:
 		out.Outcome, out.Reason = evidence.ReadSkipped, "native text is sufficient"
 	case len(out.Regions) > 0:

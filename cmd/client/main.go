@@ -160,6 +160,8 @@ func runApp(args []string) error {
 			},
 			&cli.BoolFlag{Name: "experimental-naming", Usage: "include local M2 alternatives in --explain"},
 			&cli.BoolFlag{Name: "unified-naming", Usage: "include unified local proposals and their evidence in --explain"},
+			&cli.BoolFlag{Name: "fused-naming", Usage: "include names fused from all evidence gathered in --explain, with what is still missing"},
+			&cli.StringFlag{Name: "goal", Usage: "with --fused-naming: recovery (default), descriptive or specific"},
 			&cli.BoolFlag{Name: "image-analysis", Usage: "include local picture measurements and stored titles in --explain"},
 			&cli.BoolFlag{Name: "local-ocr", Usage: "read a picture or scanned PDF locally when worthwhile, in --explain"},
 			&cli.StringFlag{Name: "ocr-command", Usage: "with --local-ocr, ask this local engine program about pictures Tesseract cannot read"},
@@ -272,6 +274,16 @@ func runApp(args []string) error {
 			if c.Bool("unified-naming") && explainPath == "" {
 				return errors.New("--unified-naming requires --explain")
 			}
+			if c.Bool("fused-naming") && explainPath == "" {
+				return errors.New("--fused-naming requires --explain")
+			}
+			if c.String("goal") != "" && !c.Bool("fused-naming") {
+				return errors.New("--goal requires --fused-naming")
+			}
+			goal, err := naming.ParseGoal(c.String("goal"))
+			if err != nil {
+				return err
+			}
 			if c.Bool("image-analysis") && explainPath == "" {
 				return errors.New("--image-analysis requires --explain")
 			}
@@ -291,7 +303,7 @@ func runApp(args []string) error {
 				if c.Int("name-bytes") < 1 || c.Int("name-bytes") > 80 {
 					return errors.New("--name-bytes must be 1-80")
 				}
-				show := previews{m2: c.Bool("experimental-naming"), unified: c.Bool("unified-naming"), images: c.Bool("image-analysis"), text: c.Bool("local-ocr"), engine: ocr.SplitCommand(c.String("ocr-command"))}
+				show := previews{m2: c.Bool("experimental-naming"), unified: c.Bool("unified-naming"), fused: c.Bool("fused-naming"), goal: goal, images: c.Bool("image-analysis"), text: c.Bool("local-ocr"), engine: ocr.SplitCommand(c.String("ocr-command"))}
 				if c.Bool("local-vision") {
 					show.vision = &vision.Config{Dir: c.String("vision-dir"), Device: c.String("vision-device")}
 				}
@@ -609,6 +621,8 @@ func explainIsolated(ctx context.Context, path string, out io.Writer, timeout ti
 // previews selects optional output. None of it changes a suggested name.
 type previews struct {
 	m2, unified, images, text bool
+	fused                     bool
+	goal                      naming.Goal
 	engine                    []string // asked when Tesseract cannot read a picture
 	vision                    *vision.Config
 }
@@ -674,6 +688,15 @@ func explainNames(ctx context.Context, path string, out io.Writer, timeout time.
 	if show.unified {
 		info, failed := withImage(parsed)
 		naming.ExplainUnified(out, naming.FromClientReading(info, failed, reading), limit, ascii)
+	}
+	if show.fused {
+		info, failed := withImage(parsed)
+		s := naming.Seen{Input: naming.FromClientReading(info, failed, reading), Reading: reading, Picture: parsed.Image != nil && parsed.Image.Format != ""}
+		if seen.Outcome != "" {
+			s.Visual, s.Picture = &seen, true
+		}
+		r := naming.Fuse(s, naming.FuseOptions{Goal: show.goal, Limit: limit, ASCII: ascii, Mentions: vision.Mentions})
+		naming.ExplainFused(out, r, naming.Escalate(s, r))
 	}
 	if parsed.Failed {
 		if parsed.Image != nil || reading != nil || seen.Outcome != "" {
