@@ -1,6 +1,8 @@
 # M6c.2 · Proposal: versions and references
 
-**Status: a proposal. Nothing here is built.** [M6c.1](m6c-1.md) says that two texts are probably versions of one document. M6c.2 would say which came later, when the files themselves show it, and which documents refer to one another.
+**Status: built and measured in [M6c.2](m6c-2.md), which is right where the two differ.** XMP history and tracked changes were left out, and no reading became `likely`. This is the earlier intent.
+
+[M6c.1](m6c-1.md) says that two texts are probably versions of one document. M6c.2 would say which came later, when the files themselves show it, and which documents refer to one another.
 
 **Recommendation:** build order first, and only from statements inside the files. Build references second, for ids that are written out. Leave names based on relations to M6d.
 

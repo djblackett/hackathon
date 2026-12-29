@@ -394,9 +394,24 @@ def make(half, folder):
         projects[q] += [y, z]
 
     with ThreadPoolExecutor(T.WORKERS) as pool:
-        list(pool.map(lambda j: T.write(*j), jobs))
+        # The tool that prints PDFs cannot place every table, and texts.py refuses
+        # pages that could load something.
+        def attempt(j):
+            try:
+                T.write(*j)
+            except (ValueError, AssertionError):
+                j[1].unlink(missing_ok=True)
+                return j[1].relative_to(folder).as_posix()
+        unprinted = [n for n in pool.map(attempt, jobs) if n]
+    for n in unprinted:
+        del truth[n]
+    links = [l for l in links if not set(l) & set(unprinted)]
+    print(f"{len(unprinted)} files could not be printed", file=sys.stderr)
     for name, t in list(truth.items()):
         if (i := t.pop("page_of", None)) is not None:
+            if not jobs[i][1].exists():
+                del truth[name]
+                continue
             from pypdf import PdfReader, PdfWriter
             pages = PdfReader(jobs[i][1]).pages
             if len(pages) < 2:
@@ -415,7 +430,7 @@ def corpus(half):
     about = folder.with_suffix(".json")
     if not about.exists():
         for o in WORK.glob(f"linked-{half}-*"):
-            shutil.rmtree(o) if o.is_dir() else o.unlink()
+            shutil.rmtree(o) if o.is_dir() else o.unlink()  # made here
         folder.mkdir(parents=True)
         about.write_text(json.dumps(make(half, folder)))
     return folder, json.loads(about.read_text())
@@ -605,7 +620,10 @@ def shots(program, half):
                 docs[f"{i:03d}-1"] = "\n\n".join(new)
         shown = next(iter(docs))
         pdf = folder / "pdf" / (shown + ".pdf")
-        T.write(docs[shown], pdf)
+        try:
+            T.write(docs[shown], pdf)
+        except (ValueError, AssertionError):
+            return  # could not be printed
         for n, text in docs.items():
             if n == shown and kind in ("absent", "changed since", "absent form"):
                 continue

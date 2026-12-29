@@ -66,6 +66,9 @@ func TestIDsAndWhoseTheyAre(t *testing.T) {
 		{"label and value in two cells",
 			[]string{"Delivery note", "Delivery note no.", "DN-5521", "Invoice no.", "INV-2024-0117"},
 			[]string{"own delivery DN-5521", "refers invoice INV-2024-0117"}},
+		{"an id that begins with NO",
+			[]string{"Delivery note", "These goods were delivered for invoice NO-2025-9722."},
+			[]string{"refers invoice NO-2025-9722"}},
 		{"a reference inside a sentence",
 			[]string{"Dear Ms Novak,", "We have received your payment for invoice INV-2024-0117, thank you."},
 			[]string{"refers invoice INV-2024-0117"}},
@@ -125,7 +128,7 @@ func TestNumbersThatIdentifyNothing(t *testing.T) {
 	for _, line := range []string{
 		"PO Box 1234, Kingsbury", "Total due: 1,250.00", "Invoice date: 2024-03-05", "Invoice of 2024", "Page 12 of 40", "Order 66 was given",
 		"in order to reach 500 people", "Phone: +44 20 7946 0958", "Item 4 of the report", "Report 2023", "The document has 412 words", "Invoice total: 4,250",
-		"Form 1040", "Section 12.4", "a report on 15 rivers", "Invoice period: 01/2024", "Model railway, 1:87", "case SHA384: return x;",
+		"Form 1040", "Section 12.4", "a report on 15 rivers", "Invoice period: 01/2024", "Model railway, 1:87", "case SHA384: return x;", "It is required in new applications. RSASSA-PKCS1 is", "Architectures, Protocols and Applications 234-244, 1994",
 	} {
 		if got := facts("Invoice", line).IDs; len(got) != 0 {
 			t.Errorf("%q gives %+v", line, got)
@@ -139,6 +142,7 @@ func TestSensitiveNumbersAreNeverTaken(t *testing.T) {
 		"Reference: DE89370400440532013000", "Passport number: X1234567", "Patient ID: P-20331", "Document number: 078-05-1120", "Password reference: hunter22",
 		"Social security number: 078051120", "Driving licence no: AB-20331", "Member number: M-20331", "API key ID: AKIA20331ABCD", "Reference: sk_" + "live_9f8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c",
 		"Tax ID: 12-3456789", "Employee number: E-20331", "NHS number: 943 476 5919",
+		"Orders: 1-800-338-6887", "Order: 800-338-6887", "Purchase order: 020-7946-0958", "Reference: 0207.946.0958", "Order no. 0033-1-70-18-99-00",
 	} {
 		s := facts("Report", line)
 		if len(s.IDs) != 0 {
@@ -156,6 +160,7 @@ func TestUncertainRecordsAreMarkedAndMustNotBeKept(t *testing.T) {
 		{"Case number: C-20331", true},
 		{"Application no: A-20331", true},
 		{"Transaction ID: T-20331", true},
+		{"Invoice number: 2024-0001-0002", true},
 		{"Report number: 2024000117", true}, // nine and more digits can be anything
 		{"Document ID: 6f1b0c9e-52aa-4a2e-9c0e-1f2d3c4b5a69", true},
 	} {
@@ -216,6 +221,24 @@ func stamps(all []relate.Stamp) (out []string) {
 		out = append(out, s.Class+string(b))
 	}
 	return out
+}
+
+// Firms often share the end of a name, such as a place.
+func TestPartOfANameIsNoOrganisation(t *testing.T) {
+	a := facts("Hoffman Ashford Limited", "Invoice", "Invoice number: 4711")
+	b := facts("Abbott Ashford Limited", "Delivery note", "The goods of Abbott Ashford Limited were left at the gate.")
+	if common := slices.ContainsFunc(a.Orgs, func(h uint64) bool { return slices.Contains(b.Orgs, h) }); common || len(b.Orgs) != 1 {
+		t.Errorf("%x and %x", a.Orgs, b.Orgs)
+	}
+	if c := facts("The Abbott Ashford Limited", "Invoice"); c.Issuer != b.Issuer {
+		t.Error("an article makes it another firm")
+	}
+	// The first word of a sentence is no part of the name.
+	for _, line := range []string{"The Abbott Ashford Limited sent it.", "Dear Abbott Ashford Limited, thank you.", "From Abbott Ashford Limited we got it."} {
+		if c := facts("Letter", line); !slices.Contains(c.Orgs, b.Issuer) {
+			t.Errorf("%q: %x, want %x", line, c.Orgs, b.Issuer)
+		}
+	}
 }
 
 func TestStatedVersions(t *testing.T) {

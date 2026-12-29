@@ -1,0 +1,1237 @@
+{
+ "schema": "m6c-2",
+ "rules": {
+  "facts": "facts-1",
+  "versions": "versions-1",
+  "references": "references-1"
+ },
+ "note": "Counts only. 'held' was run once after the rules were committed (00fac52). Two faults found there were corrected afterwards; 'after_corrections' repeats the same files and is no independent evidence.",
+ "dev": {
+  "made": {
+   "files": 499,
+   "sources": 167,
+   "complete": true,
+   "incomplete": [],
+   "readings": {
+    "converted": {
+     "same": 11,
+     "version": 1
+    },
+    "equal text, converted": {
+     "same": 18
+    },
+    "other-document": {
+     "different": 10
+    },
+    "part-of": {
+     "version": 7,
+     "part": 11
+    },
+    "quotation": {
+     "different": 3
+    },
+    "revised": {
+     "version": 114,
+     "same": 1
+    },
+    "unclear": {
+     "version": 12
+    }
+   },
+   "precision": {
+    "converted": {
+     "right": 11,
+     "of": 12,
+     "share": 0.9167,
+     "wrong_upper_95": 0.3387
+    },
+    "revised": {
+     "right": 114,
+     "of": 115,
+     "share": 0.9913,
+     "wrong_upper_95": 0.0406
+    },
+    "other-document": {
+     "right": 10,
+     "of": 10,
+     "share": 1.0,
+     "wrong_upper_95": 0.2589
+    }
+   },
+   "families": {
+    "families": 75,
+    "order partial": 4,
+    "contradictory": 7,
+    "with several documents": 0,
+    "order none": 29,
+    "order complete": 42
+   },
+   "found": {
+    "conflicting": {
+     "family": 7
+    },
+    "converted": {
+     "converted": 29,
+     "family": 1
+    },
+    "dated": {
+     "family": 6,
+     "unclear": 1
+    },
+    "declared": {
+     "family": 6
+    },
+    "moved": {
+     "revised": 6,
+     "converted": 1
+    },
+    "next-version-other-format": {
+     "family": 9
+    },
+    "numbered": {
+     "family": 39
+    },
+    "own-ids": {
+     "other-document": 10
+    },
+    "page": {
+     "part-of": 8,
+     "not found": 1
+    },
+    "part": {
+     "part-of": 3,
+     "not found": 3
+    },
+    "partial-order": {
+     "family": 14,
+     "unclear": 5,
+     "not found": 1,
+     "part-of": 1
+    },
+    "prefix": {
+     "part-of": 6,
+     "family": 1
+    },
+    "quoted": {
+     "quotation": 3,
+     "not found": 4
+    },
+    "rewritten": {
+     "not found": 2,
+     "unclear": 3,
+     "family": 1
+    },
+    "rewritten-same-id": {
+     "family": 6
+    },
+    "same-title": {
+     "not found": 7
+    },
+    "silent": {
+     "family": 9,
+     "not found": 1
+    },
+    "small-edit-other-format": {
+     "family": 10,
+     "unclear": 3
+    }
+   },
+   "orders": {
+    "conflicting": {
+     "none": 7
+    },
+    "dated": {
+     "right": 6,
+     "none": 1
+    },
+    "declared": {
+     "right": 6
+    },
+    "moved": {
+     "none": 7
+    },
+    "next-version-other-format": {
+     "right": 9
+    },
+    "numbered": {
+     "right": 39
+    },
+    "partial-order": {
+     "none": 15,
+     "right": 6
+    },
+    "prefix": {
+     "none": 7
+    },
+    "rewritten": {
+     "none": 6
+    },
+    "rewritten-same-id": {
+     "right": 6
+    },
+    "silent": {
+     "none": 10
+    },
+    "small-edit-other-format": {
+     "none": 13
+    }
+   },
+   "order": {
+    "right": 72,
+    "of": 72,
+    "share": 1.0,
+    "wrong_upper_95": 0.0408,
+    "wrong": 0,
+    "stated_pairs": 88,
+    "stated_found": 72,
+    "must_have_none": 50,
+    "had_none": 50
+   },
+   "pages": {
+    "right": 9,
+    "existing": 9
+   },
+   "references": {
+    "right": 55,
+    "of": 55,
+    "share": 1.0,
+    "wrong_upper_95": 0.053,
+    "existing": 55,
+    "found": 55,
+    "replaces": {
+     "right": 6,
+     "of": 6,
+     "share": 1.0,
+     "wrong_upper_95": 0.393
+    },
+    "replaces_existing": 6
+   },
+   "ambiguous_references": {
+    "two documents fit: told as unclear": 10,
+    "belongs to a stranger: told as unclear": 5
+   },
+   "shared_ids": {
+    "project / same-project possible: right": 15,
+    "invoice / same-id possible: one supplier": 5,
+    "projects_existing": 15
+   },
+   "summary": {
+    "references": {
+     "documents": 198,
+     "ids": {
+      "delivery": 50,
+      "document": 6,
+      "invoice": 50,
+      "project": 15,
+      "publication": 12,
+      "purchase order": 25,
+      "report": 47
+     },
+     "groups": 20,
+     "unmatched": 28,
+     "apart": 5
+    },
+    "versions": {
+     "families": 75,
+     "orders": {
+      "complete": 42,
+      "none": 29,
+      "partial": 4
+     },
+     "contradictory": 7
+    },
+    "facts": {
+     "read": 499,
+     "reused": 0,
+     "kept": 0,
+     "withheld": 0
+    },
+    "unread": {}
+   }
+  },
+  "ietf": {
+   "files": 311,
+   "complete": false,
+   "incomplete": [
+    "texts, more similar texts than are checked for one file: 29 files"
+   ],
+   "families": {
+    "families": 57,
+    "with several documents": 0,
+    "order complete": 52,
+    "contradictory": 1,
+    "order none": 4,
+    "order partial": 1
+   },
+   "version_pairs": {
+    "right": 203,
+    "of": 203,
+    "share": 1.0,
+    "wrong_upper_95": 0.0146,
+    "existing_drafts": 240,
+    "existing_rfcs": 62
+   },
+   "order": {
+    "right": 197,
+    "of": 197,
+    "share": 1.0,
+    "wrong_upper_95": 0.0151,
+    "wrong": 0,
+    "other_family": 0
+   },
+   "ordered_families": {
+    "right": 52,
+    "of": 52,
+    "share": 1.0,
+    "wrong_upper_95": 0.056,
+    "existing_drafts": 40
+   },
+   "says-it-replaces": {
+    "right": 53,
+    "of": 53,
+    "share": 1.0,
+    "wrong_upper_95": 0.055,
+    "existing": 62,
+    "found": 53,
+    "by_strength": {
+     "possible": 53
+    },
+    "wrong": 0
+   },
+   "says-it-amends": {
+    "right": 28,
+    "of": 28,
+    "share": 1.0,
+    "wrong_upper_95": 0.1015,
+    "existing": 39,
+    "found": 28,
+    "by_strength": {
+     "possible": 28
+    },
+    "wrong": 0
+   },
+   "refers-to": {
+    "right": 84,
+    "of": 84,
+    "share": 1.0,
+    "wrong_upper_95": 0.035,
+    "rfcs_named_somewhere": 166
+   },
+   "refers_to_unsure": 4
+  },
+  "pictures": {
+   "pictures": 96,
+   "recognised": 84,
+   "kinds": {
+    "absent": {
+     "nothing said": 8
+    },
+    "absent form": {
+     "nothing said": 8
+    },
+    "changed since": {
+     "named the later version": 7,
+     "nothing said": 1
+    },
+    "few lines": {
+     "nothing said": 8
+    },
+    "form": {
+     "nothing said": 5,
+     "unclear": 4,
+     "right": 7
+    },
+    "half": {
+     "right": 16
+    },
+    "heading": {
+     "nothing said": 8
+    },
+    "page": {
+     "right": 16
+    },
+    "two versions": {
+     "right": 4,
+     "unclear": 4
+    }
+   },
+   "picture_of": {
+    "right": 43,
+    "of": 50,
+    "share": 0.86,
+    "wrong_upper_95": 0.2469
+   }
+  }
+ },
+ "held": {
+  "made": {
+   "files": 1234,
+   "sources": 388,
+   "complete": true,
+   "incomplete": [],
+   "readings": {
+    "converted": {
+     "same": 23,
+     "version": 2
+    },
+    "equal text, converted": {
+     "same": 42,
+     "version": 1
+    },
+    "other-document": {
+     "different": 23
+    },
+    "part-of": {
+     "version": 10,
+     "part": 28,
+     "different": 1
+    },
+    "quotation": {
+     "different": 4
+    },
+    "revised": {
+     "version": 285,
+     "part": 1,
+     "same": 1
+    },
+    "same-template": {
+     "version": 2
+    },
+    "unclear": {
+     "version": 14,
+     "same": 1
+    }
+   },
+   "precision": {
+    "converted": {
+     "right": 23,
+     "of": 25,
+     "share": 0.92,
+     "wrong_upper_95": 0.231
+    },
+    "revised": {
+     "right": 285,
+     "of": 287,
+     "share": 0.993,
+     "wrong_upper_95": 0.0218
+    },
+    "other-document": {
+     "right": 23,
+     "of": 23,
+     "share": 1.0,
+     "wrong_upper_95": 0.1221
+    }
+   },
+   "families": {
+    "families": 185,
+    "order none": 76,
+    "contradictory": 16,
+    "with several documents": 0,
+    "order complete": 97,
+    "order partial": 12
+   },
+   "found": {
+    "conflicting": {
+     "family": 16
+    },
+    "converted": {
+     "converted": 65,
+     "revised": 1,
+     "unclear": 1
+    },
+    "dated": {
+     "family": 13,
+     "same-template": 2
+    },
+    "declared": {
+     "family": 14
+    },
+    "moved": {
+     "revised": 14,
+     "converted": 2
+    },
+    "next-version-other-format": {
+     "family": 23
+    },
+    "numbered": {
+     "family": 90
+    },
+    "own-ids": {
+     "other-document": 23
+    },
+    "page": {
+     "not found": 1,
+     "part-of": 17,
+     "family": 1
+    },
+    "part": {
+     "part-of": 11,
+     "not found": 4
+    },
+    "partial-order": {
+     "family": 41,
+     "unclear": 3,
+     "revised": 1
+    },
+    "prefix": {
+     "part-of": 9,
+     "family": 5,
+     "unclear": 1
+    },
+    "quoted": {
+     "not found": 11,
+     "part-of": 1,
+     "quotation": 4
+    },
+    "rewritten": {
+     "family": 4,
+     "unclear": 6,
+     "not found": 4,
+     "converted": 1
+    },
+    "rewritten-same-id": {
+     "family": 16
+    },
+    "same-title": {
+     "not found": 15
+    },
+    "silent": {
+     "family": 21,
+     "part-of": 1,
+     "unclear": 1
+    },
+    "small-edit-other-format": {
+     "family": 27,
+     "unclear": 3
+    }
+   },
+   "orders": {
+    "conflicting": {
+     "none": 16
+    },
+    "dated": {
+     "right": 13,
+     "none": 2
+    },
+    "declared": {
+     "right": 14
+    },
+    "moved": {
+     "none": 16
+    },
+    "next-version-other-format": {
+     "right": 23
+    },
+    "numbered": {
+     "right": 90
+    },
+    "partial-order": {
+     "none": 32,
+     "right": 13
+    },
+    "prefix": {
+     "none": 15
+    },
+    "rewritten": {
+     "none": 15
+    },
+    "rewritten-same-id": {
+     "right": 16
+    },
+    "silent": {
+     "none": 23
+    },
+    "small-edit-other-format": {
+     "none": 30
+    }
+   },
+   "order": {
+    "right": 169,
+    "of": 169,
+    "share": 1.0,
+    "wrong_upper_95": 0.0176,
+    "wrong": 0,
+    "stated_pairs": 203,
+    "stated_found": 169,
+    "must_have_none": 115,
+    "had_none": 115
+   },
+   "pages": {
+    "right": 19,
+    "existing": 19
+   },
+   "references": {
+    "right": 159,
+    "of": 160,
+    "share": 0.9938,
+    "wrong_upper_95": 0.0293,
+    "existing": 162,
+    "found": 159,
+    "replaces": {
+     "right": 14,
+     "of": 14,
+     "share": 1.0,
+     "wrong_upper_95": 0.1926
+    },
+    "replaces_existing": 14
+   },
+   "ambiguous_references": {
+    "two documents fit: told as unclear": 28,
+    "belongs to a stranger: told as unclear": 13,
+    "belongs to a stranger: one was chosen": 1
+   },
+   "shared_ids": {
+    "project / same-project possible: right": 43,
+    "invoice / same-id possible: one supplier": 14,
+    "projects_existing": 43
+   },
+   "summary": {
+    "references": {
+     "documents": 542,
+     "ids": {
+      "delivery": 144,
+      "document": 16,
+      "invoice": 147,
+      "product": 1,
+      "project": 43,
+      "publication": 18,
+      "purchase order": 74,
+      "report": 116
+     },
+     "groups": 57,
+     "unmatched": 58,
+     "apart": 14
+    },
+    "versions": {
+     "families": 185,
+     "orders": {
+      "complete": 97,
+      "none": 76,
+      "partial": 12
+     },
+     "contradictory": 16
+    },
+    "facts": {
+     "read": 1233,
+     "reused": 0,
+     "kept": 0,
+     "withheld": 0
+    },
+    "unread": {}
+   }
+  },
+  "ietf": {
+   "files": 595,
+   "complete": false,
+   "incomplete": [
+    "texts, more similar texts than are checked for one file: 45 files"
+   ],
+   "families": {
+    "families": 117,
+    "with several documents": 0,
+    "order complete": 117,
+    "contradictory": 0
+   },
+   "version_pairs": {
+    "right": 389,
+    "of": 389,
+    "share": 1.0,
+    "wrong_upper_95": 0.0077,
+    "existing_drafts": 393,
+    "existing_rfcs": 125
+   },
+   "order": {
+    "right": 389,
+    "of": 389,
+    "share": 1.0,
+    "wrong_upper_95": 0.0077,
+    "wrong": 0,
+    "other_family": 0
+   },
+   "ordered_families": {
+    "right": 112,
+    "of": 112,
+    "share": 1.0,
+    "wrong_upper_95": 0.0264,
+    "existing_drafts": 68
+   },
+   "says-it-replaces": {
+    "right": 111,
+    "of": 113,
+    "share": 0.9823,
+    "wrong_upper_95": 0.0547,
+    "existing": 125,
+    "found": 111,
+    "by_strength": {
+     "possible": 113
+    },
+    "wrong": 2
+   },
+   "says-it-amends": {
+    "right": 77,
+    "of": 78,
+    "share": 0.9872,
+    "wrong_upper_95": 0.0594,
+    "existing": 83,
+    "found": 77,
+    "by_strength": {
+     "possible": 78
+    },
+    "wrong": 1
+   },
+   "refers-to": {
+    "right": 322,
+    "of": 325,
+    "share": 0.9908,
+    "wrong_upper_95": 0.0237,
+    "rfcs_named_somewhere": 509
+   },
+   "refers_to_unsure": 5
+  },
+  "pictures": {
+   "pictures": 298,
+   "recognised": 262,
+   "kinds": {
+    "absent": {
+     "nothing said": 25
+    },
+    "absent form": {
+     "nothing said": 25
+    },
+    "changed since": {
+     "named the later version": 25
+    },
+    "few lines": {
+     "nothing said": 24,
+     "right": 1
+    },
+    "form": {
+     "right": 17,
+     "nothing said": 31,
+     "unclear": 2
+    },
+    "half": {
+     "right": 46,
+     "nothing said": 3
+    },
+    "heading": {
+     "nothing said": 24
+    },
+    "page": {
+     "right": 48,
+     "nothing said": 2
+    },
+    "two versions": {
+     "right": 7,
+     "unclear": 16,
+     "nothing said": 1,
+     "read as something else": 1
+    }
+   },
+   "picture_of": {
+    "right": 119,
+    "of": 145,
+    "share": 0.8207,
+    "wrong_upper_95": 0.24
+   }
+  }
+ },
+ "after_corrections": {
+  "faults": [
+   "the end of a firm's name, such as a place, was taken for a firm",
+   "an id that begins with NO lost its beginning after a label",
+   "telephone numbers after 'Orders:' were taken for an order, though never kept"
+  ],
+  "held_made": {
+   "references": {
+    "right": 162,
+    "of": 162,
+    "share": 1.0,
+    "wrong_upper_95": 0.0183,
+    "existing": 162,
+    "found": 162,
+    "replaces": {
+     "right": 14,
+     "of": 14,
+     "share": 1.0,
+     "wrong_upper_95": 0.1926
+    },
+    "replaces_existing": 14
+   },
+   "ambiguous_references": {
+    "two documents fit: told as unclear": 28,
+    "belongs to a stranger: told as unclear": 14
+   },
+   "order": {
+    "right": 169,
+    "of": 169,
+    "share": 1.0,
+    "wrong_upper_95": 0.0176,
+    "wrong": 0,
+    "stated_pairs": 203,
+    "stated_found": 169,
+    "must_have_none": 115,
+    "had_none": 115
+   },
+   "precision": {
+    "converted": {
+     "right": 23,
+     "of": 25,
+     "share": 0.92,
+     "wrong_upper_95": 0.231
+    },
+    "revised": {
+     "right": 285,
+     "of": 287,
+     "share": 0.993,
+     "wrong_upper_95": 0.0218
+    },
+    "other-document": {
+     "right": 23,
+     "of": 23,
+     "share": 1.0,
+     "wrong_upper_95": 0.1221
+    }
+   }
+  },
+  "held_ietf_unchanged": true,
+  "pictures_unchanged": true
+ },
+ "m6c1_development_files": {
+  "note": "conversions that M6c.1 called versions; these files had been seen",
+  "before": {
+   "revised": 19,
+   "converted_wrong": 1
+  },
+  "now": {
+   "converted possible": {
+    "equal": 183,
+    "revised": 6
+   },
+   "revised possible": {
+    "revised": 48,
+    "noisy": 23,
+    "paragraphs": 18,
+    "equal": 4
+   },
+   "other-document possible": {
+    "revised": 3,
+    "template": 13
+   },
+   "unclear insufficient": {
+    "equal": 5,
+    "template": 26,
+    "noisy": 1,
+    "paragraphs": 1,
+    "revised": 2
+   }
+  }
+ },
+ "ids_in_real_documents": {
+  "note": "IETF held-out half, before the last corrections. Other values were judged by eye by the author of the rules",
+  "rfc_own_number": {
+   "right": 308,
+   "wrong": 1,
+   "not_found": 21
+  },
+  "other_values": {
+   "distinct": 64,
+   "right": 58,
+   "wrong": 6
+  }
+ },
+ "cost_of_real_files": [
+  {
+   "files": 1234,
+   "megabytes": 10.1,
+   "options": [
+    "--text"
+   ],
+   "plain": {
+    "seconds": 4.08,
+    "program_mb": 43,
+    "parsers_mb": 109,
+    "together_mb": 139,
+    "report_kb": 499,
+    "facts": null,
+    "read": 1233,
+    "reused": 0
+   },
+   "first_with_journal": {
+    "seconds": 6.77,
+    "program_mb": 45,
+    "parsers_mb": 98,
+    "together_mb": 133,
+    "report_kb": 499,
+    "facts": null,
+    "read": 1233,
+    "reused": 0
+   },
+   "journal_kb": 5454,
+   "again": {
+    "seconds": 0.79,
+    "program_mb": 43,
+    "parsers_mb": 2,
+    "together_mb": 43,
+    "report_kb": 499,
+    "facts": null,
+    "read": 0,
+    "reused": 1233
+   },
+   "what": "made held-out half, --text"
+  },
+  {
+   "files": 1234,
+   "megabytes": 10.1,
+   "options": [
+    "--text",
+    "--versions",
+    "--references"
+   ],
+   "plain": {
+    "seconds": 2.8,
+    "program_mb": 43,
+    "parsers_mb": 102,
+    "together_mb": 133,
+    "report_kb": 797,
+    "facts": {
+     "read": 1233,
+     "reused": 0,
+     "kept": 0,
+     "withheld": 0
+    },
+    "read": 1233,
+    "reused": 0
+   },
+   "first_with_journal": {
+    "seconds": 9.37,
+    "program_mb": 49,
+    "parsers_mb": 102,
+    "together_mb": 138,
+    "report_kb": 797,
+    "facts": {
+     "read": 1233,
+     "reused": 0,
+     "kept": 1233,
+     "withheld": 0
+    },
+    "read": 1233,
+    "reused": 0
+   },
+   "journal_kb": 6060,
+   "again": {
+    "seconds": 0.96,
+    "program_mb": 48,
+    "parsers_mb": 2,
+    "together_mb": 48,
+    "report_kb": 797,
+    "facts": {
+     "read": 0,
+     "reused": 1233,
+     "kept": 0,
+     "withheld": 0
+    },
+    "read": 0,
+    "reused": 1233
+   },
+   "what": "made held-out half, all three"
+  },
+  {
+   "files": 595,
+   "megabytes": 35.4,
+   "options": [
+    "--text",
+    "--versions",
+    "--references"
+   ],
+   "plain": {
+    "seconds": 6.34,
+    "program_mb": 75,
+    "parsers_mb": 114,
+    "together_mb": 149,
+    "report_kb": 1168,
+    "facts": {
+     "read": 594,
+     "reused": 0,
+     "kept": 0,
+     "withheld": 18
+    },
+    "read": 595,
+    "reused": 0
+   },
+   "first_with_journal": {
+    "seconds": 7.98,
+    "program_mb": 79,
+    "parsers_mb": 113,
+    "together_mb": 154,
+    "report_kb": 1207,
+    "facts": {
+     "read": 594,
+     "reused": 0,
+     "kept": 576,
+     "withheld": 18
+    },
+    "read": 595,
+    "reused": 0
+   },
+   "journal_kb": 14989,
+   "again": {
+    "seconds": 1.54,
+    "program_mb": 79,
+    "parsers_mb": 101,
+    "together_mb": 147,
+    "report_kb": 1207,
+    "facts": {
+     "read": 18,
+     "reused": 576,
+     "kept": 0,
+     "withheld": 18
+    },
+    "read": 0,
+    "reused": 595
+   },
+   "what": "IETF held-out half, all three"
+  }
+ ],
+ "made_up_records": [
+  {
+   "workload": "texts-numbered",
+   "signatures": 99000,
+   "memory_limit_mb": 512,
+   "process_mb": 762,
+   "signatures_mb": 180.78136,
+   "added_mb": 548.944216,
+   "relate_ms": 4534.044,
+   "report_mb": 80.904615,
+   "correct": true,
+   "told": {
+    "Refers": 0,
+    "Unclear": 0,
+    "Groups": 0,
+    "Families": 4950,
+    "Ordered": 4950
+   },
+   "fingerprints": 73
+  },
+  {
+   "workload": "texts-numbered",
+   "signatures": 99000,
+   "memory_limit_mb": 256,
+   "process_mb": 508,
+   "signatures_mb": 154.031168,
+   "added_mb": 323.038224,
+   "relate_ms": 3474.188,
+   "report_mb": 79.824877,
+   "correct": false,
+   "told": {
+    "Refers": 0,
+    "Unclear": 0,
+    "Groups": 0,
+    "Families": 5007,
+    "Ordered": 5007
+   },
+   "fingerprints": 32
+  },
+  {
+   "workload": "texts-numbered",
+   "signatures": 99000,
+   "memory_limit_mb": 1024,
+   "process_mb": 1245,
+   "signatures_mb": 233.914728,
+   "added_mb": 953.685488,
+   "relate_ms": 6771.52,
+   "report_mb": 80.114027,
+   "correct": true,
+   "told": {
+    "Refers": 0,
+    "Unclear": 0,
+    "Groups": 0,
+    "Families": 4950,
+    "Ordered": 4950
+   },
+   "fingerprints": 169
+  },
+  {
+   "workload": "texts-one-family",
+   "signatures": 99000,
+   "memory_limit_mb": 512,
+   "process_mb": 439,
+   "signatures_mb": 170.667584,
+   "added_mb": 260.110576,
+   "relate_ms": 1240.5,
+   "report_mb": 3.764739,
+   "correct": true,
+   "told": {
+    "Refers": 0,
+    "Unclear": 0,
+    "Groups": 0,
+    "Families": 1,
+    "Ordered": 0
+   },
+   "fingerprints": 73
+  },
+  {
+   "workload": "texts-versions",
+   "signatures": 99000,
+   "memory_limit_mb": 512,
+   "process_mb": 498,
+   "signatures_mb": 167.854416,
+   "added_mb": 307.30288,
+   "relate_ms": 1852.55,
+   "report_mb": 7.572273,
+   "correct": true,
+   "told": {
+    "Same": 0,
+    "Templates": 0,
+    "Passages": 0,
+    "Relations": 9900
+   },
+   "fingerprints": 105
+  },
+  {
+   "workload": "links-trade",
+   "signatures": 99000,
+   "memory_limit_mb": 512,
+   "process_mb": 403,
+   "signatures_mb": 95.462696,
+   "added_mb": 295.070048,
+   "relate_ms": 277.697,
+   "report_mb": 37.843207,
+   "correct": true,
+   "told": {
+    "Refers": 66000,
+    "Unclear": 0,
+    "Groups": 8250,
+    "Families": 0,
+    "Ordered": 0
+   }
+  },
+  {
+   "workload": "links-one-number",
+   "signatures": 99000,
+   "memory_limit_mb": 512,
+   "process_mb": 229,
+   "signatures_mb": 84.120104,
+   "added_mb": 141.879928,
+   "relate_ms": 215.266,
+   "report_mb": 19.553972,
+   "correct": true,
+   "told": {
+    "Refers": 0,
+    "Unclear": 49500,
+    "Groups": 0,
+    "Families": 0,
+    "Ordered": 0
+   }
+  },
+  {
+   "workload": "links-one-project",
+   "signatures": 99000,
+   "memory_limit_mb": 512,
+   "process_mb": 155,
+   "signatures_mb": 83.332512,
+   "added_mb": 64.401072,
+   "relate_ms": 97.268,
+   "report_mb": 1.88285,
+   "correct": true,
+   "told": {
+    "Refers": 0,
+    "Unclear": 0,
+    "Groups": 1,
+    "Families": 0,
+    "Ordered": 0
+   }
+  },
+  {
+   "workload": "links-short-numbers",
+   "signatures": 99000,
+   "memory_limit_mb": 512,
+   "process_mb": 155,
+   "signatures_mb": 83.316728,
+   "added_mb": 64.412864,
+   "relate_ms": 145.607,
+   "report_mb": 0.001426,
+   "correct": true,
+   "told": {
+    "Refers": 0,
+    "Unclear": 0,
+    "Groups": 0,
+    "Families": 0,
+    "Ordered": 0
+   }
+  },
+  {
+   "workload": "links-many",
+   "signatures": 99000,
+   "memory_limit_mb": 512,
+   "process_mb": 413,
+   "signatures_mb": 117.427032,
+   "added_mb": 231.2698,
+   "relate_ms": 492.223,
+   "report_mb": 23.701504,
+   "correct": false,
+   "told": {
+    "Refers": 100000,
+    "Unclear": 0,
+    "Groups": 0,
+    "Families": 0,
+    "Ordered": 0
+   }
+  },
+  {
+   "workload": "links-many",
+   "signatures": 5000,
+   "memory_limit_mb": 512,
+   "process_mb": 308,
+   "signatures_mb": 87.4552,
+   "added_mb": 222.072568,
+   "relate_ms": 731.214,
+   "report_mb": 23.701481,
+   "correct": false,
+   "told": {
+    "Refers": 100000,
+    "Unclear": 0,
+    "Groups": 0,
+    "Families": 0,
+    "Ordered": 0
+   }
+  },
+  {
+   "workload": "links-trade",
+   "signatures": 9000,
+   "memory_limit_mb": 512,
+   "process_mb": 34,
+   "signatures_mb": 10.246704,
+   "added_mb": 17.349552,
+   "relate_ms": 19.292,
+   "report_mb": 3.440946,
+   "correct": true,
+   "told": {
+    "Refers": 6000,
+    "Unclear": 0,
+    "Groups": 750,
+    "Families": 0,
+    "Ordered": 0
+   }
+  },
+  {
+   "workload": "texts-numbered",
+   "signatures": 9000,
+   "memory_limit_mb": 512,
+   "process_mb": 236,
+   "signatures_mb": 53.54252,
+   "added_mb": 157.07108,
+   "relate_ms": 1810.781,
+   "report_mb": 20.63211,
+   "correct": true,
+   "told": {
+    "Refers": 0,
+    "Unclear": 0,
+    "Groups": 0,
+    "Families": 450,
+    "Ordered": 450
+   },
+   "fingerprints": 1041
+  }
+ ]
+}

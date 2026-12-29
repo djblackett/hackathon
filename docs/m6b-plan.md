@@ -1,6 +1,6 @@
 # M6b · Staged plan: damaged and similar files
 
-**Stages 1 and 2 are built and measured in [M6b](m6b.md). Stage 4, texts, is built as [M6c.1](m6c-1.md), and stage 3, pictures, is planned for M6c.3.** Where the measurements lowered a strength, M6b is right and this plan is the earlier intent. [M6a](m6a.md) relates files with equal bytes. M6b finds files that are *almost* equal: cut off, damaged, re-saved or edited. Similarity suggests a pair; only a check of the pair establishes a relation.
+**Stages 1 and 2 are built and measured in [M6b](m6b.md). Stage 4, texts, is built as [M6c.1](m6c-1.md), and stage 3, pictures, is planned as [M6c.3](m6c-3-plan.md).** Where the measurements lowered a strength, M6b is right and this plan is the earlier intent. [M6a](m6a.md) relates files with equal bytes. M6b finds files that are *almost* equal: cut off, damaged, re-saved or edited. Similarity suggests a pair; only a check of the pair establishes a relation.
 
 **Recommendation:** M6b delivers stages 1 and 2. They rest on equal bytes and help most after a recovery. Stages 3 and 4 follow one at a time, each only if the one before meets its target.
 

@@ -86,7 +86,7 @@ func TestTwoRunsGiveOneReport(t *testing.T) {
 		b, _ := json.Marshal(r)
 		return string(b)
 	}
-	if told() != told() {
+	if first := told(); first != told() {
 		t.Error("two runs over the same files differ")
 	}
 }

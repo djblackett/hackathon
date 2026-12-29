@@ -46,7 +46,7 @@ var (
 		for _, l := range labels {
 			all = append(all, "("+l.pattern+")")
 		}
-		return regexp.MustCompile(`(?i)(?:^|[^\p{L}\d-])(?:` + strings.Join(all, "|") + `)\b\.?((?:\s*` + qualifier + `(?:[^\p{L}\d]|$))?)(\s*[:#]*\s*)(` + value + `)`)
+		return regexp.MustCompile(`(?i)(?:^|[^\p{L}\d-])(?:` + strings.Join(all, "|") + `)\b\.?((?:\s*` + qualifier + `(?:[^\p{L}\d-]|$))?)(\s*[:#]*\s*)(` + value + `)`)
 	}()
 	// bare is a label at the end of a cell, with the value in the next one.
 	bare = regexp.MustCompile(`(?i)^(?:(?:our|your)\s+)?[\p{L}. ]{2,30}(?:` + qualifier + `|ref\.?|référence|reference|[:#])\s*[:#]*$`)
@@ -106,6 +106,8 @@ var (
 	orgLabel = regexp.MustCompile(`(?i)^(supplier|vendor|seller|issued by|issuer|from|publisher|published by|fournisseur|vendeur|émetteur|buyer|purchaser|ordered by|customer|client|bill to|sold to|ship to|deliver to|acheteur|prepared for)\s*:\s*(.+)$`)
 	inText   = regexp.MustCompile(`(?:\p{Lu}[\p{L}\d'’.-]*(?:\s+(?:&|and|et|of|de)\s+|\s+)){1,5}(?:Ltd|Limited|Inc|Incorporated|LLC|LLP|PLC|plc|Corp|Corporation|GmbH|AG|SARL|SAS|BV|Company)\b`)
 	capital  = regexp.MustCompile(`^\p{Lu}`)
+	// opening words of a sentence have a capital and are no part of a name.
+	opening = map[string]bool{"the": true, "dear": true, "from": true, "to": true, "for": true, "by": true, "with": true, "at": true, "in": true, "our": true, "your": true, "between": true, "and": true, "please": true, "contact": true, "this": true, "that": true, "when": true, "if": true, "as": true, "since": true, "copyright": true, "signed": true, "on": true, "of": true, "under": true, "le": true, "la": true, "les": true, "de": true, "par": true, "pour": true, "chez": true, "avec": true, "entre": true, "et": true}
 )
 
 var (

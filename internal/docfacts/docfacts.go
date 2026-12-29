@@ -161,6 +161,8 @@ func (r *reader) organisation(name string) uint64 {
 	}) {
 		w = strings.ToLower(w)
 		switch form, ok := legal[w]; {
+		case w == "the" && len(out) == 0:
+			continue
 		case w == "and" || w == "&" || w == "et":
 			w = "&"
 		case ok:
@@ -224,18 +226,15 @@ func (r *reader) findOrgs(cells, head []string) {
 			continue
 		}
 		for _, name := range inText.FindAllString(c, 4) {
-			// A capital at the start of a sentence can be glued to the name.
-			for name != "" {
-				add(r.organisation(name))
-				_, rest, _ := strings.Cut(name, " ")
-				if words(rest) < 2 || !capital.MatchString(rest) {
+			// Only such words go, because two firms can share the end of a name.
+			for {
+				w, rest, _ := strings.Cut(name, " ")
+				if !opening[strings.ToLower(w)] {
 					break
 				}
-				name = rest
-				if words(name) < 2 {
-					break
-				}
+				name = strings.TrimSpace(rest)
 			}
+			add(r.organisation(name))
 		}
 	}
 	for h := range r.orgs {
@@ -245,10 +244,12 @@ func (r *reader) findOrgs(cells, head []string) {
 }
 
 var (
-	date    = regexp.MustCompile(`^(?:\d{4}[-/.]\d{1,2}(?:[-/.]\d{1,2})?|\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}|\d{1,2}[/]\d{4})$`)
-	amount  = regexp.MustCompile(`^\d{1,3}(?:[.,]\d{3})*[.,]\d{1,3}$`)
-	iban    = regexp.MustCompile(`^[A-Z]{2}\d{2}[A-Z\d]{11,30}$`)
-	social  = regexp.MustCompile(`^\d{3}-\d{2}-\d{4}$|^\d{2}-\d{7}$`)
+	date   = regexp.MustCompile(`^(?:\d{4}[-/.]\d{1,2}(?:[-/.]\d{1,2})?|\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}|\d{1,2}[/]\d{4})$`)
+	amount = regexp.MustCompile(`^\d{1,3}(?:[.,]\d{3})*[.,]\d{1,3}$`)
+	iban   = regexp.MustCompile(`^[A-Z]{2}\d{2}[A-Z\d]{11,30}$`)
+	social = regexp.MustCompile(`^\d{3}-\d{2}-\d{4}$|^\d{2}-\d{7}$`)
+	// phone numbers as written in North America, and with the 0 that begins them elsewhere
+	phone   = regexp.MustCompile(`^(?:1[-.])?\d{3}[-.]\d{3}[-.]\d{4}$|^0\d{1,4}(?:[-.]\d{1,4}){2,6}$`)
 	uuid    = regexp.MustCompile(`(?i)^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$`)
 	hexes   = regexp.MustCompile(`(?i)^[0-9a-f]{24,}$`)
 	digits  = regexp.MustCompile(`\d`)
@@ -273,7 +274,7 @@ var ordinalWord = regexp.MustCompile(`(?i)^\d+(?:st|nd|rd|th|kg|km|mm|cm|ml|mb|g
 // secret values are never taken, whatever stands before them.
 func secret(v string) bool {
 	u := strings.ToUpper(v)
-	if iban.MatchString(u) || social.MatchString(v) || hexes.MatchString(v) || strings.Contains(v, "@") {
+	if iban.MatchString(u) || social.MatchString(v) || phone.MatchString(v) || hexes.MatchString(v) || strings.Contains(v, "@") {
 		return true
 	}
 	if n := len(v); n >= 20 && !uuid.MatchString(v) && strings.ToUpper(v) != v && strings.ToLower(v) != v {
@@ -440,10 +441,13 @@ func (r *reader) findIDs(c, next string, title bool) {
 				continue
 			}
 			v = "RFC" + v
-		case "part", "case": // ordinary words, also in program code
+		case "part":
 			if !plain {
 				continue
 			}
+		}
+		if t == relate.IDCase && !plain {
+			continue // cases and applications are ordinary words
 		}
 		role := r.role(t, name, text, before, start, title, plain)
 		if joined && role == relate.Refers && start == 0 && t == r.own() && title {

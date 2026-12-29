@@ -49,10 +49,13 @@ an invoice, order, report or project number to those that have it. Both turn on
 --text. Numbers and organisations are never written to a report.
 
 Numbers are compared as hashes and forgotten at the end. --keep-ids KEYFILE keeps
-the hashes in the journal for later runs, and their key in a separate file.
-Whoever has both can test guesses, and short numbers are easy to guess. Numbers
-that may belong to a person or an account are never kept. --forget-ids removes
-all of them from a journal.
+the hashes in the journal for later runs, with stated versions and dates, and their
+key in a separate file.
+Whoever has both can test guesses, and short numbers are easy to guess. A number
+that may belong to a person or an account is left out of these. The signatures
+that --text keeps in a journal cover all words, so treat every journal as
+private. --forget-ids removes the hashes of numbers; to remove the signatures as
+well, delete the journal.
 
 Give files or folders, or --from with a report of analyze. A report already
 holds the checksums, so without --inspect, --damaged, --text, --versions and
@@ -88,7 +91,7 @@ func RelateCommand() *cli.Command {
 			&cli.StringFlag{Name: "keep-ids", Usage: "with --versions or --references and --journal, keep hashes of these numbers for later runs, with their key in this separate file, which is made if needed"},
 			&cli.BoolFlag{Name: "forget-ids", Usage: "remove all hashes of numbers from the --journal and do nothing else"},
 			&cli.IntFlag{Name: "max-text", Value: int(doctext.Defaults.Text >> 20), Usage: "with --text, megabytes of text read from one document"},
-			&cli.IntFlag{Name: "memory", Value: app.DefaultMemory, Usage: "with --damaged or --text, megabytes for comparing files (64-65536); less is used when the computer has little left"},
+			&cli.IntFlag{Name: "memory", Value: app.DefaultMemory, Usage: "with --damaged or --text, megabytes for what is kept of the files (64-65536), and the program itself needs up to about 256 more; less is used when the computer has little left"},
 			&cli.IntFlag{Name: "max-entries", Value: d.Entries, Usage: "with --inspect, components compared per file"},
 			&cli.IntFlag{Name: "max-expand", Value: int(d.Total >> 20), Usage: "with --inspect, megabytes that one file may expand to"},
 			&cli.DurationFlag{Name: "file-time", Value: d.Time, Usage: "with --inspect or --text, time for one file"},
