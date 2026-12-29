@@ -75,10 +75,10 @@ func readings(r Result) (out []string) {
 	return out
 }
 
-func TestCutOffCopyIsProvenAsBytesAndOnlyLikelyAsReading(t *testing.T) {
+func TestCutOffCopyIsProvenAsBytesAndOnlyPossibleAsReading(t *testing.T) {
 	whole := data(1, 40000)
 	r := relateAll(t, start(t, begun{"a", whole[:20000], early}, begun{"b", whole, complete})...)
-	same(t, "relations", readings(r), "proven a prefix-of b / cut-off likely")
+	same(t, "relations", readings(r), "proven a prefix-of b / cut-off possible")
 	x := r.Relations[0]
 	if !strings.Contains(x.Evidence[0].What, "20000") || !slices.ContainsFunc(x.Reading.Because, func(s string) bool { return strings.Contains(s, "suggests") }) {
 		t.Errorf("evidence %q, because %q", x.Evidence[0].What, x.Reading.Because)
@@ -87,7 +87,7 @@ func TestCutOffCopyIsProvenAsBytesAndOnlyLikelyAsReading(t *testing.T) {
 	if !slices.ContainsFunc(x.Reading.Because, func(s string) bool { return strings.Contains(s, "edit") }) {
 		t.Errorf("because %q", x.Reading.Because)
 	}
-	if r.Summary.Readings[Likely] != 1 || r.Limits[PrefixOf] == "" {
+	if r.Summary.Readings[Possible] != 1 || r.Summary.Readings[Likely] != 0 || r.Limits[PrefixOf] == "" {
 		t.Errorf("summary %v, limits %q", r.Summary.Readings, r.Limits[PrefixOf])
 	}
 }
@@ -114,21 +114,21 @@ func TestReadingsAreNotInheritedAlongAChain(t *testing.T) {
 	whole := data(1, 60000)
 	// b is complete in itself, like an earlier revision of a PDF.
 	r := relateAll(t, start(t, begun{"a", whole[:20000], early}, begun{"b", whole[:40000], complete}, begun{"c", whole, complete})...)
-	same(t, "relations", readings(r), "proven a prefix-of c / cut-off likely", "proven b prefix-of c")
+	same(t, "relations", readings(r), "proven a prefix-of c / cut-off possible", "proven b prefix-of c")
 	if !slices.ContainsFunc(r.Relations[0].Limits, func(s string) bool { return strings.Contains(s, "shorter") }) {
 		t.Errorf("limits of a: %q", r.Relations[0].Limits)
 	}
 	// Both damaged: each is judged against the longest, and a is not said to be
 	// a cut-off copy of b.
 	r = relateAll(t, start(t, begun{"a", whole[:20000], early}, begun{"b", whole[:40000], early}, begun{"c", whole, complete})...)
-	same(t, "relations", readings(r), "proven a prefix-of c / cut-off likely", "proven b prefix-of c / cut-off likely")
+	same(t, "relations", readings(r), "proven a prefix-of c / cut-off possible", "proven b prefix-of c / cut-off possible")
 }
 
 func TestZerosAtTheEndAreNotCalledAPrefix(t *testing.T) {
 	whole := data(1, 40000)
 	padded := whole[:20000] + strings.Repeat("\x00", 4576)
 	r := relateAll(t, start(t, begun{"a", padded, early}, begun{"b", whole, complete})...)
-	same(t, "padded", readings(r), "proven a padded-prefix-of b / cut-off likely")
+	same(t, "padded", readings(r), "proven a padded-prefix-of b / cut-off possible")
 	if w := r.Relations[0].Evidence[0].What; !strings.Contains(w, "20000") || !strings.Contains(w, "4576 zero") {
 		t.Errorf("evidence %q", w)
 	}
@@ -137,7 +137,7 @@ func TestZerosAtTheEndAreNotCalledAPrefix(t *testing.T) {
 	same(t, "complete", readings(r), "proven a padded-prefix-of b")
 	// An exact prefix is preferred over one that leaves zeros out.
 	r = relateAll(t, start(t, begun{"a", padded, early}, begun{"b", padded + data(2, 100), complete}, begun{"c", whole, complete})...)
-	same(t, "exact", readings(r), "proven a prefix-of b / cut-off likely")
+	same(t, "exact", readings(r), "proven a prefix-of b / cut-off possible")
 	// Fewer zeros than any tool pads with are part of the content.
 	r = relateAll(t, start(t, begun{"a", whole[:20000] + "\x00\x00", early}, begun{"b", whole, complete})...)
 	same(t, "two zeros", readings(r))
@@ -156,7 +156,7 @@ func TestShortBlankAndHeaderOnlyFilesSayNothing(t *testing.T) {
 func TestWithoutPictureDataOrACheckMoreBytesAreNeeded(t *testing.T) {
 	whole := data(1, 200000)
 	zipped := End{State: EndBroken, Why: "no directory at the end of the archive"}
-	for n, want := range map[int]string{8192: "", 70000: " / cut-off likely"} {
+	for n, want := range map[int]string{8192: "", 70000: " / cut-off possible"} {
 		r := relateAll(t, start(t, begun{"a", whole[:n], zipped}, begun{"b", whole, complete})...)
 		same(t, "zip "+strconv.Itoa(n), readings(r), "proven a prefix-of b"+want)
 	}
@@ -175,7 +175,7 @@ func TestEqualBeginningsAloneRelateNothing(t *testing.T) {
 func TestDamagedCounterpartIsNoted(t *testing.T) {
 	whole := data(1, 40000)
 	r := relateAll(t, start(t, begun{"a", whole[:20000], early}, begun{"b", whole, early})...)
-	same(t, "relations", readings(r), "proven a prefix-of b / cut-off likely")
+	same(t, "relations", readings(r), "proven a prefix-of b / cut-off possible")
 	if !slices.ContainsFunc(r.Relations[0].Limits, func(s string) bool { return strings.Contains(s, "not complete either") }) {
 		t.Errorf("limits %q", r.Relations[0].Limits)
 	}
@@ -184,7 +184,7 @@ func TestDamagedCounterpartIsNoted(t *testing.T) {
 func TestCopiesShareOnePrefixRelation(t *testing.T) {
 	whole := data(1, 40000)
 	r := relateAll(t, start(t, begun{"a", whole[:20000], early}, begun{"b", whole[:20000], early}, begun{"c", whole, complete})...)
-	same(t, "relations", readings(r), "proven a prefix-of c / cut-off likely")
+	same(t, "relations", readings(r), "proven a prefix-of c / cut-off possible")
 	if r.Relations[0].FromCopies == "" {
 		t.Error("the group of copies is not named")
 	}

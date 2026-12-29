@@ -349,7 +349,7 @@ func TestEngineHasNoCapabilities(t *testing.T) {
 		}
 		for _, i := range f.Imports {
 			switch p := strings.Trim(i.Path.Value, `"`); p {
-			case "context", "cmp", "maps", "slices", "strings", "time", "fmt", "strconv":
+			case "context", "cmp", "maps", "slices", "strings", "time", "fmt", "strconv", "math", "errors", "crypto/sha256", "encoding/base64", "encoding/binary", "encoding/json":
 			default:
 				t.Errorf("%s imports %s", name, p)
 			}

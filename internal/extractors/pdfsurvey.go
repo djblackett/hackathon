@@ -94,3 +94,6 @@ func hasPicture(page pdf.Page) (found bool) {
 	}
 	return false
 }
+
+// PageHasPicture says whether a page shows a stored picture.
+func PageHasPicture(page pdf.Page) bool { return hasPicture(page) }

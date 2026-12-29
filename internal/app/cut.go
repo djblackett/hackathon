@@ -108,15 +108,18 @@ func (s *relater) beginnings(ctx context.Context) {
 	}
 }
 
-// mostPieced bounds what is cut into parts in one run, so that the parts fit in
-// memory. Files past it, in the order of their paths, are left out.
-const mostPieced = 64 << 30
+// What one part costs while files are compared, measured at 170 to 200 bytes,
+// and the length that is counted as one part. Parts are longer on average.
+const (
+	partMemory = 200
+	partLength = 8 << 10
+)
 
 // pieces cuts every larger file into parts, once for each content.
 func (s *relater) pieces(ctx context.Context, run func(Stage, []int, func() (func(int), func())), fail func(int), plain func(func(int)) func() (func(int), func())) {
 	var which []int
 	seen := map[string]bool{}
-	var total int64
+	room := int64(s.out.Memory.MB) << 20 / partMemory / s.shares()
 	for i := range s.files {
 		u := &s.files[i]
 		if u.Problem != "" || u.st == nil || u.Bytes < relate.MinPieced || seen[u.Content] {
@@ -125,8 +128,9 @@ func (s *relater) pieces(ctx context.Context, run func(Stage, []int, func() (fun
 		if u.Content != "" {
 			seen[u.Content] = true
 		}
-		if total += u.Bytes; total > mostPieced {
-			s.missed["limit on parts"]++
+		// Files past the limit, in the order of their paths, are left out.
+		if room -= u.Bytes/partLength + 1; room < 0 {
+			s.missed["limit on memory for parts"]++
 			continue
 		}
 		which = append(which, i)

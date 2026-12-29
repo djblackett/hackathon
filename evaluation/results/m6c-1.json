@@ -1,0 +1,2068 @@
+{
+ "schema": "m6c-1",
+ "rules": {
+  "texts": "texts-1",
+  "normalisation": "strict-1, words-1",
+  "signature": "text-1, 4 words, at most 2048 fingerprints",
+  "reader": "read-1",
+  "beginnings": "cut-2",
+  "parts": "parts-of-2"
+ },
+ "note": "Counts only. The held-out half was run after the rules were fixed. One strength was lowered afterwards: shares estimated from 64 to 127 fingerprints are possible instead of likely.",
+ "dev": {
+  "sources": 348,
+  "left_out_as_related": 209,
+  "files": 1224,
+  "seconds": 2.137,
+  "complete": true,
+  "incomplete": [],
+  "reading": {},
+  "equal_text": {
+   "groups": 140,
+   "false_groups": 0
+  },
+  "facts": {
+   "text-within proven": 24,
+   "overlaps-text proven": 253,
+   "overlaps-text likely": 9,
+   "shares-passage proven": 7,
+   "text-within likely": 3,
+   "text-within possible": 1
+  },
+  "containment_direction": {
+   "right": 22
+  },
+  "readings": {
+   "converted possible": {
+    "pairs": 171,
+    "truth": {
+     "equal": 170,
+     "revised": 1
+    },
+    "right": 170,
+    "precision": 0.9942,
+    "wrong_upper_95": 0.0274
+   },
+   "none (overlaps-text)": {
+    "pairs": 19,
+    "truth": {
+     "passage": 13,
+     "frame": 5,
+     "template": 1
+    }
+   },
+   "none (same-text)": {
+    "pairs": 13,
+    "truth": {
+     "equal": 13
+    }
+   },
+   "part-of possible": {
+    "pairs": 28,
+    "truth": {
+     "part": 22,
+     "paragraphs": 5,
+     "passage": 1
+    },
+    "right": 27,
+    "precision": 0.9643,
+    "wrong_upper_95": 0.1585
+   },
+   "quotation possible": {
+    "pairs": 7,
+    "truth": {
+     "passage": 6,
+     "frame": 1
+    },
+    "right": 7,
+    "precision": 1.0,
+    "wrong_upper_95": 0.3482
+   },
+   "revised possible": {
+    "pairs": 117,
+    "truth": {
+     "equal": 20,
+     "revised": 56,
+     "noisy": 23,
+     "paragraphs": 18
+    },
+    "right": 97,
+    "precision": 0.8291,
+    "wrong_upper_95": 0.2386
+   },
+   "same-template possible": {
+    "pairs": 50,
+    "truth": {
+     "frame": 21,
+     "template": 29
+    },
+    "right": 50,
+    "precision": 1.0,
+    "wrong_upper_95": 0.0582
+   },
+   "unclear insufficient": {
+    "pairs": 32,
+    "truth": {
+     "equal": 2,
+     "template": 26,
+     "revised": 2,
+     "noisy": 1,
+     "paragraphs": 1
+    }
+   }
+  },
+  "template_groups": {
+   "groups": 24,
+   "with_another_family_or_document": 0
+  },
+  "passages": {
+   "groups": 8,
+   "with_a_file_that_does_not_belong": 0
+  },
+  "by_case": {
+   "between documents: notice": {
+    "passage-group": 66
+   },
+   "between documents: quoted": {
+    "overlaps-text": 12,
+    "not found": 5,
+    "quotation": 6,
+    "part-of": 1
+   },
+   "between documents: same-title": {
+    "not found": 11,
+    "overlaps-text": 1
+   },
+   "converted": {
+    "overlaps-text / converted": 33,
+    "same-text / converted": 104,
+    "overlaps-text / revised": 18,
+    "overlaps-text / unclear": 1
+   },
+   "cut-off": {
+    "text-within / part-of": 10,
+    "not found": 2
+   },
+   "family contract": {
+    "unclear": 13,
+    "same-template": 849,
+    "passage-group": 3
+   },
+   "family form": {
+    "same-template": 865
+   },
+   "family invoice": {
+    "same-template": 865
+   },
+   "family report": {
+    "not found": 4,
+    "passage-group": 855,
+    "same-template": 6
+   },
+   "family source-code": {
+    "same-template": 83,
+    "overlaps-text": 3,
+    "passage-group": 14,
+    "not found": 765
+   },
+   "family statement": {
+    "overlaps-text": 1,
+    "same-template": 853,
+    "not found": 11
+   },
+   "family web-page": {
+    "overlaps-text": 2,
+    "quotation": 1,
+    "same-template": 43,
+    "not found": 2,
+    "passage-group": 817
+   },
+   "family worksheet": {
+    "unclear": 1,
+    "same-template": 864
+   },
+   "form-converted": {
+    "same-text / converted": 14,
+    "overlaps-text / converted": 8,
+    "overlaps-text / revised": 2
+   },
+   "form-corrected": {
+    "overlaps-text / revised": 23,
+    "overlaps-text / unclear": 1
+   },
+   "noisy": {
+    "overlaps-text / revised": 23,
+    "overlaps-text / unclear": 1
+   },
+   "paragraphs-added": {
+    "overlaps-text / revised": 9,
+    "text-within / part-of": 2,
+    "overlaps-text / unclear": 1
+   },
+   "paragraphs-removed": {
+    "overlaps-text / revised": 9,
+    "text-within / part-of": 3
+   },
+   "part": {
+    "text-within / part-of": 12
+   },
+   "reformatted": {
+    "same-text / converted": 8,
+    "overlaps-text / converted": 2,
+    "same-text / None": 1,
+    "overlaps-text / unclear": 1
+   },
+   "rewrapped": {
+    "same-text / None": 12
+   },
+   "sections-moved": {
+    "overlaps-text / revised": 11,
+    "overlaps-text / unclear": 1
+   },
+   "value-changed": {
+    "overlaps-text / revised": 12
+   },
+   "words-changed": {
+    "overlaps-text / revised": 10,
+    "overlaps-text / converted": 1,
+    "same-text / converted": 1
+   }
+  },
+  "compared": {
+   "compared": 1083,
+   "pairs": 7233,
+   "crowded": 0,
+   "common": 1290
+  }
+ },
+ "held": {
+  "sources": 374,
+  "left_out_as_related": 239,
+  "files": 1274,
+  "seconds": 2.118,
+  "complete": true,
+  "incomplete": [],
+  "reading": {
+   "docx: garbled, words are stored as single letters": 1
+  },
+  "equal_text": {
+   "groups": 155,
+   "false_groups": 0
+  },
+  "facts": {
+   "overlaps-text proven": 256,
+   "overlaps-text likely": 12,
+   "text-within proven": 23,
+   "shares-passage proven": 10,
+   "text-within likely": 3
+  },
+  "containment_direction": {
+   "right": 21
+  },
+  "readings": {
+   "converted possible": {
+    "pairs": 185,
+    "truth": {
+     "equal": 183,
+     "paragraphs": 1,
+     "revised": 1
+    },
+    "right": 183,
+    "precision": 0.9892,
+    "wrong_upper_95": 0.0336
+   },
+   "none (overlaps-text)": {
+    "pairs": 18,
+    "truth": {
+     "passage": 15,
+     "frame": 3
+    }
+   },
+   "none (same-text)": {
+    "pairs": 16,
+    "truth": {
+     "equal": 16
+    }
+   },
+   "part-of possible": {
+    "pairs": 26,
+    "truth": {
+     "part": 21,
+     "paragraphs": 5
+    },
+    "right": 26,
+    "precision": 1.0,
+    "wrong_upper_95": 0.1088
+   },
+   "quotation possible": {
+    "pairs": 10,
+    "truth": {
+     "passage": 7,
+     "frame": 3
+    },
+    "right": 10,
+    "precision": 1.0,
+    "wrong_upper_95": 0.2589
+   },
+   "revised possible": {
+    "pairs": 127,
+    "truth": {
+     "revised": 57,
+     "equal": 21,
+     "noisy": 26,
+     "paragraphs": 20,
+     "part": 3
+    },
+    "right": 103,
+    "precision": 0.811,
+    "wrong_upper_95": 0.2553
+   },
+   "same-template possible": {
+    "pairs": 45,
+    "truth": {
+     "template": 13,
+     "frame": 32
+    },
+    "right": 45,
+    "precision": 1.0,
+    "wrong_upper_95": 0.0644
+   },
+   "unclear insufficient": {
+    "pairs": 32,
+    "truth": {
+     "template": 30,
+     "passage": 2
+    }
+   }
+  },
+  "template_groups": {
+   "groups": 27,
+   "with_another_family_or_document": 0
+  },
+  "passages": {
+   "groups": 7,
+   "with_a_file_that_does_not_belong": 0
+  },
+  "by_case": {
+   "between documents: notice": {
+    "passage-group": 78
+   },
+   "between documents: quoted": {
+    "overlaps-text": 15,
+    "not found": 2,
+    "unclear": 2,
+    "quotation": 7
+   },
+   "between documents: same-title": {
+    "not found": 13
+   },
+   "converted": {
+    "overlaps-text / converted": 39,
+    "same-text / converted": 106,
+    "overlaps-text / revised": 21
+   },
+   "cut-off": {
+    "text-within / part-of": 11,
+    "not found": 2
+   },
+   "family contract": {
+    "same-template": 851,
+    "unclear": 14
+   },
+   "family form": {
+    "same-template": 865
+   },
+   "family invoice": {
+    "same-template": 860,
+    "unclear": 5
+   },
+   "family report": {
+    "overlaps-text": 1,
+    "not found": 18,
+    "passage-group": 846
+   },
+   "family source-code": {
+    "overlaps-text": 1,
+    "same-template": 507,
+    "not found": 12,
+    "passage-group": 345
+   },
+   "family statement": {
+    "same-template": 865
+   },
+   "family web-page": {
+    "overlaps-text": 1,
+    "quotation": 3,
+    "same-template": 337,
+    "not found": 12,
+    "passage-group": 512
+   },
+   "family worksheet": {
+    "same-template": 865
+   },
+   "form-converted": {
+    "overlaps-text / converted": 3,
+    "same-text / converted": 21
+   },
+   "form-corrected": {
+    "overlaps-text / revised": 23,
+    "group / same-template": 1
+   },
+   "noisy": {
+    "overlaps-text / revised": 26
+   },
+   "paragraphs-added": {
+    "text-within / part-of": 4,
+    "overlaps-text / revised": 9
+   },
+   "paragraphs-removed": {
+    "overlaps-text / revised": 11,
+    "text-within / part-of": 1,
+    "overlaps-text / converted": 1
+   },
+   "part": {
+    "text-within / part-of": 10,
+    "overlaps-text / revised": 3
+   },
+   "reformatted": {
+    "overlaps-text / converted": 1,
+    "same-text / converted": 9,
+    "same-text / None": 3
+   },
+   "rewrapped": {
+    "same-text / None": 13
+   },
+   "sections-moved": {
+    "overlaps-text / revised": 12,
+    "overlaps-text / converted": 1
+   },
+   "value-changed": {
+    "overlaps-text / revised": 13
+   },
+   "words-changed": {
+    "same-text / converted": 3,
+    "overlaps-text / converted": 1,
+    "overlaps-text / revised": 9
+   }
+  },
+  "compared": {
+   "compared": 1117,
+   "pairs": 7784,
+   "crowded": 0,
+   "common": 1134
+  }
+ },
+ "npm": {
+  "files": 869,
+  "documents": 98,
+  "complete": false,
+  "incomplete": [
+   "texts, more similar texts than are checked for one file: 16 files"
+  ],
+  "pairs": {
+   "equal text / none": {
+    "groups": 122,
+    "groups with several documents": 0
+   },
+   "overlaps-text / converted": {
+    "same document": 32,
+    "other document": 3
+   },
+   "overlaps-text / none": {
+    "other document": 4
+   },
+   "overlaps-text / revised": {
+    "same document": 881,
+    "other document": 50
+   },
+   "overlaps-text / same-template": {
+    "other document": 8
+   },
+   "overlaps-text / unclear": {
+    "other document": 45,
+    "same document": 4
+   },
+   "text-within / part-of": {
+    "same document": 73,
+    "other document": 17
+   }
+  },
+  "template_groups": {
+   "groups": 17,
+   "of_one_document": 5
+  },
+  "passages": 60
+ },
+ "repository_history": {
+  "files": 123,
+  "documents": 44,
+  "complete": false,
+  "incomplete": [
+   "texts, more similar texts than are checked for one file: 2 files"
+  ],
+  "pairs": {
+   "overlaps-text / revised": {
+    "same document": 174
+   },
+   "text-within / part-of": {
+    "same document": 29
+   }
+  },
+  "template_groups": {
+   "groups": 3,
+   "of_one_document": 3
+  },
+  "passages": 30
+ },
+ "scans": {
+  "pictures": 71,
+  "recognised": 71,
+  "found_with_their_document": {
+   "plain": 41,
+   "of": 41,
+   "forms": 21,
+   "of_forms": 30
+  },
+  "pairs": {
+   "overlaps-text possible / none": {
+    "same page": 1,
+    "template": 1
+   },
+   "overlaps-text possible / revised": {
+    "same page": 14
+   },
+   "overlaps-text possible / same-template": {
+    "template": 11,
+    "frame": 3
+   },
+   "overlaps-text possible / unclear": {
+    "same page": 1
+   },
+   "same-text possible / none": {
+    "same page": 6
+   },
+   "text-within possible / part-of": {
+    "same page": 40
+   }
+  },
+  "called_equal_and_proven": 0,
+  "template_groups": 2
+ },
+ "methods": {
+  "dev": {
+   "documents": 1223,
+   "methods": [
+    {
+     "bytes": 16,
+     "found": {
+      "equal": 0.4683,
+      "frame": 0,
+      "noisy": 0,
+      "part": 0,
+      "passage": 0,
+      "revised": 0,
+      "template": 0,
+      "unrelated": 0
+     },
+     "limit": 0,
+     "method": "checksum of the strict text",
+     "microseconds": 0,
+     "revised_above_template": 0.5
+    },
+    {
+     "bytes": 16,
+     "found": {
+      "equal": 0.6829,
+      "frame": 0,
+      "noisy": 0,
+      "part": 0,
+      "passage": 0,
+      "revised": 0,
+      "template": 0,
+      "unrelated": 0
+     },
+     "limit": 0,
+     "method": "checksum of the words",
+     "microseconds": 0,
+     "revised_above_template": 0.5
+    },
+    {
+     "bytes": 3258,
+     "found": {
+      "equal": 1,
+      "frame": 0.984,
+      "noisy": 1,
+      "part": 1,
+      "passage": 0.7059,
+      "revised": 1,
+      "template": 1,
+      "unrelated": 0.001
+     },
+     "limit": 0.1493,
+     "method": "all runs of 3 words",
+     "microseconds": 46,
+     "revised_above_template": 0.9988
+    },
+    {
+     "bytes": 3375,
+     "found": {
+      "equal": 1,
+      "frame": 0.9993,
+      "noisy": 1,
+      "part": 1,
+      "passage": 0.9412,
+      "revised": 1,
+      "template": 1,
+      "unrelated": 0.0009
+     },
+     "limit": 0.0971,
+     "method": "all runs of 4 words",
+     "microseconds": 55,
+     "revised_above_template": 0.9984
+    },
+    {
+     "bytes": 3424,
+     "found": {
+      "equal": 1,
+      "frame": 1,
+      "noisy": 1,
+      "part": 1,
+      "passage": 0.951,
+      "revised": 1,
+      "template": 1,
+      "unrelated": 0.001
+     },
+     "limit": 0.0769,
+     "method": "all runs of 5 words",
+     "microseconds": 64,
+     "revised_above_template": 0.9919
+    },
+    {
+     "bytes": 3456,
+     "found": {
+      "equal": 1,
+      "frame": 1,
+      "noisy": 1,
+      "part": 1,
+      "passage": 0.9314,
+      "revised": 1,
+      "template": 1,
+      "unrelated": 0.0008
+     },
+     "limit": 0.0455,
+     "method": "all runs of 8 words",
+     "microseconds": 101,
+     "revised_above_template": 0.9852
+    },
+    {
+     "bytes": 17988,
+     "found": {
+      "equal": 1,
+      "frame": 0.9366,
+      "noisy": 1,
+      "part": 1,
+      "passage": 0.5196,
+      "revised": 1,
+      "template": 1,
+      "unrelated": 0.001
+     },
+     "limit": 0.2325,
+     "method": "all runs of 9 characters",
+     "microseconds": 508,
+     "revised_above_template": 0.9786
+    },
+    {
+     "bytes": 21191,
+     "found": {
+      "equal": 1,
+      "frame": 0.985,
+      "noisy": 1,
+      "part": 1,
+      "passage": 0.7059,
+      "revised": 1,
+      "template": 1,
+      "unrelated": 0.001
+     },
+     "limit": 0.1243,
+     "method": "all runs of 20 characters",
+     "microseconds": 506,
+     "revised_above_template": 0.9602
+    },
+    {
+     "bytes": 8,
+     "found": {
+      "equal": 1,
+      "frame": 0.2454,
+      "noisy": 0.7917,
+      "part": 0.087,
+      "passage": 0,
+      "revised": 0.9759,
+      "template": 0.2785,
+      "unrelated": 0.0008
+     },
+     "limit": 0.7969,
+     "method": "SimHash, 64 bits",
+     "microseconds": 68,
+     "revised_above_template": 0.9602
+    },
+    {
+     "bytes": 1024,
+     "found": {
+      "equal": 1,
+      "frame": 0.8497,
+      "noisy": 1,
+      "part": 0.9565,
+      "passage": 0.6078,
+      "revised": 1,
+      "template": 1,
+      "unrelated": 0.0007
+     },
+     "limit": 0.0625,
+     "method": "MinHash, 128 values",
+     "microseconds": 116,
+     "revised_above_template": 0.9682
+    },
+    {
+     "bytes": 750,
+     "found": {
+      "equal": 1,
+      "frame": 0.9993,
+      "noisy": 1,
+      "part": 1,
+      "passage": 0.8235,
+      "revised": 1,
+      "template": 1,
+      "unrelated": 0.001
+     },
+     "limit": 0.0952,
+     "method": "winnowing, 4 words in windows of 8",
+     "microseconds": 57,
+     "revised_above_template": 0.9881
+    },
+    {
+     "bytes": 420,
+     "found": {
+      "equal": 1,
+      "frame": 0.9857,
+      "noisy": 1,
+      "part": 1,
+      "passage": 0.9804,
+      "revised": 1,
+      "template": 1,
+      "unrelated": 0.0005
+     },
+     "limit": 0.0833,
+     "method": "one in 8 of the runs of 4 words",
+     "microseconds": 55,
+     "revised_above_template": 0.9673
+    },
+    {
+     "bytes": 106,
+     "found": {
+      "equal": 0.9951,
+      "frame": 0.6755,
+      "noisy": 0.9167,
+      "part": 0.8261,
+      "passage": 0.098,
+      "revised": 0.9639,
+      "template": 0.9969,
+      "unrelated": 0
+     },
+     "limit": 0,
+     "method": "chunks cut by content, about 32 words",
+     "microseconds": 43,
+     "revised_above_template": 0.8142
+    },
+    {
+     "bytes": 183,
+     "found": {
+      "equal": 0.239,
+      "frame": 0.15,
+      "noisy": 0.1667,
+      "part": 0.1739,
+      "passage": 0,
+      "revised": 0.2651,
+      "template": 0.8092,
+      "unrelated": 0.001
+     },
+     "limit": 0.95,
+     "method": "structure: headings and lengths of blocks",
+     "microseconds": 15,
+     "revised_above_template": 0.2163
+    },
+    {
+     "bytes": 6487,
+     "found": {
+      "equal": 1,
+      "frame": 0.9993,
+      "noisy": 1,
+      "part": 1,
+      "passage": 0.9412,
+      "revised": 1,
+      "template": 1,
+      "unrelated": 0.0009
+     },
+     "limit": 0.0971,
+     "method": "the chosen signature",
+     "microseconds": 0,
+     "revised_above_template": 0.9984
+    }
+   ],
+   "pairs": {
+    "equal": 205,
+    "frame": 2934,
+    "noisy": 24,
+    "part": 23,
+    "passage": 102,
+    "revised": 83,
+    "template": 4890,
+    "unrelated": 50000
+   },
+   "samples": [
+    {
+     "error_95": 0.0075,
+     "error_most": 0.0245,
+     "fingerprints": 1024,
+     "median_error": 0,
+     "overlaps_called": {
+      "likely": 49
+     },
+     "overlaps_wrong": {},
+     "shares": 102
+    },
+    {
+     "error_95": 0.0291,
+     "error_most": 0.0571,
+     "fingerprints": 512,
+     "median_error": 0.0038,
+     "overlaps_called": {
+      "likely": 94
+     },
+     "overlaps_wrong": {},
+     "shares": 294
+    },
+    {
+     "error_95": 0.0563,
+     "error_most": 0.1165,
+     "fingerprints": 256,
+     "median_error": 0.0139,
+     "overlaps_called": {
+      "likely": 342,
+      "possible": 42
+     },
+     "overlaps_wrong": {},
+     "shares": 1194
+    },
+    {
+     "error_95": 0.0765,
+     "error_most": 0.1769,
+     "fingerprints": 128,
+     "median_error": 0.0197,
+     "overlaps_called": {
+      "likely": 2,
+      "possible": 873
+     },
+     "overlaps_wrong": {
+      "possible": 1
+     },
+     "shares": 2218
+    },
+    {
+     "error_95": 0.1219,
+     "error_most": 0.4444,
+     "fingerprints": 64,
+     "median_error": 0.0338,
+     "overlaps_called": {
+      "possible": 1016
+     },
+     "overlaps_wrong": {
+      "possible": 13
+     },
+     "shares": 2438
+    },
+    {
+     "error_95": 0.1599,
+     "error_most": 0.6944,
+     "fingerprints": 32,
+     "median_error": 0.0415,
+     "overlaps_called": {
+      "possible": 997
+     },
+     "overlaps_wrong": {
+      "possible": 19
+     },
+     "shares": 2438
+    }
+   ]
+  },
+  "held": {
+   "all_pairs": {
+    "alike": 7188,
+    "ms": 2786,
+    "pairs": 809628,
+    "pairs_checked_with_index": 7862,
+    "with_index_ms": 139
+   },
+   "documents": 1273,
+   "methods": [
+    {
+     "bytes": 16,
+     "found": {
+      "equal": 0.5364,
+      "frame": 0,
+      "noisy": 0,
+      "part": 0,
+      "passage": 0,
+      "revised": 0,
+      "template": 0,
+      "unrelated": 0
+     },
+     "limit": 0,
+     "method": "checksum of the strict text",
+     "microseconds": 0,
+     "revised_above_template": 0.5
+    },
+    {
+     "bytes": 16,
+     "found": {
+      "equal": 0.7045,
+      "frame": 0,
+      "noisy": 0,
+      "part": 0,
+      "passage": 0,
+      "revised": 0,
+      "template": 0,
+      "unrelated": 0
+     },
+     "limit": 0,
+     "method": "checksum of the words",
+     "microseconds": 0,
+     "revised_above_template": 0.5
+    },
+    {
+     "bytes": 3601,
+     "found": {
+      "equal": 1,
+      "frame": 1,
+      "noisy": 1,
+      "part": 1,
+      "passage": 0.8462,
+      "revised": 1,
+      "template": 1,
+      "unrelated": 0.0009
+     },
+     "limit": 0.1316,
+     "method": "all runs of 3 words",
+     "microseconds": 49,
+     "revised_above_template": 0.9965
+    },
+    {
+     "bytes": 3745,
+     "found": {
+      "equal": 1,
+      "frame": 1,
+      "noisy": 1,
+      "part": 1,
+      "passage": 0.906,
+      "revised": 1,
+      "template": 1,
+      "unrelated": 0.0009
+     },
+     "limit": 0.084,
+     "method": "all runs of 4 words",
+     "microseconds": 69,
+     "revised_above_template": 0.9889
+    },
+    {
+     "bytes": 3820,
+     "found": {
+      "equal": 1,
+      "frame": 1,
+      "noisy": 1,
+      "part": 1,
+      "passage": 0.906,
+      "revised": 1,
+      "template": 1,
+      "unrelated": 0.0005
+     },
+     "limit": 0.0634,
+     "method": "all runs of 5 words",
+     "microseconds": 69,
+     "revised_above_template": 0.9876
+    },
+    {
+     "bytes": 3863,
+     "found": {
+      "equal": 1,
+      "frame": 1,
+      "noisy": 1,
+      "part": 1,
+      "passage": 0.9145,
+      "revised": 1,
+      "template": 1,
+      "unrelated": 0.001
+     },
+     "limit": 0.0414,
+     "method": "all runs of 8 words",
+     "microseconds": 80,
+     "revised_above_template": 0.9657
+    },
+    {
+     "bytes": 19735,
+     "found": {
+      "equal": 1,
+      "frame": 0.9993,
+      "noisy": 1,
+      "part": 1,
+      "passage": 0.7863,
+      "revised": 1,
+      "template": 1,
+      "unrelated": 0.001
+     },
+     "limit": 0.2037,
+     "method": "all runs of 9 characters",
+     "microseconds": 375,
+     "revised_above_template": 0.9548
+    },
+    {
+     "bytes": 23232,
+     "found": {
+      "equal": 1,
+      "frame": 0.9997,
+      "noisy": 1,
+      "part": 1,
+      "passage": 0.8376,
+      "revised": 1,
+      "template": 1,
+      "unrelated": 0.0009
+     },
+     "limit": 0.1064,
+     "method": "all runs of 20 characters",
+     "microseconds": 556,
+     "revised_above_template": 0.9316
+    },
+    {
+     "bytes": 8,
+     "found": {
+      "equal": 1,
+      "frame": 0.2161,
+      "noisy": 0.5769,
+      "part": 0.12,
+      "passage": 0,
+      "revised": 0.8941,
+      "template": 0.427,
+      "unrelated": 0.0009
+     },
+     "limit": 0.8281,
+     "method": "SimHash, 64 bits",
+     "microseconds": 74,
+     "revised_above_template": 0.753
+    },
+    {
+     "bytes": 1024,
+     "found": {
+      "equal": 1,
+      "frame": 0.9925,
+      "noisy": 1,
+      "part": 1,
+      "passage": 0.5726,
+      "revised": 1,
+      "template": 1,
+      "unrelated": 0.0006
+     },
+     "limit": 0.0625,
+     "method": "MinHash, 128 values",
+     "microseconds": 123,
+     "revised_above_template": 0.949
+    },
+    {
+     "bytes": 817,
+     "found": {
+      "equal": 1,
+      "frame": 1,
+      "noisy": 1,
+      "part": 1,
+      "passage": 0.8889,
+      "revised": 1,
+      "template": 1,
+      "unrelated": 0.001
+     },
+     "limit": 0.069,
+     "method": "winnowing, 4 words in windows of 8",
+     "microseconds": 60,
+     "revised_above_template": 0.9777
+    },
+    {
+     "bytes": 464,
+     "found": {
+      "equal": 1,
+      "frame": 0.9915,
+      "noisy": 1,
+      "part": 1,
+      "passage": 0.8889,
+      "revised": 1,
+      "template": 1,
+      "unrelated": 0.0005
+     },
+     "limit": 0.0909,
+     "method": "one in 8 of the runs of 4 words",
+     "microseconds": 56,
+     "revised_above_template": 0.9727
+    },
+    {
+     "bytes": 128,
+     "found": {
+      "equal": 1,
+      "frame": 0.999,
+      "noisy": 0.9615,
+      "part": 0.96,
+      "passage": 0.812,
+      "revised": 0.9882,
+      "template": 0.9941,
+      "unrelated": 0
+     },
+     "limit": 0,
+     "method": "chunks cut by content, about 32 words",
+     "microseconds": 50,
+     "revised_above_template": 0.6793
+    },
+    {
+     "bytes": 198,
+     "found": {
+      "equal": 0,
+      "frame": 0,
+      "noisy": 0,
+      "part": 0,
+      "passage": 0,
+      "revised": 0,
+      "template": 0,
+      "unrelated": 0
+     },
+     "limit": 1,
+     "method": "structure: headings and lengths of blocks",
+     "microseconds": 17,
+     "revised_above_template": 0.2337
+    },
+    {
+     "bytes": 7183,
+     "found": {
+      "equal": 1,
+      "frame": 1,
+      "noisy": 1,
+      "part": 1,
+      "passage": 0.8974,
+      "revised": 1,
+      "template": 1,
+      "unrelated": 0.0009
+     },
+     "limit": 0.084,
+     "method": "the chosen signature",
+     "microseconds": 0,
+     "revised_above_template": 0.9889
+    }
+   ],
+   "pairs": {
+    "equal": 220,
+    "frame": 2934,
+    "noisy": 26,
+    "part": 25,
+    "passage": 117,
+    "revised": 85,
+    "template": 4890,
+    "unrelated": 50000
+   },
+   "samples": [
+    {
+     "error_95": 0.0212,
+     "error_most": 0.0497,
+     "fingerprints": 1024,
+     "median_error": 0.002,
+     "overlaps_called": {
+      "likely": 46
+     },
+     "overlaps_wrong": {},
+     "shares": 136
+    },
+    {
+     "error_95": 0.0323,
+     "error_most": 0.0521,
+     "fingerprints": 512,
+     "median_error": 0.0102,
+     "overlaps_called": {
+      "likely": 164,
+      "possible": 1
+     },
+     "overlaps_wrong": {},
+     "shares": 522
+    },
+    {
+     "error_95": 0.0464,
+     "error_most": 0.086,
+     "fingerprints": 256,
+     "median_error": 0.0134,
+     "overlaps_called": {
+      "likely": 474,
+      "possible": 50
+     },
+     "overlaps_wrong": {},
+     "shares": 1548
+    },
+    {
+     "error_95": 0.061,
+     "error_most": 0.1661,
+     "fingerprints": 128,
+     "median_error": 0.0158,
+     "overlaps_called": {
+      "possible": 957
+     },
+     "overlaps_wrong": {
+      "possible": 9
+     },
+     "shares": 2390
+    },
+    {
+     "error_95": 0.104,
+     "error_most": 0.2755,
+     "fingerprints": 64,
+     "median_error": 0.0252,
+     "overlaps_called": {
+      "possible": 1069
+     },
+     "overlaps_wrong": {
+      "possible": 28
+     },
+     "shares": 2480
+    },
+    {
+     "error_95": 0.1731,
+     "error_most": 1,
+     "fingerprints": 32,
+     "median_error": 0.0496,
+     "overlaps_called": {
+      "possible": 1009
+     },
+     "overlaps_wrong": {
+      "possible": 54
+     },
+     "shares": 2480
+    }
+   ]
+  }
+ },
+ "signatures": [
+  {
+   "added_mb": 6.8,
+   "correct": true,
+   "fingerprints": 2048,
+   "memory_limit_mb": 512,
+   "relate_ms": 63.4,
+   "report_mb": 0.0,
+   "report_ms": 0.3,
+   "sign_ms": 59.2,
+   "signatures": 1000,
+   "signatures_mb": 6.6,
+   "texts": {
+    "compared": 1000,
+    "same": 0,
+    "templates": 0,
+    "passages": 0,
+    "pairs": 0
+   },
+   "told": {
+    "Same": 0,
+    "Templates": 0,
+    "Passages": 0,
+    "Relations": 0
+   },
+   "workload": "texts-unique"
+  },
+  {
+   "added_mb": 9.5,
+   "correct": true,
+   "fingerprints": 2048,
+   "memory_limit_mb": 512,
+   "relate_ms": 70.6,
+   "report_mb": 0.1,
+   "report_ms": 0.6,
+   "sign_ms": 58.9,
+   "signatures": 1000,
+   "signatures_mb": 6.4,
+   "texts": {
+    "compared": 1000,
+    "same": 0,
+    "templates": 0,
+    "passages": 0,
+    "pairs": 100
+   },
+   "told": {
+    "Same": 0,
+    "Templates": 0,
+    "Passages": 0,
+    "Relations": 100
+   },
+   "workload": "texts-versions"
+  },
+  {
+   "added_mb": 5.1,
+   "correct": true,
+   "fingerprints": 2048,
+   "memory_limit_mb": 512,
+   "relate_ms": 43.0,
+   "report_mb": 0.0,
+   "report_ms": 0.3,
+   "sign_ms": 41.2,
+   "signatures": 1000,
+   "signatures_mb": 5.4,
+   "texts": {
+    "compared": 1000,
+    "same": 0,
+    "templates": 25,
+    "passages": 0,
+    "pairs": 975
+   },
+   "told": {
+    "Same": 0,
+    "Templates": 25,
+    "Passages": 0,
+    "Relations": 0
+   },
+   "workload": "texts-families"
+  },
+  {
+   "added_mb": 5.0,
+   "correct": true,
+   "fingerprints": 2048,
+   "memory_limit_mb": 512,
+   "relate_ms": 40.3,
+   "report_mb": 0.0,
+   "report_ms": 0.3,
+   "sign_ms": 40.0,
+   "signatures": 1000,
+   "signatures_mb": 5.4,
+   "texts": {
+    "compared": 1000,
+    "same": 0,
+    "templates": 1,
+    "passages": 0,
+    "pairs": 1005
+   },
+   "told": {
+    "Same": 0,
+    "Templates": 1,
+    "Passages": 0,
+    "Relations": 0
+   },
+   "workload": "texts-one-form"
+  },
+  {
+   "added_mb": 5.7,
+   "correct": true,
+   "fingerprints": 2048,
+   "memory_limit_mb": 512,
+   "relate_ms": 52.0,
+   "report_mb": 0.0,
+   "report_ms": 0.4,
+   "sign_ms": 48.6,
+   "signatures": 1000,
+   "signatures_mb": 5.9,
+   "texts": {
+    "compared": 1000,
+    "same": 0,
+    "templates": 0,
+    "passages": 1,
+    "pairs": 0
+   },
+   "told": {
+    "Same": 0,
+    "Templates": 0,
+    "Passages": 1,
+    "Relations": 0
+   },
+   "workload": "texts-notice"
+  },
+  {
+   "added_mb": 1.2,
+   "correct": true,
+   "fingerprints": 2048,
+   "memory_limit_mb": 512,
+   "relate_ms": 7.6,
+   "report_mb": 0.0,
+   "report_ms": 0.2,
+   "sign_ms": 15.5,
+   "signatures": 1000,
+   "signatures_mb": 3.0,
+   "texts": {
+    "compared": 1000,
+    "same": 0,
+    "templates": 0,
+    "passages": 0,
+    "pairs": 3
+   },
+   "told": {
+    "Same": 0,
+    "Templates": 0,
+    "Passages": 0,
+    "Relations": 0
+   },
+   "workload": "texts-repetitive"
+  },
+  {
+   "added_mb": 0.4,
+   "correct": true,
+   "fingerprints": 2048,
+   "memory_limit_mb": 512,
+   "relate_ms": 1.1,
+   "report_mb": 0.0,
+   "report_ms": 0.2,
+   "sign_ms": 55.3,
+   "signatures": 1000,
+   "signatures_mb": 6.7,
+   "texts": {
+    "compared": 10,
+    "same": 10,
+    "templates": 0,
+    "passages": 0,
+    "pairs": 0
+   },
+   "told": {
+    "Same": 10,
+    "Templates": 0,
+    "Passages": 0,
+    "Relations": 0
+   },
+   "workload": "texts-same"
+  },
+  {
+   "added_mb": 16.2,
+   "correct": true,
+   "fingerprints": 2048,
+   "memory_limit_mb": 512,
+   "relate_ms": 77.5,
+   "report_mb": 0.4,
+   "report_ms": 2.8,
+   "sign_ms": 51.4,
+   "signatures": 1000,
+   "signatures_mb": 5.8,
+   "texts": {
+    "compared": 1000,
+    "same": 0,
+    "templates": 0,
+    "passages": 0,
+    "pairs": 999
+   },
+   "told": {
+    "Same": 0,
+    "Templates": 0,
+    "Passages": 0,
+    "Relations": 999
+   },
+   "workload": "texts-overlapping"
+  },
+  {
+   "added_mb": 16.2,
+   "correct": false,
+   "fingerprints": 2048,
+   "memory_limit_mb": 512,
+   "relate_ms": 184.2,
+   "report_mb": 2.5,
+   "report_ms": 10.3,
+   "sign_ms": 56.9,
+   "signatures": 1000,
+   "signatures_mb": 6.7,
+   "texts": {
+    "compared": 1000,
+    "same": 0,
+    "templates": 0,
+    "passages": 0,
+    "further": 5900,
+    "pairs": 9500
+   },
+   "told": {
+    "Same": 0,
+    "Templates": 0,
+    "Passages": 0,
+    "Relations": 3600
+   },
+   "workload": "texts-clusters"
+  },
+  {
+   "added_mb": 69.5,
+   "correct": true,
+   "fingerprints": 1254,
+   "memory_limit_mb": 512,
+   "relate_ms": 750.6,
+   "report_mb": 0.0,
+   "report_ms": 0.3,
+   "sign_ms": 320.7,
+   "signatures": 10000,
+   "signatures_mb": 50.3,
+   "texts": {
+    "compared": 10000,
+    "same": 0,
+    "templates": 0,
+    "passages": 0,
+    "pairs": 0
+   },
+   "told": {
+    "Same": 0,
+    "Templates": 0,
+    "Passages": 0,
+    "Relations": 0
+   },
+   "workload": "texts-unique"
+  },
+  {
+   "added_mb": 102.8,
+   "correct": true,
+   "fingerprints": 1254,
+   "memory_limit_mb": 512,
+   "relate_ms": 798.5,
+   "report_mb": 0.7,
+   "report_ms": 3.4,
+   "sign_ms": 312.1,
+   "signatures": 10000,
+   "signatures_mb": 50.3,
+   "texts": {
+    "compared": 10000,
+    "same": 0,
+    "templates": 0,
+    "passages": 0,
+    "pairs": 1000
+   },
+   "told": {
+    "Same": 0,
+    "Templates": 0,
+    "Passages": 0,
+    "Relations": 1000
+   },
+   "workload": "texts-versions"
+  },
+  {
+   "added_mb": 59.1,
+   "correct": true,
+   "fingerprints": 1254,
+   "memory_limit_mb": 512,
+   "relate_ms": 516.6,
+   "report_mb": 0.3,
+   "report_ms": 1.1,
+   "sign_ms": 217.5,
+   "signatures": 10000,
+   "signatures_mb": 37.3,
+   "texts": {
+    "compared": 10000,
+    "same": 0,
+    "templates": 250,
+    "passages": 0,
+    "pairs": 9754
+   },
+   "told": {
+    "Same": 0,
+    "Templates": 250,
+    "Passages": 0,
+    "Relations": 0
+   },
+   "workload": "texts-families"
+  },
+  {
+   "added_mb": 57.6,
+   "correct": true,
+   "fingerprints": 1254,
+   "memory_limit_mb": 512,
+   "relate_ms": 475.8,
+   "report_mb": 0.2,
+   "report_ms": 1.0,
+   "sign_ms": 229.9,
+   "signatures": 10000,
+   "signatures_mb": 37.5,
+   "texts": {
+    "compared": 10000,
+    "same": 0,
+    "templates": 1,
+    "passages": 0,
+    "pairs": 10515
+   },
+   "told": {
+    "Same": 0,
+    "Templates": 1,
+    "Passages": 0,
+    "Relations": 0
+   },
+   "workload": "texts-one-form"
+  },
+  {
+   "added_mb": 64.9,
+   "correct": true,
+   "fingerprints": 1254,
+   "memory_limit_mb": 512,
+   "relate_ms": 593.7,
+   "report_mb": 0.2,
+   "report_ms": 0.8,
+   "sign_ms": 273.4,
+   "signatures": 10000,
+   "signatures_mb": 42.6,
+   "texts": {
+    "compared": 10000,
+    "same": 0,
+    "templates": 0,
+    "passages": 1,
+    "pairs": 0
+   },
+   "told": {
+    "Same": 0,
+    "Templates": 0,
+    "Passages": 1,
+    "Relations": 0
+   },
+   "workload": "texts-notice"
+  },
+  {
+   "added_mb": 14.5,
+   "correct": true,
+   "fingerprints": 1254,
+   "memory_limit_mb": 512,
+   "relate_ms": 95.3,
+   "report_mb": 0.0,
+   "report_ms": 0.2,
+   "sign_ms": 70.6,
+   "signatures": 10000,
+   "signatures_mb": 14.1,
+   "texts": {
+    "compared": 10000,
+    "same": 0,
+    "templates": 0,
+    "passages": 0,
+    "pairs": 325
+   },
+   "told": {
+    "Same": 0,
+    "Templates": 0,
+    "Passages": 0,
+    "Relations": 0
+   },
+   "workload": "texts-repetitive"
+  },
+  {
+   "added_mb": 6.2,
+   "correct": true,
+   "fingerprints": 1254,
+   "memory_limit_mb": 512,
+   "relate_ms": 6.6,
+   "report_mb": 0.2,
+   "report_ms": 1.2,
+   "sign_ms": 337.2,
+   "signatures": 10000,
+   "signatures_mb": 50.3,
+   "texts": {
+    "compared": 10,
+    "same": 10,
+    "templates": 0,
+    "passages": 0,
+    "pairs": 0
+   },
+   "told": {
+    "Same": 10,
+    "Templates": 0,
+    "Passages": 0,
+    "Relations": 0
+   },
+   "workload": "texts-same"
+  },
+  {
+   "added_mb": 132.5,
+   "correct": true,
+   "fingerprints": 1254,
+   "memory_limit_mb": 512,
+   "relate_ms": 952.7,
+   "report_mb": 4.5,
+   "report_ms": 17.2,
+   "sign_ms": 272.6,
+   "signatures": 10000,
+   "signatures_mb": 42.6,
+   "texts": {
+    "compared": 10000,
+    "same": 0,
+    "templates": 0,
+    "passages": 0,
+    "pairs": 9999
+   },
+   "told": {
+    "Same": 0,
+    "Templates": 0,
+    "Passages": 0,
+    "Relations": 9999
+   },
+   "workload": "texts-overlapping"
+  },
+  {
+   "added_mb": 166.2,
+   "correct": false,
+   "fingerprints": 1254,
+   "memory_limit_mb": 512,
+   "relate_ms": 2017.3,
+   "report_mb": 25.2,
+   "report_ms": 114.0,
+   "sign_ms": 308.4,
+   "signatures": 10000,
+   "signatures_mb": 50.1,
+   "texts": {
+    "compared": 10000,
+    "same": 0,
+    "templates": 0,
+    "passages": 0,
+    "further": 58999,
+    "pairs": 95000
+   },
+   "told": {
+    "Same": 0,
+    "Templates": 0,
+    "Passages": 0,
+    "Relations": 36001
+   },
+   "workload": "texts-clusters"
+  },
+  {
+   "added_mb": 211.7,
+   "correct": true,
+   "fingerprints": 104,
+   "memory_limit_mb": 512,
+   "relate_ms": 1881.6,
+   "report_mb": 0.0,
+   "report_ms": 0.3,
+   "sign_ms": 2716.1,
+   "signatures": 100000,
+   "signatures_mb": 165.9,
+   "texts": {
+    "compared": 100000,
+    "same": 0,
+    "templates": 0,
+    "passages": 0,
+    "pairs": 0
+   },
+   "told": {
+    "Same": 0,
+    "Templates": 0,
+    "Passages": 0,
+    "Relations": 0
+   },
+   "workload": "texts-unique"
+  },
+  {
+   "added_mb": 293.9,
+   "correct": true,
+   "fingerprints": 104,
+   "memory_limit_mb": 512,
+   "relate_ms": 1983.6,
+   "report_mb": 7.6,
+   "report_ms": 36.4,
+   "sign_ms": 2707.9,
+   "signatures": 100000,
+   "signatures_mb": 165.9,
+   "texts": {
+    "compared": 100000,
+    "same": 0,
+    "templates": 0,
+    "passages": 0,
+    "pairs": 10000
+   },
+   "told": {
+    "Same": 0,
+    "Templates": 0,
+    "Passages": 0,
+    "Relations": 10000
+   },
+   "workload": "texts-versions"
+  },
+  {
+   "added_mb": 213.1,
+   "correct": false,
+   "fingerprints": 104,
+   "memory_limit_mb": 512,
+   "relate_ms": 1614.8,
+   "report_mb": 2.7,
+   "report_ms": 10.9,
+   "sign_ms": 1798.8,
+   "signatures": 100000,
+   "signatures_mb": 167.1,
+   "texts": {
+    "compared": 100000,
+    "same": 0,
+    "templates": 2517,
+    "passages": 0,
+    "further": 6,
+    "pairs": 99131
+   },
+   "told": {
+    "Same": 0,
+    "Templates": 2517,
+    "Passages": 0,
+    "Relations": 169
+   },
+   "workload": "texts-families"
+  },
+  {
+   "added_mb": 219.7,
+   "correct": true,
+   "fingerprints": 104,
+   "memory_limit_mb": 512,
+   "relate_ms": 1477.8,
+   "report_mb": 1.9,
+   "report_ms": 9.5,
+   "sign_ms": 1812.9,
+   "signatures": 100000,
+   "signatures_mb": 165.4,
+   "texts": {
+    "compared": 100000,
+    "same": 0,
+    "templates": 1,
+    "passages": 0,
+    "pairs": 114453
+   },
+   "told": {
+    "Same": 0,
+    "Templates": 1,
+    "Passages": 0,
+    "Relations": 0
+   },
+   "workload": "texts-one-form"
+  },
+  {
+   "added_mb": 206.8,
+   "correct": false,
+   "fingerprints": 104,
+   "memory_limit_mb": 512,
+   "relate_ms": 1650.8,
+   "report_mb": 1.9,
+   "report_ms": 10.6,
+   "sign_ms": 2085.4,
+   "signatures": 100000,
+   "signatures_mb": 153.8,
+   "texts": {
+    "compared": 100000,
+    "same": 0,
+    "templates": 1,
+    "passages": 1,
+    "common": 3249,
+    "pairs": 4419
+   },
+   "told": {
+    "Same": 0,
+    "Templates": 1,
+    "Passages": 1,
+    "Relations": 0
+   },
+   "workload": "texts-notice"
+  },
+  {
+   "added_mb": 177.8,
+   "correct": true,
+   "fingerprints": 104,
+   "memory_limit_mb": 512,
+   "relate_ms": 1501.2,
+   "report_mb": 0.0,
+   "report_ms": 0.2,
+   "sign_ms": 496.4,
+   "signatures": 100000,
+   "signatures_mb": 124.7,
+   "texts": {
+    "compared": 100000,
+    "same": 0,
+    "templates": 0,
+    "passages": 0,
+    "pairs": 32765
+   },
+   "told": {
+    "Same": 0,
+    "Templates": 0,
+    "Passages": 0,
+    "Relations": 0
+   },
+   "workload": "texts-repetitive"
+  },
+  {
+   "added_mb": 74.7,
+   "correct": true,
+   "fingerprints": 104,
+   "memory_limit_mb": 512,
+   "relate_ms": 92.2,
+   "report_mb": 1.9,
+   "report_ms": 13.7,
+   "sign_ms": 2591.3,
+   "signatures": 100000,
+   "signatures_mb": 160.5,
+   "texts": {
+    "compared": 10,
+    "same": 10,
+    "templates": 0,
+    "passages": 0,
+    "pairs": 0
+   },
+   "told": {
+    "Same": 10,
+    "Templates": 0,
+    "Passages": 0,
+    "Relations": 0
+   },
+   "workload": "texts-same"
+  },
+  {
+   "added_mb": 399.8,
+   "correct": true,
+   "fingerprints": 104,
+   "memory_limit_mb": 512,
+   "relate_ms": 2815.4,
+   "report_mb": 56.7,
+   "report_ms": 264.5,
+   "sign_ms": 2076.9,
+   "signatures": 100000,
+   "signatures_mb": 154.0,
+   "texts": {
+    "compared": 100000,
+    "same": 0,
+    "templates": 0,
+    "passages": 0,
+    "pairs": 99999
+   },
+   "told": {
+    "Same": 0,
+    "Templates": 0,
+    "Passages": 0,
+    "Relations": 99999
+   },
+   "workload": "texts-overlapping"
+  },
+  {
+   "added_mb": 528.5,
+   "correct": false,
+   "fingerprints": 104,
+   "memory_limit_mb": 512,
+   "relate_ms": 4973.7,
+   "report_mb": 77.5,
+   "report_ms": 345.4,
+   "sign_ms": 2718.3,
+   "signatures": 100000,
+   "signatures_mb": 165.9,
+   "texts": {
+    "compared": 100000,
+    "same": 0,
+    "templates": 0,
+    "passages": 1677,
+    "further": 7273,
+    "unlisted": 842727,
+    "pairs": 950000
+   },
+   "told": {
+    "Same": 0,
+    "Templates": 0,
+    "Passages": 1677,
+    "Relations": 100000
+   },
+   "workload": "texts-clusters"
+  },
+  {
+   "added_mb": 21.5,
+   "correct": true,
+   "fingerprints": 2048,
+   "memory_limit_mb": 512,
+   "relate_ms": 208.0,
+   "report_mb": 0.0,
+   "report_ms": 0.2,
+   "sign_ms": 1535.0,
+   "signatures": 1000,
+   "signatures_mb": 14.9,
+   "texts": {
+    "compared": 1000,
+    "same": 0,
+    "templates": 0,
+    "passages": 0,
+    "pairs": 0
+   },
+   "told": {
+    "Same": 0,
+    "Templates": 0,
+    "Passages": 0,
+    "Relations": 0
+   },
+   "workload": "texts-long"
+  }
+ ],
+ "later_edits": {
+  "before": "M6b, where such a reading could be likely",
+  "m6b": {
+   "docx": {
+    "made": 26,
+    "edit_named_as_counterpart": {
+     "fact only": 17,
+     "likely": 8
+    }
+   },
+   "jpeg": {
+    "made": 150,
+    "edit_named_as_counterpart": {
+     "likely": 148
+    }
+   },
+   "pdf": {
+    "made": 32,
+    "edit_named_as_counterpart": {
+     "fact only": 4,
+     "likely": 28
+    }
+   },
+   "png": {
+    "made": 150,
+    "edit_named_as_counterpart": {
+     "likely": 146
+    }
+   }
+  },
+  "now": {
+   "docx": {
+    "made": 26,
+    "edit_named_as_counterpart": {
+     "fact only": 17,
+     "possible": 8
+    }
+   },
+   "jpeg": {
+    "made": 150,
+    "edit_named_as_counterpart": {
+     "possible": 148
+    }
+   },
+   "pdf": {
+    "made": 32,
+    "edit_named_as_counterpart": {
+     "fact only": 4,
+     "possible": 28
+    }
+   },
+   "png": {
+    "made": 150,
+    "edit_named_as_counterpart": {
+     "possible": 146
+    }
+   }
+  }
+ },
+ "real_run": {
+  "files": 1274,
+  "megabytes": 10.3,
+  "first_seconds": 5.6,
+  "again_with_journal_seconds": 0.9,
+  "journal_megabytes": 9.4,
+  "report_megabytes": 0.49,
+  "peak_mb_of_main_process": 55
+ },
+ "milliseconds_per_document": {
+  "note": "held-out documents of about 500 words, one core",
+  "pdf": 17.6,
+  "odt": 1.3,
+  "docx": 0.4,
+  "md": 0.4,
+  "epub": 0.3,
+  "html": 0.2,
+  "rtf": 0.1,
+  "txt": 0.1,
+  "signature": 0.35
+ }
+}

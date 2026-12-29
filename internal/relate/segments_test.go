@@ -59,7 +59,38 @@ func TestDamagedCopyNeedsDamageOnExactlyOneSide(t *testing.T) {
 	r = relateAll(t, made("d", complete, holed), made("o", complete, original))
 	same(t, "no damage seen", readings(r), "proven d shares-segments o / related possible")
 	r = relateAll(t, made("d", early, holed), made("o", early, original))
-	same(t, "both damaged", readings(r), "proven d shares-segments o / related possible")
+	same(t, "both damaged", readings(r), "proven d shares-segments o / common-source possible")
+	x = r.Relations[0]
+	if !x.Undirected || !slices.ContainsFunc(x.Reading.Because, func(s string) bool { return strings.Contains(s, "not established") }) {
+		t.Errorf("undirected %v, because %q", x.Undirected, x.Reading.Because)
+	}
+}
+
+func TestACommonSourceNeedsMostOfBothFilesInOrder(t *testing.T) {
+	r := relateAll(t, made("d", early, join(blocks("a", 0, 12), blocks("x", 0, 28))), made("o", early, original))
+	same(t, "a third shared", readings(r), "proven d shares-segments o / related possible")
+	r = relateAll(t, made("d", early, join(blocks("a", 20, 40), []string{"x"}, blocks("a", 0, 19))), made("o", early, original))
+	same(t, "another order", readings(r), "proven d shares-segments o / related possible")
+	// Three damaged files name no pair, and they do not chain into a group.
+	r = relateAll(t, made("d", early, holed), made("e", early, join(blocks("a", 0, 30), []string{"y"}, blocks("a", 31, 40))), made("o", early, original))
+	for _, x := range r.Relations {
+		if x.To != "" && x.Reading.What == "common-source" && x.Fits > 1 {
+			t.Errorf("%+v", x)
+		}
+	}
+}
+
+// Parts are compared by checksums and not byte by byte, and the report says so.
+func TestEvidenceNamesTheComparisonThatWasMade(t *testing.T) {
+	r := relateAll(t, made("d", early, holed), made("o", complete, original))
+	if e := r.Relations[0].Evidence[0]; e.Check != "sha-256/128 of each part" || !strings.Contains(e.What, "checksums") {
+		t.Errorf("%+v", e)
+	}
+	whole := data(1, 40000)
+	r = relateAll(t, start(t, begun{"a", whole[:20000], early}, begun{"b", whole, complete})...)
+	if e := r.Relations[0].Evidence[0]; e.Check != "sha-256 of the whole beginning" {
+		t.Errorf("%+v", e)
+	}
 }
 
 func TestAHoleThatTheOtherFileHasFilledIsDamage(t *testing.T) {

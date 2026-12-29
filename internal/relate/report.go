@@ -11,6 +11,11 @@ type Result struct {
 	// Relations are between contents. When a side has copies, the relation
 	// holds for each of them and is written once.
 	Relations []Relation `json:"relations"`
+	// Texts are groups of contents with the same words, and Templates groups
+	// that share a form.
+	Texts     []TextGroup     `json:"texts,omitempty"`
+	Passages  []PassageGroup  `json:"passages,omitempty"`
+	Templates []TemplateGroup `json:"templates,omitempty"`
 	// Shared are components that several files hold and no separate file has.
 	Shared []Shared `json:"shared,omitempty"`
 	// Empty files all have the same content, which means nothing.
@@ -65,8 +70,12 @@ type Relation struct {
 	// Reading is what the compared bytes suggest, apart from what they show.
 	Reading *Reading `json:"reading,omitempty"`
 	// Segments are the equal ranges behind a relation between parts of files.
-	Segments    []Segment `json:"segments,omitempty"`
-	SharedBytes int64     `json:"sharedBytes,omitempty"`
+	Segments []Segment `json:"segments,omitempty"`
+	// Undirected relations say the same of both files. From is only the first.
+	Undirected  bool  `json:"undirected,omitempty"`
+	SharedBytes int64 `json:"sharedBytes,omitempty"`
+	// Text measures what two texts have in common.
+	Text *TextOverlap `json:"text,omitempty"`
 }
 
 // Evidence is one reason, with its origin.
@@ -77,6 +86,9 @@ type Evidence struct {
 	More   int    `json:"more,omitempty"`
 	Name   string `json:"name,omitempty"` // a name stored there
 	By     string `json:"by"`             // version of the rule or reader
+	// Check is how the bytes were compared, where that is not a SHA-256 of a
+	// whole file or component.
+	Check string `json:"check,omitempty"`
 }
 
 const (
@@ -128,4 +140,5 @@ type Summary struct {
 	Unmatched map[Type]int              `json:"unmatched,omitempty"` // statements that fit no file here
 	Shared    int                       `json:"shared"`
 	Readings  map[Strength]int          `json:"readings,omitempty"`
+	Texts     *TextSummary              `json:"texts,omitempty"`
 }

@@ -2,6 +2,7 @@ package vlm
 
 import (
 	"bufio"
+	"cmp"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -9,7 +10,10 @@ import (
 	"errors"
 	"fmt"
 	"hash/crc32"
+	"maps"
 	"os"
+	"slices"
+	"strings"
 	"sync"
 
 	"github.com/djblackett/bootdev-hackathon/internal/ai"
@@ -223,6 +227,26 @@ func (j *Journal) Recall(key string, v any) bool {
 		data, ok = e.Data, true
 	}
 	return ok && json.Unmarshal(data, v) == nil
+}
+
+// Stored lists the keys of kept work that begin like this, in the order in
+// which they were last written.
+func (j *Journal) Stored(prefix string) []string {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	var out []string
+	for k := range j.kept {
+		if strings.HasPrefix(k, prefix) {
+			out = append(out, k)
+		}
+	}
+	slices.SortFunc(out, func(a, b string) int { return cmp.Compare(j.kept[a].at, j.kept[b].at) })
+	for _, k := range slices.Sorted(maps.Keys(j.loose)) {
+		if strings.HasPrefix(k, prefix) {
+			out = append(out, k)
+		}
+	}
+	return out
 }
 
 // Kept counts stored work other than answers.

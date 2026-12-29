@@ -1,6 +1,6 @@
 # M6 · Proposal: how recovered files belong together
 
-**Status:** M6a is built and described in [M6a](m6a.md). [M6b](m6b.md) covers cut-off and damaged copies. The rest is a proposal.
+**Status:** M6a is built and described in [M6a](m6a.md). [M6b](m6b.md) covers cut-off and damaged copies, and [M6c.1](m6c-1.md) similar texts. The rest is a proposal; the next step is [M6c.2](m6c-2-proposal.md).
 
 M5c names each file by itself. M6 finds relations between files: copies, versions, damaged twins, sidecars and collections. It would report them and, later, use them to improve names.
 

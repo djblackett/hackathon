@@ -11,6 +11,7 @@ import (
 	"log"
 	"os"
 	"runtime"
+	"runtime/debug"
 	"runtime/metrics"
 	"strconv"
 	"time"
@@ -18,6 +19,9 @@ import (
 	"github.com/djblackett/bootdev-hackathon/internal/relate"
 	"github.com/djblackett/bootdev-hackathon/internal/relate/relatetest"
 )
+
+// memory is the default limit of the command for comparing files, in megabytes.
+const memory = 512
 
 func used() uint64 {
 	s := []metrics.Sample{{Name: "/memory/classes/heap/objects:bytes"}}
@@ -34,7 +38,18 @@ func main() {
 		log.Fatal(err)
 	}
 	w := relatetest.Workload(os.Args[1])
-	files := relatetest.Files(w, n)
+	if w.Named() {
+		debug.SetMemoryLimit((memory + 256) << 20) // as the command does
+	}
+	files, most := []relate.File(nil), 0
+	begin := time.Now()
+	if w.Named() {
+		most, _ = relate.TextSize(memory<<20, n)
+		files = relatetest.Texts(w, n, most)
+	} else {
+		files = relatetest.Files(w, n)
+	}
+	signed := time.Since(begin)
 	parts := 0
 	for _, f := range files {
 		if f.Inside != nil {
@@ -54,7 +69,7 @@ func main() {
 			}
 		}
 	}()
-	begin := time.Now()
+	begin = time.Now()
 	r, err := relate.Relate(context.Background(), files)
 	if err != nil {
 		log.Fatal(err)
@@ -76,6 +91,11 @@ func main() {
 	}
 	out := map[string]any{"workload": w, "signatures": n, "components": parts, "relate_ms": ms(took), "phases_ms": phases, "report_ms": ms(written), "report_mb": float64(len(b)) / 1e6,
 		"signatures_mb": float64(before) / 1e6, "added_mb": float64(max(peak, before)-before) / 1e6, "groups": len(r.Copies), "relations": len(r.Relations), "correct": got == relatetest.Truth(w, n)}
+	if w.Named() {
+		out["correct"] = relatetest.GotTexts(&r) == relatetest.TextTruth(w, n)
+		out["texts"], out["fingerprints"], out["sign_ms"], out["memory_limit_mb"] = r.Summary.Texts, most, ms(signed), memory
+		out["told"] = relatetest.GotTexts(&r)
+	}
 	b, err = json.Marshal(out)
 	if err != nil {
 		log.Fatal(err)

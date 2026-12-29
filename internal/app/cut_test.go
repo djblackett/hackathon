@@ -16,6 +16,7 @@ import (
 	"testing"
 
 	"github.com/djblackett/bootdev-hackathon/internal/relate"
+	"github.com/djblackett/bootdev-hackathon/internal/resources"
 )
 
 func noisyJPEG(t *testing.T, seed uint64) []byte {
@@ -76,8 +77,8 @@ func TestDamagedFindsCutOffCopiesAndChangesNothing(t *testing.T) {
 	r := relateFolder(t, damaged(), dir)
 	got := cutTold(t, dir, r)
 	want := []string{
-		"found/f0001 prefix-of intact/holiday.jpg / cut-off likely",
-		"found/f0002.jpg padded-prefix-of intact/holiday.jpg / cut-off likely",
+		"found/f0001 prefix-of intact/holiday.jpg / cut-off possible",
+		"found/f0002.jpg padded-prefix-of intact/holiday.jpg / cut-off possible",
 		"found/still.jpg prefix-of intact/motion.jpg",
 		"logs/old.log prefix-of logs/new.log / cut-off possible",
 	}
@@ -206,6 +207,44 @@ func TestDamagedFindsHolesAndFragments(t *testing.T) {
 	for _, secret := range []string{fmt.Sprintf("%x", sha256.Sum256(whole[:8192]))[:32], `"Sum"`, `"Chunks"`} {
 		if bytes.Contains(b, []byte(secret)) {
 			t.Errorf("the report holds %q", secret)
+		}
+	}
+}
+
+func TestPartsStayWithinTheMemoryBudget(t *testing.T) {
+	dir := t.TempDir()
+	r := rand.NewChaCha8([32]byte{4})
+	for _, name := range []string{"a", "b", "c"} {
+		b := make([]byte, 20<<20)
+		r.Read(b)
+		put(t, dir, map[string][]byte{name: b})
+	}
+	c := damaged()
+	c.Memory = 1 // room for about 5,000 parts, and each file counts as 2,561
+	got := relateFolder(t, c, dir)
+	if got.Complete || !slices.ContainsFunc(got.Incomplete, func(s string) bool { return strings.Contains(s, "memory for parts") && strings.HasSuffix(s, "1 files") }) {
+		t.Errorf("complete %v, incomplete %q", got.Complete, got.Incomplete)
+	}
+	c.Memory = 0
+	if got = relateFolder(t, c, dir); !got.Complete || got.Memory == nil || got.Memory.MB != DefaultMemory {
+		t.Errorf("the default budget: %q, %+v", got.Incomplete, got.Memory)
+	}
+}
+
+func TestTheMemoryBudgetLeavesRoomForOtherPrograms(t *testing.T) {
+	for _, x := range []struct {
+		asked int
+		free  resources.Free
+		want  int
+	}{
+		{512, resources.Free{Memory: 9000, Commit: resources.Unknown}, 512},
+		{512, resources.Free{Memory: 9000, Commit: 2300}, 252},
+		{8000, resources.Free{Memory: 6000, Commit: 9000}, 3952},
+		{512, resources.Free{Memory: 500, Commit: 500}, leastMemory},
+		{512, resources.Free{Memory: resources.Unknown, Commit: resources.Unknown}, 512},
+	} {
+		if got := affordable(x.asked, x.free); got != x.want {
+			t.Errorf("%d MB asked with %+v: %d, want %d", x.asked, x.free, got, x.want)
 		}
 	}
 }

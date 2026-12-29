@@ -16,6 +16,7 @@ import (
 	"golang.org/x/text/unicode/norm"
 
 	"github.com/djblackett/bootdev-hackathon/internal/chunk"
+	"github.com/djblackett/bootdev-hackathon/internal/doctext"
 	"github.com/djblackett/bootdev-hackathon/internal/parts"
 	"github.com/djblackett/bootdev-hackathon/internal/relate"
 	"github.com/djblackett/bootdev-hackathon/internal/utils"
@@ -38,12 +39,16 @@ type RelateScan struct {
 	Reports []string
 	Inspect bool // look inside files, which opens every one of them
 	Damaged bool // look for files that are the beginning of another
+	Text    bool // compare the words of documents
 	Limits  parts.Limits
-	Workers int
-	Budget  time.Duration // for the whole run, 0 for no limit
-	Journal *vlm.Journal  // keeps signatures, may be nil
-	Digests bool          // put checksums into the report
-	Tell    func(stage Stage, done, total int)
+	// TextLimits bound the reading of one document.
+	TextLimits doctext.Limits
+	Workers    int
+	Budget     time.Duration // for the whole run, 0 for no limit
+	Journal    *vlm.Journal  // keeps signatures, may be nil
+	Digests    bool          // put checksums into the report
+	Memory     int           // megabytes for comparing files, 0 for DefaultMemory
+	Tell       func(stage Stage, done, total int)
 }
 
 // Relations is the report of one run.
@@ -65,6 +70,10 @@ type Relations struct {
 	relate.Result
 	// Files lists those that the result refers to.
 	Files []RelatedFile `json:"files"`
+
+	TextScan *TextScan `json:"textScan,omitempty"`
+
+	Memory *Memory `json:"memory,omitempty"` // of comparisons that need much
 
 	Hashed int   `json:"hashed"` // files read for a checksum
 	Reused int   `json:"reused"` // contents whose signature came from the journal
@@ -106,8 +115,12 @@ func Relate(ctx context.Context, roots []string, c RelateScan) (Relations, error
 		return Relations{}, errors.New("either files or an analysis report are needed")
 	case c.Workers < 1 || c.Workers > 32:
 		return Relations{}, errors.New("workers must be 1-32")
+	case c.Memory < 0 || c.Memory > 1<<20:
+		return Relations{}, errors.New("the memory limit must be positive")
 	case c.Budget < 0:
 		return Relations{}, errors.New("the time limit must not be negative")
+	case c.Text && (c.TextLimits.Text < 1 || c.TextLimits.Text > 256<<20 || c.TextLimits.Time <= 0 || c.TextLimits.Time > time.Hour):
+		return Relations{}, errors.New("limits must be positive, and the time per file at most an hour")
 	case c.Inspect && (c.Limits.Entries < 1 || c.Limits.Total < 1 || c.Limits.Entry < 1 || c.Limits.Time <= 0 || c.Limits.Time > time.Hour):
 		return Relations{}, errors.New("limits must be positive, and the time per file at most an hour")
 	}
@@ -133,10 +146,18 @@ func Relate(ctx context.Context, roots []string, c RelateScan) (Relations, error
 		s.out.NotLooked = append(s.out.NotLooked, "embedded copies and statements about other files; add --inspect to look inside files")
 	}
 	if c.Damaged {
+		s.reserve(ctx)
 		s.out.Versions["damaged"] = relate.CutVersion + "|" + relate.SegmentsVersion + "|" + chunk.Version + "|" + parts.ShapeVersion
 		s.out.Unsupported = slices.Clone(unsupported)
 		s.out.Unsupported[1] = "damaged copies and fragments under 64 KB other than a cut-off end, and damage inside compressed data that changes all that follows"
 		s.beginnings(ctx)
+	}
+	if c.Text {
+		s.reserve(ctx)
+		s.out.Unsupported = slices.Clone(s.out.Unsupported)
+		s.out.Unsupported[2] = "which of two texts is the later version, and files that only share an id, a title or a name"
+		s.out.Unsupported = append(s.out.Unsupported, "texts of older Office files, of encoded e-mails, and of stored data such as JSON and XML")
+		s.texts(ctx)
 	}
 	files := s.signatures()
 	// This takes a second or two at most, so a cancelled run still gets it.
@@ -163,6 +184,7 @@ type relater struct {
 	byID  map[string]string
 	// missed counts files that the search for cut-off copies left out.
 	missed map[string]int
+	untold map[string]int // the same for the comparison of texts
 }
 
 // splitPath works for paths of either system, because a report may come from
@@ -245,7 +267,7 @@ func (u *relatedUnit) stat() bool {
 // hash finds the content of files. With a report, that happens only before a
 // look inside, to make sure that the report still describes the file.
 func (s *relater) hash(ctx context.Context, stated bool) {
-	if stated && !s.Inspect && !s.Damaged {
+	if stated && !s.Inspect && !s.Damaged && !s.Text {
 		s.out.NotLooked = append(s.out.NotLooked, "whether paths lead to the same storage, and whether files changed since the analysis, because no file was opened")
 		return
 	}
@@ -397,6 +419,20 @@ func (s *relater) report() {
 	for _, x := range r.Relations {
 		add(append([]string{x.From, x.To}, x.Candidates...)...)
 	}
+	for _, g := range r.Texts {
+		add(g.Files...)
+	}
+	for _, g := range r.Passages {
+		add(g.Files...)
+	}
+	for _, g := range r.Templates {
+		add(g.Files...)
+	}
+	if r.TextScan != nil {
+		for _, g := range r.TextScan.Gaps {
+			add(g.File)
+		}
+	}
 	for _, x := range r.Shared {
 		for _, w := range x.In {
 			add(w.File)
@@ -427,6 +463,15 @@ func (s *relater) report() {
 	}
 	for why, n := range s.missed {
 		r.Incomplete = append(r.Incomplete, fmt.Sprintf("cut-off copies, %s: %d files", why, n))
+	}
+	if t := r.Summary.Texts; t != nil && t.Crowded > 0 {
+		s.untold["more similar texts than are checked for one file"] += t.Crowded
+	}
+	if t := r.Summary.Texts; t != nil && t.Unlisted > 0 {
+		r.Incomplete = append(r.Incomplete, fmt.Sprintf("texts, limit on relations in a report: %d not listed", t.Unlisted))
+	}
+	for why, n := range s.untold {
+		r.Incomplete = append(r.Incomplete, fmt.Sprintf("texts, %s: %d files", why, n))
 	}
 	for why, n := range stopped {
 		r.Incomplete = append(r.Incomplete, fmt.Sprintf("%s: %d files", why, n))

@@ -7,7 +7,7 @@ import (
 )
 
 // SegmentsVersion names the rules for damaged copies and fragments.
-const SegmentsVersion = "parts-of-1"
+const SegmentsVersion = "parts-of-2"
 
 const (
 	// MinPieced is the size below which files are not compared by their parts.
@@ -298,7 +298,7 @@ func (e *engine) describe(all []pair) {
 	small, large := e.file(best.small), e.file(best.large)
 	r := Relation{Type: SharesSegments, Strength: Proven, SharedBytes: best.shared}
 	what := number(best.shared) + " of the " + number(small.Bytes) + " bytes of the smaller file are in both, in parts with equal checksums"
-	r.Evidence = []Evidence{{What: what, Origin: Compared, At: "parts cut by content", By: SegmentsVersion}}
+	r.Evidence = []Evidence{{What: what, Origin: Compared, At: "parts cut by content", By: SegmentsVersion, Check: "sha-256/128 of each part"}}
 	x := &Reading{What: "related", Strength: Possible}
 	to := best.to
 	switch {
@@ -320,6 +320,11 @@ func (e *engine) describe(all []pair) {
 		// readings were wrong, mostly between two damaged copies of an absent file.
 		x.What = "damaged-copy"
 		x.Because = []string{"it has " + best.fromBroken + ", and the other file shows no damage", "the other file may be damaged too where no check can see it, or a later edit of the original"}
+	// Two damaged files cannot stand for each other's source. That both came from
+	// one file is a guess about something nobody has seen.
+	case float64(best.shared) >= copyShare*float64(large.Bytes) && best.shared >= likelyBytes && best.ordered && best.fromBroken != "" && best.toBroken != "":
+		x.What, r.Undirected = "common-source", true
+		x.Because = []string{"both files show damage, so neither stands for the undamaged form of the other", "they may come from one file that is not among these, which is not established"}
 	default:
 		switch {
 		case best.fromBroken == "":

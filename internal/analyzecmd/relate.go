@@ -5,8 +5,10 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"os"
 	"os/signal"
+	"runtime/debug"
 	"slices"
 	"strings"
 	"syscall"
@@ -14,6 +16,7 @@ import (
 	"github.com/urfave/cli/v2"
 
 	"github.com/djblackett/bootdev-hackathon/internal/app"
+	"github.com/djblackett/bootdev-hackathon/internal/doctext"
 	"github.com/djblackett/bootdev-hackathon/internal/parts"
 	"github.com/djblackett/bootdev-hackathon/internal/relate"
 	"github.com/djblackett/bootdev-hackathon/internal/utils"
@@ -29,11 +32,19 @@ files of 64 KB or more that hold many equal parts. Whether that means a cut-off
 copy, a damaged copy or a fragment is a reading of those bytes, shown apart from
 them and never as proven.
 
-Give files or folders, or --from with a report of analyze. A report already
-holds the checksums, so without --inspect no file is opened.
+With --text it compares the words of documents, whatever format they are stored
+in: the same text saved twice, a text that is part of another, texts that have
+much in common, and forms that were filled in more than once. How much is equal
+is counted. What that means is a reading, and never more than possible. No text
+and no signature is written to a report. With --journal, signatures are kept in
+that file for later runs, and deleting it removes them.
 
-  proven        equal checksums
-  likely        a stored id fits exactly one file, and nothing speaks against it
+Give files or folders, or --from with a report of analyze. A report already
+holds the checksums, so without --inspect, --damaged and --text no file is opened.
+
+  proven        equal checksums, or equal parts that were all counted
+  likely        a stored id fits exactly one file, and nothing speaks against it;
+                or a share was estimated from a sample of a long text
   possible      only a stored name fits, or something speaks against it
   insufficient  several files fit equally well
 
@@ -55,12 +66,15 @@ func RelateCommand() *cli.Command {
 			&cli.StringSliceFlag{Name: "from", Usage: "use the checksums in this report of analyze instead of reading files"},
 			&cli.BoolFlag{Name: "inspect", Usage: "look inside files for embedded copies and statements about other files"},
 			&cli.BoolFlag{Name: "damaged", Usage: "also find cut-off copies, damaged copies and fragments; reads every larger file"},
+			&cli.BoolFlag{Name: "text", Usage: "also compare the text of documents; reads every document"},
+			&cli.IntFlag{Name: "max-text", Value: int(doctext.Defaults.Text >> 20), Usage: "with --text, megabytes of text read from one document"},
+			&cli.IntFlag{Name: "memory", Value: app.DefaultMemory, Usage: "with --damaged or --text, megabytes for comparing files (64-65536); less is used when the computer has little left"},
 			&cli.IntFlag{Name: "max-entries", Value: d.Entries, Usage: "with --inspect, components compared per file"},
 			&cli.IntFlag{Name: "max-expand", Value: int(d.Total >> 20), Usage: "with --inspect, megabytes that one file may expand to"},
-			&cli.DurationFlag{Name: "file-time", Value: d.Time, Usage: "with --inspect, time for one file"},
+			&cli.DurationFlag{Name: "file-time", Value: d.Time, Usage: "with --inspect or --text, time for one file"},
 			&cli.DurationFlag{Name: "budget", Usage: "start nothing new after this time, such as 30m (0 for no limit)"},
 			&cli.IntFlag{Name: "workers", Value: 4, Usage: "files read in parallel (1-32)"},
-			&cli.StringFlag{Name: "journal", Usage: "keep what was found inside files in this file for later runs; private, and may be the journal of analyze"},
+			&cli.StringFlag{Name: "journal", Usage: "keep what was found inside files, and with --text signatures of texts, in this file for later runs; private, and may be the journal of analyze"},
 			&cli.StringFlag{Name: "report", Usage: "write the full report to this new file as JSON; private"},
 			&cli.BoolFlag{Name: "json", Usage: "print the full report as JSON instead of a list; private"},
 			&cli.BoolFlag{Name: "digests", Usage: "include checksums in the report; they let others recognise a file that they also have"},
@@ -80,11 +94,26 @@ func runRelate(c *cli.Context) error {
 			return fmt.Errorf("put the option %s before the files", a)
 		}
 	}
-	s := app.RelateScan{Reports: c.StringSlice("from"), Inspect: c.Bool("inspect"), Damaged: c.Bool("damaged"), Limits: parts.Defaults, Workers: c.Int("workers"), Budget: c.Duration("budget"), Digests: c.Bool("digests")}
-	for _, name := range []string{"max-entries", "max-expand", "file-time", "journal"} {
-		if c.IsSet(name) && !s.Inspect {
-			return fmt.Errorf("--%s has no use without --inspect", name)
+	s := app.RelateScan{Reports: c.StringSlice("from"), Inspect: c.Bool("inspect"), Damaged: c.Bool("damaged"), Limits: parts.Defaults, Workers: c.Int("workers"), Budget: c.Duration("budget"), Memory: c.Int("memory"), Text: c.Bool("text"), TextLimits: doctext.Limits{Text: int64(c.Int("max-text")) << 20, Time: c.Duration("file-time")}, Digests: c.Bool("digests")}
+	for _, x := range []struct {
+		name string
+		used bool
+		with string
+	}{
+		{"max-entries", s.Inspect, "--inspect"}, {"max-expand", s.Inspect, "--inspect"}, {"file-time", s.Inspect || s.Text, "--inspect or --text"},
+		{"journal", s.Inspect || s.Text, "--inspect or --text"}, {"max-text", s.Text, "--text"}, {"memory", s.Damaged || s.Text, "--damaged or --text"},
+	} {
+		if c.IsSet(x.name) && !x.used {
+			return fmt.Errorf("--%s has no use without %s", x.name, x.with)
 		}
+	}
+	if s.Memory < 64 || s.Memory > 65536 {
+		return errors.New("--memory must be 64-65536")
+	}
+	if s.Damaged || s.Text {
+		// The limit covers signatures and indexes. This makes the runtime collect
+		// garbage sooner instead of growing past it.
+		debug.SetMemoryLimit(int64(s.Memory+256) << 20)
 	}
 	s.Limits.Entries, s.Limits.Total, s.Limits.Time = c.Int("max-entries"), int64(c.Int("max-expand"))<<20, c.Duration("file-time")
 	report := c.String("report")
@@ -95,7 +124,7 @@ func runRelate(c *cli.Context) error {
 	}
 	ctx, stop := signal.NotifyContext(c.Context, os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	if s.Inspect {
+	if s.Inspect || s.Text {
 		journal, err := vlm.OpenJournal(c.String("journal"))
 		if err != nil {
 			return err
@@ -152,9 +181,11 @@ var phrases = map[relate.Type]string{
 	relate.Holds: "holds", relate.Lists: "states the checksum of", relate.Describes: "describes", relate.PreviewOf: "is a preview of",
 	relate.DerivedFrom: "says it was made from", relate.Mentions: "refers by name to",
 	relate.PrefixOf: "is the beginning of", relate.PaddedOf: "is, apart from zeros at its end, the beginning of", relate.SharesSegments: "shares parts with",
+	relate.SameText: "has the same words as", relate.TextWithin: "has nearly all of its text in", relate.OverlapsText: "has much text in common with", relate.SharesPassage: "shares a passage with",
 }
 
-var readingNames = map[string]string{"cut-off": "a cut-off copy", "damaged-copy": "a damaged copy", "fragment": "a fragment", "related": "possibly related"}
+var readingNames = map[string]string{"cut-off": "a cut-off copy", "damaged-copy": "a damaged copy", "fragment": "a fragment", "related": "possibly related", "common-source": "perhaps from one file that is not here",
+	"converted": "the same document in another format", "revised": "versions of one document", "part-of": "a part or an earlier form", "same-template": "one form filled in differently", "quotation": "a common passage", "unclear": "unclear"}
 
 func listRelations(w io.Writer, r app.Relations, all bool) error {
 	out := &printer{w: w}
@@ -193,6 +224,38 @@ func listRelations(w io.Writer, r app.Relations, all bool) error {
 			out.f("  note: %s\n", n)
 		}
 	}
+	members := func(files []string, first string) {
+		for i, id := range files {
+			if i == 10 && !all {
+				out.f("  and %d more; --all lists them\n", len(files)-i)
+				break
+			}
+			out.f("  %s%q\n", first, paths[id])
+		}
+	}
+	read := func(x *relate.Reading) {
+		if x != nil {
+			out.f("  read as %s [%s]: %s\n", readingNames[x.What], x.Strength, strings.Join(x.Because, "; "))
+		}
+	}
+	for _, g := range r.Texts {
+		out.f("%s: %d files with the same %s, %d words, as %s [%s]\n", g.ID, len(g.Files), g.Same, g.Words, strings.Join(g.Formats, ", "), g.Strength)
+		members(g.Files, "")
+		for _, c := range g.Conflicts {
+			out.f("  against it: %s\n", c)
+		}
+		read(g.Reading)
+	}
+	for _, g := range r.Passages {
+		out.f("%s: %d texts hold the same passage of about %d words [%s]\n", g.ID, len(g.Files), g.Words, g.Strength)
+		members(g.Files, "")
+		read(&g.Reading)
+	}
+	for _, g := range r.Templates {
+		out.f("%s: %d documents of one form, with %.0f to %.0f %% of their text in common with the first\n", g.ID, len(g.Files), 100*g.Least, 100*g.Most)
+		members(g.Files, "")
+		read(&g.Reading)
+	}
 	for _, x := range r.Relations {
 		if x.To != "" {
 			out.f("%q%s %s %q%s [%s]\n", paths[x.From], copies(x.FromCopies), phrases[x.Type], paths[x.To], copies(x.ToCopies), x.Strength)
@@ -222,10 +285,17 @@ func listRelations(w io.Writer, r app.Relations, all bool) error {
 		for _, c := range x.Conflicts {
 			out.f("  against it: %s\n", c)
 		}
-		if x.Reading != nil {
-			out.f("  read as %s [%s]:", readingNames[x.Reading.What], x.Reading.Strength)
-			out.f(" %s\n", strings.Join(x.Reading.Because, "; "))
+		if t := x.Text; t != nil {
+			about := ""
+			if t.Estimated {
+				about = "about "
+			}
+			out.f("  %s%.0f %% of the first text (%d words) and %.0f %% of the second (%d words) are equal, %d words in one stretch\n", about, 100*t.From, t.Words[0], 100*t.To, t.Words[1], t.Longest)
+			if t.Equal+t.Differ > 0 {
+				out.f("  of the numbers, dates and names at the same places, %d are equal and %d differ\n", t.Equal, t.Differ)
+			}
 		}
+		read(x.Reading)
 		for _, l := range x.Limits {
 			out.f("  note: %s\n", l)
 		}
@@ -273,7 +343,7 @@ func listRelations(w io.Writer, r app.Relations, all bool) error {
 	if t.Looked > 0 {
 		out.f("looked into %d different contents, with %d components\n", t.Looked, t.Parts)
 	}
-	for _, k := range []relate.Type{relate.Holds, relate.Lists, relate.Describes, relate.PreviewOf, relate.DerivedFrom, relate.Mentions, relate.PrefixOf, relate.PaddedOf, relate.SharesSegments} {
+	for _, k := range []relate.Type{relate.Holds, relate.Lists, relate.Describes, relate.PreviewOf, relate.DerivedFrom, relate.Mentions, relate.PrefixOf, relate.PaddedOf, relate.SharesSegments, relate.SameText, relate.TextWithin, relate.OverlapsText, relate.SharesPassage} {
 		if len(t.Relations[k]) == 0 && t.Unmatched[k] == 0 {
 			continue
 		}
@@ -284,6 +354,34 @@ func listRelations(w io.Writer, r app.Relations, all bool) error {
 			}
 		}
 		out.f(" without-a-file-here=%d\n", t.Unmatched[k])
+	}
+	if x := t.Texts; x != nil {
+		out.f("texts: compared=%d same=%d forms=%d passages=%d pairs-checked=%d read=%d from-journal=%d recognised=%d\n", x.Compared, x.Same, x.Templates, x.Passages, x.Pairs, r.TextScan.Read, r.TextScan.Reused, r.TextScan.Recognised)
+		left := map[string]int{}
+		for _, g := range r.TextScan.Gaps {
+			left[string(g.Outcome)+", "+g.Why]++
+		}
+		if n := x.Outcomes[relate.Short]; n > 0 {
+			left["fewer than 20 words"] = n
+		}
+		for _, k := range slices.Sorted(maps.Keys(left)) {
+			out.f("  %d not or not completely compared: %s\n", left[k], k)
+		}
+		if x.Common > 0 {
+			out.f("  %d pairs are not listed, because all they share stands in several other texts too\n", x.Common)
+		}
+		if x.Further > 0 {
+			out.f("  %d pairs are not listed, because both texts have closer counterparts that are\n", x.Further)
+		}
+		if r.TextScan.OtherRules > 0 {
+			out.f("  %d signatures in the journal were made by other rules and not used\n", r.TextScan.OtherRules)
+		}
+		if r.TextScan.Sampled > 0 {
+			out.f("  signatures were made smaller to fit the memory limit, so more shares are estimates\n")
+		}
+	}
+	if r.Memory != nil && r.Memory.Asked > 0 {
+		out.f("memory: %d MB used as the limit instead of %d, because little is free\n", r.Memory.MB, r.Memory.Asked)
 	}
 	if len(t.Readings) > 0 {
 		out.f("readings:")

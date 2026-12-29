@@ -260,11 +260,12 @@ Put options before the files. Reports and journals hold private text. See [M5c](
 go run ./cmd/recovername relate ./recovered                       # copies
 go run ./cmd/recovername relate --inspect ./recovered             # also inside ZIP, TAR, Office, OpenDocument and PDF files
 go run ./cmd/recovername relate --damaged ./recovered              # also cut-off and damaged copies
+go run ./cmd/recovername relate --text ./recovered                 # also documents with the same or similar text
 go run ./cmd/recovername relate --from names.json                 # from a report of analyze, without opening a file
 go run ./cmd/client relate ./recovered                            # the same command
 ```
 
-It deletes, moves and renames nothing, and doesn't claim to know which copy is the original. With `--damaged` it also finds cut-off copies, damaged copies and fragments ([M6b](docs/m6b.md)); re-saved pictures and texts aren't compared yet. Reports hold paths and stored names, and the journal more than that, so keep both private. See [M6a](docs/m6a.md).
+It deletes, moves and renames nothing, and doesn't claim to know which copy is the original. With `--damaged` it also finds cut-off copies, damaged copies and fragments ([M6b](docs/m6b.md)); re-saved pictures aren't compared yet. With `--text` it finds one text in several formats, parts and versions of texts, and forms that were filled in more than once ([M6c.1](docs/m6c-1.md)). Reports hold paths and stored names, and the journal more than that, so keep both private. See [M6a](docs/m6a.md).
 
 ### Names from all local evidence
 

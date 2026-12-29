@@ -7,7 +7,7 @@ import (
 )
 
 // CutVersion names the rules for cut-off copies.
-const CutVersion = "cut-1"
+const CutVersion = "cut-2"
 
 const (
 	// MinCut is the shortest beginning worth looking for, counted without the
@@ -50,7 +50,7 @@ type Cut struct {
 
 // Reading is an interpretation of compared bytes. It is never proven.
 type Reading struct {
-	What     string   `json:"what"` // cut-off, damaged-copy, fragment or related
+	What     string   `json:"what"` // such as cut-off, damaged-copy or fragment
 	Strength Strength `json:"strength"`
 	Because  []string `json:"because"`
 }
@@ -282,7 +282,7 @@ func (e *engine) prefixes() {
 			r.Type = PaddedOf
 			what = "the first " + number(short.Cut.Filled) + " bytes of both have the same SHA-256; the rest of the shorter file is " + number(short.Bytes-short.Cut.Filled) + " zero bytes, which were not compared"
 		}
-		r.Evidence = []Evidence{{What: what, Origin: Compared, At: "the beginning", By: CutVersion}}
+		r.Evidence = []Evidence{{What: what, Origin: Compared, At: "the beginning", By: CutVersion, Check: "sha-256 of the whole beginning"}}
 		to := -1
 		if len(m.longest) == 1 {
 			to = m.longest[0]
@@ -318,11 +318,13 @@ func (e *engine) read(r *Relation, short *File, m match, to int) {
 		r.Limits = append(r.Limits, "too little beyond what files of one source share, so it is not read as cut off")
 		return
 	}
-	x := &Reading{What: "cut-off", Strength: Likely}
+	// Never more than possible. Pictures and PDFs that were edited and saved
+	// again often keep their beginning byte for byte, so the longer file can be
+	// such an edit in any format. See evaluation/relate/edits.py.
+	x := &Reading{What: "cut-off", Strength: Possible}
 	if end.State == EndBroken {
 		x.Because = []string{"the shorter file has " + end.Why + ", which suggests but does not prove that its end is missing"}
 	} else {
-		x.Strength = Possible
 		x.Because = []string{"there is no structural check for this format, and a file that grows by appending looks the same"}
 	}
 	if m.padded {
@@ -335,7 +337,7 @@ func (e *engine) read(r *Relation, short *File, m match, to int) {
 		r.Limits = append(r.Limits, "the longer file is not complete either: it has "+long.End.Why)
 	}
 	if to >= 0 {
-		x.Because = append(x.Because, "the longer file may also be a later edit that begins the same way, which the bytes cannot show")
+		x.Because = append(x.Because, "the longer file may also be a later edit or extension that begins the same way, which the bytes cannot show")
 	}
 	r.Reading = x
 	if e.out.Summary.Readings == nil {

@@ -2,7 +2,7 @@
 
 **`relate --damaged` finds files that are the beginning of another, and files that hold many of the same parts.** It states what it compared, and separately what that suggests.
 
-**Only one reading is strong enough to be called `likely`: a cut-off copy.** Damaged copies and fragments are found, but the readings are only `possible`. Pictures and texts aren't compared yet. See the [plan](m6b-plan.md).
+**No reading is stronger than `possible`.** Cut-off copies were `likely` until [M6c.1](m6c-1.md#corrections-to-m6b) showed that an ordinary later edit passes for the original almost every time. The equal bytes are still `proven`. Texts are compared by [`relate --text`](m6c-1.md); pictures aren't compared yet. See the [plan](m6b-plan.md).
 
 ```sh
 go run ./cmd/recovername relate --damaged ./recovered
@@ -22,8 +22,7 @@ It reads only, renames and repairs nothing, and uses no model and no network. Wi
 
 | Reading "cut off" | When |
 |---|---|
-| `likely` | one counterpart; the shorter file's structure is broken; a JPEG, PNG or GIF reaches 4 KB past its header, and any other format is 64 KB or more |
-| `possible` | no structural check for the format, and 64 KB or more |
+| `possible` | one counterpart. Either the shorter file's structure is broken, and a JPEG, PNG or GIF reaches 4 KB past its header while any other format has 64 KB; or its format has no structural check, and it has 64 KB |
 | `insufficient` | two or more different files continue it |
 | none | the shorter file is complete in itself, too short, or could not be checked |
 
@@ -34,7 +33,7 @@ It reads only, renames and repairs nothing, and uses no model and no network. Wi
 
 ### Measured
 
-Files were made from 2,883 real files of a held-out half. The rules were fixed before that half was run.
+Files were made from 2,883 real files of a held-out half. The rules were fixed before that half was run. **These are the measurements of M6b, when such readings could be `likely`.** They are now `possible`; the facts are unchanged.
 
 | Held-out half | Result |
 |---|---|
@@ -61,6 +60,7 @@ Files of 64 KB or more are cut into parts of about 8 KB, at places that depend o
 |---|---|---|
 | damaged copy | at least half of **both** files is shared, in the same order; only this file shows damage | `possible` |
 | fragment | 80 % of the smaller file is in one at least twice its size, and it doesn't start like a file of a checked format | `possible` |
+| perhaps from one file that is not here | both files show damage, and at least half of the larger one is shared in the same order. It has no direction | `possible` |
 | related | at least 25 % of the smaller file and 32 KB are shared | `possible` |
 | `insufficient` | two counterparts account for the file about equally | — |
 
@@ -101,9 +101,9 @@ All 1,800 facts were checked against the files; none was false. These counts inc
 Comparing 100,000 signatures, without reading, took 0.2 to 2.1 s for beginnings and 0.5 to 2.5 s for files of 16 parts, including one template shared by all. Cutting runs at about 500 MB/s per core, so a first run on a hard disk is as slow as the disk.
 
 - **At most 1,000 different lengths** are checked against one beginning, and 2 million in all. With 100,000 files sharing their first 4 KB, 99,000 are left out; with 10,000, 9,000. The report is marked incomplete.
-- **At most 64 GB is cut into parts** in one run, in path order. The rest is counted as not compared. Memory at that size was not measured.
+- **`--memory`, 512 MB by default, bounds what is cut into parts,** in path order: about 20 GB of files, at 200 bytes for a part of 8 KB. The rest is counted as not compared. Less is used when the computer has little left.
 - **At most 8 counterparts** are kept for a file, and 64 for a beginning. These are not reported as incomplete.
-- **Nothing is kept for the next run.** `--journal` covers only `--inspect`.
+- **No parts are kept for the next run.** `--journal` covers `--inspect` and `--text`.
 
 **Windows:** the tests of `relate`, `parts`, `utils`, `chunk` and `app` pass natively. macOS was only checked by `go vet`.
 
@@ -115,8 +115,7 @@ Part checksums stay in memory: they are written to no report and no journal. A r
 
 | Relation | May it support a name later? |
 |---|---|
-| cut-off copy, `likely`, one counterpart | yes, shown with the file it came from |
-| damaged copy or fragment, `possible` | only as a suggestion for review, never alone |
+| cut-off copy, damaged copy or fragment, `possible` | only as a suggestion for review, never alone |
 | related, `insufficient`, or a fact without a reading | no |
 
 A borrowed name would carry the relation, its strength and the source file. The file's own evidence is shown beside it, and neither wins silently. Nothing is borrowed today.

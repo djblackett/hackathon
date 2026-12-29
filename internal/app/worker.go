@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os"
 
+	"github.com/djblackett/bootdev-hackathon/internal/doctext"
 	"github.com/djblackett/bootdev-hackathon/internal/extractors/native"
 	"github.com/djblackett/bootdev-hackathon/internal/imaging"
 	"github.com/djblackett/bootdev-hackathon/internal/ocr"
@@ -25,6 +26,7 @@ func WorkerMain() {
 	vision.WorkerMain()
 	vlm.WorkerMain()
 	parts.WorkerMain()
+	doctext.WorkerMain()
 }
 
 func nativeWorker() {
