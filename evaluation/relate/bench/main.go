@@ -38,7 +38,7 @@ func main() {
 		log.Fatal(err)
 	}
 	w := relatetest.Workload(os.Args[1])
-	if w.Named() {
+	if w.Named() || w.Linked() {
 		debug.SetMemoryLimit((memory + 256) << 20) // as the command does
 	}
 	files, most := []relate.File(nil), 0
@@ -48,6 +48,12 @@ func main() {
 		files = relatetest.Texts(w, n, most)
 	} else {
 		files = relatetest.Files(w, n)
+	}
+	var opt relate.Options
+	if w.Linked() {
+		opt = relate.Options{Versions: true, References: true}
+		// As the command does, facts get a quarter of the limit.
+		relatetest.Facts(w, files, max(1024, memory<<20/4/int64(n)))
 	}
 	signed := time.Since(begin)
 	parts := 0
@@ -70,7 +76,7 @@ func main() {
 		}
 	}()
 	begin = time.Now()
-	r, err := relate.Relate(context.Background(), files)
+	r, err := relate.With(context.Background(), files, opt)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -95,6 +101,13 @@ func main() {
 		out["correct"] = relatetest.GotTexts(&r) == relatetest.TextTruth(w, n)
 		out["texts"], out["fingerprints"], out["sign_ms"], out["memory_limit_mb"] = r.Summary.Texts, most, ms(signed), memory
 		out["told"] = relatetest.GotTexts(&r)
+	}
+	if w.Linked() {
+		out["correct"] = relatetest.GotLinks(&r) == relatetest.LinkTruth(w, n)
+		out["told"], out["families"], out["references"] = relatetest.GotLinks(&r), r.Summary.Versions, r.Summary.References
+		if r.Summary.References != nil {
+			r.Summary.References.IDs = nil
+		}
 	}
 	b, err = json.Marshal(out)
 	if err != nil {

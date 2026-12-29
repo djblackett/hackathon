@@ -17,14 +17,27 @@ import (
 
 // Document is the text of one file, in reading order.
 type Document struct {
-	Format     string // docx, pdf and so on
-	Class      string
-	Blocks     []Block
-	Running    []string // lines that every page repeats, left out of Blocks
+	Format  string // docx, pdf and so on
+	Class   string
+	Blocks  []Block
+	Running []string // lines that every page repeats, left out of Blocks
+	// PageTexts are whole pages with all their lines, for formats that have
+	// pages. Signatures do not use them.
+	PageTexts []string
+	// Stored is what the file says beside its text.
+	Stored     Stored
 	Pages      int
 	Outcome    relate.Outcome
 	Why        string
 	Recognised bool // read from a picture
+}
+
+// Stored is what a file keeps about its own history.
+type Stored struct {
+	Saved   int64    // seconds since 1970, by the clock of whoever saved it
+	Edits   int      // how often it was saved
+	Marks   []string // ids that a program gave to editing sessions
+	Earlier []string // SHA-256 of earlier states of a PDF, which the file begins with
 }
 
 // Block is a paragraph, a heading, a table row, or one line where the format
@@ -97,6 +110,9 @@ func glued(s string) bool {
 	r := []rune(s[max(0, len(s)-9):])
 	return len(r) > 1 && (unicode.IsLetter(r[len(r)-2]) || unicode.IsDigit(r[len(r)-2]))
 }
+
+// Tidy is the strict form of one line.
+func Tidy(s string) string { return tidy(s) }
 
 // Strict is the text in the strict form.
 func Strict(d Document) string {

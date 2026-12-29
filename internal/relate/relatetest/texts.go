@@ -86,6 +86,8 @@ func text(w Workload, i int) string {
 			}
 			say(&b, seed, 20, len(words))
 		}
+	case Numbered, OneFamily:
+		numbered(&b, w, n)
 	case Longer:
 		say(&b, 1000+n, 20000, len(words))
 	default:
@@ -98,16 +100,25 @@ func text(w Workload, i int) string {
 // time. n must be a multiple of 1000.
 func Texts(w Workload, n, most int) []relate.File {
 	out := make([]relate.File, n)
-	next, key := make(chan int), make([]byte, 32)
+	key := make([]byte, 32)
+	each(n, func(i int) {
+		f := file(i, sum("text", i))
+		t := textprint.Sign(textprint.Document{Format: "txt", Class: textprint.Prose, Blocks: []textprint.Block{{Text: text(w, i)}}}, key)
+		t.Thin(most)
+		f.Text = &t
+		out[i] = f
+	})
+	return out
+}
+
+// each calls do for 0 to n-1 on all processors.
+func each(n int, do func(int)) {
+	next := make(chan int)
 	var group sync.WaitGroup
 	for range runtime.NumCPU() {
 		group.Go(func() {
 			for i := range next {
-				f := file(i, sum("text", i))
-				t := textprint.Sign(textprint.Document{Format: "txt", Class: textprint.Prose, Blocks: []textprint.Block{{Text: text(w, i)}}}, key)
-				t.Thin(most)
-				f.Text = &t
-				out[i] = f
+				do(i)
 			}
 		})
 	}
@@ -116,7 +127,6 @@ func Texts(w Workload, n, most int) []relate.File {
 	}
 	close(next)
 	group.Wait()
-	return out
 }
 
 // TextCounts are the statements that a collection of texts was built for.

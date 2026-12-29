@@ -33,6 +33,9 @@ const Version = "read-1"
 type Limits struct {
 	Text int64 // bytes of text, and of a file that is text
 	Time time.Duration
+	// Stored also keeps whole pages and what a file stores about its history.
+	// The text is the same with and without it.
+	Stored bool
 }
 
 var Defaults = Limits{Text: 8 << 20, Time: 30 * time.Second}
@@ -59,6 +62,7 @@ type sink struct {
 	left int64
 	doc  *textprint.Document
 	n    int
+	more bool // see Limits.Stored
 }
 
 func (s *sink) add(text string, heading bool) error {
@@ -123,7 +127,7 @@ func Read(ctx context.Context, path string, l Limits) (d textprint.Document) {
 		return textprint.Document{Format: format, Outcome: relate.Limited, Why: "the file is too large"}
 	}
 	d = textprint.Document{Format: format, Class: textprint.Prose, Outcome: relate.Whole}
-	s := &sink{ctx: ctx, left: l.Text, doc: &d}
+	s := &sink{ctx: ctx, left: l.Text, doc: &d, more: l.Stored}
 	switch {
 	case kind.Type == "pdf":
 		err = s.pdf(path)
@@ -275,6 +279,10 @@ func (s *sink) container(path, format string) error {
 		if _, twice := e.files[f.Name]; !twice {
 			e.files[f.Name] = f
 		}
+	}
+	if s.more {
+		// It has a limit of its own, so that the text is the same without it.
+		s.stored(&entries{files: e.files, left: mostXML / 4})
 	}
 	switch format {
 	case "docx":

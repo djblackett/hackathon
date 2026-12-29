@@ -41,21 +41,38 @@ type engine struct {
 	byHash   map[string]int
 	keys     map[string][]int // contents by what a claim can refer to
 	lengths  map[string][]int64
-	out      Result
+	opt      Options
+	// alias leads from a content to the one that stands for the same document in
+	// another format, and kin tells which contents are versions of one another.
+	alias map[int]int
+	kin   map[int]int
+	out   Result
+}
+
+// Options add comparisons that need File.Facts. Without them, facts are
+// ignored and the result is the same as before there were any.
+type Options struct {
+	Versions   bool // versions of documents and their order, pages and pictures of them
+	References bool // ids that documents share or refer to
 }
 
 // Relate finds the relations of a collection. The result depends on the order
 // of the files and on nothing else, so pass them sorted by path. Work and
 // memory grow with the number of files and components, never with their pairs.
 func Relate(ctx context.Context, files []File) (Result, error) {
-	e := &engine{ctx: ctx, files: files, byHash: make(map[string]int, len(files))}
+	return With(ctx, files, Options{})
+}
+
+// With is Relate with further comparisons.
+func With(ctx context.Context, files []File, opt Options) (Result, error) {
+	e := &engine{ctx: ctx, files: files, opt: opt, alias: map[int]int{}, kin: map[int]int{}, byHash: make(map[string]int, len(files))}
 	e.out = Result{Copies: []Group{}, Relations: []Relation{}, Limits: limits}
 	e.out.Summary = Summary{Files: len(files), Outcomes: map[Outcome]int{}, Relations: map[Type]map[Strength]int{}, Unmatched: map[Type]int{}}
 	e.out.Took = map[string]time.Duration{}
 	for _, step := range []struct {
 		phase string
 		do    func()
-	}{{"index", e.collect}, {"group", e.copies}, {"index", e.look}, {"match", e.holds}, {"match", e.shared}, {"match", e.claims}, {"match", e.prefixes}, {"match", e.segments}, {"text", e.texts}} {
+	}{{"index", e.collect}, {"group", e.copies}, {"index", e.look}, {"match", e.holds}, {"match", e.shared}, {"match", e.claims}, {"match", e.prefixes}, {"match", e.segments}, {"text", e.texts}, {"pages", e.pages}, {"references", e.references}} {
 		if err := ctx.Err(); err != nil {
 			return Result{}, err
 		}

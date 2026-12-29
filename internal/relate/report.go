@@ -16,6 +16,10 @@ type Result struct {
 	Texts     []TextGroup     `json:"texts,omitempty"`
 	Passages  []PassageGroup  `json:"passages,omitempty"`
 	Templates []TemplateGroup `json:"templates,omitempty"`
+	// Families are documents that seem to be versions of one another, and
+	// SharedIDs ids that several documents state or mention.
+	Families  []Family   `json:"families,omitempty"`
+	SharedIDs []SharedID `json:"sharedIds,omitempty"`
 	// Shared are components that several files hold and no separate file has.
 	Shared []Shared `json:"shared,omitempty"`
 	// Empty files all have the same content, which means nothing.
@@ -141,4 +145,7 @@ type Summary struct {
 	Shared    int                       `json:"shared"`
 	Readings  map[Strength]int          `json:"readings,omitempty"`
 	Texts     *TextSummary              `json:"texts,omitempty"`
+	// Versions and References are missing when nobody asked for them.
+	Versions   *VersionSummary   `json:"versions,omitempty"`
+	References *ReferenceSummary `json:"references,omitempty"`
 }

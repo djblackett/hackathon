@@ -8,6 +8,7 @@ import (
 	"maps"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"runtime/debug"
 	"slices"
 	"strings"
@@ -39,8 +40,23 @@ is counted. What that means is a reading, and never more than possible. No text
 and no signature is written to a report. With --journal, signatures are kept in
 that file for later runs, and deleting it removes them.
 
+With --versions it also says which documents seem to be versions of one another,
+and which came first where the documents themselves state it. Names, times of the
+file system and length are never used for that. It also finds pages that were
+taken out of a document and, for pictures that analyze has read with the same
+--journal, the document they show. With --references it links documents that name
+an invoice, order, report or project number to those that have it. Both turn on
+--text. Numbers and organisations are never written to a report.
+
+Numbers are compared as hashes and forgotten at the end. --keep-ids KEYFILE keeps
+the hashes in the journal for later runs, and their key in a separate file.
+Whoever has both can test guesses, and short numbers are easy to guess. Numbers
+that may belong to a person or an account are never kept. --forget-ids removes
+all of them from a journal.
+
 Give files or folders, or --from with a report of analyze. A report already
-holds the checksums, so without --inspect, --damaged and --text no file is opened.
+holds the checksums, so without --inspect, --damaged, --text, --versions and
+--references no file is opened.
 
   proven        equal checksums, or equal parts that were all counted
   likely        a stored id fits exactly one file, and nothing speaks against it;
@@ -67,6 +83,10 @@ func RelateCommand() *cli.Command {
 			&cli.BoolFlag{Name: "inspect", Usage: "look inside files for embedded copies and statements about other files"},
 			&cli.BoolFlag{Name: "damaged", Usage: "also find cut-off copies, damaged copies and fragments; reads every larger file"},
 			&cli.BoolFlag{Name: "text", Usage: "also compare the text of documents; reads every document"},
+			&cli.BoolFlag{Name: "versions", Usage: "also find versions of documents and their order, and pages and pictures of documents; includes --text"},
+			&cli.BoolFlag{Name: "references", Usage: "also find documents that share or refer to invoice, order, report and project numbers; includes --text"},
+			&cli.StringFlag{Name: "keep-ids", Usage: "with --versions or --references and --journal, keep hashes of these numbers for later runs, with their key in this separate file, which is made if needed"},
+			&cli.BoolFlag{Name: "forget-ids", Usage: "remove all hashes of numbers from the --journal and do nothing else"},
 			&cli.IntFlag{Name: "max-text", Value: int(doctext.Defaults.Text >> 20), Usage: "with --text, megabytes of text read from one document"},
 			&cli.IntFlag{Name: "memory", Value: app.DefaultMemory, Usage: "with --damaged or --text, megabytes for comparing files (64-65536); less is used when the computer has little left"},
 			&cli.IntFlag{Name: "max-entries", Value: d.Entries, Usage: "with --inspect, components compared per file"},
@@ -85,7 +105,31 @@ func RelateCommand() *cli.Command {
 	}
 }
 
+func forgetIDs(c *cli.Context) error {
+	path := c.String("journal")
+	if path == "" || c.NArg() > 0 || c.IsSet("from") {
+		return errors.New("--forget-ids needs --journal and no files")
+	}
+	if _, err := os.Stat(path); err != nil {
+		return err // opening it would make one
+	}
+	j, err := vlm.OpenJournal(path)
+	if err != nil {
+		return err
+	}
+	defer j.Close()
+	n, err := app.ForgetIDs(j)
+	if err != nil {
+		return err
+	}
+	fmt.Printf("removed the statements of %d documents from the journal. Backups and earlier copies of the file are not changed, and the key file can be deleted now\n", n)
+	return nil
+}
+
 func runRelate(c *cli.Context) error {
+	if c.Bool("forget-ids") {
+		return forgetIDs(c)
+	}
 	if c.NArg() == 0 && !c.IsSet("from") {
 		return errors.New("relate requires a file or directory, or --from")
 	}
@@ -94,7 +138,9 @@ func runRelate(c *cli.Context) error {
 			return fmt.Errorf("put the option %s before the files", a)
 		}
 	}
-	s := app.RelateScan{Reports: c.StringSlice("from"), Inspect: c.Bool("inspect"), Damaged: c.Bool("damaged"), Limits: parts.Defaults, Workers: c.Int("workers"), Budget: c.Duration("budget"), Memory: c.Int("memory"), Text: c.Bool("text"), TextLimits: doctext.Limits{Text: int64(c.Int("max-text")) << 20, Time: c.Duration("file-time")}, Digests: c.Bool("digests")}
+	s := app.RelateScan{Reports: c.StringSlice("from"), Inspect: c.Bool("inspect"), Damaged: c.Bool("damaged"), Limits: parts.Defaults, Workers: c.Int("workers"), Budget: c.Duration("budget"), Memory: c.Int("memory"), Text: c.Bool("text"), TextLimits: doctext.Limits{Text: int64(c.Int("max-text")) << 20, Time: c.Duration("file-time")}, Digests: c.Bool("digests"), Versions: c.Bool("versions"), References: c.Bool("references")}
+	stated := s.Versions || s.References
+	s.Text = s.Text || stated
 	for _, x := range []struct {
 		name string
 		used bool
@@ -102,6 +148,7 @@ func runRelate(c *cli.Context) error {
 	}{
 		{"max-entries", s.Inspect, "--inspect"}, {"max-expand", s.Inspect, "--inspect"}, {"file-time", s.Inspect || s.Text, "--inspect or --text"},
 		{"journal", s.Inspect || s.Text, "--inspect or --text"}, {"max-text", s.Text, "--text"}, {"memory", s.Damaged || s.Text, "--damaged or --text"},
+		{"keep-ids", stated, "--versions or --references"}, {"keep-ids", c.String("journal") != "", "--journal"},
 	} {
 		if c.IsSet(x.name) && !x.used {
 			return fmt.Errorf("--%s has no use without %s", x.name, x.with)
@@ -122,10 +169,22 @@ func runRelate(c *cli.Context) error {
 			return fmt.Errorf("the report %q exists already", report)
 		}
 	}
+	if path := c.String("keep-ids"); path != "" {
+		if a, err := filepath.Abs(path); err != nil {
+			return err
+		} else if b, err := filepath.Abs(c.String("journal")); err != nil || a == b {
+			return errors.New("the key for --keep-ids must not be the journal")
+		}
+		var err error
+		if s.IDKey, err = app.IDKey(path); err != nil {
+			return err
+		}
+	}
 	ctx, stop := signal.NotifyContext(c.Context, os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	if s.Inspect || s.Text {
-		journal, err := vlm.OpenJournal(c.String("journal"))
+	// Without a journal the result has to follow from the files alone.
+	if path := c.String("journal"); path != "" && (s.Inspect || s.Text) {
+		journal, err := vlm.OpenJournal(path)
 		if err != nil {
 			return err
 		}
@@ -182,10 +241,12 @@ var phrases = map[relate.Type]string{
 	relate.DerivedFrom: "says it was made from", relate.Mentions: "refers by name to",
 	relate.PrefixOf: "is the beginning of", relate.PaddedOf: "is, apart from zeros at its end, the beginning of", relate.SharesSegments: "shares parts with",
 	relate.SameText: "has the same words as", relate.TextWithin: "has nearly all of its text in", relate.OverlapsText: "has much text in common with", relate.SharesPassage: "shares a passage with",
+	relate.PagesOf: "consists of pages of", relate.RefersTo: "names a number that belongs to", relate.SaysNewer: "says that it replaces", relate.SaysAmend: "says that it changes",
 }
 
 var readingNames = map[string]string{"cut-off": "a cut-off copy", "damaged-copy": "a damaged copy", "fragment": "a fragment", "related": "possibly related", "common-source": "perhaps from one file that is not here",
-	"converted": "the same document in another format", "revised": "versions of one document", "part-of": "a part or an earlier form", "same-template": "one form filled in differently", "quotation": "a common passage", "unclear": "unclear"}
+	"converted": "the same document in another format", "revised": "versions of one document", "part-of": "a part or an earlier form", "same-template": "one form filled in differently", "quotation": "a common passage", "unclear": "unclear",
+	"other-document": "two different documents", "versions": "versions of one document", "extracted": "extracted pages", "picture-of": "a picture of this document", "same-transaction": "parts of one transaction", "same-project": "documents of one project", "same-subject": "documents about one product", "same-reference": "documents about the same thing", "same-id": "two documents with one number"}
 
 func listRelations(w io.Writer, r app.Relations, all bool) error {
 	out := &printer{w: w}
@@ -255,6 +316,27 @@ func listRelations(w io.Writer, r app.Relations, all bool) error {
 		out.f("%s: %d documents of one form, with %.0f to %.0f %% of their text in common with the first\n", g.ID, len(g.Files), 100*g.Least, 100*g.Most)
 		members(g.Files, "")
 		read(&g.Reading)
+	}
+	for _, g := range r.Families {
+		order := map[string]string{"complete": "in a stated order", "partial": "with a stated order for some", "none": "without a known order"}[g.Order]
+		out.f("%s: %d documents, %s, %d of %d pairs\n", g.ID, len(g.Files), order, g.Ordered, g.Pairs)
+		members(g.Files, "")
+		for i, s := range g.Steps {
+			if i == 10 && !all {
+				out.f("  and %d more steps; --all lists them\n", len(g.Steps)-i)
+				break
+			}
+			out.f("  %q is earlier than %q: %s\n", paths[s.Earlier], paths[s.Later], strings.Join(s.Because, "; "))
+		}
+		for _, c := range g.Conflicts {
+			out.f("  against it: %s\n", c)
+		}
+		read(&g.Reading)
+	}
+	for _, g := range r.SharedIDs {
+		out.f("%s: %d documents with the same %s number [%s]\n", g.ID, len(g.Files), g.Type, g.Strength)
+		members(g.Files, "")
+		read(g.Reading)
 	}
 	for _, x := range r.Relations {
 		if x.To != "" {
@@ -343,7 +425,7 @@ func listRelations(w io.Writer, r app.Relations, all bool) error {
 	if t.Looked > 0 {
 		out.f("looked into %d different contents, with %d components\n", t.Looked, t.Parts)
 	}
-	for _, k := range []relate.Type{relate.Holds, relate.Lists, relate.Describes, relate.PreviewOf, relate.DerivedFrom, relate.Mentions, relate.PrefixOf, relate.PaddedOf, relate.SharesSegments, relate.SameText, relate.TextWithin, relate.OverlapsText, relate.SharesPassage} {
+	for _, k := range []relate.Type{relate.Holds, relate.Lists, relate.Describes, relate.PreviewOf, relate.DerivedFrom, relate.Mentions, relate.PrefixOf, relate.PaddedOf, relate.SharesSegments, relate.SameText, relate.TextWithin, relate.OverlapsText, relate.SharesPassage, relate.PagesOf, relate.RefersTo, relate.SaysNewer, relate.SaysAmend} {
 		if len(t.Relations[k]) == 0 && t.Unmatched[k] == 0 {
 			continue
 		}
@@ -378,6 +460,22 @@ func listRelations(w io.Writer, r app.Relations, all bool) error {
 		}
 		if r.TextScan.Sampled > 0 {
 			out.f("  signatures were made smaller to fit the memory limit, so more shares are estimates\n")
+		}
+	}
+	if v := t.Versions; v != nil {
+		out.f("versions: families=%d", v.Families)
+		for _, k := range []string{"complete", "partial", "none"} {
+			out.f(" order-%s=%d", k, v.Orders[k])
+		}
+		out.f(" contradictory=%d\n", v.Contradictory)
+	}
+	if v := t.References; v != nil {
+		out.f("references: documents-with-numbers=%d shared=%d to-documents-not-here=%d kept-apart=%d contradicting-themselves=%d\n", v.Documents, v.Groups, v.Unmatched, v.Apart, v.Rivals)
+	}
+	if f := r.FactScan; f != nil {
+		out.f("statements: read=%d from-journal=%d written-to-journal=%d maybe-personal-and-never-kept=%d\n", f.Read, f.Reused, f.Kept, f.Withheld)
+		if f.OtherRules > 0 {
+			out.f("  %d records in the journal belong to another key or other rules and were not used\n", f.OtherRules)
 		}
 	}
 	if r.Memory != nil && r.Memory.Asked > 0 {

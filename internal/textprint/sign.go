@@ -53,6 +53,12 @@ func (s *signer) long(kind byte, parts ...string) string {
 	return hex.EncodeToString(h[:16])
 }
 
+// Hash is a keyed hash of a list of values, for other records of documents. The
+// kind keeps hashes of different things apart; signatures use small letters.
+func Hash(key []byte, kind byte, parts ...string) uint64 {
+	return (&signer{key: key}).short(kind, parts...)
+}
+
 // KeyID tells keys apart without giving them away.
 func KeyID(key []byte) string { return (&signer{key: key}).long('k')[:16] }
 

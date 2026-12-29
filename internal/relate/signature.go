@@ -33,6 +33,7 @@ type File struct {
 	Cut     *Cut    // nil when nobody looked for beginnings
 	Pieces  *Pieces // nil when nobody cut it into parts
 	Text    *Text   // nil when nobody read its text
+	Facts   *Facts  // nil when nobody asked for what it states
 }
 
 // Inside is what was found in a file: components with their checksums, ids it

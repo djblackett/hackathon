@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -40,7 +41,12 @@ type RelateScan struct {
 	Inspect bool // look inside files, which opens every one of them
 	Damaged bool // look for files that are the beginning of another
 	Text    bool // compare the words of documents
-	Limits  parts.Limits
+	// Versions and References use what documents state about themselves and
+	// about others. Both need Text.
+	Versions   bool
+	References bool
+	IDKey      []byte // keep these statements in the journal, hashed with this key
+	Limits     parts.Limits
 	// TextLimits bound the reading of one document.
 	TextLimits doctext.Limits
 	Workers    int
@@ -72,6 +78,7 @@ type Relations struct {
 	Files []RelatedFile `json:"files"`
 
 	TextScan *TextScan `json:"textScan,omitempty"`
+	FactScan *FactScan `json:"factScan,omitempty"`
 
 	Memory *Memory `json:"memory,omitempty"` // of comparisons that need much
 
@@ -121,6 +128,10 @@ func Relate(ctx context.Context, roots []string, c RelateScan) (Relations, error
 		return Relations{}, errors.New("the time limit must not be negative")
 	case c.Text && (c.TextLimits.Text < 1 || c.TextLimits.Text > 256<<20 || c.TextLimits.Time <= 0 || c.TextLimits.Time > time.Hour):
 		return Relations{}, errors.New("limits must be positive, and the time per file at most an hour")
+	case (c.Versions || c.References) && !c.Text:
+		return Relations{}, errors.New("versions and references need the comparison of texts")
+	case len(c.IDKey) > 0 && (len(c.IDKey) != 32 || c.Journal == nil || !c.Versions && !c.References):
+		return Relations{}, errors.New("keeping ids needs a journal, a key, and a search for versions or references")
 	case c.Inspect && (c.Limits.Entries < 1 || c.Limits.Total < 1 || c.Limits.Entry < 1 || c.Limits.Time <= 0 || c.Limits.Time > time.Hour):
 		return Relations{}, errors.New("limits must be positive, and the time per file at most an hour")
 	}
@@ -157,11 +168,14 @@ func Relate(ctx context.Context, roots []string, c RelateScan) (Relations, error
 		s.out.Unsupported = slices.Clone(s.out.Unsupported)
 		s.out.Unsupported[2] = "which of two texts is the later version, and files that only share an id, a title or a name"
 		s.out.Unsupported = append(s.out.Unsupported, "texts of older Office files, of encoded e-mails, and of stored data such as JSON and XML")
+		if c.Versions || c.References {
+			s.unsupportedFacts()
+		}
 		s.texts(ctx)
 	}
 	files := s.signatures()
 	// This takes a second or two at most, so a cancelled run still gets it.
-	if s.out.Result, err = relate.Relate(context.WithoutCancel(ctx), files); err != nil {
+	if s.out.Result, err = relate.With(context.WithoutCancel(ctx), files, relate.Options{Versions: c.Versions, References: c.References}); err != nil {
 		return Relations{}, err
 	}
 	s.report()
@@ -383,21 +397,31 @@ func unlooked(c Cause) *relate.Inside {
 	return &relate.Inside{Version: parts.Version, Outcome: relate.Limited, Why: c.String()}
 }
 
-// key seals stored ids. It stays in the journal, next to the ids it seals, so
-// it protects reports and not the journal.
+// key seals stored ids and selects which words stand for a long text. With a
+// journal it is random and stays there, next to what it seals, so it protects
+// reports and not the journal. Without one, nothing made with it outlives the
+// run. It then follows from the files, so that the same files give the same
+// report, and one file alone cannot be made to fit it.
 func (s *relater) key() []byte {
 	const name = "relate|key"
+	if s.Journal == nil {
+		var all []string
+		for _, u := range s.files {
+			all = append(all, fmt.Sprintf("%d %s", u.Bytes, u.Content))
+		}
+		slices.Sort(all)
+		sum := sha256.Sum256([]byte(name + "\n" + strings.Join(all, "\n")))
+		return sum[:]
+	}
 	var text string
-	if s.Journal != nil && s.Journal.Recall(name, &text) {
+	if s.Journal.Recall(name, &text) {
 		if key, err := hex.DecodeString(text); err == nil && len(key) == 32 {
 			return key
 		}
 	}
 	key := make([]byte, 32)
 	_, _ = rand.Read(key) // never fails
-	if s.Journal != nil {
-		_ = s.Journal.Keep(name, hex.EncodeToString(key))
-	}
+	_ = s.Journal.Keep(name, hex.EncodeToString(key))
 	return key
 }
 
@@ -426,6 +450,12 @@ func (s *relater) report() {
 		add(g.Files...)
 	}
 	for _, g := range r.Templates {
+		add(g.Files...)
+	}
+	for _, g := range r.Families {
+		add(g.Files...)
+	}
+	for _, g := range r.SharedIDs {
 		add(g.Files...)
 	}
 	if r.TextScan != nil {
@@ -476,6 +506,7 @@ func (s *relater) report() {
 	for why, n := range stopped {
 		r.Incomplete = append(r.Incomplete, fmt.Sprintf("%s: %d files", why, n))
 	}
+	s.incompleteFacts()
 	slices.Sort(r.Incomplete)
 	r.Complete = len(r.Incomplete) == 0
 }

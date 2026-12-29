@@ -29,6 +29,15 @@ type line struct {
 // apart from the text or not at all.
 func (s *sink) pages(all [][]line) error {
 	const edge = 2 // lines looked at on each side
+	if s.more {
+		for _, lines := range all {
+			var b strings.Builder
+			for _, l := range lines {
+				b.WriteString(l.text + "\n")
+			}
+			s.doc.PageTexts = append(s.doc.PageTexts, b.String())
+		}
+	}
 	type place struct {
 		page, line int
 	}
@@ -143,6 +152,9 @@ func (s *sink) pdf(path string) error {
 	}
 	if err != nil {
 		return err
+	}
+	if s.more {
+		s.storedPDF(f, st.Size(), r)
 	}
 	n := r.NumPage()
 	if n <= 0 {

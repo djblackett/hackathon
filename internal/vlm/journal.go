@@ -2,6 +2,7 @@ package vlm
 
 import (
 	"bufio"
+	"bytes"
 	"cmp"
 	"context"
 	"crypto/sha256"
@@ -10,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"hash/crc32"
+	"io"
 	"maps"
 	"os"
 	"slices"
@@ -47,6 +49,7 @@ const (
 	Failed State = "failed" // no usable answer, and asking again would not help
 	Ended  State = "ended"  // the whole run finished
 
+	erased    State = "erased"    // see Forget
 	kept      State = "kept"      // work of another kind, see Keep
 	withdrawn State = "withdrawn" // stopped in good order, as if never begun
 )
@@ -247,6 +250,60 @@ func (j *Journal) Stored(prefix string) []string {
 		}
 	}
 	return out
+}
+
+// Forget removes kept work with keys that begin like this, and reports how much.
+// Each line is overwritten where it stands, earlier versions of it included, so
+// nothing else moves and a crash loses nothing else. Copies that a file system
+// or a drive made of the old content are out of reach.
+func (j *Journal) Forget(prefix string) (int, error) {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	keys := map[string]bool{}
+	for k := range j.loose {
+		if strings.HasPrefix(k, prefix) {
+			keys[k] = true
+			delete(j.loose, k)
+		}
+	}
+	if j.f == nil {
+		return len(keys), nil
+	}
+	raw, err := json.Marshal(Entry{State: erased})
+	if err != nil {
+		return 0, err
+	}
+	blank, err := json.Marshal(line{raw, crc32.ChecksumIEEE(raw)})
+	if err != nil {
+		return 0, err
+	}
+	out, err := os.OpenFile(j.f.Name(), os.O_WRONLY, 0) // the journal itself can only append
+	if err != nil {
+		return 0, err
+	}
+	defer out.Close()
+	in := bufio.NewScanner(io.NewSectionReader(j.f, 0, 1<<62))
+	in.Buffer(nil, maxLine)
+	for at := int64(0); in.Scan(); at += int64(len(in.Bytes())) + 1 {
+		var l line
+		var e Entry
+		if json.Unmarshal(in.Bytes(), &l) != nil || json.Unmarshal(l.Entry, &e) != nil || e.State != kept || !strings.HasPrefix(e.Key, prefix) {
+			continue
+		}
+		b := bytes.Repeat([]byte{' '}, len(in.Bytes()))
+		if copy(b, blank) < len(blank) {
+			return len(keys), errors.New("a line is too short to be overwritten")
+		}
+		if _, err := out.WriteAt(b, at); err != nil {
+			return len(keys), err
+		}
+		keys[e.Key] = true
+		delete(j.kept, e.Key)
+	}
+	if err := in.Err(); err != nil {
+		return len(keys), err
+	}
+	return len(keys), out.Sync()
 }
 
 // Kept counts stored work other than answers.

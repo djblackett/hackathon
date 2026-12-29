@@ -39,7 +39,10 @@ func (s *relater) texts(ctx context.Context) {
 	s.out.TextScan, s.untold = scan, map[string]int{}
 	scheme := textprint.Scheme + "|" + s.TextLimits.Identity()
 	s.out.Versions["text"] = scheme + "|" + relate.TextVersion
-	sealed := sha256.Sum256(append([]byte("text|"), s.key()...))
+	limits := s.TextLimits
+	base := s.key()
+	stated := s.startFacts(base)
+	sealed := sha256.Sum256(append([]byte("text|"), base...))
 	key := sealed[:]
 
 	readings := map[string]string{} // by content
@@ -92,14 +95,17 @@ func (s *relater) texts(ctx context.Context) {
 		return false
 	})
 
-	most, room := relate.TextSize(int64(s.out.Memory.MB)<<20/s.shares(), len(which))
+	most, room := relate.TextSize(stated.leave(int64(s.out.Memory.MB)<<20/s.shares()), len(which))
+	room = min(room, stated.room())
 	if room < len(which) {
 		s.untold["limit on memory for texts"] += len(which) - room
 		which = which[:room]
 	}
+	stated.divide(len(which))
 	if most < textprint.MostPrints {
 		scan.Sampled = most
 	}
+	recalled := make([]bool, len(s.files))
 	fresh := slices.DeleteFunc(slices.Clone(which), func(i int) bool {
 		u := &s.files[i]
 		var t relate.Text
@@ -107,26 +113,30 @@ func (s *relater) texts(ctx context.Context) {
 			return false
 		}
 		scan.Reused++
+		recalled[i] = true
 		u.Text = &t
 		t.Thin(most)
-		return true
+		return stated.recall(u)
 	})
 	cause, rest = s.pool.each(ctx, StageTexts, fresh, false, func() (func(int), func()) {
 		reader := doctext.NewReader()
 		return func(i int) {
 			u := &s.files[i]
-			t, err := reader.Sign(ctx, u.Path, s.TextLimits, key)
+			t, facts, err := reader.Read(ctx, u.Path, limits, key, stated.key)
 			if err != nil || !u.still() {
 				changed[i] = true
 				return
 			}
 			// What ran out of time may get further next time.
-			if s.Journal != nil && t.Outcome != relate.Failed && !(t.Outcome == relate.Limited && strings.Contains(t.Why, "time")) && !noDocument(&t) {
+			if s.Journal != nil && u.Text == nil && t.Outcome != relate.Failed && !(t.Outcome == relate.Limited && strings.Contains(t.Why, "time")) && !noDocument(&t) {
 				// A journal that cannot be written only costs a later run some time.
 				_ = s.Journal.Keep("text|"+scheme+"|"+u.Content, t)
 			}
-			t.Thin(most)
-			u.Text = &t
+			stated.take(u, facts, t.Outcome)
+			if u.Text == nil {
+				t.Thin(most)
+				u.Text = &t
+			}
 		}, reader.Close
 	})
 	if len(rest) > 0 {
@@ -134,7 +144,7 @@ func (s *relater) texts(ctx context.Context) {
 	}
 	unread := make([]bool, len(s.files)) // before this run
 	for _, i := range fresh {
-		unread[i] = true
+		unread[i] = !recalled[i]
 		if changed[i] {
 			why := "changed or could not be read"
 			if ctx.Err() != nil {
@@ -150,9 +160,11 @@ func (s *relater) texts(ctx context.Context) {
 			continue
 		}
 		if k := readings[u.Content]; k != "" && u.Text.Words == 0 {
-			if t, ok := s.recognised(k, u.Text, key); ok {
+			if d, ok := s.recognised(k, u.Text); ok {
+				t := textprint.Sign(d, key)
 				t.Thin(most)
 				u.Text = &t
+				stated.recognised(u, d)
 				scan.Recognised++
 				continue
 			}
@@ -176,11 +188,11 @@ func (s *relater) texts(ctx context.Context) {
 // noDocument is a file that nobody would expect to hold text.
 func noDocument(t *relate.Text) bool { return t.Outcome == relate.Unsupported && t.Why == "" }
 
-// recognised signs the text that analyze recognised in a picture or a scan.
-func (s *relater) recognised(k string, was *relate.Text, key []byte) (relate.Text, bool) {
+// recognised is the text that analyze recognised in a picture or a scan.
+func (s *relater) recognised(k string, was *relate.Text) (textprint.Document, bool) {
 	var found kept
 	if !s.Journal.Recall(k, &found) || found.Reading == nil || found.Reading.Outcome != evidence.ReadText || len(found.Reading.Regions) == 0 {
-		return relate.Text{}, false
+		return textprint.Document{}, false
 	}
 	r := found.Reading
 	regions := slices.Clone(r.Regions)
@@ -196,7 +208,7 @@ func (s *relater) recognised(k string, was *relate.Text, key []byte) (relate.Tex
 	if len(pages) < r.Pages {
 		d.Outcome, d.Why = relate.Partly, "only some pages were recognised"
 	}
-	return textprint.Sign(d, key), true
+	return d, true
 }
 
 // mayHoldText looks at the first bytes, so that pictures, films and programs

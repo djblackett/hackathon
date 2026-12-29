@@ -218,6 +218,9 @@ type texter struct {
 	pairs  map[[2]int32]likeness
 	family []int // of each node, -1 for none
 	groups []*family
+	// members are the contents with the text of a node, by the node's own.
+	members map[int][]int
+	shown   map[int][]view // of each picture, see pictures
 }
 
 // likeness is a checked pair of nodes, the first one lower. It is kept for
@@ -268,12 +271,18 @@ func (e *engine) texts() {
 	maps.Copy(e.out.Limits, textLimits)
 	s := &TextSummary{Outcomes: map[Outcome]int{}}
 	e.out.Summary.Texts = s
-	x := &texter{engine: e, pairs: map[[2]int32]likeness{}}
+	x := &texter{engine: e, pairs: map[[2]int32]likeness{}, members: map[int][]int{}}
 	x.equal(s)
 	s.Compared = len(x.nodes)
 	x.family = slices.Repeat([]int{-1}, len(x.nodes))
 	x.overlapping(s)
+	if e.opt.Versions {
+		x.pictures()
+	}
 	x.describe(s)
+	if e.opt.Versions {
+		x.versions()
+	}
 	s.Pairs = len(x.pairs)
 }
 
@@ -320,6 +329,7 @@ func (x *texter) equal(s *TextSummary) {
 		}
 		all := append(sure, others...)
 		x.nodes = append(x.nodes, all[0])
+		x.members[all[0]] = all
 		for _, c := range all[max(1, len(sure)):] {
 			why := "not all of the text could be read, and what was read is equal"
 			if x.text(c).Recognised || x.text(all[0]).Recognised {
@@ -950,6 +960,9 @@ func (x *texter) tell(m *likeness, share, other float64) {
 		r.Limits = append(r.Limits, "the common text stands in another order")
 	}
 	r.Evidence = []Evidence{{What: what, Origin: Compared, At: "the text", By: TextVersion, Check: check}}
+	if x.opt.Versions && s.Class != "table" && t.Class != "table" {
+		x.refine(&r, m, &o)
+	}
 	from, to := x.nodes[m.a], x.nodes[m.b]
 	if !r.Undirected && flip {
 		from, to = to, from
