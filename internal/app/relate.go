@@ -45,8 +45,12 @@ type RelateScan struct {
 	// about others. Both need Text.
 	Versions   bool
 	References bool
-	IDKey      []byte // keep these statements in the journal, hashed with this key
-	Limits     parts.Limits
+	// Pictures compares what pictures show. Crops, which needs it, also looks
+	// for pictures that are part of another.
+	Pictures bool
+	Crops    bool
+	IDKey    []byte // keep these statements in the journal, hashed with this key
+	Limits   parts.Limits
 	// TextLimits bound the reading of one document.
 	TextLimits doctext.Limits
 	Workers    int
@@ -79,6 +83,8 @@ type Relations struct {
 
 	TextScan *TextScan `json:"textScan,omitempty"`
 	FactScan *FactScan `json:"factScan,omitempty"`
+
+	PictureScan *PictureScan `json:"pictureScan,omitempty"`
 
 	Memory *Memory `json:"memory,omitempty"` // of comparisons that need much
 
@@ -130,6 +136,8 @@ func Relate(ctx context.Context, roots []string, c RelateScan) (Relations, error
 		return Relations{}, errors.New("limits must be positive, and the time per file at most an hour")
 	case (c.Versions || c.References) && !c.Text:
 		return Relations{}, errors.New("versions and references need the comparison of texts")
+	case c.Crops && !c.Pictures:
+		return Relations{}, errors.New("a search for cut-out pictures needs the comparison of pictures")
 	case len(c.IDKey) > 0 && (len(c.IDKey) != 32 || c.Journal == nil || !c.Versions && !c.References):
 		return Relations{}, errors.New("keeping ids needs a journal, a key, and a search for versions or references")
 	case c.Inspect && (c.Limits.Entries < 1 || c.Limits.Total < 1 || c.Limits.Entry < 1 || c.Limits.Time <= 0 || c.Limits.Time > time.Hour):
@@ -173,9 +181,17 @@ func Relate(ctx context.Context, roots []string, c RelateScan) (Relations, error
 		}
 		s.texts(ctx)
 	}
+	opt := relate.Options{Versions: c.Versions, References: c.References}
+	if c.Pictures {
+		s.reserve(ctx)
+		see := s.pictures(ctx)
+		defer see.close()
+		opt.Sight, opt.Crops = see, c.Crops
+	}
 	files := s.signatures()
 	// This takes a second or two at most, so a cancelled run still gets it.
-	if s.out.Result, err = relate.With(context.WithoutCancel(ctx), files, relate.Options{Versions: c.Versions, References: c.References}); err != nil {
+	// Pictures can take longer. They watch ctx themselves.
+	if s.out.Result, err = relate.With(context.WithoutCancel(ctx), files, opt); err != nil {
 		return Relations{}, err
 	}
 	s.report()
@@ -199,6 +215,9 @@ type relater struct {
 	// missed counts files that the search for cut-off copies left out.
 	missed map[string]int
 	untold map[string]int // the same for the comparison of texts
+	unseen map[string]int // and of pictures
+	// stoppedLooks is why the comparison of pictures ended early.
+	stoppedLooks Cause
 }
 
 // splitPath works for paths of either system, because a report may come from
@@ -281,7 +300,7 @@ func (u *relatedUnit) stat() bool {
 // hash finds the content of files. With a report, that happens only before a
 // look inside, to make sure that the report still describes the file.
 func (s *relater) hash(ctx context.Context, stated bool) {
-	if stated && !s.Inspect && !s.Damaged && !s.Text {
+	if stated && !s.Inspect && !s.Damaged && !s.Text && !s.Pictures {
 		s.out.NotLooked = append(s.out.NotLooked, "whether paths lead to the same storage, and whether files changed since the analysis, because no file was opened")
 		return
 	}
@@ -458,6 +477,14 @@ func (s *relater) report() {
 	for _, g := range r.SharedIDs {
 		add(g.Files...)
 	}
+	for _, g := range r.Pictures {
+		add(g.Files...)
+	}
+	if r.PictureScan != nil {
+		for _, g := range r.PictureScan.Gaps {
+			add(g.File)
+		}
+	}
 	if r.TextScan != nil {
 		for _, g := range r.TextScan.Gaps {
 			add(g.File)
@@ -507,6 +534,7 @@ func (s *relater) report() {
 		r.Incomplete = append(r.Incomplete, fmt.Sprintf("%s: %d files", why, n))
 	}
 	s.incompleteFacts()
+	s.incompletePictures()
 	slices.Sort(r.Incomplete)
 	r.Complete = len(r.Incomplete) == 0
 }

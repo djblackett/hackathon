@@ -54,6 +54,10 @@ type engine struct {
 type Options struct {
 	Versions   bool // versions of documents and their order, pages and pictures of them
 	References bool // ids that documents share or refer to
+	// Sight turns on the comparison of pictures, which need File.Picture. Crops
+	// also looks for pictures that are part of another.
+	Sight Sight
+	Crops bool
 }
 
 // Relate finds the relations of a collection. The result depends on the order
@@ -72,7 +76,7 @@ func With(ctx context.Context, files []File, opt Options) (Result, error) {
 	for _, step := range []struct {
 		phase string
 		do    func()
-	}{{"index", e.collect}, {"group", e.copies}, {"index", e.look}, {"match", e.holds}, {"match", e.shared}, {"match", e.claims}, {"match", e.prefixes}, {"match", e.segments}, {"text", e.texts}, {"pages", e.pages}, {"references", e.references}} {
+	}{{"index", e.collect}, {"group", e.copies}, {"index", e.look}, {"match", e.holds}, {"match", e.shared}, {"match", e.claims}, {"match", e.prefixes}, {"match", e.segments}, {"text", e.texts}, {"pages", e.pages}, {"references", e.references}, {"pictures", e.pictures}} {
 		if err := ctx.Err(); err != nil {
 			return Result{}, err
 		}

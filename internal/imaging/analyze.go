@@ -29,7 +29,7 @@ type Limits struct {
 	FileBytes   int64 // larger files are identified from a prefix only
 	Pixels      int64
 	DecodeBytes int64 // estimated decoder memory
-	Side        int   // longest side of the measured copy
+	Side        int   // longest side of the measured copy, or 0 to measure nothing
 }
 
 var Defaults = Limits{FileBytes: 64 << 20, Pixels: 100_000_000, DecodeBytes: 192 << 20, Side: 1024}
@@ -150,7 +150,9 @@ func inspect(ctx context.Context, b []byte, lim Limits) (a evidence.ImageAnalysi
 		return a, nil
 	}
 	if m != nil {
-		d.o.Pixels = Measure(m, lim.Side)
+		if d.o.Pixels = (&evidence.PixelMeasurements{}); lim.Side > 0 {
+			d.o.Pixels = Measure(m, lim.Side)
+		}
 		d.o.Pixels.RecoveredRows = rows
 	}
 	return a, m

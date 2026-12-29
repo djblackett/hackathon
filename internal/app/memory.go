@@ -49,8 +49,11 @@ func (s *relater) reserve(ctx context.Context) {
 
 // shares is into how many parts the limit is divided.
 func (s *relater) shares() int64 {
-	if s.Damaged && s.Text {
-		return 2
+	n := int64(0)
+	for _, yes := range []bool{s.Damaged, s.Text, s.Pictures} {
+		if yes {
+			n++
+		}
 	}
-	return 1
+	return max(1, n)
 }

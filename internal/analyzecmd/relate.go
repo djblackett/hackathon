@@ -57,11 +57,22 @@ that --text keeps in a journal cover all words, so treat every journal as
 private. --forget-ids removes the hashes of numbers; to remove the signatures as
 well, delete the journal.
 
-Give files or folders, or --from with a report of analyze. A report already
-holds the checksums, so without --inspect, --damaged, --text, --versions and
---references no file is opened.
+With --pictures it compares what pictures show. Files whose decoded pixels are all
+equal at full size are named as such, and that is proven. All else rests on
+reduced pictures: one picture saved again, resized or turned, pictures that differ
+in one place, a damaged copy, versions of one page, and two photographs that only
+look the same. That is never more than possible, because a second photograph from the
+same spot, or another revision of a page, can look like a copy. --crops also finds
+pictures that are part of another. Reduced pictures are held in memory and are
+never written to a report or journal. With --journal, hashes of pictures are kept
+for later runs. The system may still write memory to its swap file or to a crash
+dump.
 
-  proven        equal checksums, or equal parts that were all counted
+Give files or folders, or --from with a report of analyze. A report already
+holds the checksums, so without --inspect, --damaged, --text, --versions,
+--references and --pictures no file is opened.
+
+  proven        equal checksums, or equal parts or pixels that were all compared
   likely        a stored id fits exactly one file, and nothing speaks against it;
                 or a share was estimated from a sample of a long text
   possible      only a stored name fits, or something speaks against it
@@ -90,8 +101,10 @@ func RelateCommand() *cli.Command {
 			&cli.BoolFlag{Name: "references", Usage: "also find documents that share or refer to invoice, order, report and project numbers; includes --text"},
 			&cli.StringFlag{Name: "keep-ids", Usage: "with --versions or --references and --journal, keep hashes of these numbers for later runs, with their key in this separate file, which is made if needed"},
 			&cli.BoolFlag{Name: "forget-ids", Usage: "remove all hashes of numbers from the --journal and do nothing else"},
+			&cli.BoolFlag{Name: "pictures", Usage: "also find pictures that were saved again, resized, turned, changed in one place or damaged; decodes every picture"},
+			&cli.BoolFlag{Name: "crops", Usage: "also find pictures that are part of another; includes --pictures"},
 			&cli.IntFlag{Name: "max-text", Value: int(doctext.Defaults.Text >> 20), Usage: "with --text, megabytes of text read from one document"},
-			&cli.IntFlag{Name: "memory", Value: app.DefaultMemory, Usage: "with --damaged or --text, megabytes for what is kept of the files (64-65536), and the program itself needs up to about 256 more; less is used when the computer has little left"},
+			&cli.IntFlag{Name: "memory", Value: app.DefaultMemory, Usage: "with --damaged, --text or --pictures, megabytes for what is kept of the files (64-65536), and the program itself needs up to about 256 more, and decoders of pictures more; less is used when the computer has little left"},
 			&cli.IntFlag{Name: "max-entries", Value: d.Entries, Usage: "with --inspect, components compared per file"},
 			&cli.IntFlag{Name: "max-expand", Value: int(d.Total >> 20), Usage: "with --inspect, megabytes that one file may expand to"},
 			&cli.DurationFlag{Name: "file-time", Value: d.Time, Usage: "with --inspect or --text, time for one file"},
@@ -141,7 +154,7 @@ func runRelate(c *cli.Context) error {
 			return fmt.Errorf("put the option %s before the files", a)
 		}
 	}
-	s := app.RelateScan{Reports: c.StringSlice("from"), Inspect: c.Bool("inspect"), Damaged: c.Bool("damaged"), Limits: parts.Defaults, Workers: c.Int("workers"), Budget: c.Duration("budget"), Memory: c.Int("memory"), Text: c.Bool("text"), TextLimits: doctext.Limits{Text: int64(c.Int("max-text")) << 20, Time: c.Duration("file-time")}, Digests: c.Bool("digests"), Versions: c.Bool("versions"), References: c.Bool("references")}
+	s := app.RelateScan{Reports: c.StringSlice("from"), Inspect: c.Bool("inspect"), Damaged: c.Bool("damaged"), Limits: parts.Defaults, Workers: c.Int("workers"), Budget: c.Duration("budget"), Memory: c.Int("memory"), Text: c.Bool("text"), TextLimits: doctext.Limits{Text: int64(c.Int("max-text")) << 20, Time: c.Duration("file-time")}, Digests: c.Bool("digests"), Versions: c.Bool("versions"), References: c.Bool("references"), Pictures: c.Bool("pictures") || c.Bool("crops"), Crops: c.Bool("crops")}
 	stated := s.Versions || s.References
 	s.Text = s.Text || stated
 	for _, x := range []struct {
@@ -150,7 +163,7 @@ func runRelate(c *cli.Context) error {
 		with string
 	}{
 		{"max-entries", s.Inspect, "--inspect"}, {"max-expand", s.Inspect, "--inspect"}, {"file-time", s.Inspect || s.Text, "--inspect or --text"},
-		{"journal", s.Inspect || s.Text, "--inspect or --text"}, {"max-text", s.Text, "--text"}, {"memory", s.Damaged || s.Text, "--damaged or --text"},
+		{"journal", s.Inspect || s.Text || s.Pictures, "--inspect, --text or --pictures"}, {"max-text", s.Text, "--text"}, {"memory", s.Damaged || s.Text || s.Pictures, "--damaged, --text or --pictures"},
 		{"keep-ids", stated, "--versions or --references"}, {"keep-ids", c.String("journal") != "", "--journal"},
 	} {
 		if c.IsSet(x.name) && !x.used {
@@ -160,7 +173,7 @@ func runRelate(c *cli.Context) error {
 	if s.Memory < 64 || s.Memory > 65536 {
 		return errors.New("--memory must be 64-65536")
 	}
-	if s.Damaged || s.Text {
+	if s.Damaged || s.Text || s.Pictures {
 		// The limit covers signatures and indexes. This makes the runtime collect
 		// garbage sooner instead of growing past it.
 		debug.SetMemoryLimit(int64(s.Memory+256) << 20)
@@ -186,7 +199,7 @@ func runRelate(c *cli.Context) error {
 	ctx, stop := signal.NotifyContext(c.Context, os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	// Without a journal the result has to follow from the files alone.
-	if path := c.String("journal"); path != "" && (s.Inspect || s.Text) {
+	if path := c.String("journal"); path != "" && (s.Inspect || s.Text || s.Pictures) {
 		journal, err := vlm.OpenJournal(path)
 		if err != nil {
 			return err
@@ -245,11 +258,13 @@ var phrases = map[relate.Type]string{
 	relate.PrefixOf: "is the beginning of", relate.PaddedOf: "is, apart from zeros at its end, the beginning of", relate.SharesSegments: "shares parts with",
 	relate.SameText: "has the same words as", relate.TextWithin: "has nearly all of its text in", relate.OverlapsText: "has much text in common with", relate.SharesPassage: "shares a passage with",
 	relate.PagesOf: "consists of pages of", relate.RefersTo: "names a number that belongs to", relate.SaysNewer: "says that it replaces", relate.SaysAmend: "says that it changes",
+	relate.LooksLike: "looks much like", relate.ShowsPart: "shows a part of",
 }
 
 var readingNames = map[string]string{"cut-off": "a cut-off copy", "damaged-copy": "a damaged copy", "fragment": "a fragment", "related": "possibly related", "common-source": "perhaps from one file that is not here",
 	"converted": "the same document in another format", "revised": "versions of one document", "part-of": "a part or an earlier form", "same-template": "one form filled in differently", "quotation": "a common passage", "unclear": "unclear",
-	"other-document": "two different documents", "versions": "versions of one document", "extracted": "extracted pages", "picture-of": "a picture of this document", "same-transaction": "parts of one transaction", "same-project": "documents of one project", "same-subject": "documents about one product", "same-reference": "documents about the same thing", "same-id": "two documents with one number"}
+	"other-document": "two different documents", "versions": "versions of one document", "extracted": "extracted pages", "picture-of": "a picture of this document", "same-transaction": "parts of one transaction", "same-project": "documents of one project", "same-subject": "documents about one product", "same-reference": "documents about the same thing", "same-id": "two documents with one number",
+	"saved-again": "one picture, saved again", "same-page": "the same page, of whichever revision", "separate-shots": "two photographs of one scene", "same-layout": "two versions of a page, or one form or program twice", "one-place": "pictures that differ in one place, by an edit or a movement", "changed": "similar pictures that differ", "variant": "one picture in other colours", "damaged-picture": "a damaged copy", "cropped": "cut out of it, or built into it"}
 
 func listRelations(w io.Writer, r app.Relations, all bool) error {
 	out := &printer{w: w}
@@ -341,6 +356,32 @@ func listRelations(w io.Writer, r app.Relations, all bool) error {
 		members(g.Files, "")
 		read(g.Reading)
 	}
+	for _, g := range r.Pictures {
+		what := "look the same"
+		if g.Same == "pixels" {
+			what = "have the same pixels, at full size"
+		}
+		out.f("%s: %d pictures that %s [%s]\n", g.ID, len(g.Files), what, g.Strength)
+		if g.Same == "pixels" {
+			members(g.Files, "")
+		} else {
+			out.f("  compared with %q\n", paths[g.Files[0]])
+		}
+		for i, m := range g.Members {
+			if i == 10 && !all {
+				out.f("  and %d more; --all lists them\n", len(g.Members)-i)
+				break
+			}
+			out.f("  %q, %s\n", paths[m.File], overlap(&m.Overlap))
+			for _, n := range m.Notes {
+				out.f("    %s\n", n)
+			}
+		}
+		read(g.Reading)
+		for _, n := range g.Notes {
+			out.f("  note: %s\n", n)
+		}
+	}
 	for _, x := range r.Relations {
 		if x.To != "" {
 			out.f("%q%s %s %q%s [%s]\n", paths[x.From], copies(x.FromCopies), phrases[x.Type], paths[x.To], copies(x.ToCopies), x.Strength)
@@ -351,6 +392,8 @@ func listRelations(w io.Writer, r app.Relations, all bool) error {
 				which = "%d different files"
 			case relate.SharesSegments:
 				which = "%d files about equally"
+			case relate.LooksLike:
+				which = "%d pictures that differ"
 			}
 			out.f("%q%s %s "+which+" [%s]\n", paths[x.From], copies(x.FromCopies), phrases[x.Type], x.Fits, x.Strength)
 			for _, id := range x.Candidates {
@@ -379,6 +422,9 @@ func listRelations(w io.Writer, r app.Relations, all bool) error {
 			if t.Equal+t.Differ > 0 {
 				out.f("  of the numbers, dates and names at the same places, %d are equal and %d differ\n", t.Equal, t.Differ)
 			}
+		}
+		if p := x.Picture; p != nil {
+			out.f("  %s\n", overlap(p))
 		}
 		read(x.Reading)
 		for _, l := range x.Limits {
@@ -418,6 +464,9 @@ func listRelations(w io.Writer, r app.Relations, all bool) error {
 	}
 	gaps("not compared", r.Unread)
 	gaps("not looked into completely", r.Partly)
+	if r.PictureScan != nil {
+		gaps("not decoded", r.PictureScan.Gaps)
+	}
 
 	t := r.Summary
 	out.f("\nfiles=%d unique=%d empty=%d not-compared=%d\n", t.Files, t.Unique, t.Empty, t.Unread)
@@ -428,7 +477,7 @@ func listRelations(w io.Writer, r app.Relations, all bool) error {
 	if t.Looked > 0 {
 		out.f("looked into %d different contents, with %d components\n", t.Looked, t.Parts)
 	}
-	for _, k := range []relate.Type{relate.Holds, relate.Lists, relate.Describes, relate.PreviewOf, relate.DerivedFrom, relate.Mentions, relate.PrefixOf, relate.PaddedOf, relate.SharesSegments, relate.SameText, relate.TextWithin, relate.OverlapsText, relate.SharesPassage, relate.PagesOf, relate.RefersTo, relate.SaysNewer, relate.SaysAmend} {
+	for _, k := range []relate.Type{relate.Holds, relate.Lists, relate.Describes, relate.PreviewOf, relate.DerivedFrom, relate.Mentions, relate.PrefixOf, relate.PaddedOf, relate.SharesSegments, relate.SameText, relate.TextWithin, relate.OverlapsText, relate.SharesPassage, relate.PagesOf, relate.RefersTo, relate.SaysNewer, relate.SaysAmend, relate.LooksLike, relate.ShowsPart} {
 		if len(t.Relations[k]) == 0 && t.Unmatched[k] == 0 {
 			continue
 		}
@@ -481,6 +530,16 @@ func listRelations(w io.Writer, r app.Relations, all bool) error {
 			out.f("  %d records in the journal belong to another key or other rules and were not used\n", f.OtherRules)
 		}
 	}
+	if p := t.Pictures; p != nil {
+		x := r.PictureScan
+		out.f("pictures: compared=%d same-pixels=%d same-look=%d pairs-checked=%d closer-looks=%d read=%d from-journal=%d read-again=%d\n", p.Pictures, p.Pixels, p.Looks, p.Rasters, p.Closeups, x.Read, x.Reused, x.Again)
+		if p.Plain > 0 {
+			out.f("  %d are too small or too plain, so only their pixels were compared\n", p.Plain)
+		}
+		if p.Further > 0 {
+			out.f("  %d pairs are not listed, because the picture has closer counterparts that are\n", p.Further)
+		}
+	}
 	if r.Memory != nil && r.Memory.Asked > 0 {
 		out.f("memory: %d MB used as the limit instead of %d, because little is free\n", r.Memory.MB, r.Memory.Asked)
 	}
@@ -499,4 +558,27 @@ func listRelations(w io.Writer, r app.Relations, all bool) error {
 	}
 	out.f("%.1f s. %s\n", float64(r.Millis)/1000, r.Note)
 	return out.err
+}
+
+func overlap(o *relate.PictureOverlap) string {
+	s := fmt.Sprintf("%d×%d", o.From[0], o.From[1])
+	if o.From != o.To {
+		s += fmt.Sprintf(" against %d×%d", o.To[0], o.To[1])
+	}
+	if len(o.Changes) > 0 {
+		s += ", " + strings.Join(o.Changes, ", ")
+	}
+	box := func(b *[4]float64) string {
+		return fmt.Sprintf("from %.0f %% to %.0f %% of the width and %.0f %% to %.0f %% of the height", 100*b[0], 100*b[2], 100*b[1], 100*b[3])
+	}
+	if o.Part != nil {
+		s += ", " + box(o.Part)
+	}
+	if o.Where != nil {
+		s += fmt.Sprintf(", %.0f %% differs, within %s", 100*o.Differs, box(o.Where))
+	}
+	if o.Seen > 0 {
+		s += fmt.Sprintf(", %.0f %% of it compared", 100*o.Seen)
+	}
+	return s + fmt.Sprintf(", compared at %d pixels", o.At)
 }

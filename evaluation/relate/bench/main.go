@@ -62,8 +62,11 @@ func main() {
 		debug.SetMemoryLimit(int64(memory+256) << 20) // as the command does
 	}
 	files, most := []relate.File(nil), 0
+	var opt relate.Options
 	begin := time.Now()
-	if w.Named() {
+	if w.Shown() {
+		files, opt.Sight = relatetest.Pictures(w, n)
+	} else if w.Named() {
 		limit := int64(memory) << 20
 		if w.Linked() {
 			limit -= limit / 4 // the rest is for facts
@@ -73,7 +76,6 @@ func main() {
 	} else {
 		files = relatetest.Files(w, n)
 	}
-	var opt relate.Options
 	if w.Linked() {
 		opt = relate.Options{Versions: true, References: true}
 		// As the command does, facts get a quarter of the limit.
@@ -132,6 +134,10 @@ func main() {
 		if r.Summary.References != nil {
 			r.Summary.References.IDs = nil
 		}
+	}
+	if w.Shown() {
+		delete(out, "correct")
+		out["pictures"] = r.Summary.Pictures
 	}
 	b, err = json.Marshal(out)
 	if err != nil {

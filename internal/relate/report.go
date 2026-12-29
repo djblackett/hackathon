@@ -20,6 +20,8 @@ type Result struct {
 	// SharedIDs ids that several documents state or mention.
 	Families  []Family   `json:"families,omitempty"`
 	SharedIDs []SharedID `json:"sharedIds,omitempty"`
+	// Pictures are groups of files with the same picture, by pixels or by look.
+	Pictures []PictureGroup `json:"pictures,omitempty"`
 	// Shared are components that several files hold and no separate file has.
 	Shared []Shared `json:"shared,omitempty"`
 	// Empty files all have the same content, which means nothing.
@@ -80,6 +82,8 @@ type Relation struct {
 	SharedBytes int64 `json:"sharedBytes,omitempty"`
 	// Text measures what two texts have in common.
 	Text *TextOverlap `json:"text,omitempty"`
+	// Picture measures what two pictures have in common.
+	Picture *PictureOverlap `json:"picture,omitempty"`
 }
 
 // Evidence is one reason, with its origin.
@@ -148,4 +152,5 @@ type Summary struct {
 	// Versions and References are missing when nobody asked for them.
 	Versions   *VersionSummary   `json:"versions,omitempty"`
 	References *ReferenceSummary `json:"references,omitempty"`
+	Pictures   *PictureSummary   `json:"pictures,omitempty"`
 }

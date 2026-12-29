@@ -76,6 +76,10 @@ func Reduce(m image.Image, limit int) Reduced {
 	return out
 }
 
+// Rows returns a function that converts row y, counted from the top, to RGB
+// over white and counts its pixels that are not fully opaque.
+func Rows(m image.Image) func(y int, dst []uint8) int { return reader(m) }
+
 // reader returns a function that converts row y to RGB over white and counts
 // its transparent pixels.
 func reader(m image.Image) func(y int, dst []uint8) int {

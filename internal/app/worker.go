@@ -10,6 +10,7 @@ import (
 	"github.com/djblackett/bootdev-hackathon/internal/imaging"
 	"github.com/djblackett/bootdev-hackathon/internal/ocr"
 	"github.com/djblackett/bootdev-hackathon/internal/parts"
+	"github.com/djblackett/bootdev-hackathon/internal/picprint"
 	"github.com/djblackett/bootdev-hackathon/internal/tools"
 	"github.com/djblackett/bootdev-hackathon/internal/vision"
 	"github.com/djblackett/bootdev-hackathon/internal/vlm"
@@ -27,6 +28,7 @@ func WorkerMain() {
 	vlm.WorkerMain()
 	parts.WorkerMain()
 	doctext.WorkerMain()
+	picprint.WorkerMain()
 }
 
 func nativeWorker() {

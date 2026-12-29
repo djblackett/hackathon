@@ -28,12 +28,13 @@ type File struct {
 	// Place identifies the storage behind a path. Two paths with the same place
 	// are one file with two names.
 	Place   string
-	Problem string  // why Content is missing
-	Inside  *Inside // nil when nobody looked
-	Cut     *Cut    // nil when nobody looked for beginnings
-	Pieces  *Pieces // nil when nobody cut it into parts
-	Text    *Text   // nil when nobody read its text
-	Facts   *Facts  // nil when nobody asked for what it states
+	Problem string   // why Content is missing
+	Inside  *Inside  // nil when nobody looked
+	Cut     *Cut     // nil when nobody looked for beginnings
+	Pieces  *Pieces  // nil when nobody cut it into parts
+	Text    *Text    // nil when nobody read its text
+	Facts   *Facts   // nil when nobody asked for what it states
+	Picture *Picture // nil when nobody decoded it
 }
 
 // Inside is what was found in a file: components with their checksums, ids it
