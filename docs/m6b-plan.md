@@ -1,62 +1,124 @@
-# M6b · Plan: damaged and similar files
+# M6b · Staged plan: damaged and similar files
 
-**Plan only. Nothing here is built.** [M6a](m6a.md) relates files with equal bytes. M6b would find copies that are *almost* equal: cut off, damaged, re-saved or resized. None of these can ever be `proven`.
+**Plan only. Nothing here is built.** [M6a](m6a.md) relates files with equal bytes. M6b finds files that are *almost* equal: cut off, damaged, re-saved or edited. Similarity suggests a pair; only a check of the pair establishes a relation.
 
-**Recommendation:** build steps 1 and 2 first. They rest on equal bytes, so they are nearly as safe as M6a and help most after a recovery.
+**Recommendation:** M6b delivers stages 1 and 2. They rest on equal bytes and help most after a recovery. Stages 3 and 4 follow one at a time, each only if the one before meets its target.
 
-| Step | Finds | Evidence | Strength at most |
+| Stage | Finds | Switched on by | Ships |
 |---|---|---|---|
-| 1. Cut-off copies | a file that is the beginning of another | the whole shorter file equals the start of the longer one, checked by reading both | `likely` |
-| 2. Damaged copies | copies with a hole or overwritten part | equal blocks of 64 KB at the same places | `likely` |
-| 3. Pictures saved again | other size, quality or format | both picture hashes, then a comparison of the reduced pictures | `likely` |
-| 4. Nearly equal texts | the same text in another format or with small edits | a small signature of the words, then the share of common passages | `possible` |
+| 1. Cut-off copies | a file that is the beginning of another | `relate --damaged` | first, alone |
+| 2. Damaged copies and fragments | files that share most of their parts | `relate --damaged` | after stage 1 |
+| 3. Pictures | re-saved, resized, rotated, then cropped | `relate --pictures` | later |
+| 4. Texts | the same or overlapping words | `relate --text` | later, optional |
 
-## What has to be stored
+Without these flags, `relate` reads the same files and writes the same report as today. Nothing is ever renamed, moved, repaired or deleted.
 
-| Signature | Size per file | Where | Exists |
-|---|---:|---|---|
-| hash of the first 64 KB | 32 bytes | journal | no |
-| hashes of 64 KB blocks, at most 256, spread over large files | up to 8 KB | journal | no |
-| `phash`, `dhash`, size, `damage` | about 50 bytes | `analyze` report | yes |
-| signature of the words, 64 numbers sealed with the journal key | 512 bytes | journal only | no |
+## Two statements, never one
 
-Only files that aren't exact copies need them. The first 64 KB also select which files get block hashes, so most files never need those.
+A relation states what was **compared** and, separately, how it is **read**. "All 40,960 bytes of A are the first bytes of B" is `proven`. "A is a cut-off copy of B" is a reading and is at most `likely`.
 
-## How
-
-- **Reading:** one more optional result of `internal/parts`, in the same process and with the same limits. `relate --similar` would switch it on. Without that flag nothing changes.
-- **Matching:** hash maps again. A block that occurs in more than 50 files, such as zeros or a common header, selects nothing. Picture hashes are split into bands, and at most 50 candidates per file are compared. When that limit cuts something off, the report says so.
-- **No chains.** If A resembles B and B resembles C, A and C aren't thereby related. Every group has one centre, and each member has to match it.
-- **Direction only for damage.** "Is a damaged copy of" needs damage on one side. A smaller picture isn't automatically the derived one.
-
-## Files to measure with
-
-Everything can be generated, so nobody has to label anything:
-
-- cut at 10, 50 and 90 %; a hole of 4 KB to 1 MB; 1 to 100 changed bytes
-- pictures at three qualities and sizes, rotated, cropped, and as PNG
-- the same text as DOCX, PDF and TXT, with 1, 5 and 20 % of the words changed
-- **what must not match:** pictures from one series, screenshots of one program, forms with other entries, invoices from one sender, files with only the header in common
-
-Thresholds are chosen on one half and reported on the other.
-
-## Done when
-
-- at most 1 in 100 reported pairs is wrong, for each step separately; a step that misses this isn't shipped
-- the relations of M6a are unchanged, and nothing similar is called `proven`
-- 100,000 signatures take less than 10 s, also when one block occurs everywhere
-- without the flag, reports are the same byte for byte
-
-## What later steps still need
-
-| Step | Missing evidence |
+| Strength | Means |
 |---|---|
-| **M6c** Versions and references | stored revision and dates in one place; ids from PDF; stated numbers such as invoice numbers, sealed like ids today |
-| **M6d** Names from relations | relations of M6a and M6b in the input of `naming.Fuse`, as a separate and weaker source |
-| **M6e** Collections | all of the above, measured; folders as evidence, never as proof |
+| `proven` | bytes compared by the program. Never used for a reading |
+| `likely` | the check passed, one counterpart fits, nothing speaks against it |
+| `possible` | a resemblance with no decisive check, or something speaks against it |
+| `insufficient` | several files fit equally well. Up to 5 are listed, none is chosen |
 
-None of this is stored today. It should be added with the step that uses it.
+A pair below every threshold is not reported. A pair that was not compared because of a limit is counted, and the report is marked incomplete. No score is called a probability. No relation except equal content chains, and no file is called the original.
 
-## Decision for the owner
+## What real files showed
 
-**May the journal keep signatures of text?** You allowed this for private journals. The signature in step 4 would show whoever holds the journal that two files share much text. If that is too much, steps 1 to 3 work without it.
+6,568 different files, 2 GB, from the recordings of earlier milestones. They include files that we derived or damaged ourselves, so these numbers do not say how many pairs are unrelated.
+
+| Two files share | Pairs | Of those |
+|---|---:|---|
+| the first 4 KB | 1,248 | 1,016 are not a beginning of each other |
+| the first 64 KB | 154 | 59 are not |
+| the first 256 KB | 51 | 27 are not |
+| at least one 4 KB block, anywhere aligned | 1,342 | only 321 share half of the smaller file |
+
+So an equal beginning selects a candidate and nothing more, and a few shared blocks mean little.
+
+## Stage 1: cut-off copies
+
+**Candidates:** a hash of the first 4 KB, and of the first 64 KB for larger files. **Check:** SHA-256 of the whole shorter file against the same length of the longer one. Each longer file is read once, noting the hash at every length asked for.
+
+| Rule | Threshold |
+|---|---|
+| Shortest file considered | 4 KB |
+| `prefix-of`, `proven` | every byte of the shorter equals the start of the longer |
+| read as *cut off*, `likely` | all three: one counterpart; the shorter lacks its format's end; it reaches at least 4 KB past the format's header |
+| read as *cut off*, `possible` | unknown format or plain text, and at least 64 KB |
+| no reading | the shorter is complete in itself |
+| `insufficient` | two longer files fit that are not beginnings of each other |
+
+- **Format's end:** JPEG end marker, PNG `IEND`, GIF trailer, ZIP directory, PDF `%%EOF`, and the stated size in RIFF and MP4. No decoding is needed.
+- **Why a complete shorter file gets no reading:** an older PDF is the beginning of its incrementally saved successor, and a photo is the beginning of the same photo with a video appended.
+- **Why 4 KB past the header:** pictures from one camera can share tens of KB of header.
+- **Zeros at the end:** recovery tools pad files. If the shorter file differs only by zeros at its end, the comparison stops before them, the report says so, and the reading stays `likely` at most.
+- **Chains:** if B continues A and C continues B, both are stated, and A points to C.
+- **Bounds:** at most 1,000 different lengths are checked against one beginning. More are counted as not compared.
+
+## Stage 2: damaged copies and fragments
+
+**Approaches for finding shared parts:**
+
+| Approach | Finds | Misses | Choice |
+|---|---|---|---|
+| Fixed 64 KB blocks | holes and overwrites in place | anything shifted by one byte | no |
+| Content-defined chunks, 8 KB on average | the same, plus inserted and deleted bytes, lost beginnings and fragments | damage spread through every chunk | **yes** |
+| Rolling hash at every position | the most | nothing important, but costs much more memory and time | no |
+
+A chunk is **distinctive** if it has more than 16 different byte values and occurs in at most 20 contents. Others, such as zeros or common headers, select nothing and count as not shared. **Coverage** is the matched distinctive bytes divided by all bytes of the smaller file.
+
+| Reading | Needs |
+|---|---|
+| *fragment of*, `likely` | coverage ≥ 80 %, ≥ 64 KB, smaller file at most half the size, one counterpart |
+| *damaged variant*, `likely` | coverage ≥ 50 %, ≥ 64 KB, matches in the same order, one counterpart, and damage on exactly one side |
+| *shares segments*, `possible` | coverage ≥ 25 % and ≥ 32 KB, or a `likely` rule that failed on damage or counterpart |
+| `insufficient` | the second-best counterpart is within 10 points of the best, and the two are not copies or beginnings of each other |
+| not reported | anything less |
+
+- **The fact reported** is the matched ranges, compared byte for byte, at most 16 per pair.
+- **Damage** means a missing format end, a long run of zeros, or a structure that no longer reads. A file that opens can still be damaged.
+- **Not found:** files under 64 KB, and changes inside compressed data, where one edit changes everything after it.
+
+## Stage 3: pictures
+
+The present hashes matched 65 of 51,040 unrelated pairs in [M4a](m4a.md). At that rate, 10,000 pictures would give tens of thousands of wrong pairs. So **a hash match alone is never more than `possible`**.
+
+| Reading | Needs |
+|---|---|
+| *re-saved copy*, `likely` | hashes within M4a's limits; same shape within 1 %; reduced to 256 pixels and matched in brightness and contrast, the mean difference is ≤ 8 of 255 overall and ≤ 20 in the worst of 64 tiles |
+| *looks alike*, `possible` | hashes match and that comparison fails |
+
+The two difference limits are starting values. They are tuned on the development half and then frozen. The worst tile is what separates a re-saved copy from a second shot or another screenshot of one program. It also turns watermarked copies into *looks alike*, which is accepted. Cropping and partly decoded pictures come after this, and ship only if they pass the same check on the region that both have.
+
+## Stage 4: texts
+
+Signatures of 5-word sequences, keyed, kept only in the private journal, never in a report. Different versions of the scheme are never compared. Under 50 sequences, nothing is said.
+
+| Reading | Needs |
+|---|---|
+| *nearly the same text*, `likely` | estimated overlap ≥ 90 %, no differing numbers, dates or ids, and neither text from OCR |
+| *shares text*, `possible` | overlap ≥ 50 % |
+| *same template*, `possible` | high overlap, but the numbers, dates or names differ |
+
+A signature shows whoever has the journal that two files share text, and lets them test a guess. It is not anonymous. Deleting the journal removes it.
+
+## When a stage is good enough
+
+- **Split:** thresholds are chosen on one half of the source files and reported on the other. Everything made from one source stays in one half.
+- **`proven`:** no false statement.
+- **`likely`:** at most 1 wrong in 100, on at least 300 reported pairs for each reading. With fewer pairs or more errors, that reading is lowered to `possible`. No error in 300 still allows about 1 %.
+- **Must not match:** shared headers and templates, pictures from one series, screenshots of one program, forms with other entries, invoices from one sender.
+- **Indexes:** on small sets, compared with all pairs, to count what the indexes miss.
+- **Speed:** 100,000 signatures in under 10 s, also when everything shares one beginning or block. Reading is timed separately.
+
+## Cost
+
+`--damaged` opens every file, not only those that share a size. Stage 1 reads each file's beginning and then only candidates in full. Stage 2 reads every file of 64 KB or more.
+
+## After M6b
+
+**M6c** adds versions, references and screenshots of documents. **M6d** may borrow a name across a `likely` *cut off*, *fragment* or *damaged variant* with one counterpart, showing the source file. *Looks alike*, *shares text* and `insufficient` never justify it. A file's own evidence that disagrees is shown beside the borrowed name, and neither wins silently. No name is borrowed in M6b.
