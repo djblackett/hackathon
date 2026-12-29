@@ -163,7 +163,7 @@ func listCombination(w io.Writer, r app.Combination, all bool) error {
 			}
 			kind := linkNames[b.Relation]
 			if kind == "" {
-				kind = "a file that may be " + readingNames[b.Reading]
+				kind = "and the two are read as: " + readingNames[b.Reading]
 			}
 			out.f("  %s: %s [%s]\n", b.Use, b.Filename, b.Strength)
 			out.f("    from %q, %s\n", paths[b.Source], kind)

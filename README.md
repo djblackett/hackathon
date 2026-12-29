@@ -277,6 +277,24 @@ It deletes, moves and renames nothing, and doesn't claim to know which copy is t
 
 Reports hold paths and stored names, and the journal more than that, so keep both private. See [M6a](docs/m6a.md).
 
+### Names from related files
+
+`combine` uses what related files say to suggest names for files that have none, such as a cut-off copy of a report or a text saved in another format. It reads two finished reports, so nothing is recognised again:
+
+```sh
+go run ./cmd/recovername analyze --report names.json ./recovered
+go run ./cmd/recovername relate --from names.json --versions --stated --damaged --crops --report relations.json
+go run ./cmd/recovername combine --from names.json --relations relations.json
+go run ./cmd/client combine --from names.json --relations relations.json      # the same command
+```
+
+- **It borrows evidence, never file names.** Each suggestion says which file it comes from, how the two are related and what speaks against it.
+- **Uncertain relations give marked names only,** such as `regional-population-report-possible-fragment.pdf`. Numbers, dates, people and organisations never cross them. `--verified-only` leaves these names out.
+- **A file's own name always stays.** Invoices and orders that name each other, and forms filled in twice, don't share names.
+- **Nothing is renamed,** and every suggestion needs review.
+
+In tests, a third of the unnamed documents got a usable name. For pictures the gain was small. If a folder holds many copies, `analyze --reuse-copies` opens only one of each. See [M6d](docs/m6d.md).
+
 ### Names from all local evidence
 
 `suggest` combines stored titles, page text and what a picture shows. It starts with the cheapest evidence and stops when a name is good enough:

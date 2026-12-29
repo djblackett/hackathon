@@ -9,6 +9,7 @@ import (
 	"io/fs"
 	"maps"
 	"os"
+	"path/filepath"
 	"regexp"
 	"slices"
 	"strconv"
@@ -336,6 +337,8 @@ var channelWords = map[evidence.Channel]string{
 
 const agreedPrefix = "confirmed by another source: "
 
+var keptExtension = regexp.MustCompile(`^\.[A-Za-z0-9]{1,8}$`)
+
 var supportLine = regexp.MustCompile(`^([a-z]+): ("(?:[^"\\]|\\.)*"), (.+)$`)
 
 // partsOf reads back what support wrote, so that reports made without the
@@ -517,6 +520,10 @@ func (s *combiner) report(r borrow.Result) {
 		file := func(name string) string {
 			if ext := strings.TrimPrefix(f.Extension, "."); ext != "" {
 				return name + "." + ext
+			}
+			// Nothing is known about the format, so the extension stays as it is.
+			if ext := filepath.Ext(f.Path); keptExtension.MatchString(ext) {
+				return name + ext
 			}
 			return name
 		}

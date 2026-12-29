@@ -162,6 +162,17 @@ func TestUncertainStaysMarkedAndWithoutNumbers(t *testing.T) {
 	}
 }
 
+func TestPlain(t *testing.T) {
+	for in, want := range map[string]string{
+		"Harbor Bridge Inspection, revision C": "Harbor Bridge Inspection", "Budget v2.1 final": "Budget", "Draft: Harbor plan 2024": "Harbor plan", "Edition 3 of the atlas": "of the atlas",
+		"Finalists and draftsmen": "Finalists and draftsmen", "Revision of the statutes": "Revision of the statutes", "Issue tracker guide": "Issue tracker guide", "Harbor plan": "Harbor plan", "2024-03-01": "",
+	} {
+		if got, changed := plain(in); got != want || changed != (in != want) {
+			t.Errorf("%q: %q %v", in, got, changed)
+		}
+	}
+}
+
 func TestNothingCrossesTheseRelations(t *testing.T) {
 	for _, x := range []struct {
 		t       relate.Type

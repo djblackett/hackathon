@@ -278,9 +278,7 @@ func (e *engine) guarded(c int) bool {
 	return slices.ContainsFunc(e.contents[c], func(i int) bool { return e.files[i].Guarded })
 }
 
-var (
-	stamp = regexp.MustCompile(`(?i)\b(?:(?:version|revision|rev|edition|issue|draft)\b\.? *(?:no\.? *)?(?:\d[\w.]*|[a-z]\b)|v\d[\w.]*|draft|final)`)
-)
+var stamp = regexp.MustCompile(`(?i)\b(?:(?:version|revision|rev|edition|issue|draft)\b\.? *(?:no\.? *)?(?:\d[\w.]*|[a-z]\b)|v\d[\w.]*|(?:draft|final)\b)`)
 
 // plain leaves out numbers and what tells one version from another.
 func plain(text string) (out string, changed bool) {

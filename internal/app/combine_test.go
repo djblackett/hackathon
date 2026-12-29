@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/djblackett/bootdev-hackathon/internal/borrow"
 	"github.com/djblackett/bootdev-hackathon/internal/doctext"
 	"github.com/djblackett/bootdev-hackathon/internal/evidence"
 	"github.com/djblackett/bootdev-hackathon/internal/naming"
@@ -95,6 +96,24 @@ func TestCombineKeepsBothNames(t *testing.T) {
 	// Without relations there is nothing here to combine.
 	if r := combine(t, CombineScan{Analyses: []string{names}}); len(r.Files) != 0 || !r.Complete {
 		t.Fatalf("%+v", r)
+	}
+}
+
+func TestCombineKeepsAnUnknownExtension(t *testing.T) {
+	c := &combiner{byID: map[string]int{}}
+	for i, path := range []string{"x/a.docx", "x/a", "x/a.b c", "x/.."} {
+		c.byID[path] = i
+		c.files = append(c.files, known{Analyzed: Analyzed{ID: path, Path: path}})
+	}
+	var r borrow.Result
+	for _, f := range c.files {
+		r.Files = append(r.Files, borrow.Outcome{File: f.ID, Borrowed: []evidence.Borrowed{{Name: "report", Use: evidence.UseAlternative, Source: "x/a"}}})
+	}
+	c.report(r)
+	for i, want := range []string{"report.docx", "report", "report", "report"} {
+		if got := c.out.Files[i].Borrowed[0].Filename; got != want {
+			t.Errorf("%s: %q", c.files[i].Path, got)
+		}
 	}
 }
 
