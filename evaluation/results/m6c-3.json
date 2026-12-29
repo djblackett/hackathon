@@ -1,0 +1,662 @@
+{
+ "schema": "m6c-3",
+ "rules": {
+  "measured": "looks-1, pixels-1, commit 125b68a",
+  "final": "looks-2: two readings lowered to insufficient, one more note"
+ },
+ "note": "Counts only. The held-out half was built and measured once after the rules were committed. 276 pairs of web pictures were judged by eye afterwards, by the author of the rules alone. Two readings were lowered after these files had been seen. 'final_program' repeats the same files and is no independent evidence. The two 'wrong' equal pixels are really equal: one still film, one title frame in two films.",
+ "development": {
+  "files": 9509,
+  "sources": 4460,
+  "series": 2902,
+  "seconds": 190.3,
+  "summary": {
+   "pictures": 9491,
+   "outcomes": {
+    "complete": 8981,
+    "damaged": 52,
+    "partial": 458
+   },
+   "plain": 75,
+   "samePixels": 269,
+   "sameLook": 1283,
+   "rastersCompared": 13902,
+   "closerLooks": 11888,
+   "crowded": 262,
+   "further": 329
+  },
+  "incomplete": [
+   "pictures, more similar ones than are checked for one picture: 262"
+  ],
+  "stages": {
+   "same-pixels": {
+    "right": 297,
+    "wrong": 0,
+    "not_checked": 1,
+    "wrong_share": 0.0,
+    "sources_right": 267,
+    "series_wrong": 0,
+    "wrong_share_by_source": 0.0,
+    "wrong_upper_95_by_source": 0.0112
+   },
+   "1 saved again": {
+    "claims": {
+     "right": 2290,
+     "wrong": 7,
+     "not_checked": 0,
+     "wrong_share": 0.003,
+     "sources_right": 1209,
+     "series_wrong": 4,
+     "wrong_share_by_source": 0.0033,
+     "wrong_upper_95_by_source": 0.0075
+    },
+    "all": {
+     "files": 2940,
+     "found": 2840,
+     "one_of_several": 47,
+     "share": 0.982,
+     "sources": 1333,
+     "share_by_source": 0.9829
+    },
+    "from_160_pixels": {
+     "files": 2601,
+     "found": 2530,
+     "one_of_several": 43,
+     "share": 0.9892,
+     "sources": 1210,
+     "share_by_source": 0.9885
+    }
+   },
+   "2 turned": {
+    "claims": {
+     "right": 750,
+     "wrong": 2,
+     "not_checked": 0,
+     "wrong_share": 0.0027,
+     "sources_right": 452,
+     "series_wrong": 2,
+     "wrong_share_by_source": 0.0044,
+     "wrong_upper_95_by_source": 0.0138
+    },
+    "all": {
+     "files": 539,
+     "found": 527,
+     "one_of_several": 2,
+     "share": 0.9814,
+     "sources": 455,
+     "share_by_source": 0.9813
+    },
+    "from_160_pixels": {
+     "files": 465,
+     "found": 456,
+     "one_of_several": 1,
+     "share": 0.9828,
+     "sources": 394,
+     "share_by_source": 0.9835
+    }
+   },
+   "3 damaged": {
+    "claims": {
+     "right": 324,
+     "wrong": 0,
+     "not_checked": 0,
+     "wrong_share": 0.0,
+     "sources_right": 279,
+     "series_wrong": 0,
+     "wrong_share_by_source": 0.0,
+     "wrong_upper_95_by_source": 0.0107
+    },
+    "cut:75": {
+     "files": 147,
+     "found": 117,
+     "one_of_several": 9,
+     "share": 0.8571,
+     "sources": 147,
+     "share_by_source": 0.8571
+    },
+    "cut:50": {
+     "files": 115,
+     "found": 83,
+     "one_of_several": 12,
+     "share": 0.8261,
+     "sources": 115,
+     "share_by_source": 0.8261
+    },
+    "cut:30": {
+     "files": 115,
+     "found": 49,
+     "one_of_several": 17,
+     "share": 0.5739,
+     "sources": 115,
+     "share_by_source": 0.5739
+    },
+    "hole:60": {
+     "files": 126,
+     "found": 80,
+     "one_of_several": 10,
+     "share": 0.7143,
+     "sources": 126,
+     "share_by_source": 0.7143
+    }
+   },
+   "4 cropped": {
+    "claims": {
+     "right": 751,
+     "wrong": 7,
+     "not_checked": 6,
+     "wrong_share": 0.0092,
+     "sources_right": 493,
+     "series_wrong": 3,
+     "wrong_share_by_source": 0.006,
+     "wrong_upper_95_by_source": 0.0156
+    },
+    "crop:90": {
+     "files": 116,
+     "found": 108,
+     "one_of_several": 0,
+     "share": 0.931,
+     "sources": 116,
+     "share_by_source": 0.931
+    },
+    "crop:75": {
+     "files": 107,
+     "found": 102,
+     "one_of_several": 0,
+     "share": 0.9533,
+     "sources": 107,
+     "share_by_source": 0.9533
+    },
+    "crop:50": {
+     "files": 128,
+     "found": 117,
+     "one_of_several": 0,
+     "share": 0.9141,
+     "sources": 128,
+     "share_by_source": 0.9141
+    },
+    "crop:30": {
+     "files": 125,
+     "found": 110,
+     "one_of_several": 0,
+     "share": 0.88,
+     "sources": 125,
+     "share_by_source": 0.88
+    },
+    "border": {
+     "files": 125,
+     "found": 121,
+     "one_of_several": 0,
+     "share": 0.968,
+     "sources": 125,
+     "share_by_source": 0.968
+    },
+    "place_right": 449,
+    "places": 450
+   },
+   "5 one place differs": {
+    "claims": {
+     "right": 220,
+     "wrong": 7,
+     "not_checked": 0,
+     "wrong_share": 0.0308,
+     "sources_right": 187,
+     "series_wrong": 4,
+     "wrong_share_by_source": 0.0209,
+     "wrong_upper_95_by_source": 0.0473
+    },
+    "edit:text": {
+     "files": 122,
+     "found": 118,
+     "one_of_several": 1,
+     "share": 0.9754,
+     "sources": 122,
+     "share_by_source": 0.9754
+    },
+    "edit:cover": {
+     "files": 111,
+     "found": 101,
+     "one_of_several": 2,
+     "share": 0.9279,
+     "sources": 111,
+     "share_by_source": 0.9279
+    },
+    "edit:paste": {
+     "files": 134,
+     "found": 130,
+     "one_of_several": 0,
+     "share": 0.9701,
+     "sources": 134,
+     "share_by_source": 0.9701
+    },
+    "area_found": 330,
+    "areas": 342
+   },
+   "strong copies made by hand": {
+    "files": 99,
+    "found": 15,
+    "one_of_several": 0,
+    "share": 0.1515,
+    "sources": 65,
+    "share_by_source": 0.141
+   }
+  },
+  "told": {
+   "pixels": 298,
+   "saved-again": 2047,
+   "same-page": 1002,
+   "several": 208,
+   "damaged-picture": 324,
+   "part:cropped": 764,
+   "part:changed": 143,
+   "part:one-place": 67,
+   "part:separate-shots": 16,
+   "part:same-layout": 101,
+   "part:variant": 3,
+   "changed": 234,
+   "one-place": 227,
+   "same-layout": 764,
+   "separate-shots": 29,
+   "variant": 1
+  },
+  "similar_not_equal": {
+   "changed in series film": 26,
+   "one-place in series film": 6,
+   "part:changed in series film": 10,
+   "part:cropped in series film": 7,
+   "part:same-layout unrelated web": 10,
+   "part:separate-shots in series film": 11,
+   "part:separate-shots in series object": 2,
+   "part:separate-shots in series scene": 2,
+   "same-layout in series chart": 49,
+   "same-layout in series form": 368,
+   "same-layout in series letter": 138,
+   "same-layout unrelated web": 8,
+   "saved-again in series film": 9,
+   "separate-shots in series film": 17,
+   "separate-shots in series object": 1,
+   "several in series film": 14,
+   "variant in series object": 1
+  }
+ },
+ "held_out": {
+  "files": 15647,
+  "sources": 7835,
+  "series": 4461,
+  "stages": {
+   "same-pixels": {
+    "claims": {
+     "right": 386,
+     "wrong": 2,
+     "not_checked": 0,
+     "wrong_share": 0.0052,
+     "sources_right": 367,
+     "series_wrong": 2,
+     "wrong_share_by_source": 0.0054,
+     "wrong_upper_95_by_source": 0.017
+    }
+   },
+   "1 saved again": {
+    "claims": {
+     "right": 3541,
+     "wrong": 16,
+     "not_checked": 0,
+     "wrong_share": 0.0045,
+     "sources_right": 1869,
+     "series_wrong": 10,
+     "wrong_share_by_source": 0.0053,
+     "wrong_upper_95_by_source": 0.009
+    },
+    "all": {
+     "files": 4561,
+     "found": 4412,
+     "one_of_several": 75,
+     "share": 0.9838,
+     "sources": 2183,
+     "share_by_source": 0.9849
+    },
+    "from_160_pixels": {
+     "files": 4004,
+     "found": 3903,
+     "one_of_several": 64,
+     "share": 0.9908,
+     "sources": 1982,
+     "share_by_source": 0.9909
+    }
+   },
+   "2 turned": {
+    "claims": {
+     "right": 1122,
+     "wrong": 3,
+     "not_checked": 0,
+     "wrong_share": 0.0027,
+     "sources_right": 721,
+     "series_wrong": 3,
+     "wrong_share_by_source": 0.0041,
+     "wrong_upper_95_by_source": 0.0107
+    },
+    "all": {
+     "files": 823,
+     "found": 809,
+     "one_of_several": 2,
+     "share": 0.9854,
+     "sources": 707,
+     "share_by_source": 0.9844
+    },
+    "from_160_pixels": {
+     "files": 714,
+     "found": 706,
+     "one_of_several": 0,
+     "share": 0.9888,
+     "sources": 615,
+     "share_by_source": 0.9886
+    }
+   },
+   "3 damaged": {
+    "claims": {
+     "right": 475,
+     "wrong": 0,
+     "not_checked": 0,
+     "wrong_share": 0.0,
+     "sources_right": 428,
+     "series_wrong": 0,
+     "wrong_share_by_source": 0.0,
+     "wrong_upper_95_by_source": 0.007
+    },
+    "cut:75": {
+     "files": 203,
+     "found": 161,
+     "one_of_several": 16,
+     "share": 0.8719,
+     "sources": 203,
+     "share_by_source": 0.8719
+    },
+    "cut:50": {
+     "files": 173,
+     "found": 128,
+     "one_of_several": 23,
+     "share": 0.8728,
+     "sources": 173,
+     "share_by_source": 0.8728
+    },
+    "cut:30": {
+     "files": 215,
+     "found": 88,
+     "one_of_several": 36,
+     "share": 0.5767,
+     "sources": 215,
+     "share_by_source": 0.5767
+    },
+    "hole:60": {
+     "files": 180,
+     "found": 106,
+     "one_of_several": 21,
+     "share": 0.7056,
+     "sources": 180,
+     "share_by_source": 0.7056
+    }
+   },
+   "4 cropped": {
+    "claims": {
+     "right": 1220,
+     "wrong": 6,
+     "not_checked": 0,
+     "wrong_share": 0.0049,
+     "sources_right": 851,
+     "series_wrong": 4,
+     "wrong_share_by_source": 0.0047,
+     "wrong_upper_95_by_source": 0.0107
+    },
+    "crop:90": {
+     "files": 202,
+     "found": 198,
+     "one_of_several": 0,
+     "share": 0.9802,
+     "sources": 202,
+     "share_by_source": 0.9802
+    },
+    "crop:75": {
+     "files": 196,
+     "found": 188,
+     "one_of_several": 0,
+     "share": 0.9592,
+     "sources": 196,
+     "share_by_source": 0.9592
+    },
+    "crop:50": {
+     "files": 204,
+     "found": 198,
+     "one_of_several": 0,
+     "share": 0.9706,
+     "sources": 204,
+     "share_by_source": 0.9706
+    },
+    "crop:30": {
+     "files": 179,
+     "found": 155,
+     "one_of_several": 0,
+     "share": 0.8659,
+     "sources": 179,
+     "share_by_source": 0.8659
+    },
+    "border": {
+     "files": 189,
+     "found": 185,
+     "one_of_several": 0,
+     "share": 0.9788,
+     "sources": 189,
+     "share_by_source": 0.9788
+    },
+    "place_right": 781,
+    "places": 784
+   },
+   "5 one place differs": {
+    "claims": {
+     "right": 299,
+     "wrong": 9,
+     "not_checked": 0,
+     "wrong_share": 0.0292,
+     "sources_right": 242,
+     "series_wrong": 7,
+     "wrong_share_by_source": 0.0281,
+     "wrong_upper_95_by_source": 0.0522
+    },
+    "edit:text": {
+     "files": 170,
+     "found": 168,
+     "one_of_several": 0,
+     "share": 0.9882,
+     "sources": 170,
+     "share_by_source": 0.9882
+    },
+    "edit:cover": {
+     "files": 217,
+     "found": 203,
+     "one_of_several": 3,
+     "share": 0.9493,
+     "sources": 217,
+     "share_by_source": 0.9493
+    },
+    "edit:paste": {
+     "files": 170,
+     "found": 164,
+     "one_of_several": 0,
+     "share": 0.9647,
+     "sources": 170,
+     "share_by_source": 0.9647
+    },
+    "area_found": 478,
+    "areas": 512
+   },
+   "strong copies made by hand": {
+    "claims": {
+     "files": 130,
+     "found": 25,
+     "one_of_several": 0,
+     "share": 0.1923,
+     "sources": 92,
+     "share_by_source": 0.1775
+    }
+   }
+  },
+  "with_a_possible_reading": {
+   "border": "172/189",
+   "crop:30": "147/179",
+   "crop:50": "190/204",
+   "crop:75": "182/196",
+   "crop:90": "186/202",
+   "cut:30": "88/215",
+   "cut:50": "128/173",
+   "cut:75": "161/203",
+   "edit:cover": "4/217",
+   "edit:paste": "8/170",
+   "edit:text": "29/170",
+   "hole:60": "102/180",
+   "saved": "4160/4561",
+   "strong": "12/130",
+   "turn": "807/823"
+  },
+  "labels": {
+   "copy": 270,
+   "other": 6
+  }
+ },
+ "held_out_final_program": {
+  "seconds": 355.2,
+  "summary": {
+   "pictures": 15625,
+   "outcomes": {
+    "complete": 14865,
+    "damaged": 75,
+    "limited": 4,
+    "partial": 681
+   },
+   "plain": 74,
+   "samePixels": 370,
+   "sameLook": 2080,
+   "rastersCompared": 26441,
+   "closerLooks": 19222,
+   "crowded": 621,
+   "further": 662
+  },
+  "incomplete": [
+   "pictures, more similar ones than are checked for one picture: 621",
+   "pictures, not decoded, picture exceeds the decoding budget: 4 files"
+  ],
+  "told": {
+   "pixels": 388,
+   "same-page": 1391,
+   "saved-again": 3291,
+   "several": 355,
+   "damaged-picture": 475,
+   "part:cropped": 1226,
+   "part:one-place": 87,
+   "part:changed": 199,
+   "part:same-layout": 134,
+   "part:separate-shots": 28,
+   "part:variant": 5,
+   "changed": 329,
+   "same-layout": 1425,
+   "one-place": 308,
+   "separate-shots": 39,
+   "variant": 1
+  },
+  "similar_not_equal": {
+   "changed in series film": 37,
+   "changed in series object": 1,
+   "one-place in series film": 3,
+   "part:changed in series film": 23,
+   "part:changed in series object": 2,
+   "part:changed in series scene": 3,
+   "part:changed unrelated web+object": 1,
+   "part:cropped in series film": 6,
+   "part:one-place in series film": 1,
+   "part:same-layout in series film": 1,
+   "part:same-layout unrelated web": 4,
+   "part:separate-shots in series film": 15,
+   "part:separate-shots in series object": 1,
+   "part:separate-shots in series scene": 6,
+   "pixels in series film": 1,
+   "pixels unrelated film": 1,
+   "same-layout in series chart": 33,
+   "same-layout in series film": 1,
+   "same-layout in series form": 698,
+   "same-layout in series letter": 297,
+   "same-layout unrelated web": 4,
+   "same-page in series letter": 4,
+   "saved-again in series film": 13,
+   "saved-again unrelated film": 2,
+   "separate-shots in series film": 22,
+   "separate-shots in series object": 2,
+   "separate-shots in series scene": 6,
+   "several in series film": 19,
+   "several unrelated web": 1
+  },
+  "claims": 9681,
+  "claims_that_differ": 1
+ },
+ "lowered": {
+  "separate_shots": {
+   "separate": 31,
+   "copies": 9
+  },
+  "same_layout": {
+   "all": 1425,
+   "plain_copies_of_forms": 132
+  }
+ },
+ "decoding": {
+  "pictures": 360,
+  "reserved_mb": 10512,
+  "used_mb": 4931,
+  "most_mb": 186.3,
+  "above_estimate": 1,
+  "above_by_mb": 1.1
+ },
+ "speed": {
+  "threads": 20,
+  "workers": 12,
+  "pictures_9491": {
+   "pictures_s": 124.3,
+   "again_with_journal_s": 71.9,
+   "crops_s": 190.3,
+   "journal_mb": 8.8
+  },
+  "pictures_15625": {
+   "crops_s": 355.2
+  },
+  "made_up_100000": {
+   "pictures-apart": {
+    "ms": 5461,
+    "process_mb": 332
+   },
+   "pictures-near": {
+    "ms": 1703,
+    "process_mb": 283
+   },
+   "pictures-saved": {
+    "ms": 7215,
+    "process_mb": 451
+   },
+   "pictures-pixels": {
+    "ms": 190,
+    "process_mb": 147
+   }
+  }
+ },
+ "memory": {
+  "pictures": 9491,
+  "workers": 12,
+  "sampled_pss": {
+   "256": {
+    "main_mb": 505,
+    "with_workers_mb": 1457
+   },
+   "512": {
+    "main_mb": 761,
+    "with_workers_mb": 1483
+   }
+  },
+  "first_run_512_largest_rss_mb": 1012,
+  "note": "the sampled runs used a filled journal; 1012 MiB is the resident peak of the main program on the first run"
+ }
+}

@@ -10,7 +10,7 @@ import (
 )
 
 // PicturesVersion names the rules for pictures that look alike.
-const PicturesVersion = "looks-1"
+const PicturesVersion = "looks-2"
 
 const (
 	SamePixels Type = "same-pixels" // every decoded pixel at full size is equal
@@ -44,8 +44,7 @@ const (
 	mostScanned  = 20000 // entries of the index looked at for one picture
 	mostHits     = 256   // of them that are near enough to choose from
 	mostRounds   = 12
-	mostCloseups = 4 // for one picture in one round
-	mostPictured = 100_000
+	mostCloseups = 4    // for one picture in one round
 	closeupSide  = 1024 // longer side of the views in a closer look
 	fetchAtOnce  = 512
 	sameTile     = 1.3 // a tile of the raster that differs more is changed
@@ -710,12 +709,15 @@ func (g *gallery) judge(x *likePair) opinion {
 		v.what, v.sure = "variant", Insufficient
 		v.because = []string{"the shapes are the same and the colours are not"}
 	case apart && share <= .5:
-		v.what = "separate-shots"
-		v.because = []string{"both have fine noise of about the same strength, and it is not the same noise, so they are probably two exposures of one scene"}
+		// Copies saved with little quality lose their noise and look like this too.
+		v.what, v.sure = "separate-shots", Insufficient
+		v.because = []string{"both have fine noise of about the same strength, and it is not the same noise, as in two exposures of one scene; a copy that lost its fine structure can look like that too"}
 	case c.total == 0 && page:
 		v.copy, v.what = true, "same-page"
 		v.because = []string{"no difference can be seen at " + at + ", but another revision of the document can have the same page, or one that differs in too small a detail"}
-		if x.at < readableSide {
+		aw, ah := g.all[x.a].size(1)
+		bw, bh := g.all[x.b].size(1)
+		if x.at < max(readableSide, min(max(aw, ah), max(bw, bh))) {
 			v.notes = append(v.notes, "at "+at+" a changed word or number may not be visible, so this does not say which revision it shows")
 		}
 	case c.total == 0:
@@ -730,8 +732,9 @@ func (g *gallery) judge(x *likePair) opinion {
 	case float64(c.busyChanged) > .6*float64(c.busy):
 		// Most of what there is to see differs.
 	case page || drawn:
-		v.what = "same-layout"
-		v.because = []string{percent(share) + " of the picture differs and the rest is the same, as in two versions of one page, one form filled in twice or two views of one program"}
+		// A copy at half the size can lose thin lines and small letters.
+		v.what, v.sure = "same-layout", Insufficient
+		v.because = []string{percent(share) + " of the picture differs and the rest is the same, as in two versions of one page, one form filled in twice, two views of one program, or a copy that lost small details"}
 	case share <= .35:
 		v.what, v.sure = "changed", Insufficient
 		// Few colours, and light or dark places that a change of tone cut off,

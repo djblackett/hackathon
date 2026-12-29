@@ -9,12 +9,11 @@ import (
 )
 
 const (
-	marksVersion = "marks-1"
-	markSide     = 512 // longer side of the largest level
-	levels       = 6   // each smaller by the square root of two
-	patch        = 24  // side of the square around a corner, in pixels of its level
-	MostMarks    = 256
-	border       = patch/2 + 1
+	markSide  = 512 // longer side of the largest level
+	levels    = 6   // each smaller by the square root of two
+	patch     = 24  // side of the square around a corner, in pixels of its level
+	MostMarks = 256
+	border    = patch/2 + 1
 )
 
 // waves are the cosines of an 8×8 transform.

@@ -1,6 +1,8 @@
 # M6c.3 · Plan: pictures that look alike
 
-**Status: a plan. Nothing here is built.** M6c.3 would find re-saved, resized, cropped, edited and partly damaged copies of a picture among recovered files.
+**Status: built, see [M6c.3](m6c-3.md).** This is the plan as it was approved. One part was left out: pictures that differ in one place aren't called edited, because a movement in front of a fixed camera looks the same.
+
+M6c.3 would find re-saved, resized, cropped, edited and partly damaged copies of a picture among recovered files.
 
 **Recommendation:** build re-saved and resized copies first. Crops and damaged pictures follow only if that step meets its target. Use no model and no new library.
 

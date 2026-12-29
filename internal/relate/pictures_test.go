@@ -283,7 +283,7 @@ func TestTwoExposuresAreNoCopies(t *testing.T) {
 	a.add("one.jpg", jpg(photo(900, 700, 4, 1, 7), 92))
 	a.add("two.jpg", jpg(photo(900, 700, 4, 2, 7), 92))
 	r := a.compare()
-	if x := only(t, r, relate.LooksLike); x.Reading.What != "separate-shots" || len(r.Pictures) != 0 {
+	if x := only(t, r, relate.LooksLike); x.Reading.What != "separate-shots" || x.Reading.Strength != relate.Insufficient || x.Strength != relate.Insufficient || len(r.Pictures) != 0 {
 		t.Fatalf("%v %+v", looks(r), x.Reading)
 	}
 }
@@ -301,13 +301,37 @@ func TestRevisionsOfAPageAreNoCopies(t *testing.T) {
 	if why := strings.Join(r.Pictures[0].Reading.Because, " "); !strings.Contains(why, "revision") {
 		t.Errorf("does not say that the revision is open: %s", why)
 	}
-	if x := only(t, r, relate.LooksLike); x.Reading.What != "same-layout" || x.Reading.Strength != relate.Possible {
+	if x := only(t, r, relate.LooksLike); x.Reading.What != "same-layout" || x.Reading.Strength != relate.Insufficient || x.Strength != relate.Insufficient {
 		t.Errorf("%+v", x.Reading)
 	}
 }
 
 // Whether a place was edited, or something moved in front of a camera that did
 // not, cannot be seen, so neither is claimed.
+func TestPageComparedBelowItsSizeSaysWhatCanBeMissed(t *testing.T) {
+	t.Parallel()
+	for _, c := range []struct {
+		w, h int
+		told bool
+	}{{850, 1010, false}, {1240, 1754, true}} {
+		a := &album{t: t}
+		m := page(c.w, c.h, 5, -1)
+		a.add("scan.png", pngOf(m))
+		a.add("scan.jpg", jpg(m, 80))
+		r := a.compare()
+		if len(r.Pictures) != 1 || r.Pictures[0].Reading.What != "same-page" {
+			t.Fatalf("%d: %v", c.h, looks(r))
+		}
+		said := false
+		for _, x := range r.Pictures[0].Members {
+			said = said || slices.ContainsFunc(x.Notes, func(n string) bool { return strings.Contains(n, "a changed word or number may not be visible") })
+		}
+		if said != c.told {
+			t.Errorf("%dx%d: told %v, want %v: %+v", c.w, c.h, said, c.told, r.Pictures[0])
+		}
+	}
+}
+
 func TestPlaceThatDiffersIsFound(t *testing.T) {
 	t.Parallel()
 	m := photo(900, 700, 6, 1, 6)

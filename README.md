@@ -263,13 +263,17 @@ go run ./cmd/recovername relate --damaged ./recovered              # also cut-of
 go run ./cmd/recovername relate --text ./recovered                 # also documents with the same or similar text
 go run ./cmd/recovername relate --versions ./recovered             # also versions of documents and their order
 go run ./cmd/recovername relate --references ./recovered           # also invoices, orders and reports that name each other
+go run ./cmd/recovername relate --pictures ./recovered             # also pictures that look alike
+go run ./cmd/recovername relate --crops ./recovered                # also pictures that are part of another
 go run ./cmd/recovername relate --from names.json                 # from a report of analyze, without opening a file
 go run ./cmd/client relate ./recovered                            # the same command
 ```
 
-It deletes, moves and renames nothing, and doesn't claim to know which copy is the original. With `--damaged` it also finds cut-off copies, damaged copies and fragments ([M6b](docs/m6b.md)); re-saved pictures aren't compared yet. With `--text` it finds one text in several formats, parts and versions of texts, and forms that were filled in more than once ([M6c.1](docs/m6c-1.md)).
+It deletes, moves and renames nothing, and doesn't claim to know which copy is the original. With `--damaged` it also finds cut-off copies, damaged copies and fragments ([M6b](docs/m6b.md)). With `--text` it finds one text in several formats, parts and versions of texts, and forms that were filled in more than once ([M6c.1](docs/m6c-1.md)).
 
 `--versions` puts documents in order only if they state it, for example with a version number. File names and file times never count. `--references` compares invoice, order, report and project numbers without showing them, and leaves a reference open when several documents fit. All of this is `possible`, not certain. Numbers are forgotten after the run unless you add `--keep-ids` ([M6c.2](docs/m6c-2.md)).
+
+`--pictures` finds pictures that were saved again, resized, turned or damaged, versions of one page, and pictures that differ in one place. Only equal pixels at full size are `proven`. All else is `possible` at most, because a second photograph from the same spot can look like a copy. Small copies of the pictures stay in memory and are never written to a file ([M6c.3](docs/m6c-3.md)).
 
 Reports hold paths and stored names, and the journal more than that, so keep both private. See [M6a](docs/m6a.md).
 
