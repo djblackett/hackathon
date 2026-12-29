@@ -1,5 +1,7 @@
 package naming
 
+import "github.com/djblackett/bootdev-hackathon/internal/evidence"
+
 // Small parts of the fusion rules that later stages must share, so that text
 // kept out of a name is kept out of a model's request and answer too.
 
@@ -36,3 +38,15 @@ func Scene(s Seen) bool { return (&fuser{seen: s}).look().photo }
 // Page reports that recognition saw a page of text, a drawing of data or a
 // screen, where words are the subject.
 func Page(s Seen) bool { return (&fuser{seen: s}).look().page }
+
+// Compose joins parts as fused names are joined: words that were said already
+// are left out, and the first part is shortened before what follows it.
+func Compose(parts []Part, limit int, ascii bool) string {
+	if limit <= 0 || limit > 80 {
+		limit = 80
+	}
+	return (&fuser{o: FuseOptions{Limit: limit, ASCII: ascii}}).compose(parts)
+}
+
+// Bare reports text that is true of many files, such as "monthly report".
+func Bare(text string) bool { return classify(evidence.RoleTitle, text) == Generic }

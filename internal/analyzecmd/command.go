@@ -113,6 +113,7 @@ func Command() *cli.Command {
 			&cli.StringFlag{Name: "journal", Usage: "keep finished work in this file, and go on from it when run again; private"},
 			&cli.StringFlag{Name: "report", Usage: "write the full report to this new file as JSON; private"},
 			&cli.BoolFlag{Name: "json", Usage: "print the full report as JSON instead of a list; private"},
+			&cli.BoolFlag{Name: "reuse-copies", Usage: "find equal files first and open only one of them; the names stay the same"},
 			&cli.BoolFlag{Name: "evidence", Usage: "include all extracted text and evidence in the report"},
 			&cli.BoolFlag{Name: "quiet", Usage: "show no progress"},
 			&cli.IntFlag{Name: "name-bytes", Value: 80, Usage: "name limit without extension (1-80 bytes)"},
@@ -124,7 +125,7 @@ func Command() *cli.Command {
 
 func scanOf(c *cli.Context) (app.AnalyzeScan, error) {
 	s := app.AnalyzeScan{Profile: app.Profile(c.String("profile")), Limit: c.Int("name-bytes"), ASCII: c.Bool("ascii-names"), Workers: c.Int("workers"),
-		Budget: c.Duration("budget"), Keep: c.Int("keep-free"), Plan: c.Bool("check"), Free: free, Evidence: c.Bool("evidence")}
+		Budget: c.Duration("budget"), Keep: c.Int("keep-free"), Plan: c.Bool("check"), Free: free, Evidence: c.Bool("evidence"), Reuse: c.Bool("reuse-copies")}
 	var err error
 	if s.Effort, err = s.Profile.Effort(); err != nil {
 		return s, err

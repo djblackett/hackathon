@@ -137,12 +137,10 @@ func propose(u *unit, a *reason.Answer, c Naming, limit int, ascii bool) Proposa
 func support(n naming.FusedName) []string {
 	var out []string
 	for _, p := range n.Parts {
-		out = append(out, fmt.Sprintf("%s: %q, %s", p.Is, evidence.Clip(p.Text, 100), map[evidence.Channel]string{
-			evidence.ChannelContent: "written in the file", evidence.ChannelStored: "stored in the file", evidence.ChannelRecognised: "read from the picture or page",
-			evidence.ChannelSeen: "recognised by the small picture model", evidence.ChannelOutside: "kept outside the file"}[p.Channel]))
+		out = append(out, fmt.Sprintf("%s: %q, %s", p.Is, evidence.Clip(p.Text, 100), channelWords[p.Channel]))
 	}
 	for _, c := range n.Agreed {
-		out = append(out, "confirmed by another source: "+string(c))
+		out = append(out, agreedPrefix+string(c))
 	}
 	return out
 }

@@ -98,6 +98,7 @@ func RelateCommand() *cli.Command {
 			&cli.BoolFlag{Name: "damaged", Usage: "also find cut-off copies, damaged copies and fragments; reads every larger file"},
 			&cli.BoolFlag{Name: "text", Usage: "also compare the text of documents; reads every document"},
 			&cli.BoolFlag{Name: "versions", Usage: "also find versions of documents and their order, and pages and pictures of documents; includes --text"},
+			&cli.BoolFlag{Name: "stated", Usage: "with --versions, put the version and date that each document states about itself into the report; combine can add them to names"},
 			&cli.BoolFlag{Name: "references", Usage: "also find documents that share or refer to invoice, order, report and project numbers; includes --text"},
 			&cli.StringFlag{Name: "keep-ids", Usage: "with --versions or --references and --journal, keep hashes of these numbers for later runs, with their key in this separate file, which is made if needed"},
 			&cli.BoolFlag{Name: "forget-ids", Usage: "remove all hashes of numbers from the --journal and do nothing else"},
@@ -154,7 +155,7 @@ func runRelate(c *cli.Context) error {
 			return fmt.Errorf("put the option %s before the files", a)
 		}
 	}
-	s := app.RelateScan{Reports: c.StringSlice("from"), Inspect: c.Bool("inspect"), Damaged: c.Bool("damaged"), Limits: parts.Defaults, Workers: c.Int("workers"), Budget: c.Duration("budget"), Memory: c.Int("memory"), Text: c.Bool("text"), TextLimits: doctext.Limits{Text: int64(c.Int("max-text")) << 20, Time: c.Duration("file-time")}, Digests: c.Bool("digests"), Versions: c.Bool("versions"), References: c.Bool("references"), Pictures: c.Bool("pictures") || c.Bool("crops"), Crops: c.Bool("crops")}
+	s := app.RelateScan{Reports: c.StringSlice("from"), Inspect: c.Bool("inspect"), Damaged: c.Bool("damaged"), Limits: parts.Defaults, Workers: c.Int("workers"), Budget: c.Duration("budget"), Memory: c.Int("memory"), Text: c.Bool("text"), TextLimits: doctext.Limits{Text: int64(c.Int("max-text")) << 20, Time: c.Duration("file-time")}, Digests: c.Bool("digests"), Versions: c.Bool("versions"), References: c.Bool("references"), Stated: c.Bool("stated"), Pictures: c.Bool("pictures") || c.Bool("crops"), Crops: c.Bool("crops")}
 	stated := s.Versions || s.References
 	s.Text = s.Text || stated
 	for _, x := range []struct {
@@ -164,7 +165,7 @@ func runRelate(c *cli.Context) error {
 	}{
 		{"max-entries", s.Inspect, "--inspect"}, {"max-expand", s.Inspect, "--inspect"}, {"file-time", s.Inspect || s.Text, "--inspect or --text"},
 		{"journal", s.Inspect || s.Text || s.Pictures, "--inspect, --text or --pictures"}, {"max-text", s.Text, "--text"}, {"memory", s.Damaged || s.Text || s.Pictures, "--damaged, --text or --pictures"},
-		{"keep-ids", stated, "--versions or --references"}, {"keep-ids", c.String("journal") != "", "--journal"},
+		{"stated", s.Versions, "--versions"}, {"keep-ids", stated, "--versions or --references"}, {"keep-ids", c.String("journal") != "", "--journal"},
 	} {
 		if c.IsSet(x.name) && !x.used {
 			return fmt.Errorf("--%s has no use without %s", x.name, x.with)
@@ -345,6 +346,13 @@ func listRelations(w io.Writer, r app.Relations, all bool) error {
 				break
 			}
 			out.f("  %q is earlier than %q: %s\n", paths[s.Earlier], paths[s.Later], strings.Join(s.Because, "; "))
+		}
+		for i, v := range g.Stated {
+			if i == 10 && !all {
+				out.f("  and %d more stated versions; --all lists them\n", len(g.Stated)-i)
+				break
+			}
+			out.f("  %q states %s\n", paths[v.File], strings.TrimSpace(v.Version+" "+v.Date))
 		}
 		for _, c := range g.Conflicts {
 			out.f("  against it: %s\n", c)

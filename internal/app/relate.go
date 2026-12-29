@@ -5,7 +5,6 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -45,6 +44,7 @@ type RelateScan struct {
 	// about others. Both need Text.
 	Versions   bool
 	References bool
+	Stated     bool // put the versions and dates that documents state into the report
 	// Pictures compares what pictures show. Crops, which needs it, also looks
 	// for pictures that are part of another.
 	Pictures bool
@@ -136,6 +136,8 @@ func Relate(ctx context.Context, roots []string, c RelateScan) (Relations, error
 		return Relations{}, errors.New("limits must be positive, and the time per file at most an hour")
 	case (c.Versions || c.References) && !c.Text:
 		return Relations{}, errors.New("versions and references need the comparison of texts")
+	case c.Stated && !c.Versions:
+		return Relations{}, errors.New("stated versions need the search for versions")
 	case c.Crops && !c.Pictures:
 		return Relations{}, errors.New("a search for cut-out pictures needs the comparison of pictures")
 	case len(c.IDKey) > 0 && (len(c.IDKey) != 32 || c.Journal == nil || !c.Versions && !c.References):
@@ -181,7 +183,7 @@ func Relate(ctx context.Context, roots []string, c RelateScan) (Relations, error
 		}
 		s.texts(ctx)
 	}
-	opt := relate.Options{Versions: c.Versions, References: c.References}
+	opt := relate.Options{Versions: c.Versions, References: c.References, Stated: c.Stated}
 	if c.Pictures {
 		s.reserve(ctx)
 		see := s.pictures(ctx)
@@ -230,16 +232,9 @@ func splitPath(p string) (folder, name string) {
 func (s *relater) fromReports() error {
 	at := map[string]int{}
 	for _, path := range s.Reports {
-		b, err := os.ReadFile(path)
+		a, err := readAnalysis(path)
 		if err != nil {
 			return err
-		}
-		var a Analysis
-		if err := json.Unmarshal(b, &a); err != nil || a.Schema != AnalysisSchema {
-			return fmt.Errorf("%q is not a report of analyze in the form %s", path, AnalysisSchema)
-		}
-		if a.Estimate != nil {
-			return fmt.Errorf("%q only estimates the work and holds no checksums", path)
 		}
 		s.out.Sources = append(s.out.Sources, Source{Kind: "analysis", Files: len(a.Files), Schema: a.Schema, Complete: &a.Complete})
 		for _, f := range a.Files {

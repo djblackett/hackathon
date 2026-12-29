@@ -40,7 +40,10 @@ type AnalyzeScan struct {
 	Journal  *vlm.Journal
 	Plan     bool // stop after opening the files and estimate the rest
 	Evidence bool // put the complete evidence into the report
-	Tell     func(stage Stage, done, total int)
+	// Reuse opens only one of several files with equal content. The names are
+	// the same without it.
+	Reuse bool
+	Tell  func(stage Stage, done, total int)
 
 	Free func(context.Context) resources.Free // replaces the measurement, for tests
 }
@@ -63,6 +66,7 @@ func Analyze(ctx context.Context, roots []string, c AnalyzeScan) (Analysis, erro
 	if err := require(parts, c.Require); err != nil {
 		return Analysis{}, err
 	}
+	p.reuse = c.Reuse
 	p.full, p.perFile, p.journal, p.tell = true, c.Effort.FileTime, c.Journal, c.Tell
 	p.fuse = naming.FuseOptions{Goal: c.Naming.Goal, Limit: c.Limit, ASCII: c.ASCII, Mentions: vision.Mentions}
 	p.missing = map[Stage]string{StageLabel: missing(parts, PartLabels), StageRead: missing(parts, PartOCR), StageDescribe: missing(parts, PartDescribe)}
@@ -97,6 +101,9 @@ func Analyze(ctx context.Context, roots []string, c AnalyzeScan) (Analysis, erro
 	}
 
 	out := Analysis{Schema: AnalysisSchema, Profile: c.Profile, Effort: c.Effort, Naming: c.Naming, BudgetMS: c.Budget.Milliseconds(), KeepMB: keep, Workers: c.Workers, Components: parts, Settings: map[string]string{}, Note: previewNote}
+	if c.Reuse {
+		out.Settings["copies"] = "opened once"
+	}
 	c.Limit = max(0, c.Limit)
 	timed := func(s Stage, do func()) {
 		begin := time.Now()

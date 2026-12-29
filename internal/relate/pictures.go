@@ -24,6 +24,12 @@ var pictureLimits = map[Type]string{
 	ShowsPart:  "One picture fits into the other. It may have been cut out of it, or the larger one may have been put together around it.",
 }
 
+// Notes of a group with equal pixels that others have to act on.
+const (
+	NoteTurned = "the files state different orientations, so programs may show them turned"
+	NotePlain  = "the picture is so small or plain that equal pixels can be chance"
+)
+
 // Sight gives access to the pictures behind File.Picture while they are
 // compared. The engine opens nothing itself. Files are named by their place in
 // the list that it was given.
@@ -253,10 +259,10 @@ func (g *gallery) pixels(cs []int) string {
 		x.Notes = append(x.Notes, "the files do not state the same colour profile or gamma, so programs may show the same pixels in different colours")
 	}
 	if len(turns) > 1 {
-		x.Notes = append(x.Notes, "the files state different orientations, so programs may show them turned")
+		x.Notes = append(x.Notes, NoteTurned)
 	}
 	if p.Looks == nil {
-		x.Notes = append(x.Notes, "the picture is so small or plain that equal pixels can be chance")
+		x.Notes = append(x.Notes, NotePlain)
 	}
 	g.s.Pixels++
 	e.out.Pictures = append(e.out.Pictures, x)

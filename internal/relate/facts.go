@@ -1,6 +1,11 @@
 package relate
 
-import "slices"
+import (
+	"fmt"
+	"slices"
+	"strconv"
+	"strings"
+)
 
 // Facts is what a document says about itself and about other documents. Ids
 // and organisations are hashes made with a secret key, see package docfacts.
@@ -110,6 +115,25 @@ type Stamp struct {
 	Number []int  `json:"number"` // 3.2 is 3, 2 and C is -3
 }
 
+// String is how the document would say it: "version 3.2" or "revision C".
+func (s Stamp) String() string {
+	if len(s.Number) == 0 {
+		return ""
+	}
+	var parts []string
+	for i, n := range s.Number {
+		if i == 0 && n < 0 {
+			if n < -26 {
+				return ""
+			}
+			parts = append(parts, string(rune('A'-n-1)))
+			continue
+		}
+		parts = append(parts, strconv.Itoa(n))
+	}
+	return s.Class + " " + strings.Join(parts, ".")
+}
+
 func (s Stamp) comparable(t Stamp) bool {
 	return s.Class == t.Class && len(s.Number) > 0 && len(t.Number) > 0 && (s.Number[0] < 0) == (t.Number[0] < 0)
 }
@@ -135,6 +159,14 @@ type Day struct {
 	Year  int    `json:"year"`
 	Month int    `json:"month"`
 	Day   int    `json:"day,omitempty"`
+}
+
+// String leaves out a day that is not known.
+func (d Day) String() string {
+	if d.Day == 0 {
+		return fmt.Sprintf("%04d-%02d", d.Year, d.Month)
+	}
+	return fmt.Sprintf("%04d-%02d-%02d", d.Year, d.Month, d.Day)
 }
 
 // compare returns 0 when the order is not known.

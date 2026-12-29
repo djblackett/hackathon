@@ -54,6 +54,7 @@ type engine struct {
 type Options struct {
 	Versions   bool // versions of documents and their order, pages and pictures of them
 	References bool // ids that documents share or refer to
+	Stated     bool // also list the versions that members of a family state
 	// Sight turns on the comparison of pictures, which need File.Picture. Crops
 	// also looks for pictures that are part of another.
 	Sight Sight

@@ -98,6 +98,7 @@ type pipeline struct {
 	workers int
 
 	full    bool          // also hash files and measure pictures
+	reuse   bool          // with full, open only the first of several copies
 	perFile time.Duration // for all optional stages of a file together, 0 for no limit
 	gate    *gate
 	journal *vlm.Journal // keeps finished recognition, may be nil
@@ -195,32 +196,57 @@ func (p *pipeline) open(ctx context.Context) Cause {
 		all[i] = i
 	}
 	hashes := make([]string, len(p.files))
-	c, _ := p.each(ctx, StageOpen, all, false, func() (func(int), func()) {
-		native := tools.Parser{Flag: nativeFlag}
-		analyst := imaging.NewAnalyst()
-		return func(i int) {
-				u := &p.files[i]
-				u.began = time.Now()
-				u.FileEvidence, u.open = nativeEvidence(ctx, &native, p.paths[i])
-				if ctx.Err() == nil && u.open && p.full {
-					p.measure(ctx, u, analyst)
+	var known []twin
+	pass := func(which []int) (Cause, []int) {
+		return p.each(ctx, StageOpen, which, false, func() (func(int), func()) {
+			native := tools.Parser{Flag: nativeFlag}
+			analyst := imaging.NewAnalyst()
+			return func(i int) {
+					u := &p.files[i]
+					u.began = time.Now()
+					var t *twin
+					var first *unit
+					if known != nil && known[i].hash != "" {
+						if t = &known[i]; t.first != i {
+							first = &p.files[t.first]
+						}
+					}
+					if first != nil && t.unchanged(u.Path) && u.takeOver(first) {
+						hashes[i] = u.SHA256
+						return
+					}
+					u.FileEvidence, u.open = nativeEvidence(ctx, &native, p.paths[i])
+					if ctx.Err() == nil && u.open && p.full {
+						p.measure(ctx, u, analyst, t, first)
+					}
+					if ctx.Err() != nil {
+						// Cut off half way: not the file's fault, and not a result.
+						u.FileEvidence, u.open, u.picture, u.runs = baseEvidence(u.Path), false, nil, nil
+						return
+					}
+					u.reached = true
+					hashes[i] = u.SHA256 // empty in Suggest
+					if u.runs = slices.Insert(u.runs, 0, StageRun{Stage: StageOpen, Did: DidRun, Why: "every file is read once", Millis: time.Since(u.began).Milliseconds()}); len(u.Errors) > 0 {
+						u.runs[0].Did, u.runs[0].Why = DidFail, u.Errors[0].Message
+					}
+					u.native = len(u.Facts)
+				}, func() {
+					native.Close()
+					analyst.Close()
 				}
-				if ctx.Err() != nil {
-					// Cut off half way: not the file's fault, and not a result.
-					u.FileEvidence, u.open, u.picture, u.runs = baseEvidence(u.Path), false, nil, nil
-					return
-				}
-				u.reached = true
-				hashes[i] = u.SHA256 // empty in Suggest
-				if u.runs = slices.Insert(u.runs, 0, StageRun{Stage: StageOpen, Did: DidRun, Why: "every file is read once", Millis: time.Since(u.began).Milliseconds()}); len(u.Errors) > 0 {
-					u.runs[0].Did, u.runs[0].Why = DidFail, u.Errors[0].Message
-				}
-				u.native = len(u.Facts)
-			}, func() {
-				native.Close()
-				analyst.Close()
-			}
-	})
+		})
+	}
+	var c Cause
+	if p.reuse {
+		known = p.twins(ctx)
+		isCopy := func(i int) bool { return known[i].first != i }
+		// Copies come last, when what they can take over is complete.
+		if c, _ = pass(slices.DeleteFunc(slices.Clone(all), isCopy)); c == CauseNone {
+			c, _ = pass(slices.DeleteFunc(all, func(i int) bool { return !isCopy(i) }))
+		}
+	} else {
+		c, _ = pass(all)
+	}
 	first := map[string]int{}
 	for i, h := range hashes {
 		if h == "" {
@@ -235,28 +261,46 @@ func (p *pipeline) open(ctx context.Context) Cause {
 	return c
 }
 
-func (p *pipeline) measure(ctx context.Context, u *unit, analyst *imaging.Analyst) {
-	hash, err := utils.Digest(ctx, u.Path)
-	if err != nil {
-		u.Errors = append(u.Errors, evidence.ToolError{Source: evidence.SourceNativeMIME, Message: "the file changed or could not be read completely"})
-		u.open = false
-		return
+// measure identifies the content and decodes a picture. A copy whose first
+// file was decoded already, given as first, needs no second look.
+func (p *pipeline) measure(ctx context.Context, u *unit, analyst *imaging.Analyst, t *twin, first *unit) {
+	if t != nil && t.unchanged(u.Path) {
+		u.SHA256 = t.hash
+	} else {
+		first = nil
+		hash, err := utils.Digest(ctx, u.Path)
+		if err != nil {
+			u.Errors = append(u.Errors, evidence.ToolError{Source: evidence.SourceNativeMIME, Message: "the file changed or could not be read completely"})
+			u.open = false
+			return
+		}
+		u.SHA256 = hash
 	}
-	u.SHA256 = hash
 	if !picture(u.DetectedMIME) {
 		return
 	}
 	begin := time.Now()
-	a, err := analyst.Analyze(ctx, u.Path, 30*time.Second)
-	if err != nil || a.Status == evidence.ImageUnknown {
-		return
+	var a evidence.ImageAnalysis
+	shared := first != nil && first.picture != nil
+	if shared {
+		a = *first.picture
+	} else {
+		var err error
+		if a, err = analyst.Analyze(ctx, u.Path, 30*time.Second); err != nil || a.Status == evidence.ImageUnknown {
+			return
+		}
 	}
 	u.picture = &a
 	u.Facts = addFacts(u.Facts, imaging.Facts(a))
 	did, why := DidRun, "the picture was decoded"
+	if shared {
+		did, why = DidReuse, sharedContent
+	}
 	switch a.Status {
 	case evidence.ImagePartial:
-		why = "part of the picture is missing"
+		if !shared {
+			why = "part of the picture is missing"
+		}
 	case evidence.ImageDecoded:
 	default:
 		did, why = DidFail, map[evidence.ImageStatus]string{evidence.ImageUnsupported: "no local decoder for this format", evidence.ImageLimited: "the picture exceeds the decoding budget"}[a.Status]
@@ -679,6 +723,9 @@ func (p *pipeline) again(ctx context.Context, which []int, plans map[int]rereadi
 	return nil
 }
 
+// sharedContent is why a copy needed no work of its own.
+const sharedContent = "another file has the same content"
+
 // share gives copies what was learned about the first file with their content.
 func (p *pipeline) share() {
 	for i := range p.files {
@@ -706,7 +753,7 @@ func (p *pipeline) share() {
 				u.runs = append(u.runs, r)
 			default:
 				u.asked = r.For
-				u.log(r.Stage, DidReuse, "another file has the same content", 0)
+				u.log(r.Stage, DidReuse, sharedContent, 0)
 			}
 		}
 	}

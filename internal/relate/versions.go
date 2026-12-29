@@ -45,6 +45,31 @@ type Family struct {
 	Pairs     int      `json:"pairs"`
 	Conflicts []string `json:"conflicts,omitempty"`
 	Reading   Reading  `json:"reading"`
+	// Stated is what members say about their own version, on request.
+	Stated []StatedVersion `json:"stated,omitempty"`
+}
+
+// StatedVersion is the version or date that a document gives for itself. It is
+// missing for one that states two, and for one with possibly sensitive numbers.
+type StatedVersion struct {
+	File    string `json:"file"`
+	Version string `json:"version,omitempty"` // such as "version 3.2" or "revision C"
+	Date    string `json:"date,omitempty"`    // of issue or revision, such as 2024-03-05
+}
+
+// stated reads the version of a document from its facts.
+func stated(file string, f *Facts) (v StatedVersion, ok bool) {
+	if f == nil || f.Withheld {
+		return v, false
+	}
+	v.File = file
+	if len(f.Versions) > 0 && !slices.ContainsFunc(f.Versions, func(s Stamp) bool { return s.String() != f.Versions[0].String() }) {
+		v.Version = f.Versions[0].String()
+	}
+	if len(f.Dates) > 0 && !slices.ContainsFunc(f.Dates, func(d Day) bool { return d.String() != f.Dates[0].String() }) {
+		v.Date = f.Dates[0].String()
+	}
+	return v, v.Version != "" || v.Date != ""
 }
 
 // Step says that one document is an earlier version than another.
@@ -559,6 +584,11 @@ func (x *texter) describeFamily(f []int, s *VersionSummary) {
 	for i, n := range f {
 		out.Files = append(out.Files, name(i))
 		x.kin[x.nodes[n]] = len(x.out.Families) + 1
+		if x.opt.Stated {
+			if v, ok := stated(name(i), x.facts(x.nodes[n])); ok {
+				out.Stated = append(out.Stated, v)
+			}
+		}
 	}
 	if len(f) > mostOrdered {
 		s.Large++
