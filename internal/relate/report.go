@@ -62,6 +62,8 @@ type Relation struct {
 	Limits     []string   `json:"limits,omitempty"` // of this relation, besides those of its type
 	Fits       int        `json:"fits,omitempty"`   // how many contents fit
 	Candidates []string   `json:"candidates,omitempty"`
+	// Reading is what the compared bytes suggest, apart from what they show.
+	Reading *Reading `json:"reading,omitempty"`
 }
 
 // Evidence is one reason, with its origin.
@@ -122,4 +124,5 @@ type Summary struct {
 	Relations map[Type]map[Strength]int `json:"relations,omitempty"`
 	Unmatched map[Type]int              `json:"unmatched,omitempty"` // statements that fit no file here
 	Shared    int                       `json:"shared"`
+	Readings  map[Strength]int          `json:"readings,omitempty"`
 }

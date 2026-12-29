@@ -36,6 +36,7 @@ type RelateScan struct {
 	// Reports are analysis reports whose checksums are used instead of files.
 	Reports []string
 	Inspect bool // look inside files, which opens every one of them
+	Damaged bool // look for files that are the beginning of another
 	Limits  parts.Limits
 	Workers int
 	Budget  time.Duration // for the whole run, 0 for no limit
@@ -130,10 +131,13 @@ func Relate(ctx context.Context, roots []string, c RelateScan) (Relations, error
 	} else {
 		s.out.NotLooked = append(s.out.NotLooked, "embedded copies and statements about other files; add --inspect to look inside files")
 	}
-	files := make([]relate.File, len(s.files))
-	for i, f := range s.files {
-		files[i] = f.File
+	if c.Damaged {
+		s.out.Versions["damaged"] = relate.CutVersion + "|" + parts.ShapeVersion
+		s.out.Unsupported = slices.Clone(unsupported)
+		s.out.Unsupported[1] = "damaged copies other than a cut-off end, and cut files under 4 KB"
+		s.beginnings(ctx)
 	}
+	files := s.signatures()
 	// This takes a second or two at most, so a cancelled run still gets it.
 	if s.out.Result, err = relate.Relate(context.WithoutCancel(ctx), files); err != nil {
 		return Relations{}, err
@@ -156,6 +160,8 @@ type relater struct {
 	files []relatedUnit
 	out   Relations
 	byID  map[string]string
+	// missed counts files that the search for cut-off copies left out.
+	missed map[string]int
 }
 
 // splitPath works for paths of either system, because a report may come from
@@ -238,7 +244,7 @@ func (u *relatedUnit) stat() bool {
 // hash finds the content of files. With a report, that happens only before a
 // look inside, to make sure that the report still describes the file.
 func (s *relater) hash(ctx context.Context, stated bool) {
-	if stated && !s.Inspect {
+	if stated && !s.Inspect && !s.Damaged {
 		s.out.NotLooked = append(s.out.NotLooked, "whether paths lead to the same storage, and whether files changed since the analysis, because no file was opened")
 		return
 	}
@@ -417,6 +423,9 @@ func (s *relater) report() {
 		if g.Outcome == relate.Limited || g.Outcome == relate.Failed {
 			stopped["not looked into completely: "+g.Why]++
 		}
+	}
+	for why, n := range s.missed {
+		r.Incomplete = append(r.Incomplete, fmt.Sprintf("cut-off copies, %s: %d files", why, n))
 	}
 	for why, n := range stopped {
 		r.Incomplete = append(r.Incomplete, fmt.Sprintf("%s: %d files", why, n))

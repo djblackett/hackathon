@@ -1,0 +1,253 @@
+{
+ "schema": "m6b-1",
+ "rules": "cut-1",
+ "checks": "shape-1",
+ "cuts": {
+  "dev": {
+   "half": "dev",
+   "sources": 2951,
+   "files": 5877,
+   "megabytes": 1151,
+   "seconds": 0.8,
+   "complete": true,
+   "cases": {
+    "appended": 412,
+    "cut-padded": 370,
+    "cut10": 411,
+    "cut50": 394,
+    "cut90": 413,
+    "no-counterpart": 200,
+    "only-edited": 200,
+    "same-beginning": 190,
+    "tail-zeroed": 186,
+    "two-continuations": 175
+   },
+   "facts": {
+    "reported": 2460,
+    "false": 0,
+    "expected": 2460,
+    "missed": 0,
+    "unexpected": 0
+   },
+   "likely": {
+    "by_case": {
+     "only-edited": 171,
+     "cut-padded": 320,
+     "cut10": 288,
+     "cut90": 359,
+     "cut50": 339,
+     "tail-zeroed": 169,
+     "appended": 7
+    },
+    "wrong_by_case": {
+     "appended": 7
+    },
+    "without_only_edited": {
+     "reported": 1482,
+     "wrong": 7,
+     "observed_error": 0.00472,
+     "upper95": 0.00885,
+     "meets_target_observed": true,
+     "establishes_below_1_percent": true
+    },
+    "only_edited_counted_as_wrong": {
+     "reported": 1653,
+     "wrong": 178,
+     "observed_error": 0.10768,
+     "upper95": 0.12105,
+     "meets_target_observed": false,
+     "establishes_below_1_percent": false
+    }
+   },
+   "possible": {
+    "wrong": 18,
+    "right": 21
+   },
+   "two_continuations": {
+    "total": 174,
+    "insufficient": 150,
+    "fact only": 24
+   },
+   "cut_files_by_format": {
+    "gif": {
+     "likely": 26,
+     "fact only": 2
+    },
+    "jpeg": {
+     "likely": 1080,
+     "fact only": 17
+    },
+    "mp4": {
+     "likely": 1
+    },
+    "other": {
+     "fact only": 119,
+     "possible": 21
+    },
+    "pdf": {
+     "likely": 37,
+     "fact only": 6,
+     "insufficient": 1
+    },
+    "png": {
+     "likely": 317
+    },
+    "riff": {
+     "fact only": 27,
+     "likely": 8
+    },
+    "zip": {
+     "fact only": 6,
+     "likely": 6
+    }
+   },
+   "cut_files_too_short": 100
+  },
+  "held": {
+   "half": "held",
+   "sources": 2883,
+   "files": 5790,
+   "megabytes": 1104,
+   "seconds": 0.9,
+   "complete": true,
+   "cases": {
+    "appended": 389,
+    "cut-padded": 374,
+    "cut10": 406,
+    "cut50": 376,
+    "cut90": 369,
+    "no-counterpart": 188,
+    "only-edited": 174,
+    "same-beginning": 174,
+    "tail-zeroed": 221,
+    "two-continuations": 212
+   },
+   "facts": {
+    "reported": 2403,
+    "false": 0,
+    "expected": 2405,
+    "missed": 2,
+    "unexpected": 0
+   },
+   "likely": {
+    "by_case": {
+     "tail-zeroed": 190,
+     "cut50": 330,
+     "cut90": 316,
+     "cut-padded": 323,
+     "only-edited": 150,
+     "cut10": 276,
+     "appended": 7,
+     "no-counterpart": 1
+    },
+    "wrong_by_case": {
+     "appended": 7,
+     "no-counterpart": 1
+    },
+    "without_only_edited": {
+     "reported": 1443,
+     "wrong": 8,
+     "observed_error": 0.00554,
+     "upper95": 0.00998,
+     "meets_target_observed": true,
+     "establishes_below_1_percent": true
+    },
+    "only_edited_counted_as_wrong": {
+     "reported": 1593,
+     "wrong": 158,
+     "observed_error": 0.09918,
+     "upper95": 0.11237,
+     "meets_target_observed": false,
+     "establishes_below_1_percent": false
+    }
+   },
+   "possible": {
+    "wrong": 9,
+    "right": 24
+   },
+   "two_continuations": {
+    "total": 209,
+    "insufficient": 185,
+    "fact only": 24
+   },
+   "cut_files_by_format": {
+    "gif": {
+     "likely": 20
+    },
+    "jpeg": {
+     "likely": 1065,
+     "fact only": 18,
+     "nothing": 1,
+     "insufficient": 1
+    },
+    "other": {
+     "fact only": 122,
+     "possible": 24,
+     "nothing": 1
+    },
+    "pdf": {
+     "likely": 31,
+     "fact only": 3,
+     "insufficient": 1
+    },
+    "png": {
+     "likely": 311
+    },
+    "riff": {
+     "likely": 6,
+     "fact only": 22
+    },
+    "zip": {
+     "fact only": 7,
+     "likely": 2
+    }
+   },
+   "cut_files_too_short": 111
+  },
+  "real": {
+   "seconds": 0.5,
+   "files": 7556,
+   "complete": true,
+   "incomplete": [],
+   "facts": {
+    "prefix-of": 94
+   },
+   "false_facts": 0,
+   "readings": {
+    "insufficient": 75,
+    "likely": 1
+   }
+  }
+ },
+ "signatures_100000": [
+  {
+   "workload": "own-beginnings",
+   "files": 100000,
+   "hashes_asked": 0,
+   "files_skipped": 0,
+   "ms": 229
+  },
+  {
+   "workload": "pairs",
+   "files": 100000,
+   "hashes_asked": 50000,
+   "files_skipped": 0,
+   "ms": 409
+  },
+  {
+   "workload": "groups-of-100",
+   "files": 100000,
+   "hashes_asked": 2000000,
+   "files_skipped": 52188,
+   "ms": 2056
+  },
+  {
+   "workload": "one-beginning",
+   "files": 100000,
+   "hashes_asked": 1999500,
+   "files_skipped": 99000,
+   "ms": 685
+  }
+ ],
+ "default_report_identical_to": "068c7f0"
+}

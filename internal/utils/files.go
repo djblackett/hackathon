@@ -105,35 +105,118 @@ func CheckPath(path string) error {
 }
 
 func Digest(ctx context.Context, path string) (string, error) {
+	sum, _, err := DigestAt(ctx, path, nil)
+	return sum, err
+}
+
+// unchanged opens a regular file without following links, and reports after
+// reading whether it is still the file that was opened.
+func unchanged(path string, read func(f *os.File, size int64) error) error {
 	if err := CheckPath(path); err != nil {
-		return "", err
+		return err
 	}
 	before, err := os.Lstat(path)
 	if err != nil {
-		return "", err
+		return err
 	}
 	if !before.Mode().IsRegular() {
-		return "", fmt.Errorf("regular file required")
+		return fmt.Errorf("regular file required")
 	}
 	f, err := os.Open(path)
 	if err != nil {
-		return "", err
+		return err
 	}
 	defer f.Close()
 	actual, err := f.Stat()
 	if err != nil || !os.SameFile(before, actual) {
-		return "", fmt.Errorf("file replaced on open")
+		return fmt.Errorf("file replaced on open")
 	}
-	h := sha256.New()
-	n, err := io.Copy(h, reader{ctx, f})
-	if err != nil {
-		return "", err
+	if err := read(f, before.Size()); err != nil {
+		return err
 	}
 	after, err := os.Lstat(path)
-	if err != nil || !os.SameFile(before, after) || n != before.Size() || !before.ModTime().Equal(after.ModTime()) {
-		return "", fmt.Errorf("source changed")
+	if err != nil || !os.SameFile(before, after) || after.Size() != before.Size() || !before.ModTime().Equal(after.ModTime()) {
+		return fmt.Errorf("source changed")
 	}
-	return fmt.Sprintf("%x", h.Sum(nil)), nil
+	return nil
+}
+
+// DigestAt returns the SHA-256 of a file and of its first n bytes for each n in
+// lengths, which must ascend. The file is read once.
+func DigestAt(ctx context.Context, path string, lengths []int64) (all string, at map[int64]string, err error) {
+	err = unchanged(path, func(f *os.File, size int64) error {
+		h := sha256.New()
+		var done int64
+		for _, n := range lengths {
+			if n < done || n > size {
+				return fmt.Errorf("source changed")
+			}
+			if _, err := io.CopyN(h, reader{ctx, f}, n-done); err != nil {
+				return err
+			}
+			if at == nil {
+				at = make(map[int64]string, len(lengths))
+			}
+			at[n], done = fmt.Sprintf("%x", h.Sum(nil)), n
+		}
+		n, err := io.Copy(h, reader{ctx, f})
+		if err != nil {
+			return err
+		}
+		if done+n != size {
+			return fmt.Errorf("source changed")
+		}
+		all = fmt.Sprintf("%x", h.Sum(nil))
+		return nil
+	})
+	if err != nil {
+		return "", nil, err
+	}
+	return all, at, nil
+}
+
+// Beginnings hashes the first short and the first long bytes of a file, where
+// it has that many, and measures it without the zeros at its end.
+func Beginnings(ctx context.Context, path string, short, long int) (a, b string, filled int64, err error) {
+	err = unchanged(path, func(f *os.File, size int64) error {
+		head := make([]byte, min(size, int64(long)))
+		if _, err := io.ReadFull(reader{ctx, f}, head); err != nil {
+			return err
+		}
+		if len(head) >= short {
+			a = fmt.Sprintf("%x", sha256.Sum256(head[:short]))
+		}
+		if len(head) >= long {
+			b = fmt.Sprintf("%x", sha256.Sum256(head))
+		}
+		filled, err = Filled(ctx, f, size)
+		return err
+	})
+	if err != nil {
+		return "", "", 0, err
+	}
+	return a, b, filled, nil
+}
+
+// Filled is the length of a file without the zeros at its end.
+func Filled(ctx context.Context, f io.ReaderAt, size int64) (int64, error) {
+	buf := make([]byte, 1<<16)
+	for size > 0 {
+		if err := ctx.Err(); err != nil {
+			return 0, err
+		}
+		from := max(size-int64(len(buf)), 0)
+		if n, err := f.ReadAt(buf[:size-from], from); int64(n) != size-from {
+			return 0, err
+		}
+		for i := size - from - 1; i >= 0; i-- {
+			if buf[i] != 0 {
+				return from + i + 1, nil
+			}
+		}
+		size = from
+	}
+	return 0, nil
 }
 
 type reader struct {

@@ -14,6 +14,8 @@ const fewBytes = 32
 // mostCandidates bounds a list of files that fit equally well.
 const mostCandidates = 5
 
+var contextNever = context.Background()
+
 var limits = map[Type]string{
 	SameContent: "Equal bytes do not say which file is the original, which is newer or which one to keep.",
 	Holds:       "The component and the file have the same bytes. That does not say which came first, or that one was taken from the other.",
@@ -53,7 +55,7 @@ func Relate(ctx context.Context, files []File) (Result, error) {
 	for _, step := range []struct {
 		phase string
 		do    func()
-	}{{"index", e.collect}, {"group", e.copies}, {"index", e.look}, {"match", e.holds}, {"match", e.shared}, {"match", e.claims}} {
+	}{{"index", e.collect}, {"group", e.copies}, {"index", e.look}, {"match", e.holds}, {"match", e.shared}, {"match", e.claims}, {"match", e.prefixes}} {
 		if err := ctx.Err(); err != nil {
 			return Result{}, err
 		}

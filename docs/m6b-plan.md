@@ -1,6 +1,6 @@
 # M6b · Staged plan: damaged and similar files
 
-**Plan only. Nothing here is built.** [M6a](m6a.md) relates files with equal bytes. M6b finds files that are *almost* equal: cut off, damaged, re-saved or edited. Similarity suggests a pair; only a check of the pair establishes a relation.
+**Stage 1 is built and measured in [M6b](m6b.md). The rest is a plan.** [M6a](m6a.md) relates files with equal bytes. M6b finds files that are *almost* equal: cut off, damaged, re-saved or edited. Similarity suggests a pair; only a check of the pair establishes a relation.
 
 **Recommendation:** M6b delivers stages 1 and 2. They rest on equal bytes and help most after a recovery. Stages 3 and 4 follow one at a time, each only if the one before meets its target.
 
@@ -47,7 +47,7 @@ So an equal beginning selects a candidate and nothing more, and a few shared blo
 |---|---|
 | Shortest file considered | 4 KB |
 | `prefix-of`, `proven` | every byte of the shorter equals the start of the longer |
-| read as *cut off*, `likely` | all three: one counterpart; the shorter lacks its format's end; it reaches at least 4 KB past the format's header |
+| read as *cut off*, `likely` | one counterpart; the shorter's structure is broken; a JPEG, PNG or GIF reaches 4 KB past its header, another checked format is 64 KB or more |
 | read as *cut off*, `possible` | unknown format or plain text, and at least 64 KB |
 | no reading | the shorter is complete in itself |
 | `insufficient` | two longer files fit that are not beginnings of each other |
@@ -55,7 +55,7 @@ So an equal beginning selects a candidate and nothing more, and a few shared blo
 - **Format's end:** JPEG end marker, PNG `IEND`, GIF trailer, ZIP directory, PDF `%%EOF`, and the stated size in RIFF and MP4. No decoding is needed.
 - **Why a complete shorter file gets no reading:** an older PDF is the beginning of its incrementally saved successor, and a photo is the beginning of the same photo with a video appended.
 - **Why 4 KB past the header:** pictures from one camera can share tens of KB of header.
-- **Zeros at the end:** recovery tools pad files. If the shorter file differs only by zeros at its end, the comparison stops before them, the report says so, and the reading stays `likely` at most.
+- **Zeros at the end:** recovery tools pad files. If the shorter file differs only by 16 or more zeros at its end, the comparison stops before them, the relation is `padded-prefix-of`, and the reading stays `likely` at most.
 - **Chains:** if B continues A and C continues B, both are stated, and A points to C.
 - **Bounds:** at most 1,000 different lengths are checked against one beginning. More are counted as not compared.
 
