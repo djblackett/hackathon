@@ -277,6 +277,32 @@ func TestRepetitionAddsNothing(t *testing.T) {
 	}
 }
 
+func TestWeakNamesAreNeverProposed(t *testing.T) {
+	weak := population
+	weak.Confidence = naming.Low
+	r := relate.Result{Texts: []relate.TextGroup{text("a", "b")}}
+	o := of(t, Combine([]File{file("a", weak), file("b")}, r, Options{}), "b")
+	same(t, names(o, evidence.UseProposed))
+	same(t, names(o, evidence.UseAlternative), population.Base)
+	// Nor do they compete with what a file says itself.
+	other := title("Annual Budget Overview", content)
+	other.Confidence = naming.Low
+	same(t, offered(of(t, Combine([]File{file("a", weak), file("b", other)}, r, Options{}), "b")))
+	// A better supported member of the group comes first.
+	files := []File{file("a", weak), file("c", other), file("d", title("Harbor Bridge Inspection", content)), file("b")}
+	o = of(t, Combine(files, relate.Result{Texts: []relate.TextGroup{text("a", "b", "c", "d")}}, Options{}), "b")
+	same(t, names(o, evidence.UseProposed), "harbor-bridge-inspection")
+	// Doubtful labels and disputed names stay where they are.
+	bad := label("snow-leopard")
+	bad.Confidence = naming.Low
+	weak.Disputed = true
+	for _, n := range []Name{bad, weak} {
+		b := file("b")
+		b.Content = "c-a"
+		same(t, offered(of(t, Combine([]File{file("a", n), b}, relate.Result{}, Options{}), "b")))
+	}
+}
+
 func TestSeveralCounterparts(t *testing.T) {
 	files := []File{file("a", population), file("b", title("Harbor Bridge Inspection", content)), file("part")}
 	r := relate.Result{Relations: []relate.Relation{link("part", "a", relate.PrefixOf, "cut-off"), link("part", "b", relate.PrefixOf, "cut-off")}}
@@ -330,6 +356,11 @@ func TestPrivateDetailsStay(t *testing.T) {
 			t.Fatal(string(j))
 		}
 	}
+	// Who a document belongs to stays with it, unless the text is the same.
+	bill := Name{Base: "invoice-ada-abbott-roof-repair", Level: naming.Specific, Basis: basisFile, Confidence: naming.High, Parts: []naming.Part{
+		{Is: "kind", Text: "invoice", Channel: content}, {Is: "owner", Text: "Ada Abbott", Channel: content}, {Is: "title", Text: "Roof repair", Channel: content}}}
+	same(t, offered(of(t, Combine([]File{file("a", bill), file("b")}, relate.Result{Relations: []relate.Relation{link("b", "a", relate.PrefixOf, "cut-off")}}, Options{}), "b")), "invoice-roof-repair-possible-cut-off-copy")
+	same(t, offered(of(t, Combine([]File{file("a", bill), file("b")}, relate.Result{Texts: []relate.TextGroup{text("a", "b")}}, Options{}), "b")), bill.Base)
 	// A file with details that analyze kept back lends along equality only.
 	a := file("a", population)
 	a.Guarded = true
@@ -368,6 +399,45 @@ func TestCropNeedsToShowTheSubject(t *testing.T) {
 	same(t, offered(of(t, Combine([]File{whole, file("crop")}, x, Options{}), "crop")))
 	same(t, offered(of(t, Combine([]File{whole, file("crop", label("grey-rock"))}, x, Options{}), "crop")), "snow-leopard-on-rock-possible-crop")
 	same(t, offered(of(t, Combine([]File{whole, file("crop", label("blue-sky"))}, x, Options{}), "crop")))
+}
+
+func TestLabels(t *testing.T) {
+	kinds := map[string][]string{"cow": {"is animal"}, "animal": nil, "truck": nil}
+	opt := Options{Mentions: func(s string) (out []evidence.Inference) {
+		for _, w := range strings.Fields(s) {
+			if basis, ok := kinds[w]; ok {
+				out = append(out, evidence.Inference{Kind: evidence.InferObject, Label: w, Basis: basis})
+			}
+		}
+		return out
+	}}
+	r := relate.Result{Pictures: []relate.PictureGroup{{ID: "looks-1", Same: "look", Files: []string{"a", "b"}, Reading: &relate.Reading{What: "saved-again", Strength: relate.Possible}}}}
+	for _, x := range [][3]string{{"animal", "cow", "cow-possible-copy"}, {"cow", "animal", ""}, {"truck", "cow", ""}, {"", "cow", "cow-possible-copy"}} {
+		b := file("b")
+		if x[0] != "" {
+			b = file("b", label(x[0]))
+		}
+		var want []string
+		if x[2] != "" {
+			want = []string{x[2]}
+		}
+		var got []string
+		for _, o := range Combine([]File{file("a", label(x[1])), b}, r, opt).Files {
+			if o.File == "b" {
+				got = offered(o)
+			}
+		}
+		same(t, got, want...)
+	}
+}
+
+func TestAFileBorrowsNothingFromItself(t *testing.T) {
+	a := file("a", population, label("bar-chart"))
+	b := a
+	b.ID = "b"
+	if got := Combine([]File{a, b}, relate.Result{}, Options{}); len(got.Files) != 0 {
+		t.Fatalf("%+v", got.Files)
+	}
 }
 
 func TestPartNeedsTheBeginning(t *testing.T) {

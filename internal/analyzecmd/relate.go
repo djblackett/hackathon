@@ -46,7 +46,8 @@ file system and length are never used for that. It also finds pages that were
 taken out of a document and, for pictures that analyze has read with the same
 --journal, the document they show. With --references it links documents that name
 an invoice, order, report or project number to those that have it. Both turn on
---text. Numbers and organisations are never written to a report.
+--text. Numbers and organisations are never written to a report. --stated adds the
+version or date that each document gives for itself, which combine can use.
 
 Numbers are compared as hashes and forgotten at the end. --keep-ids KEYFILE keeps
 the hashes in the journal for later runs, with stated versions and dates, and their

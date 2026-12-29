@@ -304,14 +304,14 @@ func assess(in Input, pool []Proposal) Result {
 		incomplete = incomplete || o.NeedsMore() || o.Truncated || o.Status == "damaged"
 	}
 	if best.Support[0].Partial {
-		best.Conflicts = append(best.Conflicts, "supporting text is incomplete")
+		best.Conflicts = append(best.Conflicts, clippedText)
 	}
 	for _, p := range pool[1:] {
 		if len(r.Alternatives) < 2 {
 			r.Alternatives = append(r.Alternatives, p.Base)
 		}
 		if p.Class == Informative && !p.inferred() && best.Rank-p.Rank < .5 && !related(best.Base, p.Base) {
-			best.Conflicts = append(best.Conflicts, "another phrase is equally prominent")
+			best.Conflicts = append(best.Conflicts, tied)
 			break
 		}
 	}

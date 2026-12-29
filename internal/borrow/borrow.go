@@ -50,7 +50,7 @@ type Name struct {
 	Level      naming.Level
 	Basis      string
 	Confidence string
-	Disputed   bool
+	Disputed   bool          // something speaks against it
 	Parts      []naming.Part // empty when the report does not tell them
 	// InText says that the text of the file confirms the title. It may be
 	// confirmed in most of its words only.
@@ -148,6 +148,7 @@ type loan struct {
 	level    naming.Level
 	from     Name
 	leftOut  []string
+	weak     bool // its own file supports it weakly
 	also     bool // other contents of the group say the same
 }
 
@@ -293,7 +294,8 @@ func plain(text string) (out string, changed bool) {
 // lend applies a rule to one name of a content. It returns false when nothing
 // that names a subject may cross.
 func (e *engine) lend(c int, n Name, r *rule, channels []evidence.Channel) (l loan, ok bool) {
-	if n.Disputed || n.Confidence == naming.Low {
+	weak := n.Confidence == naming.Low
+	if n.Disputed || weak && n.Basis != basisFile {
 		return l, false
 	}
 	parts := n.Parts
@@ -307,7 +309,7 @@ func (e *engine) lend(c int, n Name, r *rule, channels []evidence.Channel) (l lo
 		}
 		parts = []naming.Part{p}
 	}
-	l = loan{source: c, verified: r.verified, rule: r, from: n, level: n.Level}
+	l = loan{source: c, verified: r.verified, rule: r, from: n, level: n.Level, weak: weak}
 	out := func(what string) {
 		if !slices.Contains(l.leftOut, what) {
 			l.leftOut = append(l.leftOut, what)
@@ -327,6 +329,9 @@ func (e *engine) lend(c int, n Name, r *rule, channels []evidence.Channel) (l lo
 			continue
 		case !r.exact && (p.Is == "identifier" || p.Is == "date"):
 			out("numbers and dates")
+			continue
+		case !r.exact && p.Is == "owner":
+			out("people and organisations")
 			continue
 		}
 		if !r.exact {
@@ -445,8 +450,17 @@ func (e *engine) equal(r relate.Result) {
 
 func (g *group) trim() {
 	slices.SortStableFunc(g.lent, func(a, b loan) int {
-		if a.verified != b.verified {
-			return map[bool]int{true: -1, false: 1}[a.verified]
+		order := func(l loan) (n int) {
+			if !l.verified {
+				n = 2
+			}
+			if l.weak {
+				n++
+			}
+			return n
+		}
+		if d := order(a) - order(b); d != 0 {
+			return d
 		}
 		x, y := a.from, b.from
 		x.Level, y.Level = a.level, b.level
@@ -615,7 +629,7 @@ func (e *engine) tellApart(g *relate.Family) {
 		if says[c] = cmp.Or(s.Version, s.Date); says[c] == "" {
 			continue
 		}
-		if n, ok := e.reliable(c); ok {
+		if n, ok := e.stated(c); ok {
 			if different[n.Base] == nil {
 				different[n.Base] = map[string]bool{}
 			}
@@ -623,7 +637,7 @@ func (e *engine) tellApart(g *relate.Family) {
 		}
 	}
 	for c, text := range says {
-		n, ok := e.reliable(c)
+		n, ok := e.stated(c)
 		if !ok || len(different[n.Base]) < 2 {
 			continue
 		}
@@ -638,16 +652,18 @@ func (e *engine) tellApart(g *relate.Family) {
 	}
 }
 
-// reliable returns the own name of a content if nothing speaks against it.
-func (e *engine) reliable(c int) (Name, bool) {
+// stated returns the own name of a content if its own words gave it. It may be
+// weak, because only something that the file says itself is added to it.
+func (e *engine) stated(c int) (Name, bool) {
 	for _, i := range e.contents[c] {
-		if f := &e.files[i]; f.Named && sound(f.Names[0]) {
+		if f := &e.files[i]; f.Named && f.Names[0].Basis == basisFile && f.Names[0].Level >= naming.Descriptive && !f.Names[0].Disputed {
 			return f.Names[0], true
 		}
 	}
 	return Name{}, false
 }
 
+// sound names stay in front of anything borrowed.
 func sound(n Name) bool {
 	return n.Basis == basisFile && n.Level >= naming.Descriptive && n.Confidence != naming.Low && !n.Disputed
 }

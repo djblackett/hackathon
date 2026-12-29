@@ -378,7 +378,7 @@ func ownNames(f *Analyzed) (out []borrow.Name) {
 		}
 	}
 	if p.Name != "" {
-		n := borrow.Name{Base: p.Name, Level: levelOf(p.Level), Basis: string(p.Basis), Confidence: p.Confidence, Disputed: len(p.Conflicts) > 0}
+		n := borrow.Name{Base: p.Name, Level: levelOf(p.Level), Basis: string(p.Basis), Confidence: p.Confidence, Disputed: naming.Contradicted(p.Conflicts)}
 		if p.Basis != BasisModel {
 			n.Parts, n.InText = partsOf(p.Support), slices.Contains(p.Support, agreedPrefix+string(evidence.ChannelContent))
 		}
@@ -386,17 +386,15 @@ func ownNames(f *Analyzed) (out []borrow.Name) {
 	}
 	if f.Evidence != nil {
 		for _, n := range f.Evidence.Name.Names {
-			add(borrow.Name{Base: n.Base, Level: n.Level, Basis: string(basisOf(n)), Confidence: n.Confidence, Disputed: len(n.Conflicts) > 0, Parts: n.Parts, InText: slices.Contains(n.Agreed, evidence.ChannelContent)})
+			add(borrow.Name{Base: n.Base, Level: n.Level, Basis: string(basisOf(n)), Confidence: n.Confidence, Disputed: naming.Contradicted(n.Conflicts), Parts: n.Parts, InText: slices.Contains(n.Agreed, evidence.ChannelContent)})
 		}
 	}
 	for _, a := range p.Alternatives {
-		// Why it was not preferred is not told, so it counts as weak, except
-		// that a picture shows the same to everybody.
-		n := borrow.Name{Base: a.Name, Level: levelOf(a.Level), Basis: string(a.Basis)}
-		if a.Basis == BasisFile {
-			n.Confidence = naming.Low
+		// Another phrase of the file was preferred, so these stay behind.
+		// Labels are lent, because a picture shows the same to everybody.
+		if a.Basis != BasisFile {
+			add(borrow.Name{Base: a.Name, Level: levelOf(a.Level), Basis: string(a.Basis)})
 		}
-		add(n)
 	}
 	return out
 }

@@ -36,7 +36,7 @@ Evidence is borrowed, never a file name. What may cross depends on the relation:
   the same words    titles and subjects from the text
   anything less     only a marked alternative, such as "...-possible-fragment"
 
-Numbers and dates never cross an uncertain relation. A file's own name always
+Numbers, dates, people and organisations never cross an uncertain relation. A file's own name always
 stays in the report, and nothing uncertain comes before it. Documents that share
 a form, a number or a passage lend each other nothing. A borrowed name is never
 lent on, and the same evidence that arrives twice counts once.

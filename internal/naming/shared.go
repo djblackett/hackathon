@@ -1,9 +1,25 @@
 package naming
 
-import "github.com/djblackett/bootdev-hackathon/internal/evidence"
+import (
+	"slices"
+
+	"github.com/djblackett/bootdev-hackathon/internal/evidence"
+)
 
 // Small parts of the fusion rules that later stages must share, so that text
 // kept out of a name is kept out of a model's request and answer too.
+
+const (
+	tied        = "another phrase is equally prominent"
+	clippedText = "supporting text is incomplete"
+	missingPart = "part of the file is missing, so the evidence may be incomplete"
+)
+
+// Contradicted tells conflicts that speak against a name from those that only
+// say that its support is thin.
+func Contradicted(conflicts []string) bool {
+	return slices.ContainsFunc(conflicts, func(c string) bool { return c != tied && c != clippedText && c != missingPart })
+}
 
 // Private explains why text must not appear in a name, or returns "".
 func Private(text string) string {

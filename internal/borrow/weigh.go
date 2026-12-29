@@ -42,6 +42,8 @@ func (e *engine) compare(own Name, base string) stand {
 	switch e.meets(own.Base, base) {
 	case yes:
 		return adds
+	case broader:
+		return repeats
 	case no:
 		return disputes
 	}
@@ -61,6 +63,7 @@ type answer uint8
 const (
 	unknown answer = iota
 	yes
+	broader // both mean one thing, and the second name says less about it
 	no
 )
 
@@ -80,10 +83,14 @@ func (e *engine) meets(a, b string) answer {
 	theirs := e.opt.Mentions(strings.ReplaceAll(b, "-", " "))
 	for _, x := range e.opt.Mentions(strings.ReplaceAll(a, "-", " ")) {
 		for _, y := range theirs {
-			if slices.Contains(kin(x), y.Label) || slices.Contains(kin(y), x.Label) {
+			if slices.Contains(kin(y), x.Label) {
 				return yes
 			}
-			if x.Kind == y.Kind && x.Kind != evidence.InferCategory {
+			if slices.Contains(kin(x), y.Label) {
+				verdict = broader
+				continue
+			}
+			if x.Kind == y.Kind && x.Kind != evidence.InferCategory && verdict == unknown {
 				verdict = no
 			}
 		}
@@ -96,7 +103,7 @@ func (e *engine) meets(a, b string) answer {
 func (e *engine) visible(f *File, base string) bool {
 	return slices.ContainsFunc(f.Names, func(n Name) bool {
 		looked := n.Basis != basisFile || slices.ContainsFunc(n.Parts, func(p naming.Part) bool { return p.Channel == seen || p.Channel == recognised })
-		return looked && (shares(n.Base, base) || e.meets(n.Base, base) == yes)
+		return looked && (shares(n.Base, base) || slices.Contains([]answer{yes, broader}, e.meets(n.Base, base)))
 	})
 }
 
@@ -115,6 +122,9 @@ func (e *engine) weigh(f *File, o offer) (b evidence.Borrowed, s stand) {
 	if o.from.Basis != basisFile {
 		b.Limits = append(b.Limits, "a picture model vouches for this name, and some of its names are wrong")
 	}
+	if o.weak {
+		b.Limits = append(b.Limits, "the other file supports this name only weakly itself")
+	}
 	if f.Undone != "" {
 		b.Limits = append(b.Limits, "the file itself may say more: "+f.Undone)
 	}
@@ -124,7 +134,7 @@ func (e *engine) weigh(f *File, o offer) (b evidence.Borrowed, s stand) {
 	}
 	reject := func(why string) { b.Use, b.Why = evidence.UseRejected, why }
 	b.Use = evidence.UseAlternative
-	if o.verified {
+	if o.verified && !o.weak {
 		b.Use = evidence.UseProposed
 	}
 	against := "the file's own evidence says something else"
@@ -136,6 +146,8 @@ func (e *engine) weigh(f *File, o offer) (b evidence.Borrowed, s stand) {
 		b.Why = "the file's own evidence gives no name"
 	case s == repeats:
 		reject("the file's own name says as much already")
+	case o.weak && f.Names[0].Basis == basisFile && f.Names[0].Level >= naming.Descriptive:
+		reject("the file's own name is as well supported")
 	case own && s == adds:
 		reject("the file's own name is well supported, so it stays; this one would only be longer")
 		if o.verified {
@@ -147,6 +159,9 @@ func (e *engine) weigh(f *File, o offer) (b evidence.Borrowed, s stand) {
 		if o.verified {
 			b.Use, b.Why = evidence.UseAlternative, against+", so both are shown"
 		}
+	case !o.verified && f.Names[0].Basis != basisFile && o.from.Basis != basisFile && s != adds:
+		b.Conflicts = []string{against}
+		reject("a picture model said something else about the file itself")
 	case s == adds:
 		b.Why = "it says more than the file's own name and does not contradict it"
 	default:
@@ -186,7 +201,7 @@ func (e *engine) outcome(i int) (out Outcome, told bool) {
 			agreed = agreed || l.also && l.source == c && l.verified
 			// The same bytes can have been named by another analysis. Otherwise a
 			// file does not learn from itself.
-			if l.source != c || g.kind == relate.SameContent {
+			if l.source != c || g.kind == relate.SameContent && !slices.ContainsFunc(f.Names, func(n Name) bool { return n.Base == l.from.Base }) {
 				strength := relate.Proven
 				all = append(all, offer{loan: l, link: g.id, relation: string(g.kind), strength: string(strength)})
 			}

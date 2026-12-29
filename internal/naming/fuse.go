@@ -687,7 +687,7 @@ func (f *fuser) settle() {
 		}
 		if damaged || slices.ContainsFunc(n.support[:min(1, len(n.support))], func(i evidence.Item) bool { return i.Partial }) {
 			n.Confidence = Low
-			n.Conflicts = append(n.Conflicts, "part of the file is missing, so the evidence may be incomplete")
+			n.Conflicts = append(n.Conflicts, missingPart)
 		}
 		n.LevelName = n.Level.String()
 	}
