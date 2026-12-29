@@ -1,14 +1,14 @@
 {
  "schema": "m6b-1",
- "rules": "cut-1",
- "checks": "shape-1",
+ "rules": "cut-1, parts-of-1",
+ "checks": "shape-2",
  "cuts": {
   "dev": {
    "half": "dev",
    "sources": 2951,
    "files": 5877,
    "megabytes": 1151,
-   "seconds": 0.8,
+   "seconds": 1.5,
    "complete": true,
    "cases": {
     "appended": 412,
@@ -108,7 +108,7 @@
    "sources": 2883,
    "files": 5790,
    "megabytes": 1104,
-   "seconds": 0.9,
+   "seconds": 1.5,
    "complete": true,
    "cases": {
     "appended": 389,
@@ -205,7 +205,7 @@
    "cut_files_too_short": 111
   },
   "real": {
-   "seconds": 0.5,
+   "seconds": 2.0,
    "files": 7556,
    "complete": true,
    "incomplete": [],
@@ -249,5 +249,421 @@
    "ms": 685
   }
  ],
- "default_report_identical_to": "068c7f0"
+ "default_report_identical_to": "068c7f0",
+ "chunks": "chunks-1",
+ "pieces": {
+  "dev": {
+   "half": "dev",
+   "sources": 1829,
+   "sources_left_out_as_related": 84,
+   "files": 3754,
+   "megabytes": 1268,
+   "seconds": 1.3,
+   "complete": true,
+   "incomplete": [],
+   "cases": {
+    "beginning-lost": 230,
+    "deleted": 224,
+    "embedded": 244,
+    "fragment": 926,
+    "hole": 510,
+    "holes": 226,
+    "inserted": 260,
+    "no-original": 106,
+    "only-edited": 202,
+    "overwritten": 180,
+    "shared-part": 252,
+    "siblings": 192
+   },
+   "facts": {
+    "reported": 1810,
+    "with_ranges": 1809,
+    "false": 0
+   },
+   "possible_by_case": {
+    "no-original": 96,
+    "hole": 33,
+    "shared-part": 55,
+    "fragment": 441,
+    "only-edited": 91,
+    "siblings": 28,
+    "beginning-lost": 115,
+    "overwritten": 13,
+    "deleted": 84,
+    "embedded": 122,
+    "holes": 23,
+    "inserted": 12
+   },
+   "damaged-copy": {
+    "by_case": {
+     "inserted": 118,
+     "hole": 222,
+     "holes": 86,
+     "siblings": 158,
+     "deleted": 28,
+     "only-edited": 5,
+     "overwritten": 77,
+     "no-original": 2
+    },
+    "wrong_by_case": {
+     "no-original": 2,
+     "only-edited": 1
+    },
+    "without_only_edited": {
+     "reported": 691,
+     "wrong": 2,
+     "observed_error": 0.00289,
+     "upper95": 0.00908,
+     "meets_target_observed": true,
+     "establishes_below_1_percent": true
+    },
+    "only_edited_counted_as_wrong": {
+     "reported": 696,
+     "wrong": 7,
+     "observed_error": 0.01006,
+     "upper95": 0.01881,
+     "meets_target_observed": false,
+     "establishes_below_1_percent": false
+    }
+   },
+   "fragment": {
+    "by_case": {},
+    "wrong_by_case": {},
+    "without_only_edited": {
+     "reported": 0,
+     "wrong": 0,
+     "observed_error": null,
+     "upper95": null,
+     "meets_target_observed": false,
+     "establishes_below_1_percent": false
+    },
+    "only_edited_counted_as_wrong": {
+     "reported": 0,
+     "wrong": 0,
+     "observed_error": null,
+     "upper95": null,
+     "meets_target_observed": false,
+     "establishes_below_1_percent": false
+    }
+   },
+   "recall": {
+    "beginning-lost": {
+     "possible": 113,
+     "nothing": 2
+    },
+    "deleted": {
+     "possible": 84,
+     "likely": 28
+    },
+    "fragment": {
+     "possible": 306,
+     "nothing": 19
+    },
+    "hole": {
+     "likely": 306,
+     "possible": 40,
+     "nothing": 4,
+     "insufficient": 1
+    },
+    "holes": {
+     "possible": 41,
+     "likely": 160,
+     "nothing": 8
+    },
+    "inserted": {
+     "likely": 118,
+     "possible": 3,
+     "nothing": 9
+    },
+    "overwritten": {
+     "likely": 77,
+     "nothing": 2,
+     "possible": 11
+    }
+   }
+  },
+  "heldBeforeLowering": {
+   "half": "held",
+   "sources": 1793,
+   "sources_left_out_as_related": 84,
+   "files": 3697,
+   "megabytes": 1221,
+   "seconds": 1.4,
+   "complete": true,
+   "incomplete": [],
+   "cases": {
+    "beginning-lost": 200,
+    "deleted": 264,
+    "embedded": 232,
+    "fragment": 872,
+    "hole": 454,
+    "holes": 274,
+    "inserted": 210,
+    "no-original": 112,
+    "only-edited": 204,
+    "overwritten": 208,
+    "shared-part": 222,
+    "siblings": 222
+   },
+   "facts": {
+    "reported": 1800,
+    "with_ranges": 1800,
+    "false": 0
+   },
+   "possible_by_case": {
+    "fragment": 416,
+    "shared-part": 60,
+    "beginning-lost": 100,
+    "no-original": 91,
+    "only-edited": 89,
+    "deleted": 101,
+    "siblings": 35,
+    "holes": 29,
+    "overwritten": 16,
+    "embedded": 115,
+    "hole": 24,
+    "inserted": 9
+   },
+   "damaged-copy": {
+    "by_case": {
+     "siblings": 179,
+     "hole": 202,
+     "overwritten": 88,
+     "inserted": 96,
+     "holes": 104,
+     "deleted": 30,
+     "only-edited": 7,
+     "no-original": 9
+    },
+    "wrong_by_case": {
+     "only-edited": 2,
+     "no-original": 9
+    },
+    "without_only_edited": {
+     "reported": 708,
+     "wrong": 9,
+     "observed_error": 0.01271,
+     "upper95": 0.02208,
+     "meets_target_observed": false,
+     "establishes_below_1_percent": false
+    },
+    "only_edited_counted_as_wrong": {
+     "reported": 715,
+     "wrong": 16,
+     "observed_error": 0.02238,
+     "upper95": 0.03379,
+     "meets_target_observed": false,
+     "establishes_below_1_percent": false
+    }
+   },
+   "fragment": {
+    "by_case": {},
+    "wrong_by_case": {},
+    "without_only_edited": {
+     "reported": 0,
+     "wrong": 0,
+     "observed_error": null,
+     "upper95": null,
+     "meets_target_observed": false,
+     "establishes_below_1_percent": false
+    },
+    "only_edited_counted_as_wrong": {
+     "reported": 0,
+     "wrong": 0,
+     "observed_error": null,
+     "upper95": null,
+     "meets_target_observed": false,
+     "establishes_below_1_percent": false
+    }
+   },
+   "recall": {
+    "beginning-lost": {
+     "possible": 98,
+     "nothing": 2
+    },
+    "deleted": {
+     "possible": 101,
+     "likely": 30,
+     "nothing": 1
+    },
+    "fragment": {
+     "possible": 294,
+     "nothing": 12
+    },
+    "hole": {
+     "likely": 295,
+     "possible": 37,
+     "nothing": 6
+    },
+    "holes": {
+     "possible": 46,
+     "likely": 190,
+     "nothing": 12
+    },
+    "inserted": {
+     "likely": 96,
+     "nothing": 8,
+     "possible": 1
+    },
+    "overwritten": {
+     "possible": 12,
+     "likely": 88,
+     "nothing": 4
+    }
+   }
+  },
+  "held": {
+   "half": "held",
+   "sources": 1793,
+   "sources_left_out_as_related": 84,
+   "files": 3697,
+   "megabytes": 1221,
+   "seconds": 1.6,
+   "complete": true,
+   "incomplete": [],
+   "cases": {
+    "beginning-lost": 200,
+    "deleted": 264,
+    "embedded": 232,
+    "fragment": 872,
+    "hole": 454,
+    "holes": 274,
+    "inserted": 210,
+    "no-original": 112,
+    "only-edited": 204,
+    "overwritten": 208,
+    "shared-part": 222,
+    "siblings": 222
+   },
+   "facts": {
+    "reported": 1800,
+    "with_ranges": 1800,
+    "false": 0
+   },
+   "possible_by_case": {
+    "fragment": 416,
+    "siblings": 214,
+    "shared-part": 60,
+    "beginning-lost": 100,
+    "no-original": 100,
+    "hole": 226,
+    "only-edited": 96,
+    "overwritten": 104,
+    "inserted": 105,
+    "deleted": 131,
+    "holes": 133,
+    "embedded": 115
+   },
+   "damaged-copy": {
+    "by_case": {},
+    "wrong_by_case": {},
+    "without_only_edited": {
+     "reported": 0,
+     "wrong": 0,
+     "observed_error": null,
+     "upper95": null,
+     "meets_target_observed": false,
+     "establishes_below_1_percent": false
+    },
+    "only_edited_counted_as_wrong": {
+     "reported": 0,
+     "wrong": 0,
+     "observed_error": null,
+     "upper95": null,
+     "meets_target_observed": false,
+     "establishes_below_1_percent": false
+    }
+   },
+   "fragment": {
+    "by_case": {},
+    "wrong_by_case": {},
+    "without_only_edited": {
+     "reported": 0,
+     "wrong": 0,
+     "observed_error": null,
+     "upper95": null,
+     "meets_target_observed": false,
+     "establishes_below_1_percent": false
+    },
+    "only_edited_counted_as_wrong": {
+     "reported": 0,
+     "wrong": 0,
+     "observed_error": null,
+     "upper95": null,
+     "meets_target_observed": false,
+     "establishes_below_1_percent": false
+    }
+   },
+   "recall": {
+    "beginning-lost": {
+     "possible": 98,
+     "nothing": 2
+    },
+    "deleted": {
+     "possible": 131,
+     "nothing": 1
+    },
+    "fragment": {
+     "possible": 294,
+     "nothing": 12
+    },
+    "hole": {
+     "possible": 332,
+     "nothing": 6
+    },
+    "holes": {
+     "possible": 235,
+     "another-file": 1,
+     "nothing": 12
+    },
+    "inserted": {
+     "possible": 97,
+     "nothing": 8
+    },
+    "overwritten": {
+     "possible": 100,
+     "nothing": 4
+    }
+   }
+  },
+  "real": {
+   "seconds": 1.9,
+   "files": 7556,
+   "complete": true,
+   "incomplete": [],
+   "relations": 133,
+   "false_facts": 0,
+   "readings": {
+    "related possible": 98,
+    "related insufficient": 26,
+    "damaged-copy possible": 9
+   }
+  }
+ },
+ "parts_signatures_100000_seconds": {
+  "nothing-shared": 1.83,
+  "pairs": 1.61,
+  "families-of-20": 2.51,
+  "one-template": 0.53
+ },
+ "chunking_MB_per_s_one_core": 517,
+ "real_collection": {
+  "files": 7556,
+  "megabytes": 2300,
+  "seconds": {
+   "plain": 0.2,
+   "damaged": 2.4,
+   "inspect+damaged": 3.8
+  },
+  "peak_MB": {
+   "plain": 36,
+   "damaged": 67,
+   "inspect+damaged": 80
+  },
+  "report_bytes": {
+   "plain": 460939,
+   "damaged": 648426,
+   "inspect+damaged": 799879
+  }
+ }
 }

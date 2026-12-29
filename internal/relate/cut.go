@@ -50,7 +50,7 @@ type Cut struct {
 
 // Reading is an interpretation of compared bytes. It is never proven.
 type Reading struct {
-	What     string   `json:"what"` // cut-off
+	What     string   `json:"what"` // cut-off, damaged-copy, fragment or related
 	Strength Strength `json:"strength"`
 	Because  []string `json:"because"`
 }
@@ -239,32 +239,41 @@ func (e *engine) match() []match {
 	return out
 }
 
-// Matched lists the files that take part in a relation between beginnings, so
-// that only their structure has to be checked.
+// Matched lists the files that take part in a relation between beginnings or
+// parts, so that only their structure has to be checked.
 func Matched(files []File) []int {
 	e := &engine{ctx: contextNever, files: files, byHash: make(map[string]int, len(files))}
 	e.out.Summary = Summary{Outcomes: map[Outcome]int{}}
 	e.collect()
 	seen := map[int]bool{}
 	var out []int
-	for _, m := range e.match() {
-		for _, c := range append([]int{m.short}, m.longest...) {
+	add := func(contents ...int) {
+		for _, c := range contents {
 			if !seen[c] {
 				seen[c] = true
 				out = append(out, e.contents[c].files...)
 			}
 		}
 	}
+	beginnings := e.match()
+	for _, m := range beginnings {
+		add(m.short)
+		add(m.longest...)
+	}
+	for _, o := range e.overlaps(beginnings) {
+		add(o.small, o.large)
+	}
 	slices.Sort(out)
 	return out
 }
 
 func (e *engine) prefixes() {
-	if !slices.ContainsFunc(e.files, func(f File) bool { return f.Cut != nil }) {
+	if !slices.ContainsFunc(e.files, func(f File) bool { return f.Cut != nil || f.Pieces != nil }) {
 		return
 	}
 	e.out.Limits = maps.Clone(e.out.Limits)
 	maps.Copy(e.out.Limits, cutLimits)
+	maps.Copy(e.out.Limits, segmentLimits)
 	for _, m := range e.match() {
 		short := &e.files[e.contents[m.short].files[0]]
 		r := Relation{Type: PrefixOf, Strength: Proven}

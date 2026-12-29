@@ -31,6 +31,7 @@ type File struct {
 	Problem string  // why Content is missing
 	Inside  *Inside // nil when nobody looked
 	Cut     *Cut    // nil when nobody looked for beginnings
+	Pieces  *Pieces // nil when nobody cut it into parts
 }
 
 // Inside is what was found in a file: components with their checksums, ids it

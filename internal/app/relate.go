@@ -15,6 +15,7 @@ import (
 
 	"golang.org/x/text/unicode/norm"
 
+	"github.com/djblackett/bootdev-hackathon/internal/chunk"
 	"github.com/djblackett/bootdev-hackathon/internal/parts"
 	"github.com/djblackett/bootdev-hackathon/internal/relate"
 	"github.com/djblackett/bootdev-hackathon/internal/utils"
@@ -132,9 +133,9 @@ func Relate(ctx context.Context, roots []string, c RelateScan) (Relations, error
 		s.out.NotLooked = append(s.out.NotLooked, "embedded copies and statements about other files; add --inspect to look inside files")
 	}
 	if c.Damaged {
-		s.out.Versions["damaged"] = relate.CutVersion + "|" + parts.ShapeVersion
+		s.out.Versions["damaged"] = relate.CutVersion + "|" + relate.SegmentsVersion + "|" + chunk.Version + "|" + parts.ShapeVersion
 		s.out.Unsupported = slices.Clone(unsupported)
-		s.out.Unsupported[1] = "damaged copies other than a cut-off end, and cut files under 4 KB"
+		s.out.Unsupported[1] = "damaged copies and fragments under 64 KB other than a cut-off end, and damage inside compressed data that changes all that follows"
 		s.beginnings(ctx)
 	}
 	files := s.signatures()

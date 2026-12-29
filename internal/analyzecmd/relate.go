@@ -24,9 +24,10 @@ const relateText = `Finds files with the same content and, with --inspect, files
 inside documents and archives, and files that state something checkable about
 another one, such as checksum lists and XMP sidecars.
 
-With --damaged it also finds files that are the beginning of a longer one, byte
-for byte. Whether such a file was cut off is a reading of those bytes, shown
-apart from them and never as proven.
+With --damaged it also finds files that are the beginning of a longer one, and
+files of 64 KB or more that hold many equal parts. Whether that means a cut-off
+copy, a damaged copy or a fragment is a reading of those bytes, shown apart from
+them and never as proven.
 
 Give files or folders, or --from with a report of analyze. A report already
 holds the checksums, so without --inspect no file is opened.
@@ -53,7 +54,7 @@ func RelateCommand() *cli.Command {
 		Flags: []cli.Flag{
 			&cli.StringSliceFlag{Name: "from", Usage: "use the checksums in this report of analyze instead of reading files"},
 			&cli.BoolFlag{Name: "inspect", Usage: "look inside files for embedded copies and statements about other files"},
-			&cli.BoolFlag{Name: "damaged", Usage: "also find files that are the beginning of another, such as cut-off copies; reads more"},
+			&cli.BoolFlag{Name: "damaged", Usage: "also find cut-off copies, damaged copies and fragments; reads every larger file"},
 			&cli.IntFlag{Name: "max-entries", Value: d.Entries, Usage: "with --inspect, components compared per file"},
 			&cli.IntFlag{Name: "max-expand", Value: int(d.Total >> 20), Usage: "with --inspect, megabytes that one file may expand to"},
 			&cli.DurationFlag{Name: "file-time", Value: d.Time, Usage: "with --inspect, time for one file"},
@@ -150,8 +151,10 @@ func size(n int64) string {
 var phrases = map[relate.Type]string{
 	relate.Holds: "holds", relate.Lists: "states the checksum of", relate.Describes: "describes", relate.PreviewOf: "is a preview of",
 	relate.DerivedFrom: "says it was made from", relate.Mentions: "refers by name to",
-	relate.PrefixOf: "is the beginning of", relate.PaddedOf: "is, apart from zeros at its end, the beginning of",
+	relate.PrefixOf: "is the beginning of", relate.PaddedOf: "is, apart from zeros at its end, the beginning of", relate.SharesSegments: "shares parts with",
 }
+
+var readingNames = map[string]string{"cut-off": "a cut-off copy", "damaged-copy": "a damaged copy", "fragment": "a fragment", "related": "possibly related"}
 
 func listRelations(w io.Writer, r app.Relations, all bool) error {
 	out := &printer{w: w}
@@ -194,7 +197,14 @@ func listRelations(w io.Writer, r app.Relations, all bool) error {
 		if x.To != "" {
 			out.f("%q%s %s %q%s [%s]\n", paths[x.From], copies(x.FromCopies), phrases[x.Type], paths[x.To], copies(x.ToCopies), x.Strength)
 		} else {
-			out.f("%q%s %s one of %d files [%s]\n", paths[x.From], copies(x.FromCopies), phrases[x.Type], x.Fits, x.Strength)
+			which := "one of %d files"
+			switch x.Type {
+			case relate.PrefixOf, relate.PaddedOf:
+				which = "%d different files"
+			case relate.SharesSegments:
+				which = "%d files about equally"
+			}
+			out.f("%q%s %s "+which+" [%s]\n", paths[x.From], copies(x.FromCopies), phrases[x.Type], x.Fits, x.Strength)
 			for _, id := range x.Candidates {
 				out.f("  perhaps %q\n", paths[id])
 			}
@@ -213,7 +223,7 @@ func listRelations(w io.Writer, r app.Relations, all bool) error {
 			out.f("  against it: %s\n", c)
 		}
 		if x.Reading != nil {
-			out.f("  read as %s copy [%s]:", "a "+x.Reading.What, x.Reading.Strength)
+			out.f("  read as %s [%s]:", readingNames[x.Reading.What], x.Reading.Strength)
 			out.f(" %s\n", strings.Join(x.Reading.Because, "; "))
 		}
 		for _, l := range x.Limits {
@@ -263,7 +273,7 @@ func listRelations(w io.Writer, r app.Relations, all bool) error {
 	if t.Looked > 0 {
 		out.f("looked into %d different contents, with %d components\n", t.Looked, t.Parts)
 	}
-	for _, k := range []relate.Type{relate.Holds, relate.Lists, relate.Describes, relate.PreviewOf, relate.DerivedFrom, relate.Mentions, relate.PrefixOf, relate.PaddedOf} {
+	for _, k := range []relate.Type{relate.Holds, relate.Lists, relate.Describes, relate.PreviewOf, relate.DerivedFrom, relate.Mentions, relate.PrefixOf, relate.PaddedOf, relate.SharesSegments} {
 		if len(t.Relations[k]) == 0 && t.Unmatched[k] == 0 {
 			continue
 		}
@@ -276,7 +286,7 @@ func listRelations(w io.Writer, r app.Relations, all bool) error {
 		out.f(" without-a-file-here=%d\n", t.Unmatched[k])
 	}
 	if len(t.Readings) > 0 {
-		out.f("read as cut-off copies:")
+		out.f("readings:")
 		for _, s := range []relate.Strength{relate.Likely, relate.Possible, relate.Insufficient} {
 			out.f(" %s=%d", s, t.Readings[s])
 		}

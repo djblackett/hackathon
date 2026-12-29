@@ -64,6 +64,9 @@ type Relation struct {
 	Candidates []string   `json:"candidates,omitempty"`
 	// Reading is what the compared bytes suggest, apart from what they show.
 	Reading *Reading `json:"reading,omitempty"`
+	// Segments are the equal ranges behind a relation between parts of files.
+	Segments    []Segment `json:"segments,omitempty"`
+	SharedBytes int64     `json:"sharedBytes,omitempty"`
 }
 
 // Evidence is one reason, with its origin.

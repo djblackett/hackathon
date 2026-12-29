@@ -8,6 +8,7 @@ import (
 	"image/jpeg"
 	"image/png"
 	"math/rand/v2"
+	"strings"
 	"testing"
 
 	"github.com/djblackett/bootdev-hackathon/internal/relate"
@@ -85,6 +86,14 @@ func TestShapeMarksPicturesCutBeforeTheirData(t *testing.T) {
 		if got := shapeOf(all[name][:12]); got.State != relate.EndBroken || got.Header != -1 {
 			t.Errorf("%s: %+v", name, got)
 		}
+	}
+}
+
+func TestShapeChecksThePNGChecksums(t *testing.T) {
+	b := bytes.Clone(encoded(t)["png"])
+	b[len(b)/2] ^= 0x55
+	if got := shapeOf(b); got.State != relate.EndBroken || !strings.Contains(got.Why, "checksum") {
+		t.Errorf("%+v", got)
 	}
 }
 

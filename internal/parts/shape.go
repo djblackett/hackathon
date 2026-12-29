@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/binary"
+	"hash/crc32"
 	"io"
 	"os"
 
@@ -13,7 +14,7 @@ import (
 )
 
 // ShapeVersion names the structural checks.
-const ShapeVersion = "shape-1"
+const ShapeVersion = "shape-2"
 
 // shape walks the structure of a file without decoding anything. It reads
 // through fixed buffers, so no number stored in the file decides how much is
@@ -150,6 +151,12 @@ func jpegEnd(w *walker) relate.End {
 	}
 }
 
+func (w *walker) copy(to io.Writer, n int64) {
+	m, err := io.CopyN(to, w.r, n)
+	w.at += m
+	w.out = w.out || err != nil
+}
+
 func letters(b []byte) bool {
 	for _, c := range b {
 		if (c < 'a' || c > 'z') && (c < 'A' || c > 'Z') {
@@ -172,9 +179,16 @@ func pngEnd(w *walker) relate.End {
 		if kind == "IDAT" && header == 0 {
 			header = w.at
 		}
-		w.skip(int64(binary.BigEndian.Uint32(chunk[:4])) + 4)
+		sum := crc32.NewIEEE()
+		sum.Write(chunk[4:])
+		w.copy(sum, int64(binary.BigEndian.Uint32(chunk[:4])))
+		var stated [4]byte
+		w.take(stated[:])
 		if w.out {
 			return broken(missing, header)
+		}
+		if binary.BigEndian.Uint32(stated[:]) != sum.Sum32() {
+			return broken("a chunk whose checksum does not fit", header)
 		}
 		if kind == "IEND" {
 			return whole(header)

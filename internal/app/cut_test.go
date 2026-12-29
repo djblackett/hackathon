@@ -172,3 +172,40 @@ func TestDamagedDoesNotFollowLinks(t *testing.T) {
 		}
 	}
 }
+
+func TestDamagedFindsHolesAndFragments(t *testing.T) {
+	dir := t.TempDir()
+	r := rand.NewChaCha8([32]byte{9})
+	whole := make([]byte, 600_000)
+	r.Read(whole)
+	holed := bytes.Clone(whole)
+	clear(holed[200_000:240_000])
+	other := make([]byte, 300_000)
+	r.Read(other)
+	put(t, dir, map[string][]byte{
+		"intact/disk.img": whole,
+		"found/f1":        holed,
+		"found/f2":        whole[250_123:400_000],
+		"found/other":     other,
+		"copy/disk.img":   whole,
+	})
+	before := tree(t, dir)
+	got := relateFolder(t, damaged(), dir)
+	told := cutTold(t, dir, got)
+	want := []string{
+		"found/f1 shares-segments copy/disk.img / damaged-copy possible",
+		"found/f2 shares-segments copy/disk.img / fragment possible",
+	}
+	if !slices.Equal(told, want) {
+		t.Errorf("got %q\nwant %q", told, want)
+	}
+	if !slices.Equal(before, tree(t, dir)) || !got.Complete {
+		t.Errorf("changed or incomplete: %q", got.Incomplete)
+	}
+	b, _ := json.Marshal(got)
+	for _, secret := range []string{fmt.Sprintf("%x", sha256.Sum256(whole[:8192]))[:32], `"Sum"`, `"Chunks"`} {
+		if bytes.Contains(b, []byte(secret)) {
+			t.Errorf("the report holds %q", secret)
+		}
+	}
+}

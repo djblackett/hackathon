@@ -242,7 +242,7 @@ def real():
     relations = [x for x in report["relations"] if x["type"] in ("prefix-of", "padded-prefix-of")]
     return dict(seconds=seconds, files=report["summary"]["files"], complete=report["complete"], incomplete=report.get("incomplete", []),
                 facts=dict(Counter(x["type"] for x in relations)), false_facts=sum(not true_bytes(x, ROOT, path) for x in relations),
-                readings=report["summary"].get("readings", {}))
+                readings=dict(Counter(x["reading"]["strength"] for x in relations if x.get("reading"))))
 
 
 def main(step):

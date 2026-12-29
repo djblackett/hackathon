@@ -141,6 +141,12 @@ func unchanged(path string, read func(f *os.File, size int64) error) error {
 	return nil
 }
 
+// ReadUnchanged gives a file to read and fails if it was not the same file
+// throughout.
+func ReadUnchanged(ctx context.Context, path string, read func(io.Reader) error) error {
+	return unchanged(path, func(f *os.File, _ int64) error { return read(reader{ctx, f}) })
+}
+
 // DigestAt returns the SHA-256 of a file and of its first n bytes for each n in
 // lengths, which must ascend. The file is read once.
 func DigestAt(ctx context.Context, path string, lengths []int64) (all string, at map[int64]string, err error) {

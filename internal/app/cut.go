@@ -2,9 +2,13 @@ package app
 
 import (
 	"context"
+	"crypto/sha256"
+	"fmt"
+	"io"
 	"os"
 	"slices"
 
+	"github.com/djblackett/bootdev-hackathon/internal/chunk"
 	"github.com/djblackett/bootdev-hackathon/internal/parts"
 	"github.com/djblackett/bootdev-hackathon/internal/relate"
 	"github.com/djblackett/bootdev-hackathon/internal/utils"
@@ -95,12 +99,53 @@ func (s *relater) beginnings(ctx context.Context) {
 		u.Cut.At = at
 	}))
 
+	s.pieces(ctx, run, fail, plain)
 	s.shapes(ctx, run)
 	for _, why := range failed {
 		if why != "" {
 			s.missed[why]++
 		}
 	}
+}
+
+// mostPieced bounds what is cut into parts in one run, so that the parts fit in
+// memory. Files past it, in the order of their paths, are left out.
+const mostPieced = 64 << 30
+
+// pieces cuts every larger file into parts, once for each content.
+func (s *relater) pieces(ctx context.Context, run func(Stage, []int, func() (func(int), func())), fail func(int), plain func(func(int)) func() (func(int), func())) {
+	var which []int
+	seen := map[string]bool{}
+	var total int64
+	for i := range s.files {
+		u := &s.files[i]
+		if u.Problem != "" || u.st == nil || u.Bytes < relate.MinPieced || seen[u.Content] {
+			continue
+		}
+		if u.Content != "" {
+			seen[u.Content] = true
+		}
+		if total += u.Bytes; total > mostPieced {
+			s.missed["limit on parts"]++
+			continue
+		}
+		which = append(which, i)
+	}
+	run(StageBeginnings, which, plain(func(i int) {
+		u := &s.files[i]
+		var cut relate.Pieces
+		sum := sha256.New()
+		err := utils.ReadUnchanged(ctx, u.Path, func(r io.Reader) (err error) {
+			cut, err = chunk.Split(io.TeeReader(r, sum))
+			return err
+		})
+		content := fmt.Sprintf("%x", sum.Sum(nil))
+		if err != nil || !u.still() || u.Content != "" && u.Content != content {
+			fail(i)
+			return
+		}
+		u.Content, u.Alone, u.Pieces = content, false, &cut
+	}))
 }
 
 // shapes checks the structure of the files that are part of a relation, one of

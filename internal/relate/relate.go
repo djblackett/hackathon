@@ -55,7 +55,7 @@ func Relate(ctx context.Context, files []File) (Result, error) {
 	for _, step := range []struct {
 		phase string
 		do    func()
-	}{{"index", e.collect}, {"group", e.copies}, {"index", e.look}, {"match", e.holds}, {"match", e.shared}, {"match", e.claims}, {"match", e.prefixes}} {
+	}{{"index", e.collect}, {"group", e.copies}, {"index", e.look}, {"match", e.holds}, {"match", e.shared}, {"match", e.claims}, {"match", e.prefixes}, {"match", e.segments}} {
 		if err := ctx.Err(); err != nil {
 			return Result{}, err
 		}
