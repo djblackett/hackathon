@@ -1,0 +1,12 @@
+import type { Adapter } from './state.ts'
+
+// Keep the native runtime out of presentation and test code.
+export async function native(): Promise<Adapter> {
+  const service = await import('../bindings/desktop/bridge/review')
+  return {
+    open: service.Open,
+    close: service.Close,
+    files: service.Files,
+    inspect: service.Inspect,
+  }
+}

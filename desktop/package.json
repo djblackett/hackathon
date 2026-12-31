@@ -1,0 +1,20 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && esbuild ui/main.tsx --bundle --format=esm --external:/wails/runtime.js --minify --outfile=out/app.js",
+    "test": "node --test ui/*.test.ts",
+    "smoke": "node ui/smoke.mjs"
+  },
+  "dependencies": {
+    "react": "19.2.3",
+    "react-dom": "19.2.3"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "esbuild": "0.27.2",
+    "playwright": "1.61.1",
+    "typescript": "5.9.3"
+  }
+}
