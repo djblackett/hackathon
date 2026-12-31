@@ -280,6 +280,12 @@ func (e *engine) guarded(c int) bool {
 
 var stamp = regexp.MustCompile(`(?i)\b(?:(?:version|revision|rev|edition|issue|draft)\b\.? *(?:no\.? *)?(?:\d[\w.]*|[a-z]\b)|v\d[\w.]*|(?:draft|final)\b)`)
 
+// Plain leaves out of a title what tells versions apart, and all numbers.
+func Plain(text string) string {
+	out, _ := plain(text)
+	return out
+}
+
 // plain leaves out numbers and what tells one version from another.
 func plain(text string) (out string, changed bool) {
 	out = stamp.ReplaceAllString(text, " ")

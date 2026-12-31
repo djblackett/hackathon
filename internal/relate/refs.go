@@ -10,6 +10,10 @@ import (
 // ReferencesVersion names the rules for ids and references.
 const ReferencesVersion = "references-1"
 
+// SameOrganisation is the evidence that both sides of a reference name a firm
+// in common.
+const SameOrganisation = "both name the same organisation"
+
 const (
 	RefersTo  Type = "refers-to"        // one document names an id that the other states as its own
 	SaysNewer Type = "says-it-replaces" // and says that it replaces that document
@@ -330,7 +334,7 @@ func (r *referrer) link(m mention, to []mention, orgs map[uint64][]mention) {
 	shared := common2(mine, theirs)
 	switch {
 	case shared:
-		x.Evidence = append(x.Evidence, Evidence{What: "both name the same organisation", Origin: Compared, At: "the text", By: ReferencesVersion})
+		x.Evidence = append(x.Evidence, Evidence{What: SameOrganisation, Origin: Compared, At: "the text", By: ReferencesVersion})
 	case len(mine) > 0 && len(theirs) > 0 && r.types[m.t] != IDPublication:
 		if id.Weak {
 			r.sum.Apart++

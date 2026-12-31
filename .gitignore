@@ -34,3 +34,5 @@ go.work.sum
 /.m3*/
 /evaluation/**/__pycache__/
 /evaluation/image/rust/target/
+# Default folder of the collections command. It holds private reports.
+/recovery-review/

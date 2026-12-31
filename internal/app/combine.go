@@ -41,6 +41,28 @@ const (
 	VerifyChecksum Verify = "checksum" // it has the same content
 )
 
+// look compares a file with what a report says about it, and returns what is
+// wrong.
+func (v Verify) look(ctx context.Context, path string, bytes int64, sha string) string {
+	if v == VerifyNone {
+		return ""
+	}
+	st, err := os.Lstat(path)
+	switch {
+	case errors.Is(err, fs.ErrNotExist):
+		return "the file is no longer there"
+	case err != nil || !st.Mode().IsRegular() || utils.CheckPath(path) != nil:
+		return "the file cannot be accessed safely"
+	case st.Size() != bytes:
+		return "the file changed since the analysis"
+	case v == VerifyChecksum:
+		if sum, err := utils.Digest(ctx, path); err != nil || sum != sha {
+			return "the file changed since the analysis"
+		}
+	}
+	return ""
+}
+
 // CombineScan configures Combine.
 type CombineScan struct {
 	Analyses     []string // reports of analyze
@@ -176,6 +198,7 @@ type combiner struct {
 	CombineScan
 	files []known
 	byID  map[string]int
+	lost  map[string]string // files without a checksum, by path, if not nil
 	out   Combination
 }
 
@@ -239,8 +262,11 @@ func (s *combiner) load() error {
 		}
 		s.spare(&a)
 		for _, f := range a.Files {
-			if f.SHA256 == "" {
-				continue // unreadable, or not examined
+			if f.SHA256 == "" { // unreadable, or not examined
+				if s.lost != nil {
+					s.lost[f.Path] = f.FindingWhy
+				}
+				continue
 			}
 			k := known{Analyzed: f}
 			if have, ok := contents[f.Path]; ok && have != f.SHA256 {
@@ -447,19 +473,7 @@ func (s *combiner) verify(ctx context.Context, r borrow.Result, checked map[stri
 	pool.each(ctx, StageVerify, which, false, func() (func(int), func()) {
 		return func(i int) {
 			f := &s.files[i]
-			st, err := os.Lstat(f.Path)
-			switch {
-			case errors.Is(err, fs.ErrNotExist):
-				problems[i] = "the file is no longer there"
-			case err != nil || !st.Mode().IsRegular() || utils.CheckPath(f.Path) != nil:
-				problems[i] = "the file cannot be accessed safely"
-			case st.Size() != f.Bytes:
-				problems[i] = "the file changed since the analysis"
-			case s.Verify == VerifyChecksum:
-				if sum, err := utils.Digest(ctx, f.Path); err != nil || sum != f.SHA256 {
-					problems[i] = "the file changed since the analysis"
-				}
-			}
+			problems[i] = s.Verify.look(ctx, f.Path, f.Bytes, f.SHA256)
 		}, func() {}
 	})
 	if ctx.Err() != nil {
