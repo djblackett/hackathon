@@ -1,7 +1,6 @@
 package analyzecmd
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -18,7 +17,6 @@ import (
 	"github.com/djblackett/bootdev-hackathon/internal/borrow"
 	"github.com/djblackett/bootdev-hackathon/internal/evidence"
 	"github.com/djblackett/bootdev-hackathon/internal/relate"
-	"github.com/djblackett/bootdev-hackathon/internal/utils"
 )
 
 const combineText = `Takes finished reports of analyze and relate, and shows names that a file could
@@ -72,6 +70,7 @@ func CombineCommand() *cli.Command {
 			&cli.IntFlag{Name: "workers", Value: 4, Usage: "files checked in parallel (1-32)"},
 			&cli.StringFlag{Name: "report", Usage: "write the full report to this new file as JSON; private"},
 			&cli.BoolFlag{Name: "json", Usage: "print the full report as JSON instead of a list; private"},
+			&cli.BoolFlag{Name: "compact", Usage: "state each offer once in the report, in the form " + app.CompactSchema + "; much smaller when many files are equal"},
 			&cli.BoolFlag{Name: "all", Usage: "also list files for which nothing is offered"},
 			&cli.BoolFlag{Name: "quiet", Usage: "show no progress"},
 		},
@@ -86,11 +85,8 @@ func runCombine(c *cli.Context) error {
 	if !c.IsSet("from") {
 		return errors.New("combine requires --from with a report of analyze")
 	}
-	report := c.String("report")
-	if report != "" {
-		if _, err := os.Lstat(report); err == nil {
-			return fmt.Errorf("the report %q exists already", report)
-		}
+	if err := newReport(c); err != nil {
+		return err
 	}
 	ctx, stop := signal.NotifyContext(c.Context, os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -103,23 +99,14 @@ func runCombine(c *cli.Context) error {
 	if err != nil {
 		return err
 	}
-	if report != "" {
-		b, err := json.MarshalIndent(r, "", " ")
-		if err != nil {
-			return err
-		}
-		if err := utils.PrivateWrite(report, append(b, '\n'), false); err != nil {
-			return err
-		}
+	if c.Bool("compact") && c.String("report") == "" && !c.Bool("json") {
+		return errors.New("--compact has no use without --report or --json")
 	}
-	if c.Bool("json") {
-		enc := json.NewEncoder(os.Stdout)
-		enc.SetIndent("", " ")
-		err = enc.Encode(r)
-	} else {
-		err = listCombination(os.Stdout, r, c.Bool("all"))
+	var report any = r
+	if c.Bool("compact") {
+		report = r.Compact()
 	}
-	if err != nil {
+	if err := deliver(c, report, func(w io.Writer) error { return listCombination(w, r, c.Bool("all")) }); err != nil {
 		return err
 	}
 	if !r.Complete {

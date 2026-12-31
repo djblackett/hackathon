@@ -2,7 +2,6 @@ package analyzecmd
 
 import (
 	"bufio"
-	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -10,22 +9,17 @@ import (
 	"maps"
 	"os"
 	"os/signal"
-	"path/filepath"
-	"runtime/debug"
 	"slices"
 	"strconv"
 	"strings"
 	"syscall"
-	"time"
 
 	"github.com/urfave/cli/v2"
 
 	"github.com/djblackett/bootdev-hackathon/internal/app"
 	"github.com/djblackett/bootdev-hackathon/internal/collect"
-	"github.com/djblackett/bootdev-hackathon/internal/doctext"
-	"github.com/djblackett/bootdev-hackathon/internal/parts"
+	"github.com/djblackett/bootdev-hackathon/internal/engine"
 	"github.com/djblackett/bootdev-hackathon/internal/relate"
-	"github.com/djblackett/bootdev-hackathon/internal/vlm"
 )
 
 const collectionsText = `Shows which files seem to belong together, keeps what you decide about them,
@@ -73,12 +67,14 @@ func CollectionsCommand() *cli.Command {
 		&cli.BoolFlag{Name: "transactions", Usage: "also suggest transactions from order, invoice and delivery numbers; tested on made-up papers only"},
 		&cli.BoolFlag{Name: "identifying", Usage: "allow numbers and titles that may name a person or organisation in names of collections"},
 	}
-	decide := func(name, usage string, s collect.State) *cli.Command {
+	decide := func(name, usage string, do engine.Do) *cli.Command {
 		return &cli.Command{Name: name, Usage: usage, ArgsUsage: "ID...", Flags: []cli.Flag{dirFlag()}, Action: func(c *cli.Context) error {
-			return change(c, -1, func(*collect.View, *collect.Item) (func(*collect.Item, *collect.Decision) error, error) {
-				return collect.Decide(s), nil
-			})
+			return change(c, -1, engine.Change{Do: do})
 		}}
+	}
+	// edit is about one collection, and some of its members or its name.
+	edit := func(do engine.Do) cli.ActionFunc {
+		return func(c *cli.Context) error { return change(c, 1, engine.Change{Do: do, Name: c.String("name")}) }
 	}
 	return &cli.Command{
 		Name:        "collections",
@@ -103,43 +99,14 @@ func CollectionsCommand() *cli.Command {
 			{Name: "show", Usage: "show members, names, evidence and order of a collection", ArgsUsage: "ID", Flags: []cli.Flag{dirFlag(),
 				&cli.IntFlag{Name: "limit", Value: 40, Usage: "members on a page (1-10000)"}, &cli.IntFlag{Name: "page", Value: 1, Usage: "which page"}}, Action: collectShow},
 			{Name: "review", Usage: "go through open collections and decide", ArgsUsage: " ", Flags: append([]cli.Flag{dirFlag()}, filters...), Action: collectReview},
-			decide("accept", "say that these files belong together as stated", collect.Accepted),
-			decide("reject", "say that they do not", collect.Rejected),
-			decide("leave", "leave it open on purpose", collect.Left),
-			{Name: "reviewed", Usage: "mark as looked at, without a decision", ArgsUsage: "ID...", Flags: []cli.Flag{dirFlag()}, Action: func(c *cli.Context) error {
-				return change(c, -1, func(*collect.View, *collect.Item) (func(*collect.Item, *collect.Decision) error, error) {
-					return func(_ *collect.Item, d *collect.Decision) error { d.Reviewed = true; return nil }, nil
-				})
-			}},
-			{Name: "rename", Usage: "give a collection a name", ArgsUsage: "ID", Flags: []cli.Flag{dirFlag(), &cli.StringFlag{Name: "name", Required: true, Usage: "the name, also used for its folder"}}, Action: func(c *cli.Context) error {
-				return change(c, 1, func(*collect.View, *collect.Item) (func(*collect.Item, *collect.Decision) error, error) {
-					return collect.Rename(c.String("name")), nil
-				})
-			}},
-			{Name: "remove", Usage: "take members out", ArgsUsage: "ID", Flags: []cli.Flag{dirFlag(), members}, Action: func(c *cli.Context) error {
-				return change(c, 1, func(v *collect.View, x *collect.Item) (func(*collect.Item, *collect.Decision) error, error) {
-					files, err := numbered(x, c.String("members"))
-					return collect.Remove(files), err
-				})
-			}},
-			{Name: "split", Usage: "move members into a collection of their own", ArgsUsage: "ID", Flags: []cli.Flag{dirFlag(), members, &cli.StringFlag{Name: "name", Usage: "name of the new one"}}, Action: func(c *cli.Context) error {
-				return change(c, 1, func(v *collect.View, x *collect.Item) (func(*collect.Item, *collect.Decision) error, error) {
-					files, err := numbered(x, c.String("members"))
-					return collect.Split(files, c.String("name")), err
-				})
-			}},
-			{Name: "prefer", Usage: "choose the member to open first; the others are kept", ArgsUsage: "ID", Flags: []cli.Flag{dirFlag(), members}, Action: func(c *cli.Context) error {
-				return change(c, 1, func(v *collect.View, x *collect.Item) (func(*collect.Item, *collect.Decision) error, error) {
-					files, err := numbered(x, c.String("members"))
-					if err == nil && len(files) != 1 {
-						err = errors.New("prefer needs one member")
-					}
-					if err != nil {
-						return nil, err
-					}
-					return collect.Prefer(files[0]), nil
-				})
-			}},
+			decide("accept", "say that these files belong together as stated", engine.DoAccept),
+			decide("reject", "say that they do not", engine.DoReject),
+			decide("leave", "leave it open on purpose", engine.DoLeave),
+			decide("reviewed", "mark as looked at, without a decision", engine.DoReviewed),
+			{Name: "rename", Usage: "give a collection a name", ArgsUsage: "ID", Flags: []cli.Flag{dirFlag(), &cli.StringFlag{Name: "name", Required: true, Usage: "the name, also used for its folder"}}, Action: edit(engine.DoRename)},
+			{Name: "remove", Usage: "take members out", ArgsUsage: "ID", Flags: []cli.Flag{dirFlag(), members}, Action: edit(engine.DoRemove)},
+			{Name: "split", Usage: "move members into a collection of their own", ArgsUsage: "ID", Flags: []cli.Flag{dirFlag(), members, &cli.StringFlag{Name: "name", Usage: "name of the new one"}}, Action: edit(engine.DoSplit)},
+			{Name: "prefer", Usage: "choose the member to open first; the others are kept", ArgsUsage: "ID", Flags: []cli.Flag{dirFlag(), members}, Action: edit(engine.DoPrefer)},
 			{Name: "merge", Usage: "put collections together, such as those of one project", ArgsUsage: "ID ID...", Flags: []cli.Flag{dirFlag(), &cli.StringFlag{Name: "name", Usage: "name of the new one"}}, Action: collectMerge},
 			{Name: "reset", Usage: "forget decisions", ArgsUsage: "ID...", Flags: []cli.Flag{dirFlag()}, Action: collectReset},
 			{Name: "plan", Usage: "write plan.json with a proposed folder and name for every file", ArgsUsage: " ", Flags: []cli.Flag{dirFlag(),
@@ -173,10 +140,6 @@ func scanFlags(options []cli.Flag) []cli.Flag {
 	return append(out, options...)
 }
 
-func options(c *cli.Context) collect.Options {
-	return collect.Options{Transactions: c.Bool("transactions"), Identifying: c.Bool("identifying"), ASCII: c.Bool("ascii-names")}
-}
-
 func teller(c *cli.Context) func(app.Stage, int, int) {
 	if c.Bool("quiet") {
 		return nil
@@ -184,136 +147,72 @@ func teller(c *cli.Context) func(app.Stage, int, int) {
 	return (&progress{out: os.Stderr}).tell
 }
 
-// apart makes sure that a later scan does not analyse the reports.
-func apart(dir string, roots []string) error {
-	d, err := filepath.Abs(dir)
-	if err != nil {
-		return err
-	}
-	for _, r := range roots {
-		if rel, err := filepath.Rel(r, d); err == nil && filepath.IsLocal(rel) {
-			return fmt.Errorf("the folder for the review, %q, is inside the files to analyse; choose another with --dir", dir)
-		}
-	}
-	return nil
+func experiments(c *cli.Context) engine.Experiments {
+	return engine.Experiments{Transactions: c.Bool("transactions"), Identifying: c.Bool("identifying")}
 }
+
+func workspace(c *cli.Context) engine.Workspace { return engine.At(c.String("dir")) }
 
 func collectScan(c *cli.Context) error {
 	if c.NArg() == 0 {
 		return errors.New("collections scan requires a file or directory")
 	}
-	var roots []string
 	for _, a := range c.Args().Slice() {
-		if _, err := os.Lstat(a); err != nil {
-			if strings.HasPrefix(a, "-") {
-				return fmt.Errorf("put the option %s before the files", a)
-			}
-			return err
+		if _, err := os.Lstat(a); err != nil && strings.HasPrefix(a, "-") {
+			return fmt.Errorf("put the option %s before the files", a)
 		}
-		// The review can go on from another folder.
-		r, err := filepath.Abs(a)
-		if err != nil {
-			return err
-		}
-		roots = append(roots, r)
 	}
-	a, err := scanOf(c)
-	if err != nil {
+	if err := unused(c); err != nil {
 		return err
 	}
-	r, again := app.Review{Dir: c.String("dir")}, c.Bool("again")
-	if err := apart(r.Dir, roots); err != nil {
-		return err
-	}
-	if _, err := os.Lstat(r.File(app.CollectionsFile)); err == nil && !again {
-		return fmt.Errorf("%q holds a scan already; use --again to replace it, or another --dir", r.Dir)
-	}
-	if err := r.Make(); err != nil {
-		return err
-	}
+	e, x := settings(c)
+	x.Job.ComparePictures, x.Experiments = !c.Bool("no-pictures"), experiments(c)
+	w := workspace(c)
 	ctx, stop := signal.NotifyContext(c.Context, os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	// What was finished before an interruption is not done again.
-	journal, err := vlm.OpenJournal(r.File("journal"))
-	if err != nil {
-		return err
+	t, err := e.Scan(ctx, engine.Request{Workspace: w, Roots: c.Args().Slice(), Config: x, Replace: c.Bool("again")})
+	switch {
+	case errors.Is(err, engine.ErrExists):
+		return fmt.Errorf("%q holds a scan already; use --again to replace it, or another --dir", w.Dir)
+	case errors.Is(err, engine.ErrBusy):
+		return fmt.Errorf("another scan is working in %q", w.Dir)
+	case err != nil:
+		return flagged(err)
 	}
-	defer journal.Close()
-	tell := teller(c)
-	a.Journal, a.Tell, a.Reuse = journal, tell, true
-	names, err := app.Analyze(ctx, roots, a)
-	if err != nil {
-		return err
-	}
-	if err := r.Write(app.NamesFile, names, true); err != nil {
-		return err
-	}
-	names = app.Analysis{} // it is read back from its report
-
-	debug.SetMemoryLimit(int64(app.DefaultMemory+256) << 20) // as relate does
-	s := app.RelateScan{Reports: []string{r.File(app.NamesFile)}, Inspect: true, Damaged: true, Text: true, Versions: true, References: true, Stated: true,
-		Pictures: !c.Bool("no-pictures"), Crops: !c.Bool("no-pictures"), Limits: parts.Defaults, TextLimits: doctext.Defaults, Workers: a.Workers, Budget: a.Budget, Memory: app.DefaultMemory, Journal: journal, Tell: tell}
-	relations, err := app.Relate(ctx, nil, s)
-	if err == nil {
-		err = ctx.Err()
-	}
-	if err != nil {
-		return err
-	}
-	if err := r.Write(app.RelationsFile, relations, true); err != nil {
-		return err
-	}
-	relations = app.Relations{}
-	combined, err := app.Combine(ctx, app.CombineScan{Analyses: []string{r.File(app.NamesFile)}, Relations: r.File(app.RelationsFile), Limit: a.Limit, ASCII: a.ASCII, Verify: app.VerifySize, Workers: a.Workers, Tell: tell})
-	if err != nil {
-		return err
-	}
-	if err := r.Write(app.CombinedFileIn, combined, true); err != nil {
-		return err
-	}
-	return collectFrom(ctx, r, app.CollectScan{Analyses: []string{r.File(app.NamesFile)}, Relations: r.File(app.RelationsFile), Combined: r.File(app.CombinedFileIn), Verify: app.VerifySize, Workers: a.Workers, Options: options(c), Tell: tell})
+	return grouped(c, w, t)
 }
 
 func collectBuild(c *cli.Context) error {
 	if c.NArg() > 0 {
 		return fmt.Errorf("build reads reports and takes no files; what is %q?", c.Args().First())
 	}
-	r := app.Review{Dir: c.String("dir")}
-	s := app.CollectScan{Analyses: c.StringSlice("from"), Relations: c.String("relations"), Combined: c.String("combined"), Verify: app.Verify(c.String("verify")), Workers: c.Int("workers"), Options: options(c), Tell: teller(c)}
-	if len(s.Analyses) == 0 {
-		s.Analyses = []string{r.File(app.NamesFile)}
-	}
-	if s.Relations == "" {
-		s.Relations = r.File(app.RelationsFile)
-	}
-	if s.Combined == "" && !c.IsSet("from") {
-		if _, err := os.Lstat(r.File(app.CombinedFileIn)); err == nil {
-			s.Combined = r.File(app.CombinedFileIn)
-		}
-	}
 	ctx, stop := signal.NotifyContext(c.Context, os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	return collectFrom(ctx, r, s)
-}
-
-func collectFrom(ctx context.Context, r app.Review, s app.CollectScan) error {
-	report, err := app.Collect(ctx, s)
+	w := workspace(c)
+	t, err := engine.New(engine.Models{}).Group(ctx, engine.Rebuild{Workspace: w, Analyses: c.StringSlice("from"), Relations: c.String("relations"), Combined: c.String("combined"),
+		Verify: app.Verify(c.String("verify")), Workers: c.Int("workers"), ASCII: c.Bool("ascii-names"), Experiments: experiments(c)})
 	if err != nil {
 		return err
 	}
-	if err := r.Make(); err != nil {
+	return grouped(c, w, t)
+}
+
+// grouped shows the progress of a job and then its collections.
+func grouped(c *cli.Context, w engine.Workspace, t engine.Task[collect.Report]) error {
+	follow(c, t.Job)
+	report, err := t.Result()
+	if errors.Is(err, engine.ErrCancelled) {
+		return errors.New("cancelled. Finished work is in the journal, so run the same command to go on. Earlier reports and decisions were not changed")
+	}
+	if err != nil {
 		return err
 	}
-	// Collections follow from the reports alone, so they can be replaced.
-	if err := r.Write(app.CollectionsFile, report, true); err != nil {
-		return err
-	}
-	b, err := r.Book()
+	r, err := w.OpenReview()
 	if err != nil {
 		return err
 	}
 	out := &printer{w: os.Stdout}
-	summarize(out, collect.Look(&report, b, nil))
+	summarize(out, r)
 	out.f("next: collections list, collections show ID, or collections review\n")
 	if out.err != nil {
 		return out.err
@@ -326,31 +225,9 @@ func collectFrom(ctx context.Context, r app.Review, s app.CollectScan) error {
 
 // ---- looking at them
 
-func open(c *cli.Context) (app.Review, *collect.Book, *collect.View, error) {
-	r := app.Review{Dir: c.String("dir")}
-	report, err := r.Collections()
-	if err != nil {
-		return r, nil, nil, err
-	}
-	b, err := r.Book()
-	if err != nil {
-		return r, nil, nil, err
-	}
-	return r, b, collect.Look(report, b, nil), nil
-}
-
-func summarize(out *printer, v *collect.View) {
+func summarize(out *printer, r *engine.Review) {
+	v, p := r.View(), r.Progress()
 	s := v.Report.Summary
-	states, reviewed, open := map[collect.State]int{}, 0, 0
-	for _, i := range v.Items {
-		states[i.State]++
-		if i.Reviewed {
-			reviewed++
-		}
-		if i.State == collect.Undecided && !i.Reviewed && i.Into == "" {
-			open++
-		}
-	}
 	out.f("%d files with %d different contents, %d collections\n", s.Files, s.Contents, len(v.Report.Collections))
 	for _, k := range collect.Kinds {
 		if n := s.Collections[k]; n > 0 {
@@ -362,7 +239,7 @@ func summarize(out *printer, v *collect.View) {
 	if n := len(v.Report.Common); n > 0 {
 		out.f("  %d kinds of common material connect nothing; list --common shows them\n", n)
 	}
-	out.f("decisions: accepted=%d rejected=%d left-open=%d reviewed=%d to-review=%d\n", states[collect.Accepted], states[collect.Rejected], states[collect.Left], reviewed, open)
+	out.f("decisions: accepted=%d rejected=%d left-open=%d reviewed=%d to-review=%d\n", p.Accepted, p.Rejected, p.Left, p.Reviewed, p.Open)
 	for _, x := range v.Stale {
 		out.f("a decision no longer counts (%s %s): %s\n", x.Collection, x.State, x.Why)
 	}
@@ -374,44 +251,23 @@ func summarize(out *printer, v *collect.View) {
 	}
 }
 
-func filter(c *cli.Context, v *collect.View) ([]*collect.Item, error) {
-	kinds, sure, state := c.StringSlice("kind"), c.String("strength"), c.String("state")
-	for _, k := range kinds {
-		if k != string(collect.Manual) && !slices.Contains(collect.Kinds, collect.Kind(k)) {
-			return nil, fmt.Errorf("there is no kind %q; there are manual, %s", k, strings.Trim(fmt.Sprint(collect.Kinds), "[]"))
-		}
+func filter(c *cli.Context, r *engine.Review) ([]*collect.Item, error) {
+	q := engine.CollectionQuery{Strength: c.String("strength"), State: c.String("state"), Doubtful: c.Bool("doubtful")}
+	for _, k := range c.StringSlice("kind") {
+		q.Kinds = append(q.Kinds, collect.Kind(k))
 	}
-	if sure != "" && !slices.Contains([]string{"proven", "likely", "possible"}, sure) {
-		return nil, fmt.Errorf("the strength can be proven, likely or possible, not %q", sure)
-	}
-	if state != "" && !slices.Contains([]string{"open", "accepted", "rejected", "left", "reviewed"}, state) {
-		return nil, fmt.Errorf("the state can be open, accepted, rejected, left or reviewed, not %q", state)
-	}
-	var out []*collect.Item
-	for _, i := range v.Items {
-		doubt := len(i.Conflicts) > 0 || slices.ContainsFunc(i.Members, func(m collect.Member) bool { return m.Undecided || len(m.Against) > 0 })
-		switch {
-		case len(kinds) > 0 && !slices.Contains(kinds, string(i.Kind)),
-			sure != "" && string(i.Strength) != sure,
-			state == "open" && (i.State != collect.Undecided || i.Reviewed || i.Into != ""),
-			state == "reviewed" && !i.Reviewed,
-			state != "" && state != "open" && state != "reviewed" && string(i.State) != state,
-			c.Bool("doubtful") && !doubt:
-			continue
-		}
-		out = append(out, i)
-	}
-	return out, nil
+	out, err := r.Items(q)
+	return out, flagged(err)
 }
 
-// page returns the part of a list to show and tells what is left.
+// page returns the part of a list to show.
 func page[T any](c *cli.Context, all []T) (from int, some []T, err error) {
 	limit, n := c.Int("limit"), c.Int("page")
-	if limit < 1 || limit > 10000 || n < 1 {
-		return 0, nil, errors.New("--limit must be 1-10000 and --page at least 1")
+	if n < 1 {
+		return 0, nil, errors.New("--page must be at least 1")
 	}
-	from = min(len(all), min(n-1, len(all))*limit)
-	return from, all[from:min(len(all), from+limit)], nil
+	p, err := engine.Cut(all, engine.Window{Offset: min(n-1, len(all)) * max(limit, 0), Limit: limit})
+	return p.Offset, p.Items, flagged(err)
 }
 
 func more(out *printer, from, shown, all int) {
@@ -424,10 +280,11 @@ func collectList(c *cli.Context) error {
 	if c.NArg() > 0 {
 		return fmt.Errorf("list takes no arguments; put options first, and use show for %q", c.Args().First())
 	}
-	_, _, v, err := open(c)
+	r, err := workspace(c).OpenReview()
 	if err != nil {
 		return err
 	}
+	v := r.View()
 	out := &printer{w: os.Stdout}
 	path := func(id string) string { return v.File(id).Path }
 	print := func(x any) error {
@@ -489,7 +346,7 @@ func collectList(c *cli.Context) error {
 		}
 		more(out, from, len(some), len(all))
 	default:
-		all, err := filter(c, v)
+		all, err := filter(c, r)
 		if err != nil {
 			return err
 		}
@@ -504,7 +361,7 @@ func collectList(c *cli.Context) error {
 			line(out, i)
 		}
 		more(out, from, len(some), len(all))
-		summarize(out, v)
+		summarize(out, r)
 	}
 	return out.err
 }
@@ -628,10 +485,11 @@ func collectShow(c *cli.Context) error {
 	if c.NArg() != 1 {
 		return errors.New("show requires one ID; put options before it")
 	}
-	_, _, v, err := open(c)
+	r, err := workspace(c).OpenReview()
 	if err != nil {
 		return err
 	}
+	v := r.View()
 	i, err := v.Find(c.Args().First())
 	if err != nil {
 		return err
@@ -647,8 +505,6 @@ func collectShow(c *cli.Context) error {
 }
 
 // ---- deciding
-
-func now() string { return time.Now().UTC().Format(time.RFC3339) }
 
 // numbered reads a list such as 2,5-7 against the members as shown.
 func numbered(x *collect.Item, list string) ([]string, error) {
@@ -675,91 +531,76 @@ func numbered(x *collect.Item, list string) ([]string, error) {
 	return out, nil
 }
 
-type editor func(*collect.View, *collect.Item) (func(*collect.Item, *collect.Decision) error, error)
-
-func change(c *cli.Context, most int, how editor) error {
+// change records one decision about the given collections.
+func change(c *cli.Context, most int, x engine.Change) error {
 	ids := c.Args().Slice()
 	if len(ids) == 0 || most > 0 && len(ids) > most {
 		return errors.New("an ID is needed; put options before it")
-	}
-	r, b, v, err := open(c)
-	if err != nil {
-		return err
 	}
 	for _, id := range ids {
 		if strings.HasPrefix(id, "-") {
 			return fmt.Errorf("put the option %s before the ID", id)
 		}
-		if err := edit(v, b, id, how, os.Stdout); err != nil {
-			return err // nothing was written yet
-		}
 	}
-	if err := r.Keep(b); err != nil {
+	r, err := workspace(c).OpenReview()
+	if err != nil {
 		return err
 	}
+	switch x.Do {
+	case engine.DoRemove, engine.DoSplit, engine.DoPrefer:
+		i, err := r.View().Find(ids[0])
+		if err != nil {
+			return err
+		}
+		if x.Members, err = numbered(i, c.String("members")); err != nil {
+			return err
+		}
+	}
 	out := &printer{w: os.Stdout}
-	v = collect.Look(v.Report, b, nil)
+	if err := decide(out, r, ids, x); err != nil {
+		return err
+	}
 	for _, id := range ids {
-		if i, err := v.Find(id); err == nil {
+		if i, err := r.View().Find(id); err == nil {
 			line(out, i)
 		}
 	}
 	return out.err
 }
 
-func edit(v *collect.View, b *collect.Book, id string, how editor, w io.Writer) error {
-	x, err := v.Find(id)
-	if err != nil {
-		return err
+func decide(out *printer, r *engine.Review, ids []string, x engine.Change) error {
+	dropped, err := r.Decide(ids, x)
+	for _, id := range dropped {
+		out.f("the earlier decision about %s was about other files or relations, so it was dropped\n", id)
 	}
-	f, err := how(v, x)
-	if err != nil {
-		return err
-	}
-	dropped, err := v.Edit(b, x.ID, now(), f)
-	if dropped {
-		fmt.Fprintf(w, "the earlier decision about %s was about other files or relations, so it was dropped\n", x.ID)
-	}
-	return err
+	return flagged(err)
 }
 
 func collectMerge(c *cli.Context) error {
-	r, b, v, err := open(c)
+	r, err := workspace(c).OpenReview()
 	if err != nil {
 		return err
 	}
-	id, err := v.Merge(b, c.Args().Slice(), c.String("name"), now())
+	id, err := r.Merge(c.Args().Slice(), c.String("name"))
 	if err != nil {
-		return err
-	}
-	if err := r.Keep(b); err != nil {
 		return err
 	}
 	out := &printer{w: os.Stdout}
-	if i, err := collect.Look(v.Report, b, nil).Find(id); err == nil {
+	if i, err := r.View().Find(id); err == nil {
 		line(out, i)
 	}
 	return out.err
 }
 
 func collectReset(c *cli.Context) error {
-	r, b, v, err := open(c)
-	if err != nil {
-		return err
-	}
 	if c.NArg() == 0 {
 		return errors.New("an ID is needed")
 	}
-	for _, id := range c.Args().Slice() {
-		// A decision about something that is not found any more has its full id.
-		if x, err := v.Find(id); err == nil {
-			id = x.ID
-		}
-		if !b.Reset(id) {
-			return fmt.Errorf("there is no decision about %q", id)
-		}
+	r, err := workspace(c).OpenReview()
+	if err != nil {
+		return err
 	}
-	return r.Keep(b)
+	return r.Reset(c.Args().Slice())
 }
 
 const reviewHelp = `  a accept   r reject   l leave open   s skip   q quit
@@ -768,7 +609,7 @@ const reviewHelp = `  a accept   r reject   l leave open   s skip   q quit
 `
 
 func collectReview(c *cli.Context) error {
-	r, b, v, err := open(c)
+	r, err := workspace(c).OpenReview()
 	if err != nil {
 		return err
 	}
@@ -777,29 +618,29 @@ func collectReview(c *cli.Context) error {
 			return err
 		}
 	}
-	todo, err := filter(c, v)
+	todo, err := filter(c, r)
 	if err != nil {
 		return err
 	}
-	return review(r, b, v, todo, os.Stdin, os.Stdout)
+	return review(r, todo, os.Stdin, os.Stdout)
 }
 
 // review asks about one collection after the other, and keeps every answer at
 // once.
-func review(r app.Review, b *collect.Book, v *collect.View, todo []*collect.Item, in io.Reader, w io.Writer) error {
+func review(r *engine.Review, todo []*collect.Item, in io.Reader, w io.Writer) error {
 	out, lines := &printer{w: w}, bufio.NewScanner(in)
 	out.f("%d collections to look at. Accepting one changes no file.\n%s", len(todo), reviewHelp)
 	decided := 0
 next:
 	for n, t := range todo {
-		i, err := v.Find(t.ID)
+		i, err := r.View().Find(t.ID)
 		if err != nil {
 			return err
 		}
 		show := func(most int) {
 			out.f("\n%d of %d\n", n+1, len(todo))
 			some := i.Members[:min(len(i.Members), most)]
-			detail(out, v, i, 0, some)
+			detail(out, r.View(), i, 0, some)
 			if rest := len(i.Members) - len(some); rest > 0 {
 				out.f("and %d more members; d shows them\n", rest)
 			}
@@ -816,33 +657,21 @@ next:
 			}
 			cmd, arg, _ := strings.Cut(strings.TrimSpace(lines.Text()), " ")
 			arg = strings.TrimSpace(arg)
-			var how editor
-			just := func(f func(*collect.Item, *collect.Decision) error) editor {
-				return func(*collect.View, *collect.Item) (func(*collect.Item, *collect.Decision) error, error) {
-					return f, nil
-				}
-			}
-			done := false
+			var x engine.Change
 			switch cmd {
 			case "a":
-				how, done = just(collect.Decide(collect.Accepted)), true
+				x.Do = engine.DoAccept
 			case "r":
-				how, done = just(collect.Decide(collect.Rejected)), true
+				x.Do = engine.DoReject
 			case "l":
-				how, done = just(collect.Decide(collect.Left)), true
+				x.Do = engine.DoLeave
 			case "n":
-				how = just(collect.Rename(arg))
+				x.Do, x.Name = engine.DoRename, arg
 			case "x", "p":
-				files, err := numbered(i, arg)
-				if err == nil && cmd == "p" && len(files) != 1 {
-					err = errors.New("p needs one number")
-				}
-				if err != nil {
+				x.Do = map[string]engine.Do{"x": engine.DoRemove, "p": engine.DoPrefer}[cmd]
+				if x.Members, err = numbered(i, arg); err != nil {
 					out.f("%s\n", err)
 					continue
-				}
-				if how = just(collect.Remove(files)); cmd == "p" {
-					how = just(collect.Prefer(files[0]))
 				}
 			case "d":
 				show(len(i.Members))
@@ -855,19 +684,15 @@ next:
 				out.f("%s", reviewHelp)
 				continue
 			}
-			if err := edit(v, b, i.ID, how, w); err != nil {
+			if err := decide(out, r, []string{i.ID}, x); err != nil {
 				out.f("%s\n", err)
 				continue
 			}
-			if err := r.Keep(b); err != nil {
-				return err
-			}
-			v = collect.Look(v.Report, b, nil)
-			if done {
+			if slices.Contains([]engine.Do{engine.DoAccept, engine.DoReject, engine.DoLeave}, x.Do) {
 				decided++
 				continue next
 			}
-			if i, err = v.Find(i.ID); err != nil {
+			if i, err = r.View().Find(i.ID); err != nil {
 				return err
 			}
 			line(out, i)
@@ -882,81 +707,43 @@ next:
 
 // ---- the plan
 
-func verifyFlag(c *cli.Context) (app.Verify, error) {
-	how := app.Verify(c.String("verify"))
-	if how != app.VerifySize && how != app.VerifyChecksum {
-		return how, fmt.Errorf("files can be verified by size or checksum here, not %q", how)
-	}
-	if n := c.Int("workers"); n < 1 || n > 32 {
-		return how, errors.New("workers must be 1-32")
-	}
-	return how, nil
-}
-
 func collectPlan(c *cli.Context) error {
 	if c.NArg() > 0 {
 		return errors.New("plan takes no arguments")
 	}
-	how, err := verifyFlag(c)
-	if err != nil {
-		return err
-	}
-	r, b, v, err := open(c)
-	if err != nil {
-		return err
-	}
-	if _, err := os.Lstat(r.File(app.PlanFile)); err == nil && !c.Bool("again") {
-		return fmt.Errorf("%q exists already and may hold your edits; use --again to replace it", r.File(app.PlanFile))
-	}
 	ctx, stop := signal.NotifyContext(c.Context, os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	gone, err := app.Changed(ctx, v.Report.Files, how, c.Int("workers"), teller(c))
+	w := workspace(c)
+	p, err := engine.PreparePlan(ctx, engine.PlanRequest{Workspace: w, AcceptedOnly: c.Bool("accepted-only"), Verify: app.Verify(c.String("verify")), Workers: c.Int("workers"), Replace: c.Bool("again"), Tell: teller(c)})
+	if errors.Is(err, engine.ErrExists) {
+		return fmt.Errorf("%q exists already and may hold your edits; use --again to replace it", w.File(app.PlanFile))
+	}
 	if err != nil {
-		return err
-	}
-	v = collect.Look(v.Report, b, gone)
-	p := app.NewPlan(v, c.Bool("accepted-only"))
-	if wrong, _ := collect.Check(&p, v.Report); len(wrong) > 0 {
-		return fmt.Errorf("the plan would not be valid, so it was not written: %q: %s", wrong[0].Source, wrong[0].Why)
-	}
-	if err := r.Write(app.PlanFile, p, c.Bool("again")); err != nil {
-		return err
+		return flagged(err)
 	}
 	out := &printer{w: os.Stdout}
-	folders, actions, reviewed, collided := map[string]int{}, map[collect.Action]int{}, 0, 0
-	for _, x := range p.Items {
-		actions[x.Action]++
-		if x.Action == collect.Place {
-			folders[x.Folder]++
-		}
-		if x.Reviewed {
-			reviewed++
-		}
-		if x.Collided != "" {
-			collided++
-		}
-	}
-	names := slices.Sorted(maps.Keys(folders))
+	names := slices.Sorted(maps.Keys(p.Folders))
 	for _, n := range names[:min(len(names), 60)] {
-		out.f("%5d  %s/\n", folders[n], n)
+		out.f("%5d  %s/\n", p.Folders[n], n)
 	}
 	if len(names) > 60 {
 		out.f("       and %d more folders\n", len(names)-60)
 	}
-	for _, x := range v.Stale {
+	for _, x := range p.Stale {
 		out.f("a decision no longer counts (%s %s): %s\n", x.Collection, x.State, x.Why)
 	}
-	out.f("%d files: %d with a place, %d for you to choose, %d stay where they are\n", len(p.Items), actions[collect.Place], actions[collect.Choose], actions[collect.Keep])
-	out.f("%d places follow from an accepted collection, %d filenames got a number because they were taken\n", reviewed, collided)
-	if len(p.Left) > 0 {
-		out.f("%d files are not in the plan, because they changed or could not be read\n", len(p.Left))
+	out.f("%d files: %d with a place, %d for you to choose, %d stay where they are\n", len(p.Plan.Items), p.Actions[collect.Place], p.Actions[collect.Choose], p.Actions[collect.Keep])
+	out.f("%d places follow from an accepted collection, %d filenames got a number because they were taken\n", p.Reviewed, p.Collided)
+	left := len(p.Plan.Left)
+	if left > 0 {
+		out.f("%d files are not in the plan, because they changed or could not be read\n", left)
 	}
-	out.f("written to %q. %s\n", r.File(app.PlanFile), p.Note)
+	out.f("written to %q. %s\n", w.File(app.PlanFile), p.Plan.Note)
 	if out.err != nil {
 		return out.err
 	}
-	if n := actions[collect.Choose]; n > 0 || len(gone) > 0 || len(p.Left) > 0 {
-		return Incomplete{[]string{fmt.Sprintf("%d files need a folder from you, %d changed, %d are not in the plan", n, len(gone), len(p.Left))}}
+	if n := p.Actions[collect.Choose]; n > 0 || p.Changed > 0 || left > 0 {
+		return Incomplete{[]string{fmt.Sprintf("%d files need a folder from you, %d changed, %d are not in the plan", n, p.Changed, left)}}
 	}
 	return nil
 }
@@ -965,37 +752,11 @@ func collectCheck(c *cli.Context) error {
 	if c.NArg() > 0 {
 		return errors.New("check takes no arguments; name another plan with --plan")
 	}
-	how, err := verifyFlag(c)
-	if err != nil {
-		return err
-	}
-	r := app.Review{Dir: c.String("dir")}
-	report, err := r.Collections()
-	if err != nil {
-		return err
-	}
-	file := c.String("plan")
-	if file == "" {
-		file = r.File(app.PlanFile)
-	}
-	p, err := app.ReadPlan(file)
-	if err != nil {
-		return err
-	}
-	wrong, open := collect.Check(p, report)
 	ctx, stop := signal.NotifyContext(c.Context, os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	gone, err := app.Changed(ctx, report.Files, how, c.Int("workers"), teller(c))
+	v, err := engine.CheckPlan(ctx, engine.PlanCheck{Workspace: workspace(c), Path: c.String("plan"), Output: c.String("output"), Verify: app.Verify(c.String("verify")), Workers: c.Int("workers"), Tell: teller(c)})
 	if err != nil {
-		return err
-	}
-	for _, x := range p.Items {
-		if why := gone[x.ID]; why != "" && x.Action != collect.Keep {
-			wrong = append(wrong, collect.Problem{Source: x.Source, Why: why})
-		}
-	}
-	if dir := c.String("output"); dir != "" && len(wrong) == 0 {
-		wrong = app.CheckOutput(p, dir)
+		return flagged(err)
 	}
 	out := &printer{w: os.Stdout}
 	tell := func(title string, all []collect.Problem) {
@@ -1007,17 +768,17 @@ func collectCheck(c *cli.Context) error {
 			out.f("%s: %q: %s\n", title, x.Source, x.Why)
 		}
 	}
-	tell("wrong", wrong)
-	tell("open", open)
+	tell("wrong", v.Wrong)
+	tell("open", v.Open)
 	if out.err != nil {
 		return out.err
 	}
-	if len(wrong) > 0 {
-		return fmt.Errorf("the plan is not valid: %d problems", len(wrong))
+	if len(v.Wrong) > 0 {
+		return fmt.Errorf("the plan is not valid: %d problems", len(v.Wrong))
 	}
-	if len(open) > 0 {
-		return Incomplete{[]string{fmt.Sprintf("%d files still need a folder", len(open))}}
+	if len(v.Open) > 0 {
+		return Incomplete{[]string{fmt.Sprintf("%d files still need a folder", len(v.Open))}}
 	}
-	out.f("the plan is valid: %d files, each with one place or left where it is. Nothing was applied\n", len(p.Items))
+	out.f("the plan is valid: %d files, each with one place or left where it is. Nothing was applied\n", v.Files)
 	return out.err
 }

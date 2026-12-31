@@ -1,7 +1,6 @@
 package analyzecmd
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -20,7 +19,6 @@ import (
 	"github.com/djblackett/bootdev-hackathon/internal/doctext"
 	"github.com/djblackett/bootdev-hackathon/internal/parts"
 	"github.com/djblackett/bootdev-hackathon/internal/relate"
-	"github.com/djblackett/bootdev-hackathon/internal/utils"
 	"github.com/djblackett/bootdev-hackathon/internal/vlm"
 )
 
@@ -181,11 +179,8 @@ func runRelate(c *cli.Context) error {
 		debug.SetMemoryLimit(int64(s.Memory+256) << 20)
 	}
 	s.Limits.Entries, s.Limits.Total, s.Limits.Time = c.Int("max-entries"), int64(c.Int("max-expand"))<<20, c.Duration("file-time")
-	report := c.String("report")
-	if report != "" {
-		if _, err := os.Lstat(report); err == nil {
-			return fmt.Errorf("the report %q exists already", report)
-		}
+	if err := newReport(c); err != nil {
+		return err
 	}
 	if path := c.String("keep-ids"); path != "" {
 		if a, err := filepath.Abs(path); err != nil {
@@ -217,23 +212,7 @@ func runRelate(c *cli.Context) error {
 	if err != nil {
 		return err
 	}
-	if report != "" {
-		b, err := json.MarshalIndent(r, "", " ")
-		if err != nil {
-			return err
-		}
-		if err := utils.PrivateWrite(report, append(b, '\n'), false); err != nil {
-			return err
-		}
-	}
-	if c.Bool("json") {
-		enc := json.NewEncoder(os.Stdout)
-		enc.SetIndent("", " ")
-		err = enc.Encode(r)
-	} else {
-		err = listRelations(os.Stdout, r, c.Bool("all"))
-	}
-	if err != nil {
+	if err := deliver(c, r, func(w io.Writer) error { return listRelations(w, r, c.Bool("all")) }); err != nil {
 		return err
 	}
 	if !r.Complete {

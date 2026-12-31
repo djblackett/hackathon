@@ -4,7 +4,6 @@ package analyzecmd
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -12,16 +11,14 @@ import (
 	"os/signal"
 	"strings"
 	"syscall"
-	"time"
 
 	"github.com/urfave/cli/v2"
 
 	"github.com/djblackett/bootdev-hackathon/internal/app"
+	"github.com/djblackett/bootdev-hackathon/internal/engine"
 	"github.com/djblackett/bootdev-hackathon/internal/naming"
-	"github.com/djblackett/bootdev-hackathon/internal/ocr"
 	"github.com/djblackett/bootdev-hackathon/internal/reason"
 	"github.com/djblackett/bootdev-hackathon/internal/resources"
-	"github.com/djblackett/bootdev-hackathon/internal/utils"
 	"github.com/djblackett/bootdev-hackathon/internal/vision"
 	"github.com/djblackett/bootdev-hackathon/internal/vlm"
 )
@@ -124,57 +121,69 @@ func Command() *cli.Command {
 	}
 }
 
-func scanOf(c *cli.Context) (app.AnalyzeScan, error) {
-	s := app.AnalyzeScan{Profile: app.Profile(c.String("profile")), Limit: c.Int("name-bytes"), ASCII: c.Bool("ascii-names"), Workers: c.Int("workers"),
-		Budget: c.Duration("budget"), Keep: c.Int("keep-free"), Plan: c.Bool("check"), Free: free, Evidence: c.Bool("evidence"), Reuse: c.Bool("reuse-copies"), Recover: c.Bool("recover-damaged")}
-	var err error
-	if s.Effort, err = s.Profile.Effort(); err != nil {
-		return s, err
-	}
-	if s.Naming.Goal, err = naming.ParseGoal(c.String("goal")); err != nil {
-		return s, err
-	}
-	if s.Naming.Propose, err = app.ParsePropose(c.String("propose")); err != nil {
-		return s, err
-	}
-	s.Naming.Categories = !c.Bool("no-categories")
-	if s.Limit < 1 || s.Limit > 80 {
-		return s, errors.New("--name-bytes must be 1-80")
-	}
+// settings reads the flags of analyze into the configuration of the engine.
+func settings(c *cli.Context) (*engine.Engine, engine.Config) {
+	x := engine.Defaults()
+	p, j := &x.Preferences, &x.Job
+	p.Profile, p.Goal, p.Propose, p.Categories = app.Profile(c.String("profile")), naming.Goal(c.String("goal")), app.Propose(c.String("propose")), !c.Bool("no-categories")
+	p.NameBytes, p.ASCII, p.Languages, p.Device = c.Int("name-bytes"), c.Bool("ascii-names"), c.String("lang"), c.String("device")
+	p.Workers, p.KeepFree, p.KeepGPU = c.Int("workers"), c.Int("keep-free"), c.Int("keep-gpu-free")
+	j.Budget, j.RecoverDamaged = c.Duration("budget"), c.Bool("recover-damaged")
 	if c.IsSet("file-time") {
-		s.Effort.FileTime = c.Duration("file-time")
+		d := c.Duration("file-time")
+		j.FileTime = &d
 	}
-	if c.IsSet("pages") {
-		s.Effort.Pages = c.Int("pages")
-	}
-	if c.IsSet("tries") {
-		s.Effort.Tries = c.Int("tries")
-	}
-	generates := s.Effort.Describe != reason.Never
-	for _, name := range []string{"max-pictures", "device", "vlm-dir", "keep-gpu-free"} {
-		if c.IsSet(name) && !generates {
-			return s, fmt.Errorf("--%s has no use with the profile %s, which describes no pictures", name, s.Profile)
+	for name, at := range map[string]**int{"pages": &j.Pages, "tries": &j.Tries, "max-pictures": &j.Pictures} {
+		if c.IsSet(name) {
+			n := c.Int(name)
+			*at = &n
 		}
 	}
-	if c.IsSet("max-pictures") {
-		s.Effort.Pictures = c.Int("max-pictures")
-	}
-	if c.IsSet("ocr-command") && !s.Effort.Reread {
-		return s, errors.New("--ocr-command requires the profile deep")
-	}
-	if d := c.String("device"); d != "cpu" && d != "gpu" {
-		return s, errors.New("--device must be cpu or gpu")
-	}
-	if s.Keep < 512 {
-		return s, errors.New("--keep-free must be at least 512")
-	}
 	for _, part := range c.StringSlice("require") {
-		s.Require = append(s.Require, app.Part(part))
+		j.Require = append(j.Require, app.Part(part))
 	}
-	s.Vision = vision.Config{Dir: c.String("vision-dir"), Timeout: time.Minute, Command: visionCommand}
-	s.OCR = ocr.Config{Languages: c.String("lang"), Command: ocr.SplitCommand(c.String("ocr-command"))}
-	s.VLM = vlm.Config{Dir: c.String("vlm-dir"), Device: c.String("device"), KeepGPU: c.Int("keep-gpu-free"), Command: vlmCommand, Free: free}
-	return s, nil
+	m := engine.Models{Vision: c.String("vision-dir"), VLM: c.String("vlm-dir"), OCR: c.String("ocr-command")}
+	return engine.New(m.Substitute(visionCommand, vlmCommand, free)), x
+}
+
+// flagNames say which flag sets what the engine calls otherwise.
+var flagNames = map[string]string{"nameBytes": "name-bytes", "keepFree": "keep-free", "keepGpuFree": "keep-gpu-free", "pictures": "max-pictures", "ocrCommand": "ocr-command", "workspace": "dir"}
+
+// flagged turns a wrong setting into a message about its flag.
+func flagged(err error) error {
+	var s engine.SettingError
+	if !errors.As(err, &s) {
+		return err
+	}
+	name := s.Setting
+	if other := flagNames[name]; other != "" {
+		name = other
+	}
+	return fmt.Errorf("--%s %s", name, s.Why)
+}
+
+// unused names flags that change nothing with the chosen profile.
+func unused(c *cli.Context) error {
+	e, err := app.Profile(c.String("profile")).Effort()
+	if err != nil || e.Describe != reason.Never {
+		return err
+	}
+	for _, name := range []string{"max-pictures", "device", "vlm-dir", "keep-gpu-free"} {
+		if c.IsSet(name) {
+			return fmt.Errorf("--%s has no use with the profile %s, which describes no pictures", name, c.String("profile"))
+		}
+	}
+	return nil
+}
+
+func scanOf(c *cli.Context) (app.AnalyzeScan, error) {
+	if err := unused(c); err != nil {
+		return app.AnalyzeScan{}, err
+	}
+	e, x := settings(c)
+	s, err := e.Analysis(x)
+	s.Plan, s.Evidence, s.Reuse = c.Bool("check"), c.Bool("evidence"), c.Bool("reuse-copies")
+	return s, flagged(err)
 }
 
 func run(c *cli.Context) error {
@@ -190,12 +199,8 @@ func run(c *cli.Context) error {
 	if err != nil {
 		return err
 	}
-	report := c.String("report")
-	if report != "" {
-		// An hour of work should not end with this message.
-		if _, err := os.Lstat(report); err == nil {
-			return fmt.Errorf("the report %q exists already", report)
-		}
+	if err := newReport(c); err != nil {
+		return err
 	}
 	ctx, stop := signal.NotifyContext(c.Context, os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -216,23 +221,7 @@ func run(c *cli.Context) error {
 	if err != nil && !errors.Is(err, context.Canceled) {
 		return err
 	}
-	if report != "" {
-		b, err := json.MarshalIndent(r, "", " ")
-		if err != nil {
-			return err
-		}
-		if err := utils.PrivateWrite(report, append(b, '\n'), false); err != nil {
-			return err
-		}
-	}
-	if c.Bool("json") {
-		enc := json.NewEncoder(os.Stdout)
-		enc.SetIndent("", " ")
-		err = enc.Encode(r)
-	} else {
-		err = list(os.Stdout, r)
-	}
-	if err != nil {
+	if err := deliver(c, r, func(w io.Writer) error { return list(w, r) }); err != nil {
 		return err
 	}
 	switch {
@@ -291,6 +280,9 @@ func list(w io.Writer, r app.Analysis) error {
 		}
 		if f.Damage != "" {
 			out.f("  damage: %s\n", f.Damage)
+		}
+		if f.NotRead != "" {
+			out.f("  not read completely: %s\n", f.NotRead)
 		}
 		if x := f.Recovered; x != nil {
 			out.f("  recovered=%s format=%s lines=%d parts=%d whole=%d checked=%d: %s\n", x.Outcome, x.Format, x.Lines, x.Parts, x.Whole, x.Checked, x.Why)

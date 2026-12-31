@@ -3,10 +3,14 @@ package analyzecmd
 import (
 	"fmt"
 	"io"
+	"os"
 	"sync"
 	"time"
 
+	"github.com/urfave/cli/v2"
+
 	"github.com/djblackett/bootdev-hackathon/internal/app"
+	"github.com/djblackett/bootdev-hackathon/internal/engine"
 )
 
 // progress prints a line now and then. It never names a file, because logs
@@ -18,6 +22,21 @@ type progress struct {
 	stage       app.Stage
 	began, last time.Time
 	most        int
+}
+
+// follow prints the progress of a job until it ends.
+func follow(c *cli.Context, j *engine.Job) {
+	if c.Bool("quiet") {
+		return
+	}
+	p := &progress{out: os.Stderr}
+	changes, stop := j.Watch()
+	defer stop()
+	for s := range changes {
+		if s.Total > 0 && s.State == engine.Running {
+			p.tell(s.Stage, s.Done, s.Total)
+		}
+	}
 }
 
 func (p *progress) tell(s app.Stage, done, total int) {

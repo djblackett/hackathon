@@ -1,9 +1,7 @@
 package analyzecmd
 
 import (
-	"encoding/json"
 	"errors"
-	"fmt"
 	"io"
 	"os"
 	"os/signal"
@@ -14,7 +12,6 @@ import (
 
 	"github.com/djblackett/bootdev-hackathon/internal/app"
 	"github.com/djblackett/bootdev-hackathon/internal/evidence"
-	"github.com/djblackett/bootdev-hackathon/internal/utils"
 )
 
 const recoverText = `Looks for parts that survive in damaged PDF, ZIP, Office and OpenDocument files:
@@ -79,11 +76,8 @@ func runRecover(c *cli.Context) error {
 	if c.IsSet("output") && c.String("output") == "" {
 		return errors.New("--output needs the name of a new folder")
 	}
-	report := c.String("report")
-	if report != "" {
-		if _, err := os.Lstat(report); err == nil {
-			return fmt.Errorf("the report %q exists already", report)
-		}
+	if err := newReport(c); err != nil {
+		return err
 	}
 	ctx, stop := signal.NotifyContext(c.Context, os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -98,23 +92,7 @@ func runRecover(c *cli.Context) error {
 	if err != nil {
 		return err
 	}
-	if report != "" {
-		b, err := json.MarshalIndent(r, "", " ")
-		if err != nil {
-			return err
-		}
-		if err := utils.PrivateWrite(report, append(b, '\n'), false); err != nil {
-			return err
-		}
-	}
-	if c.Bool("json") {
-		enc := json.NewEncoder(os.Stdout)
-		enc.SetIndent("", " ")
-		err = enc.Encode(r)
-	} else {
-		err = listRescue(os.Stdout, r, c.Bool("all"))
-	}
-	if err != nil {
+	if err := deliver(c, r, func(w io.Writer) error { return listRescue(w, r, c.Bool("all")) }); err != nil {
 		return err
 	}
 	if !r.Complete {
