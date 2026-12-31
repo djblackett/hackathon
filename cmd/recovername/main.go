@@ -34,21 +34,16 @@ import (
 func main() {
 	app.WorkerMain()
 	if err := runApp(os.Args); err != nil {
-		log.Print(err)
-		os.Exit(analyzecmd.ExitCode(err))
+		os.Exit(analyzecmd.Fail("recovername", err))
 	}
 }
 
 func runApp(args []string) error {
 	cliApp := &cli.App{
-		Name:  "recovername",
-		Usage: "create safe rename plans for recovered files",
-		Commands: []*cli.Command{
-			analyzecmd.Command(),
-			analyzecmd.RelateCommand(),
-			analyzecmd.CombineCommand(),
-			analyzecmd.CollectionsCommand(),
-			analyzecmd.RecoverCommand(),
+		Name:        "recovername",
+		Usage:       "create safe rename plans for recovered files",
+		Description: analyzecmd.Workflow,
+		Commands: append(analyzecmd.Commands(), []*cli.Command{
 			{
 				Name:      "scan",
 				Usage:     "scan a directory and write rename-plan.json",
@@ -502,11 +497,12 @@ func runApp(args []string) error {
 					if summary.StrictFailed {
 						return fmt.Errorf("doctor found missing or failing optional checks")
 					}
-					return nil
+					return analyzecmd.Diagnose(c.Context, os.Stdout)
 				},
 			},
-		},
+		}...),
 	}
+	analyzecmd.Prepare(cliApp)
 	return cliApp.Run(args)
 }
 

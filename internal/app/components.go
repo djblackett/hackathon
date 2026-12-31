@@ -46,7 +46,15 @@ const (
 
 // Inspect looks for every part that Analyze would use with these settings. It
 // opens no file and loads no model.
-func (c AnalyzeScan) Inspect(ctx context.Context) []Component { return c.inspect(ctx) }
+func (c AnalyzeScan) Inspect(ctx context.Context) []Component {
+	c.bound()
+	return c.inspect(ctx)
+}
+
+// bound gives recognition the limits of the profile.
+func (c *AnalyzeScan) bound() {
+	c.OCR.Pages, c.OCR.Tries, c.OCR.Timeout = c.Effort.Pages, c.Effort.Tries, c.Effort.FileTime
+}
 
 // inspect looks for every part that the run would use. It loads no model.
 func (c AnalyzeScan) inspect(ctx context.Context) []Component {

@@ -41,14 +41,13 @@ func main() {
 	parserMain()
 	pipeline.WorkerMain()
 	if err := runApp(os.Args); err != nil {
-		log.Print(err)
-		os.Exit(analyzecmd.ExitCode(err))
+		os.Exit(analyzecmd.Fail("ai-file-renamer", err))
 	}
 }
 
 // commands are the ones this program shares with recovername.
 func commands() []*cli.Command {
-	return []*cli.Command{analyzecmd.Command(), analyzecmd.RelateCommand(), analyzecmd.CombineCommand(), analyzecmd.CollectionsCommand(), analyzecmd.RecoverCommand()}
+	return append(analyzecmd.Commands(), analyzecmd.DoctorCommand())
 }
 
 func runApp(args []string) error {
@@ -63,9 +62,10 @@ func runApp(args []string) error {
 
 	// Define CLI application.
 	app := &cli.App{
-		Name:     "ai-file-renamer",
-		Usage:    "verified copy by default; local analysis unless explicitly authorized",
-		Commands: commands(),
+		Name:        "ai-file-renamer",
+		Usage:       "verified copy by default; local analysis unless explicitly authorized",
+		Commands:    commands(),
+		Description: "Without a command, files are copied from --input to --output under new names.\n\n" + analyzecmd.Workflow,
 		Flags: []cli.Flag{
 			&cli.IntFlag{Name: "workers", Value: 4, Usage: "parallel file workers (1-32)"},
 			&cli.DurationFlag{Name: "parser-timeout", Value: 30 * time.Second, Usage: "hard native parser deadline per file"},
@@ -206,6 +206,9 @@ func runApp(args []string) error {
 			},
 		},
 		Action: func(c *cli.Context) error {
+			if err := analyzecmd.UnknownCommand(c); err != nil {
+				return err // and don't copy files because of a mistyped word
+			}
 			// Harvest flag values.
 			input := c.String("input")
 			output := c.String("output")
@@ -358,6 +361,7 @@ func runApp(args []string) error {
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	analyzecmd.Prepare(app)
 	return app.RunContext(ctx, args)
 }
 

@@ -65,7 +65,7 @@ func Analyze(ctx context.Context, roots []string, c AnalyzeScan) (Analysis, erro
 	if err != nil {
 		return Analysis{}, err
 	}
-	c.OCR.Pages, c.OCR.Tries, c.OCR.Timeout = c.Effort.Pages, c.Effort.Tries, c.Effort.FileTime
+	c.bound()
 	parts := c.inspect(ctx)
 	if err := require(parts, c.Require); err != nil {
 		return Analysis{}, err

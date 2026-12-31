@@ -237,9 +237,8 @@ func run(c *cli.Context) error {
 	return nil
 }
 
-func list(w io.Writer, r app.Analysis) error {
-	out := &printer{w: w}
-	for _, x := range r.Components {
+func partLines(out *printer, all []app.Component) {
+	for _, x := range all {
 		out.f("part %-8s %s: %s", x.Part, x.State, x.Detail)
 		if x.Device != "" {
 			out.f(" on %s", x.Device)
@@ -249,6 +248,11 @@ func list(w io.Writer, r app.Analysis) error {
 		}
 		out.f("\n")
 	}
+}
+
+func list(w io.Writer, r app.Analysis) error {
+	out := &printer{w: w}
+	partLines(out, r.Components)
 	if e := r.Estimate; e != nil {
 		out.f("files=%d contents=%d pictures=%d documents=%d unreadable=%d\n", e.Files, e.Contents, e.Pictures, e.Documents, e.Failed)
 		out.f("at most %d pictures to label, %d files to read and %d pictures to describe; usually far fewer\n", e.AtMost[app.StageLabel], e.AtMost[app.StageRead], e.AtMost[app.StageDescribe])
