@@ -1,6 +1,7 @@
 package app
 
 import (
+	"archive/zip"
 	"bytes"
 	"context"
 	"encoding/json"
@@ -196,5 +197,88 @@ func TestRunningHeaderIsNoTitle(t *testing.T) {
 	}
 	if n := recoveredName(big, body, small(2), small(3)); n != "closing-the-old-pier" {
 		t.Errorf("a title that later pages repeat in small letters gave %q", n)
+	}
+}
+
+func packedParts(t *testing.T, parts ...string) []byte {
+	t.Helper()
+	var b bytes.Buffer
+	z := zip.NewWriter(&b)
+	for i := 0; i < len(parts); i += 2 {
+		w, err := z.Create(parts[i])
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := w.Write([]byte(parts[i+1])); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := z.Close(); err != nil {
+		t.Fatal(err)
+	}
+	return b.Bytes()
+}
+
+func TestDamagedOfficeFilesGetNamesForReview(t *testing.T) {
+	t.Setenv("PATH", t.TempDir())
+	types := `<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>`
+	word := packedParts(t, "[Content_Types].xml", types, "word/document.xml", `<w:document xmlns:w="w"><w:body><w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>Harbour Safety Review</w:t></w:r></w:p><w:p><w:r><w:t>`+damagedBody+`</w:t></w:r></w:p></w:body></w:document>`)
+	sheet := packedParts(t, "[Content_Types].xml", types, "xl/workbook.xml", `<workbook xmlns:r="r"><sheets><sheet name="Harbour Tide Tables" r:id="rId1"/></sheets></workbook>`, "xl/worksheets/sheet1.xml", `<worksheet><sheetData><row r="1"><c t="inlineStr"><is><t>Station</t></is></c></row></sheetData></worksheet>`)
+	twice := packedParts(t, "word/document.xml", `<w:document xmlns:w="w"><w:p><w:r><w:t>First Version of the Plan</w:t></w:r></w:p></w:document>`, "word/document.xml", `<w:document xmlns:w="w"><w:p><w:r><w:t>Second Version of the Plan</w:t></w:r></w:p></w:document>`)
+	cut := func(b []byte) []byte { return b[:bytes.Index(b, []byte("PK\x01\x02"))] }
+	files := map[string][]byte{"word": cut(word), "sheet": cut(sheet), "twice": cut(twice), "whole.docx": word}
+	off, on := damagedScan(t, false, files), damagedScan(t, true, files)
+	for n, want := range map[string]string{"word": "harbour-safety-review.docx", "sheet": "harbour-tide-tables.xlsx"} {
+		if off[n].Proposal.Name != "" {
+			t.Errorf("%s had a name before: %+v", n, off[n].Proposal)
+		}
+		if f := on[n]; f.Proposal.Filename != want || f.Proposal.Review != CareCheck || f.Proposal.Confidence != naming.Low || !strings.Contains(fmt.Sprint(f.Proposal.Support), "xml") {
+			t.Errorf("%s: %+v %+v", n, f.Proposal, f.Recovered)
+		}
+	}
+	if p := on["twice"].Proposal; p.Name != "" {
+		t.Errorf("one of two versions was chosen: %+v", p)
+	}
+	if on["whole.docx"].Recovered != nil || on["whole.docx"].Proposal.Name != off["whole.docx"].Proposal.Name {
+		t.Errorf("a healthy file changed: %+v", on["whole.docx"])
+	}
+}
+
+func officeName(format string, lines ...evidence.RecoveredText) string {
+	u := &unit{Suggestion: Suggestion{FileEvidence: evidence.FileEvidence{Observations: &evidence.Observations{Format: "unknown", Status: "damaged"}}}}
+	for i := range lines {
+		lines[i].Part, lines[i].Letters = "word/document.xml", evidence.LettersStated
+	}
+	u.takeRecovered(evidence.Recovered{Format: format, Outcome: evidence.RecoveredSome, Text: lines})
+	u.Name = naming.Fuse(naming.See(u.FileEvidence), naming.FuseOptions{})
+	return propose(u, nil, Naming{Categories: true}, 80, false).Name
+}
+
+// Few paragraphs state a size of their own, so sizes say little about rank.
+func TestOfficeNamesComeFromStructure(t *testing.T) {
+	line := func(s string, size float64) evidence.RecoveredText {
+		return evidence.RecoveredText{Text: s, Size: size}
+	}
+	heading := func(s string, page int) evidence.RecoveredText {
+		return evidence.RecoveredText{Text: s, Role: evidence.RoleHeading, Page: page}
+	}
+	if n := officeName("docx", line("Open Resources in Teaching", 0), line("Somebody", 0), line(damagedBody, 12)); n != "open-resources-in-teaching" {
+		t.Errorf("opening line: %q", n)
+	}
+	if n := officeName("docx", line("Somebody", 0), heading("Harbour Safety Review", 0), line(damagedBody, 22)); n != "harbour-safety-review" {
+		t.Errorf("heading: %q", n)
+	}
+	late := []evidence.RecoveredText{line("Open Resources in Teaching", 0)}
+	for range 20 {
+		late = append(late, line(damagedBody, 0))
+	}
+	if n := officeName("docx", append(late, heading("Works of Other People", 0))...); n != "open-resources-in-teaching" {
+		t.Errorf("a heading far behind the beginning: %q", n)
+	}
+	if n := officeName("pptx", heading("Harbour Safety Review", 1), evidence.RecoveredText{Text: "Objectives", Page: 1, Size: 40}, evidence.RecoveredText{Text: "Methods", Page: 1, Size: 40}); n != "harbour-safety-review" {
+		t.Errorf("slide title: %q", n)
+	}
+	if n := officeName("pptx", heading("The Second Slide", 2)); n != "" {
+		t.Errorf("a later slide: %q", n)
 	}
 }

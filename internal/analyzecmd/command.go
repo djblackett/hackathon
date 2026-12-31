@@ -114,7 +114,7 @@ func Command() *cli.Command {
 			&cli.StringFlag{Name: "report", Usage: "write the full report to this new file as JSON; private"},
 			&cli.BoolFlag{Name: "json", Usage: "print the full report as JSON instead of a list; private"},
 			&cli.BoolFlag{Name: "reuse-copies", Usage: "find equal files first and open only one of them; the names stay the same"},
-			&cli.BoolFlag{Name: "recover-damaged", Usage: "also read single parts of PDF files that are too damaged to open; such names are always for review"},
+			&cli.BoolFlag{Name: "recover-damaged", Usage: "also read single parts of PDF, Office, OpenDocument and ZIP files that are too damaged to open; such names are always for review"},
 			&cli.BoolFlag{Name: "evidence", Usage: "include all extracted text and evidence in the report"},
 			&cli.BoolFlag{Name: "quiet", Usage: "show no progress"},
 			&cli.IntFlag{Name: "name-bytes", Value: 80, Usage: "name limit without extension (1-80 bytes)"},

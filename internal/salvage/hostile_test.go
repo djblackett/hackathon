@@ -129,7 +129,8 @@ func seeds() [][]byte {
 	titled.stream(6, "/Type/EmbeddedFile/Params<</CheckSum<900150983cd24fb0d6963f7d28e17f72>>>", "abc")
 	table := newDraft().object(10, "<</Type/Page/Contents 11 0 R/Resources<</Font<</F1 12 0 R>>>>>>").object(12, "<</Type/Font/Subtype/Type0/Encoding/Identity-H/ToUnicode 13 0 R/DescendantFonts[<</W[36[600 600]]/DW 500>>]>>")
 	table.stream(13, "", "beginbfchar <0003> <0020> endbfchar beginbfrange <0024> <003D> <0041> endbfrange").stream(11, "", "BT /F1 10 Tf 1 0 0 1 72 700 Tm [<0024> -20 <0025>] TJ ET")
-	return [][]byte{titled.Bytes(), table.Bytes()}
+	word := new(box).add(member{name: "[Content_Types].xml", data: contentTypes}).add(member{name: "word/document.xml", data: wordText("Heading1|Closing the Pier", prose), late: true}).add(member{name: "docProps/core.xml", data: coreTitle, wide: true}).add(member{name: "word/media/a.bin", data: prose, stored: true})
+	return [][]byte{titled.Bytes(), table.Bytes(), word.whole()}
 }
 
 func TestRandomDamage(t *testing.T) {

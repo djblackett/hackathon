@@ -28,7 +28,7 @@ import (
 )
 
 // Version changes whenever the same file would give another result.
-const Version = "salvage-2"
+const Version = "salvage-3"
 
 // Limits bound the work for one file.
 type Limits struct {
@@ -55,8 +55,13 @@ func find(ctx context.Context, b []byte, l Limits) evidence.Recovered {
 	switch sniff(b) {
 	case "pdf":
 		r = readPDF(w, b)
+	case "zip":
+		r = readZIP(w, b)
 	default:
 		return evidence.Recovered{Version: Version, Outcome: evidence.RecoveredNone, Why: "no parts of a PDF or ZIP-based file were found"}
+	}
+	if r.Outcome == evidence.RecoveredNone {
+		return evidence.Recovered{Version: Version, Outcome: r.Outcome, Why: r.Why}
 	}
 	r.Version = Version
 	r.Count = len(r.Parts)
@@ -73,11 +78,17 @@ func find(ctx context.Context, b []byte, l Limits) evidence.Recovered {
 // sniff decides by the start of a file, and by marks inside only where the
 // start is unknown.
 func sniff(b []byte) string {
+	if bytes.HasPrefix(b, []byte(entryMark)) {
+		return "zip" // it may well hold PDF files
+	}
 	if bytes.Contains(b[:min(len(b), 1024)], []byte("%PDF-")) {
 		return "pdf"
 	}
 	if n := bytes.Count(b, []byte("endobj")); n >= 3 && bytes.Contains(b, []byte(" obj")) {
 		return "pdf"
+	}
+	if bytes.Contains(b, []byte(entryMark)) {
+		return "zip"
 	}
 	return ""
 }
@@ -98,32 +109,43 @@ func (w *work) over() bool {
 	return w.stop != ""
 }
 
-// unpack reads a packed stream within the limits. It returns what could be
-// read, also when the stream breaks off.
-func (w *work) unpack(r io.Reader, stored int64) (out []byte, err error) {
-	var b bytes.Buffer
+// drain reads a packed stream within the limits and hands on what it holds.
+func (w *work) drain(r io.Reader, stored int64, do func([]byte)) error {
+	size := int64(0)
 	chunk := make([]byte, 32<<10)
 	for {
 		if w.over() {
-			return b.Bytes(), errLimit
+			return errLimit
 		}
 		n, err := r.Read(chunk)
 		w.total += int64(n)
-		switch size := int64(b.Len() + n); {
-		case w.total > w.limit.Total:
+		size += int64(n)
+		if w.total > w.limit.Total {
 			w.stop = fmt.Sprintf("its parts unpack to more than %d MB", w.limit.Total>>20)
-			return b.Bytes(), errLimit
-		case size > w.limit.Part, size > ratioFrom && size > w.limit.Ratio*max(1, stored):
-			return nil, errLimit
+			return errLimit
 		}
-		b.Write(chunk[:n])
+		if size > w.limit.Part || size > ratioFrom && size > w.limit.Ratio*max(1, stored) {
+			return errLimit
+		}
+		do(chunk[:n])
 		if err == io.EOF {
-			return b.Bytes(), nil
+			return nil
 		}
 		if err != nil {
-			return b.Bytes(), err
+			return err
 		}
 	}
+}
+
+// unpack keeps what drain reads. It returns what could be read also when the
+// stream breaks off, but nothing of a part that is larger than allowed.
+func (w *work) unpack(r io.Reader, stored int64) ([]byte, error) {
+	var b bytes.Buffer
+	err := w.drain(r, stored, func(p []byte) { b.Write(p) })
+	if err == errLimit && w.stop == "" {
+		return nil, err
+	}
+	return b.Bytes(), err
 }
 
 type limitError struct{}

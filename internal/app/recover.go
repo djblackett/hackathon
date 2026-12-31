@@ -135,29 +135,96 @@ func (u *unit) takeRecovered(r evidence.Recovered) {
 		return
 	}
 	u.Recovered = &r
+	// Without its beginning, a file isn't one of its format any more.
+	if kind := recoveredKinds[r.Format]; kind != "" && !slices.Contains(r.Lost, "beginning") {
+		u.DetectedMIME, u.Extension = kind, "."+r.Format
+	}
 	u.Facts = addFacts(slices.Clone(u.Facts), recoveredFacts(r))
 	u.native = len(u.Facts)
+}
+
+var recoveredKinds = map[string]string{
+	"pdf":  "application/pdf",
+	"zip":  "application/zip",
+	"epub": "application/epub+zip",
+	"docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+	"xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+	"pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+	"odt":  "application/vnd.oasis.opendocument.text",
+	"ods":  "application/vnd.oasis.opendocument.spreadsheet",
+	"odp":  "application/vnd.oasis.opendocument.presentation",
+}
+
+// opening is how many lines of a text document count as its beginning.
+const opening = 12
+
+// officeFacts reads titles from the structure of an Office document, as the
+// ordinary reading does. Sizes would mislead: few paragraphs state one. enough
+// means that page layout has nothing to add.
+func officeFacts(r evidence.Recovered) (out []evidence.Fact, enough bool) {
+	add := func(t evidence.RecoveredText, role evidence.Role, reliability float64) {
+		out = append(out, evidence.Fact{Producer: producerRecovered + string(role), Role: role, Origin: evidence.OriginExtracted, Text: t.Text, Reliability: reliability, Partial: true, Note: t.Part})
+	}
+	var lines []evidence.RecoveredText
+	for _, t := range r.Text {
+		if !t.Old && t.Role != evidence.RoleTitle {
+			lines = append(lines, t)
+		}
+	}
+	heading := func(t evidence.RecoveredText) bool { return t.Role == evidence.RoleHeading }
+	switch r.Format {
+	case "docx", "odt":
+		first := lines[:min(len(lines), opening)]
+		if n := slices.IndexFunc(first, heading); n >= 0 {
+			add(first[n], evidence.RoleHeading, 1)
+		}
+		if len(first) > 0 && !heading(first[0]) && utf8.RuneCountInString(first[0].Text) <= 200 {
+			add(first[0], evidence.RoleLine, .75)
+		}
+		return out, true
+	case "xlsx", "ods":
+		for _, t := range lines {
+			switch {
+			case heading(t) && len(out) < 8:
+				add(t, evidence.RoleHeading, 1) // the name of a sheet
+			case t.Role == evidence.RoleHeader && t.Page == 1:
+				add(t, evidence.RoleHeader, .7)
+			}
+		}
+		return out, true
+	case "pptx", "odp":
+		if n := slices.IndexFunc(lines, func(t evidence.RecoveredText) bool { return heading(t) && t.Page == 1 }); n >= 0 {
+			add(lines[n], evidence.RoleHeading, 1)
+			return out, true
+		}
+	}
+	return nil, false
 }
 
 // recoveredFacts passes the surviving text through the same rules that choose
 // titles in whole files. Text that was replaced later is left out, and so is
 // text of which nobody knows whether it stands at the beginning.
 func recoveredFacts(r evidence.Recovered) []evidence.Fact {
-	page := evidence.FileEvidence{DetectedMIME: "application/" + r.Format, Metadata: map[string]string{}, Observations: &evidence.Observations{Format: r.Format, Status: "partial"}}
+	page := evidence.FileEvidence{DetectedMIME: recoveredKinds[r.Format], Metadata: map[string]string{}, Observations: &evidence.Observations{Format: r.Format, Status: "partial"}}
 	var from []evidence.RecoveredText
 	var body strings.Builder
 	var out []evidence.Fact
 	headers := runningHeaders(r.Text)
+	structure, enough := officeFacts(r)
 	for _, t := range r.Text {
 		switch {
 		case t.Old, headers[lineKey(t)], t.Role == evidence.RoleTitle && (r.Outdated || !borneOut(t.Text, r.Text)):
 		case t.Role == evidence.RoleTitle:
 			out = append(out, evidence.Fact{Producer: producerRecovered + "stored title", Role: evidence.RoleTitle, Origin: evidence.OriginEmbedded, Text: t.Text, Reliability: 1, Partial: true, Note: t.Part})
-		case t.Page == 1 && !slices.Contains(r.Unclear, 1) && len(page.Observations.Blocks) < 64:
+		case enough || t.Page != 1 || slices.Contains(r.Unclear, 1):
+		case len(page.Observations.Blocks) < 64:
 			page.Observations.Blocks = append(page.Observations.Blocks, evidence.Block{Source: "recovered", Page: 1, Line: len(page.Observations.Blocks) + 1, FontSize: t.Size, X: t.X, Y: t.Y, Text: t.Text})
 			from = append(from, t)
 			body.WriteString(t.Text + "\n")
 		}
+	}
+	if out = append(out, structure...); enough {
+		return out
 	}
 	page.TextPreview = evidence.Clip(body.String(), 2000)
 	for _, f := range naming.FromRecovery(page).Facts {
