@@ -1,8 +1,12 @@
 package app
 
 import (
+	"bytes"
 	"context"
+	"encoding/binary"
+	"io"
 	"math"
+	"os"
 	"slices"
 	"strings"
 	"time"
@@ -76,12 +80,50 @@ func (u *unit) broken() string {
 	return ""
 }
 
+const mistaken = "the directory at its end belongs to a file inside it"
+
+// borrowedDirectory reports a ZIP-based file that lost its own directory right
+// behind an embedded archive. Ordinary parsers look for a directory from the
+// end, so they take the embedded file for the whole. It reads the last bytes
+// only, and no number in them decides how much.
+func borrowedDirectory(path string) bool {
+	f, err := os.Open(path)
+	if err != nil {
+		return false
+	}
+	defer f.Close()
+	st, err := f.Stat()
+	if err != nil || !st.Mode().IsRegular() || st.Size() < 30+22 {
+		return false
+	}
+	head := make([]byte, 4)
+	tail := make([]byte, min(st.Size(), 22+1<<16))
+	if _, err := f.ReadAt(head, 0); err != nil || string(head) != "PK\x03\x04" {
+		return false
+	}
+	if _, err := f.ReadAt(tail, st.Size()-int64(len(tail))); err != nil && err != io.EOF {
+		return false
+	}
+	at := bytes.LastIndex(tail[:len(tail)-18], []byte("PK\x05\x06"))
+	if at < 0 {
+		return false
+	}
+	size, offset := int64(binary.LittleEndian.Uint32(tail[at+12:])), int64(binary.LittleEndian.Uint32(tail[at+16:]))
+	return offset != 1<<32-1 && size != 1<<32-1 && st.Size()-int64(len(tail))+int64(at)-size-offset > 0
+}
+
 // recover looks for surviving parts in files that ordinary reading failed on.
 func (p *pipeline) recover(ctx context.Context) {
 	var which, copies []int
 	for i := range p.files {
 		u := &p.files[i]
-		if u.asked = u.broken(); u.asked == "" {
+		if u.asked = u.broken(); u.asked == "" && u.same != i {
+			u.asked = p.files[u.same].asked // the first of equal files comes first
+		}
+		if u.asked == "" && u.reached && u.open && u.Observations != nil && slices.Contains([]string{"office", "opendocument", "archive"}, u.Observations.Format) && borrowedDirectory(u.Path) {
+			u.asked = mistaken
+		}
+		if u.asked == "" {
 			continue
 		}
 		if u.same == i {
@@ -135,6 +177,12 @@ func (u *unit) takeRecovered(r evidence.Recovered) {
 		return
 	}
 	u.Recovered = &r
+	if u.asked == mistaken {
+		// Everything that was read so far describes the file inside.
+		u.Observations = &evidence.Observations{Format: "unknown", Basis: "signature", Status: "damaged", Validation: "incomplete", Warning: mistaken}
+		u.TextPreview, u.TextSignals, u.Metadata, u.Facts = "", nil, map[string]string{}, nil
+		u.DetectedMIME, u.Extension = "application/octet-stream", ""
+	}
 	// Without its beginning, a file isn't one of its format any more.
 	if kind := recoveredKinds[r.Format]; kind != "" && !slices.Contains(r.Lost, "beginning") {
 		u.DetectedMIME, u.Extension = kind, "."+r.Format

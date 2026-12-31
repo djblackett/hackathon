@@ -135,10 +135,15 @@ func seeds() [][]byte {
 
 func TestRandomDamage(t *testing.T) {
 	for i, b := range seeds() {
-		r := rand.New(rand.NewPCG(7, uint64(i)))
-		for range 1500 {
-			d := damage(b, r)
-			sound(t, d, find(t.Context(), d, Defaults))
+		for part := range 6 {
+			t.Run(fmt.Sprint(i, part), func(t *testing.T) {
+				t.Parallel()
+				r := rand.New(rand.NewPCG(uint64(part), uint64(i)))
+				for range 250 {
+					d := damage(b, r)
+					sound(t, d, find(t.Context(), d, Defaults))
+				}
+			})
 		}
 	}
 }

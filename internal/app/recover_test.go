@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"hash/crc32"
 	"os"
 	"path/filepath"
 	"strings"
@@ -280,5 +281,48 @@ func TestOfficeNamesComeFromStructure(t *testing.T) {
 	}
 	if n := officeName("pptx", heading("The Second Slide", 2)); n != "" {
 		t.Errorf("a later slide: %q", n)
+	}
+}
+
+// Behind an embedded workbook, the workbook's own directory is the last one in
+// the file. Ordinary reading then takes the workbook for the whole file.
+func TestEmbeddedFileDoesNotPassForTheWhole(t *testing.T) {
+	t.Setenv("PATH", t.TempDir())
+	types := `<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>`
+	inner := packedParts(t, "[Content_Types].xml", types, "docProps/core.xml", `<cp:coreProperties xmlns:cp="c" xmlns:dc="d"><dc:title>Budget for Dismissals</dc:title></cp:coreProperties>`, "xl/workbook.xml", `<workbook><sheets><sheet name="Budget for Dismissals"/></sheets></workbook>`)
+	var b bytes.Buffer
+	z := zip.NewWriter(&b)
+	for _, p := range [][2]string{{"[Content_Types].xml", types}, {"word/document.xml", `<w:document xmlns:w="w"><w:body><w:p><w:r><w:t>Harbour Safety Review</w:t></w:r></w:p></w:body></w:document>`}} {
+		w, err := z.Create(p[0])
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, _ = w.Write([]byte(p[1]))
+	}
+	w, err := z.CreateRaw(&zip.FileHeader{Name: "word/embeddings/book.xlsx", Method: zip.Store, CRC32: crc32.ChecksumIEEE(inner), CompressedSize64: uint64(len(inner)), UncompressedSize64: uint64(len(inner))})
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, _ = w.Write(inner)
+	if err := z.Close(); err != nil {
+		t.Fatal(err)
+	}
+	whole := b.Bytes()
+	files := map[string][]byte{"cut": whole[:bytes.Index(whole, inner)+len(inner)], "whole.docx": whole}
+	off, on := damagedScan(t, false, files), damagedScan(t, true, files)
+	if !strings.Contains(off["cut"].Proposal.Name, "budget") {
+		t.Skipf("ordinary reading no longer mistakes the file: %+v", off["cut"].Proposal)
+	}
+	f := on["cut"]
+	if f.Proposal.Filename != "harbour-safety-review.docx" || f.Proposal.Review != CareCheck {
+		t.Errorf("%+v %+v", f.Proposal, f.Recovered)
+	}
+	for _, a := range f.Proposal.Alternatives {
+		if strings.Contains(a.Name, "budget") {
+			t.Errorf("the embedded file still gives a name: %+v", a)
+		}
+	}
+	if on["whole.docx"].Recovered != nil {
+		t.Error("a complete file was searched")
 	}
 }

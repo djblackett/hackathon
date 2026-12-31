@@ -21,15 +21,18 @@ Rules are fixed and committed before held-out files are measured. They aren't ch
 |---|---|
 | M7.0 inventory | done, [report](m7-0.md) |
 | M7a text from damaged PDFs | done, [report](m7a.md). 142 of 180 held-out cut files named. The 1 % target for contradicting names was not shown: 4 of 288, one source, cause fixed |
-| M7b entries of damaged ZIP and Office files | in progress |
-| M7c export of whole parts | not started |
+| M7b entries of damaged ZIP and Office files | done, [report](m7b.md). 14,011 of 14,011 intact held-out entries read, 267 of 404 readable documents named, no contradicting name |
+| M7c export of whole parts | in progress |
 
-**Next:** read ZIP entries by their local headers, with the same limits, worker and evidence.
+**Next:** `recover`: a preview, then an export into a new folder with a manifest.
 
 ## Findings and mistakes
 
 - M7a: a repeated letter table kept the parser busy for nine seconds. Work is now limited, not only size.
 - M7a: an earlier version of a page counted as current when its later version was broken. Found by a test, fixed before the freeze.
 - M7a: text outside the visible part of a page gave wrong names in one held-out source. Fixed after the held-out run, so the report shows both figures.
+- M7b: unpacking could run on over a damaged entry and hide the next ones. Found on the development half, fixed before the freeze.
+- M7b: ordinary reading takes an embedded workbook for the whole file if the outer directory is lost right behind it. Seen in the held-out half. Corrected with `--recover-damaged` only.
+- M7b: ranking lines by font size gave poor names in Office files, because few paragraphs state a size. Replaced by document structure.
 - Two of 259 downloads failed at first and were repeated before the held-out run.
 - `govulncheck`, `mutool` and LibreOffice are not installed here.

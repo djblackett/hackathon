@@ -1,0 +1,635 @@
+{
+ "what": "M7b: entries, text and names from damaged ZIP, Office and OpenDocument files. evaluation/recover/measure.py office",
+ "heldOut": {
+  "half": "held",
+  "sources": 80,
+  "notValidWhenPublished": 0,
+  "files": 632,
+  "seconds": {
+   "plain": 0.8,
+   "recovery": 2.3
+  },
+  "peakMB": 73,
+  "intactNamesChanged": 0,
+  "entries": {
+   "intact": 14011,
+   "recovered": 14011,
+   "called whole": 14113,
+   "mismatch reported": 51
+  },
+  "byKind": {
+   "docx": {
+    "files": 120,
+    "namedBefore": 0,
+    "named": 61,
+    "formatRight": 120,
+    "withText": 99,
+    "verdicts": {
+     "title": 22,
+     "page 1": 39
+    }
+   },
+   "pptx": {
+    "files": 96,
+    "namedBefore": 8,
+    "named": 63,
+    "formatRight": 88,
+    "withText": 86,
+    "verdicts": {
+     "title": 42,
+     "page 1": 21
+    }
+   },
+   "xlsx": {
+    "files": 96,
+    "namedBefore": 0,
+    "named": 65,
+    "formatRight": 96,
+    "withText": 91,
+    "verdicts": {
+     "document": 14,
+     "page 1": 51
+    }
+   },
+   "odt": {
+    "files": 60,
+    "namedBefore": 0,
+    "named": 38,
+    "formatRight": 57,
+    "withText": 43,
+    "verdicts": {
+     "title": 17,
+     "page 1": 16,
+     "document": 5
+    }
+   },
+   "ods": {
+    "files": 30,
+    "namedBefore": 0,
+    "named": 21,
+    "formatRight": 25,
+    "withText": 21,
+    "verdicts": {
+     "page 1": 9,
+     "document": 8,
+     "title": 4
+    }
+   },
+   "odp": {
+    "files": 30,
+    "namedBefore": 0,
+    "named": 25,
+    "formatRight": 27,
+    "withText": 27,
+    "verdicts": {
+     "title": 19,
+     "page 1": 6
+    }
+   },
+   "zip": {
+    "files": 48,
+    "namedBefore": 0,
+    "named": 0,
+    "formatRight": 47,
+    "withText": 0,
+    "verdicts": {}
+   }
+  },
+  "byDamage": {
+   "intact": {
+    "files": 80,
+    "namedBefore": 44,
+    "named": 0,
+    "formatRight": 0,
+    "withText": 0,
+    "verdicts": {}
+   },
+   "cut 50-80 %": {
+    "files": 80,
+    "namedBefore": 1,
+    "named": 50,
+    "formatRight": 79,
+    "withText": 66,
+    "verdicts": {
+     "title": 20,
+     "page 1": 28,
+     "document": 2
+    }
+   },
+   "cut 90 %": {
+    "files": 80,
+    "namedBefore": 1,
+    "named": 52,
+    "formatRight": 79,
+    "withText": 67,
+    "verdicts": {
+     "title": 21,
+     "page 1": 27,
+     "document": 4
+    }
+   },
+   "no index": {
+    "files": 80,
+    "namedBefore": 2,
+    "named": 56,
+    "formatRight": 78,
+    "withText": 69,
+    "verdicts": {
+     "title": 22,
+     "page 1": 28,
+     "document": 6
+    }
+   },
+   "index zeroed": {
+    "files": 80,
+    "namedBefore": 2,
+    "named": 56,
+    "formatRight": 78,
+    "withText": 69,
+    "verdicts": {
+     "title": 22,
+     "page 1": 28,
+     "document": 6
+    }
+   },
+   "no beginning": {
+    "files": 80,
+    "namedBefore": 0,
+    "named": 17,
+    "formatRight": 68,
+    "withText": 41,
+    "verdicts": {
+     "page 1": 7,
+     "title": 3,
+     "document": 7
+    }
+   },
+   "hole, no index": {
+    "files": 80,
+    "namedBefore": 2,
+    "named": 42,
+    "formatRight": 78,
+    "withText": 55,
+    "verdicts": {
+     "title": 16,
+     "page 1": 24,
+     "document": 2
+    }
+   },
+   "saved twice, no index": {
+    "files": 72,
+    "namedBefore": 2,
+    "named": 0,
+    "formatRight": 70,
+    "withText": 23,
+    "verdicts": {}
+   }
+  },
+  "readableDocuments": 404,
+  "readableNamed": 267,
+  "namedDamaged": 273,
+  "unnamedWhenIntact": 108,
+  "sameAsIntact": 82,
+  "wrong": 0,
+  "wrongSources": 0,
+  "wrongAtMost": 0.014,
+  "wordsRead": 234239,
+  "wordsKnown": 234239,
+  "filesUnder95": 0,
+  "chosenAmongRivals": 2,
+  "notForReview": 0,
+  "outcomes": {
+   "found": 536,
+   "": 11,
+   "nothing": 5
+  },
+  "medianMS": 7.0,
+  "maxMS": 281
+ },
+ "heldOutAfterFix": {
+  "half": "held",
+  "sources": 80,
+  "notValidWhenPublished": 0,
+  "files": 632,
+  "seconds": {
+   "plain": 0.9,
+   "recovery": 2.3
+  },
+  "peakMB": 74,
+  "intactNamesChanged": 0,
+  "entries": {
+   "intact": 14834,
+   "recovered": 14834,
+   "called whole": 14944,
+   "mismatch reported": 53,
+   "wrong extent": 6
+  },
+  "byKind": {
+   "docx": {
+    "files": 120,
+    "namedBefore": 0,
+    "named": 61,
+    "formatRight": 120,
+    "withText": 99,
+    "verdicts": {
+     "title": 22,
+     "page 1": 39
+    }
+   },
+   "pptx": {
+    "files": 96,
+    "namedBefore": 8,
+    "named": 63,
+    "formatRight": 96,
+    "withText": 94,
+    "verdicts": {
+     "title": 42,
+     "page 1": 21
+    }
+   },
+   "xlsx": {
+    "files": 96,
+    "namedBefore": 0,
+    "named": 65,
+    "formatRight": 96,
+    "withText": 91,
+    "verdicts": {
+     "document": 14,
+     "page 1": 51
+    }
+   },
+   "odt": {
+    "files": 60,
+    "namedBefore": 0,
+    "named": 38,
+    "formatRight": 57,
+    "withText": 43,
+    "verdicts": {
+     "title": 17,
+     "page 1": 16,
+     "document": 5
+    }
+   },
+   "ods": {
+    "files": 30,
+    "namedBefore": 0,
+    "named": 21,
+    "formatRight": 25,
+    "withText": 21,
+    "verdicts": {
+     "page 1": 9,
+     "document": 8,
+     "title": 4
+    }
+   },
+   "odp": {
+    "files": 30,
+    "namedBefore": 0,
+    "named": 25,
+    "formatRight": 27,
+    "withText": 27,
+    "verdicts": {
+     "title": 19,
+     "page 1": 6
+    }
+   },
+   "zip": {
+    "files": 48,
+    "namedBefore": 0,
+    "named": 0,
+    "formatRight": 47,
+    "withText": 0,
+    "verdicts": {}
+   }
+  },
+  "byDamage": {
+   "intact": {
+    "files": 80,
+    "namedBefore": 44,
+    "named": 0,
+    "formatRight": 0,
+    "withText": 0,
+    "verdicts": {}
+   },
+   "cut 50-80 %": {
+    "files": 80,
+    "namedBefore": 1,
+    "named": 50,
+    "formatRight": 80,
+    "withText": 67,
+    "verdicts": {
+     "title": 20,
+     "page 1": 28,
+     "document": 2
+    }
+   },
+   "cut 90 %": {
+    "files": 80,
+    "namedBefore": 1,
+    "named": 52,
+    "formatRight": 80,
+    "withText": 68,
+    "verdicts": {
+     "title": 21,
+     "page 1": 27,
+     "document": 4
+    }
+   },
+   "no index": {
+    "files": 80,
+    "namedBefore": 2,
+    "named": 56,
+    "formatRight": 80,
+    "withText": 71,
+    "verdicts": {
+     "title": 22,
+     "page 1": 28,
+     "document": 6
+    }
+   },
+   "index zeroed": {
+    "files": 80,
+    "namedBefore": 2,
+    "named": 56,
+    "formatRight": 80,
+    "withText": 71,
+    "verdicts": {
+     "title": 22,
+     "page 1": 28,
+     "document": 6
+    }
+   },
+   "no beginning": {
+    "files": 80,
+    "namedBefore": 0,
+    "named": 17,
+    "formatRight": 68,
+    "withText": 41,
+    "verdicts": {
+     "page 1": 7,
+     "title": 3,
+     "document": 7
+    }
+   },
+   "hole, no index": {
+    "files": 80,
+    "namedBefore": 2,
+    "named": 42,
+    "formatRight": 80,
+    "withText": 57,
+    "verdicts": {
+     "title": 16,
+     "page 1": 24,
+     "document": 2
+    }
+   },
+   "saved twice, no index": {
+    "files": 72,
+    "namedBefore": 2,
+    "named": 0,
+    "formatRight": 72,
+    "withText": 25,
+    "verdicts": {}
+   }
+  },
+  "readableDocuments": 404,
+  "readableNamed": 267,
+  "namedDamaged": 273,
+  "unnamedWhenIntact": 108,
+  "sameAsIntact": 82,
+  "wrong": 0,
+  "wrongSources": 0,
+  "wrongAtMost": 0.014,
+  "wordsRead": 236846,
+  "wordsKnown": 236846,
+  "filesUnder95": 0,
+  "chosenAmongRivals": 0,
+  "notForReview": 0,
+  "outcomes": {
+   "found": 546,
+   "nothing": 5,
+   "": 1
+  },
+  "medianMS": 7,
+  "maxMS": 304
+ },
+ "development": {
+  "half": "dev",
+  "sources": 49,
+  "notValidWhenPublished": 0,
+  "files": 387,
+  "seconds": {
+   "plain": 0.5,
+   "recovery": 1.4
+  },
+  "peakMB": 54,
+  "intactNamesChanged": 0,
+  "entries": {
+   "intact": 9149,
+   "recovered": 9149,
+   "called whole": 9213,
+   "mismatch reported": 110
+  },
+  "byKind": {
+   "docx": {
+    "files": 72,
+    "namedBefore": 3,
+    "named": 40,
+    "formatRight": 72,
+    "withText": 62,
+    "verdicts": {
+     "page 1": 35,
+     "title": 5
+    }
+   },
+   "pptx": {
+    "files": 60,
+    "namedBefore": 0,
+    "named": 53,
+    "formatRight": 60,
+    "withText": 59,
+    "verdicts": {
+     "title": 32,
+     "document": 1,
+     "page 1": 20
+    }
+   },
+   "xlsx": {
+    "files": 60,
+    "namedBefore": 0,
+    "named": 48,
+    "formatRight": 60,
+    "withText": 58,
+    "verdicts": {
+     "page 1": 37,
+     "document": 11
+    }
+   },
+   "odt": {
+    "files": 36,
+    "namedBefore": 0,
+    "named": 29,
+    "formatRight": 34,
+    "withText": 31,
+    "verdicts": {
+     "title": 19,
+     "document": 5,
+     "page 1": 5
+    }
+   },
+   "ods": {
+    "files": 18,
+    "namedBefore": 0,
+    "named": 10,
+    "formatRight": 16,
+    "withText": 14,
+    "verdicts": {
+     "document": 4,
+     "page 1": 6
+    }
+   },
+   "odp": {
+    "files": 18,
+    "namedBefore": 0,
+    "named": 8,
+    "formatRight": 17,
+    "withText": 13,
+    "verdicts": {
+     "title": 4,
+     "page 1": 4
+    }
+   },
+   "zip": {
+    "files": 30,
+    "namedBefore": 0,
+    "named": 0,
+    "formatRight": 29,
+    "withText": 0,
+    "verdicts": {}
+   }
+  },
+  "byDamage": {
+   "intact": {
+    "files": 49,
+    "namedBefore": 30,
+    "named": 0,
+    "formatRight": 0,
+    "withText": 0,
+    "verdicts": {}
+   },
+   "cut 50-80 %": {
+    "files": 49,
+    "namedBefore": 0,
+    "named": 32,
+    "formatRight": 49,
+    "withText": 40,
+    "verdicts": {
+     "page 1": 21,
+     "title": 10,
+     "document": 1
+    }
+   },
+   "cut 90 %": {
+    "files": 49,
+    "namedBefore": 0,
+    "named": 34,
+    "formatRight": 49,
+    "withText": 41,
+    "verdicts": {
+     "page 1": 21,
+     "title": 10,
+     "document": 3
+    }
+   },
+   "no index": {
+    "files": 49,
+    "namedBefore": 1,
+    "named": 38,
+    "formatRight": 49,
+    "withText": 44,
+    "verdicts": {
+     "page 1": 21,
+     "title": 12,
+     "document": 5
+    }
+   },
+   "index zeroed": {
+    "files": 49,
+    "namedBefore": 1,
+    "named": 38,
+    "formatRight": 49,
+    "withText": 44,
+    "verdicts": {
+     "page 1": 21,
+     "title": 12,
+     "document": 5
+    }
+   },
+   "no beginning": {
+    "files": 49,
+    "namedBefore": 0,
+    "named": 20,
+    "formatRight": 43,
+    "withText": 29,
+    "verdicts": {
+     "page 1": 8,
+     "title": 6,
+     "document": 6
+    }
+   },
+   "hole, no index": {
+    "files": 49,
+    "namedBefore": 1,
+    "named": 26,
+    "formatRight": 49,
+    "withText": 39,
+    "verdicts": {
+     "page 1": 15,
+     "title": 10,
+     "document": 1
+    }
+   },
+   "saved twice, no index": {
+    "files": 44,
+    "namedBefore": 1,
+    "named": 0,
+    "formatRight": 44,
+    "withText": 17,
+    "verdicts": {}
+   }
+  },
+  "readableDocuments": 243,
+  "readableNamed": 172,
+  "namedDamaged": 188,
+  "unnamedWhenIntact": 53,
+  "sameAsIntact": 70,
+  "wrong": 0,
+  "wrongSources": 0,
+  "wrongAtMost": 0.02,
+  "wordsRead": 164204,
+  "wordsKnown": 164204,
+  "filesUnder95": 0,
+  "chosenAmongRivals": 0,
+  "notForReview": 0,
+  "outcomes": {
+   "found": 337,
+   "": 1
+  },
+  "medianMS": 6,
+  "maxMS": 74
+ },
+ "cutReadableDocuments": {
+  "files": 136,
+  "named": 100
+ },
+ "wrongExtentAfterFix": "6 entries of an embedded workbook, each marked as standing inside a damaged entry",
+ "mistakenByOrdinaryReading": {
+  "files": 10,
+  "sources": 3,
+  "note": "named after an embedded workbook. Corrected with the flag only"
+ },
+ "regression": {
+  "m6eFiles": 1309,
+  "changedWithoutFlag": 0
+ }
+}

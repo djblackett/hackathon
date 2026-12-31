@@ -474,7 +474,13 @@ func (a *archive) lost() (out []string) {
 	if len(a.index) == 0 {
 		out = append(out, "directory")
 	}
-	if !bytes.Contains(a.b[max(0, len(a.b)-1<<16):], []byte(endMark)) {
+	last := int64(0) // an archive inside has an end of its own
+	for _, e := range a.entries {
+		if e.whole && !e.inside {
+			last = max(last, e.end)
+		}
+	}
+	if !bytes.Contains(a.b[max(last, int64(len(a.b))-1<<16):], []byte(endMark)) {
 		out = append(out, "end")
 	}
 	return out
