@@ -23,6 +23,7 @@ const (
 	pathBytes = 200 // of folder and name, which leaves room for where they go
 	fileBytes = 120
 	partBytes = 80
+	extBytes  = 16
 	mostDeep  = 4
 
 	folderCopies  = "review/duplicates"
@@ -301,8 +302,8 @@ func filename(f *File) (name, from string) {
 		ext = ""
 	}
 	base := naming.Base(strings.TrimSuffix(name, path.Ext(name)), 80, false)
-	if base == "" {
-		base = "file-" + f.ID
+	if base == "" || checkPart(base+ext) != nil {
+		return "file-" + f.ID, "present name, which cannot be used"
 	}
 	return base + ext, "present name, made safe"
 }
@@ -318,9 +319,15 @@ func newNames() *names { return &names{map[string]bool{}, map[string]int{}} }
 
 func (n *names) reserve(x *PlannedFile) {
 	ext := path.Ext(x.Filename)
+	if len(ext) > extBytes {
+		ext = "" // a dot in a sentence
+	}
 	base := strings.TrimSuffix(x.Filename, ext)
 	if room := pathBytes - len(x.Folder) - 1 - len(ext) - 8; len(base) > room {
 		base = strings.TrimRight(strings.ToValidUTF8(base[:room], ""), " .-_")
+	}
+	if base == "" {
+		base = "file"
 	}
 	name := base + ext
 	key := keyOf(x.Folder + "/" + name)

@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/djblackett/bootdev-hackathon/internal/borrow"
 	"github.com/djblackett/bootdev-hackathon/internal/relate"
 )
 
@@ -311,6 +312,23 @@ func FuzzCheckPath(f *testing.F) {
 		full := folder + "/" + name
 		if strings.HasPrefix(full, "/") || strings.ContainsAny(full, "\\:\x00") || slices.Contains(strings.Split(full, "/"), "..") || len(full) > pathBytes {
 			t.Fatalf("%q was accepted", full)
+		}
+	})
+}
+
+// Any name that a file system allows must lead to a valid plan.
+func FuzzPlanNames(f *testing.F) {
+	for _, s := range []string{"a.pdf", "a." + strings.Repeat("b", 118), strings.Repeat("-", 119), "\ufe0f.x", "con", ". .", "e\u0301", strings.Repeat("\u0301", 60), "\xff\xfe"} {
+		f.Add(s, s)
+	}
+	f.Fuzz(func(t *testing.T, a, b string) {
+		fs := files("a b c")
+		fs[0].Path, fs[0].Filename, fs[1].Path, fs[1].Filename = "/r/"+a, "", "/r/"+b, b
+		fs[0].Names = []borrow.Name{titled(a, true)}
+		r := report(fs, relate.Result{Relations: []relate.Relation{link("b", "a", relate.TextWithin, "part-of")}})
+		p := Organize(Look(r, &Book{}, nil), false)
+		if wrong, _ := Check(&p, r); len(wrong) > 0 {
+			t.Fatalf("%q %q: %+v", a, b, wrong)
 		}
 	})
 }

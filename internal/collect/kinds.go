@@ -12,7 +12,7 @@ import "github.com/djblackett/bootdev-hackathon/internal/relate"
 
 // Version names the rules below. It changes when the same reports would give
 // other collections.
-const Version = "collect-1"
+const Version = "collect-2"
 
 // Kind is the reason why a collection exists.
 type Kind string

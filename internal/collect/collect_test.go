@@ -126,6 +126,19 @@ func TestStandardTextConnectsNothing(t *testing.T) {
 	}
 }
 
+// A wrapped line in the middle of a licence can be all that names it.
+func TestStandardTextByItsLines(t *testing.T) {
+	for text, want := range map[string]bool{
+		"'Software'), to deal in the Software without restriction, including": true, "in the Software without restriction, including without limitation the rights": true,
+		"a copy of this software and associated documentation files (the": true, "list of conditions and the following disclaimer.": true, "Our Pledge": true, "Apache License": true, "License": true,
+		"Software for bridge inspection": false, "Licence plates of the northern district": false, "Our plans for the harbor": false, "Distribution of birds by source of water": false,
+	} {
+		if standardText.MatchString(text) != want {
+			t.Errorf("%q", text)
+		}
+	}
+}
+
 func TestMuchCitedDocumentConnectsNothing(t *testing.T) {
 	fs, in := files("law"), relate.Result{}
 	for i := range mostReferrers + 1 {

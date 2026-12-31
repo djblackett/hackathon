@@ -26,7 +26,7 @@ type Title struct {
 
 var (
 	// standardText names texts that unrelated projects share word by word.
-	standardText = regexp.MustCompile(`(?i)\b(?:mit|bsd|isc|apache|mozilla|eclipse|gnu|lesser|affero|general public|creative commons|cc[- ](?:by|zero)|boost software|zlib|unlicense)\b.*\b(?:licen[cs]e|public domain|legal code|deed)\b|^(?:(?:the|software|open source|end user) )*licen[cs]e(?: agreement| terms)?$|contributor covenant|\bcode of conduct\b|developer certificate of origin|^copyright\b|^terms (?:of|and) (?:use|service|conditions)|^privacy (?:policy|notice)|redistribution .*source.* binary forms|following (?:conditions are met|disclaimer)|permission is hereby granted|the software is provided`)
+	standardText = regexp.MustCompile(`(?i)\b(?:mit|bsd|isc|apache|mozilla|eclipse|gnu|lesser|affero|general public|creative commons|cc[- ](?:by|zero)|boost software|zlib|unlicense)\b.*\b(?:licen[cs]e|public domain|legal code|deed)\b|^(?:(?:the|software|open source|end user) )*licen[cs]e(?: agreement| terms)?$|contributor covenant|^our pledge$|\bcode of conduct\b|developer certificate of origin|^copyright\b|^terms (?:of|and) (?:use|service|conditions)|^privacy (?:policy|notice)|redistribution .*source.* binary forms|following (?:conditions are met|disclaimer)|permission is hereby granted|the software is provided|deal in the software|in the software without restriction|associated documentation files|substantial portions of the software|whom the software is furnished|redistributions? .*source|source and binary forms`)
 
 	// heading names a part or a kind of many documents, and no subject.
 	heading = regexp.MustCompile(`(?i)^(?:(?:a|an|the|our|some) )?(?:(?:simple|basic|quick|short|first|further|more|other) )*(?:(?:examples?|usage|installation|introduction|overview|getting started|quick ?start|release notes|change ?log|what'?s new|table of contents|contents|frequently asked questions|see also|special thanks|acknowledge?ments|references|requirements|prerequisites|command line options|purchase order|delivery (?:note|confirmation)|packing slip|order confirmation|credit note|statement of account|quotation|example \S+)(?: (?:to|of|for|and usage|and setup|guide))?)[:.]?$`)
@@ -78,7 +78,8 @@ func (b *builder) says(c int) (out said, ok bool) {
 				if !b.opt.Identifying {
 					text = borrow.Plain(text)
 				}
-				base := naming.Base(text, nameBytes, b.opt.ASCII)
+				// What is left of a coloured symbol cannot be seen.
+				base := strings.Trim(strings.ReplaceAll(naming.Base(text, nameBytes, b.opt.ASCII), "\ufe0f", ""), "-")
 				if words := naming.KeyWords(base); len(words) < 2 {
 					continue
 				}
