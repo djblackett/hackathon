@@ -369,25 +369,55 @@ func crowd(n int) ([]File, relate.Result) {
 	return fs, in
 }
 
-func TestLargeGroupsStayLinear(t *testing.T) {
-	cost := func(n int) time.Duration {
-		fs, in := crowd(n)
-		best := time.Hour
-		for range 3 {
-			begin := time.Now()
-			r := Build(fs, in, Options{Transactions: true})
-			rep := &Report{Result: r, Files: fs}
-			p := Organize(Look(rep, &Book{}, nil), false)
-			if wrong, _ := Check(&p, rep); len(wrong) > 0 {
-				t.Fatal(wrong[0])
-			}
-			best = min(best, time.Since(begin))
+func TestExportedCopiesAreToldApart(t *testing.T) {
+	fs, _ := equals(3)
+	notes := func() (out []string) {
+		for _, m := range Build(fs, relate.Result{}, Options{}).Collections[0].Members {
+			out = append(out, strings.Join(m.Notes, " "))
 		}
-		return best
+		return out
 	}
-	small, large := cost(2000), cost(20_000)
-	if large > 40*small+100*time.Millisecond { // 10 when linear, 100 when quadratic
-		t.Fatalf("2,000 files took %s, 20,000 took %s", small, large)
+	if got := strings.Join(notes(), ""); strings.Contains(got, "exported") {
+		t.Errorf("%q", got)
+	}
+	fs[1].Exported = "x.zip"
+	got := notes()
+	if strings.Contains(got[0], "exported") || !strings.Contains(got[1], "it was exported") || strings.Contains(got[2], "exported") {
+		t.Errorf("%q", got)
+	}
+}
+
+// equals are many files with the same bytes.
+func equals(n int) ([]File, relate.Result) {
+	fs := make([]File, n)
+	for i := range fs {
+		fs[i] = file(fmt.Sprintf("f%06d", i), "Survey of the northern district")
+		fs[i].SHA256 = "copied"
+	}
+	return fs, relate.Result{}
+}
+
+func TestLargeGroupsStayLinear(t *testing.T) {
+	for name, make := range map[string]func(int) ([]File, relate.Result){"crowd": crowd, "equal files": equals} {
+		cost := func(n int) time.Duration {
+			fs, in := make(n)
+			best := time.Hour
+			for range 3 {
+				begin := time.Now()
+				r := Build(fs, in, Options{Transactions: true})
+				rep := &Report{Result: r, Files: fs}
+				p := Organize(Look(rep, &Book{}, nil), false)
+				if wrong, _ := Check(&p, rep); len(wrong) > 0 {
+					t.Fatal(wrong[0])
+				}
+				best = min(best, time.Since(begin))
+			}
+			return best
+		}
+		small, large := cost(2000), cost(20_000)
+		if large > 40*small+100*time.Millisecond { // 10 when linear, 100 when quadratic
+			t.Errorf("%s: 2,000 files took %s, 20,000 took %s", name, small, large)
+		}
 	}
 }
 

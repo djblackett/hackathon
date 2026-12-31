@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/djblackett/bootdev-hackathon/internal/evidence"
 	"github.com/djblackett/bootdev-hackathon/internal/resources"
 )
 
@@ -68,5 +69,21 @@ func TestGate(t *testing.T) {
 		if c.String() == "" {
 			t.Errorf("%q has no explanation", string(c))
 		}
+	}
+}
+
+func TestALimitIsNoDamage(t *testing.T) {
+	for status, want := range map[evidence.ImageStatus][2]bool{ // damaged, not read
+		evidence.ImageDecoded: {}, evidence.ImagePartial: {true, false}, evidence.ImageDamaged: {true, false}, evidence.ImageLimited: {false, true}, evidence.ImageUnsupported: {false, true},
+	} {
+		u := &unit{picture: &evidence.ImageAnalysis{Status: status}}
+		if d, n := damage(u), notRead(u); (d != "") != want[0] || (n != "") != want[1] {
+			t.Errorf("%s: damage %q, not read %q", status, d, n)
+		}
+	}
+	var u unit
+	u.Observations = &evidence.Observations{Limit: "the inner files are too large"}
+	if d, n := damage(&u), notRead(&u); d != "" || n == "" {
+		t.Errorf("damage %q, not read %q", d, n)
 	}
 }

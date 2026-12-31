@@ -64,6 +64,8 @@ type Options struct {
 	VerifiedOnly bool
 	// Mentions lists the recognisable things a phrase names.
 	Mentions func(string) []evidence.Inference
+	// Filename gives an offered name the ending that suits a file, by id.
+	Filename func(file, name string) string
 }
 
 // Decision is what the relations changed for one file. The file's own name is
@@ -81,9 +83,11 @@ const (
 
 // Outcome is one file for which relations were considered.
 type Outcome struct {
-	File     string              `json:"-"`
-	Decision Decision            `json:"decision"`
-	Borrowed []evidence.Borrowed `json:"borrowed,omitempty"` // the best first
+	File     string   `json:"-"`
+	Decision Decision `json:"decision"`
+	// Borrowed lists the best first. Files share an entry that says the same
+	// about each of them, so none may be changed.
+	Borrowed []*evidence.Borrowed `json:"borrowed,omitempty"`
 	// Apart is the file's own name with the version it states about itself. It
 	// tells versions of one document apart.
 	Apart   *Apart    `json:"apart,omitempty"`
@@ -181,13 +185,14 @@ type engine struct {
 	touched  []bool
 	names    map[int][]Name // of a content, over all analyses
 	sum      Summary
+	told     map[string]*evidence.Borrowed // each different entry of the result
 }
 
 // Combine proposes names from relations. Files with the same content may occur
 // more than once, also with the same id when two analyses describe one file.
 // The work grows with the number of files and relations, never with pairs.
 func Combine(files []File, r relate.Result, opt Options) Result {
-	e := &engine{files: files, opt: opt, at: map[string]int{}, names: map[int][]Name{}}
+	e := &engine{files: files, opt: opt, at: map[string]int{}, names: map[int][]Name{}, told: map[string]*evidence.Borrowed{}}
 	e.sum = Summary{Decisions: map[Decision]int{}, By: map[string]map[evidence.Use]int{}, Refused: map[string]int{}}
 	e.collect()
 	e.equal(r)

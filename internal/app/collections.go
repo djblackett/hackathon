@@ -13,6 +13,7 @@ import (
 	"strings"
 
 	"github.com/djblackett/bootdev-hackathon/internal/collect"
+	"github.com/djblackett/bootdev-hackathon/internal/evidence"
 	"github.com/djblackett/bootdev-hackathon/internal/relate"
 	"github.com/djblackett/bootdev-hackathon/internal/utils"
 )
@@ -73,7 +74,7 @@ func Collect(ctx context.Context, c CollectScan) (collect.Report, error) {
 			}
 			continue
 		}
-		x := collect.File{ID: f.ID, Path: f.Path, Bytes: f.Bytes, SHA256: f.SHA256, Filename: f.Proposal.Filename, Area: area(f.Format, f.Extension), Names: ownNames(&f.Analyzed), Guarded: len(f.Withheld) > 0,
+		x := collect.File{ID: f.ID, Path: f.Path, Bytes: f.Bytes, SHA256: f.SHA256, Filename: f.Proposal.Filename, Area: Area(f.Format, f.Extension), Names: ownNames(&f.Analyzed), Guarded: len(f.Withheld) > 0,
 			Table: slices.Contains([]string{"csv", "tsv"}, strings.TrimPrefix(f.Extension, "."))}
 		for _, q := range f.Stages {
 			if q.Did == DidLimit {
@@ -153,7 +154,7 @@ func Changed(ctx context.Context, files []collect.File, how Verify, workers int,
 	}
 	pool := &pipeline{workers: workers, tell: tell, gate: &gate{}}
 	pool.each(ctx, StageVerify, which, false, func() (func(int), func()) {
-		return func(i int) { problems[i] = how.look(ctx, files[i].Path, files[i].Bytes, files[i].SHA256) }, func() {}
+		return func(i int) { problems[i] = how.Look(ctx, files[i].Path, files[i].Bytes, files[i].SHA256) }, func() {}
 	})
 	for i, why := range problems {
 		if why != "" {
@@ -163,8 +164,9 @@ func Changed(ctx context.Context, files []collect.File, how Verify, workers int,
 	return out, ctx.Err()
 }
 
-// area is a broad kind of content, for a folder.
-func area(mime, ext string) string {
+// Area is a broad kind of content, for a folder: images, audio, video,
+// archives, data, documents or other.
+func Area(mime, ext string) string {
 	mime, _, _ = strings.Cut(mime, ";")
 	ext = strings.TrimPrefix(ext, ".")
 	switch top, _, _ := strings.Cut(mime, "/"); {
@@ -180,62 +182,18 @@ func area(mime, ext string) string {
 	return "other"
 }
 
-// borrowedNames reads the first offered name of each file. A report of combine
-// can be large, so its files are read one at a time.
+// borrowedNames reads the first offered name of each file.
 func borrowedNames(path string) (map[string]string, error) {
-	f, err := os.Open(path)
-	if err != nil {
-		return nil, err
-	}
-	defer f.Close()
-	fail := fmt.Errorf("%q is not a report of combine in the form %s", path, CombinationSchema)
-	out, schema := map[string]string{}, ""
-	d := json.NewDecoder(bufio.NewReaderSize(f, 1<<16))
-	if t, err := d.Token(); err != nil || t != json.Delim('{') {
-		return nil, fail
-	}
-	for d.More() {
-		key, err := d.Token()
-		if err != nil {
-			return nil, fail
-		}
-		switch key {
-		case "schema":
-			err = d.Decode(&schema)
-		case "files":
-			if t, e := d.Token(); e != nil || t != json.Delim('[') {
-				return nil, fail
+	out := map[string]string{}
+	_, err := IndexCombined(path, func(f *CombinedFile) {
+		for _, b := range f.Borrowed {
+			if b.Use != evidence.UseRejected && b.Filename != "" {
+				out[f.ID] = b.Filename
+				break
 			}
-			for d.More() {
-				var x struct {
-					ID       string `json:"id"`
-					Borrowed []struct {
-						Use, Filename string
-					} `json:"borrowed"`
-				}
-				if err := d.Decode(&x); err != nil {
-					return nil, fail
-				}
-				for _, b := range x.Borrowed {
-					if b.Use != "rejected" && b.Filename != "" {
-						out[x.ID] = b.Filename
-						break
-					}
-				}
-			}
-			_, err = d.Token()
-		default:
-			var skip json.RawMessage
-			err = d.Decode(&skip)
 		}
-		if err != nil {
-			return nil, fail
-		}
-	}
-	if schema != CombinationSchema {
-		return nil, fail
-	}
-	return out, nil
+	})
+	return out, err
 }
 
 // Review is a folder with the reports, the decisions and the plan of one
@@ -316,11 +274,7 @@ func (r Review) Keep(b *collect.Book) error { return r.Write(DecisionsFile, b, t
 
 // Write writes a private file. It replaces one only if replace says so.
 func (r Review) Write(name string, v any, replace bool) error {
-	b, err := json.MarshalIndent(v, "", " ")
-	if err != nil {
-		return err
-	}
-	return utils.PrivateWrite(r.File(name), append(b, '\n'), replace)
+	return utils.PrivateJSON(r.File(name), v, replace)
 }
 
 // ReadPlan reads a plan that a person may have edited. A misspelt field is an

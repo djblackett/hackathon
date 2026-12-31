@@ -2,6 +2,8 @@ package app
 
 import (
 	"encoding/json"
+	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -9,12 +11,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/djblackett/bootdev-hackathon/internal/borrow"
 	"github.com/djblackett/bootdev-hackathon/internal/doctext"
 	"github.com/djblackett/bootdev-hackathon/internal/evidence"
 	"github.com/djblackett/bootdev-hackathon/internal/naming"
 	"github.com/djblackett/bootdev-hackathon/internal/parts"
 	"github.com/djblackett/bootdev-hackathon/internal/relate"
+	"github.com/djblackett/bootdev-hackathon/internal/utils"
 )
 
 func TestSupportCanBeReadBack(t *testing.T) {
@@ -100,20 +102,89 @@ func TestCombineKeepsBothNames(t *testing.T) {
 }
 
 func TestCombineKeepsAnUnknownExtension(t *testing.T) {
-	c := &combiner{byID: map[string]int{}}
-	for i, path := range []string{"x/a.docx", "x/a", "x/a.b c", "x/.."} {
-		c.byID[path] = i
-		c.files = append(c.files, known{Analyzed: Analyzed{ID: path, Path: path}})
-	}
-	var r borrow.Result
-	for _, f := range c.files {
-		r.Files = append(r.Files, borrow.Outcome{File: f.ID, Borrowed: []evidence.Borrowed{{Name: "report", Use: evidence.UseAlternative, Source: "x/a"}}})
-	}
-	c.report(r)
-	for i, want := range []string{"report.docx", "report", "report", "report"} {
-		if got := c.out.Files[i].Borrowed[0].Filename; got != want {
-			t.Errorf("%s: %q", c.files[i].Path, got)
+	for path, want := range map[string]string{"x/a.docx": "report.docx", "x/a": "report", "x/a.b c": "report", "x/..": "report"} {
+		if got := withExtension("report", &Analyzed{Path: path}); got != want {
+			t.Errorf("%s: %q", path, got)
 		}
+	}
+	if got := withExtension("report", &Analyzed{Path: "x/a.docx", Extension: ".pdf"}); got != "report.pdf" {
+		t.Errorf("%q", got)
+	}
+}
+
+func TestACompactCombinationSaysTheSame(t *testing.T) {
+	_, names, relations := related(t)
+	r := combine(t, CombineScan{Analyses: []string{names}, Relations: relations})
+	dir := t.TempDir()
+	var read [2][]CombinedFile
+	for i, v := range []any{r, r.Compact()} {
+		path := filepath.Join(dir, fmt.Sprint(i))
+		if err := utils.PrivateJSON(path, v, false); err != nil {
+			t.Fatal(err)
+		}
+		x, err := IndexCombined(path, func(f *CombinedFile) { read[i] = append(read[i], *f) })
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, f := range read[i] {
+			again, ok, err := x.File(f.ID)
+			if !ok || err != nil || !reflect.DeepEqual(again, f) {
+				t.Errorf("%v: %+v", err, again)
+			}
+		}
+		if _, ok, err := x.File("nothing"); ok || err != nil {
+			t.Error("a file that is not in the report was found")
+		}
+	}
+	a, _ := json.Marshal(read[0])
+	b, _ := json.Marshal(read[1])
+	want, _ := json.Marshal(r.Files)
+	if len(read[0]) == 0 || string(a) != string(want) || string(b) != string(want) {
+		t.Fatalf("%s\n%s\n%s", want, a, b)
+	}
+	broken := filepath.Join(dir, "broken")
+	for _, text := range []string{`{"schema":"combination-2","offers":[],"files":[{"id":"a","borrowed":[4]}]}`, `{"schema":"combination-2","files":[{"id":"a","borrowed":[-1]}]}`,
+		`{"schema":"combination-1","files":[{"id":"a","borrowed":[0]}]}`, `{"schema":"combination-3","files":[]}`, `{"files":[]}`, `[]`, ``, `{"schema":"combination-2"`, `{"schema":"combination-2"} 1`} {
+		if err := os.WriteFile(broken, []byte(text), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := IndexCombined(broken, func(*CombinedFile) {}); err == nil {
+			t.Errorf("%s was accepted", text)
+		}
+	}
+}
+
+func TestFilesOfAnAnalysisAreReadOnDemand(t *testing.T) {
+	_, names, _ := related(t)
+	want, err := readAnalysis(names)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var seen []Analyzed
+	x, err := IndexAnalysis(names, func(f *Analyzed) { seen = append(seen, *f) })
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(seen, want.Files) {
+		t.Error("the files differ")
+	}
+	for _, f := range want.Files {
+		if got, err := x.File(f.ID); err != nil || !reflect.DeepEqual(got, f) {
+			t.Errorf("%v: %+v", err, got)
+		}
+	}
+	want.Files = nil
+	if !reflect.DeepEqual(x.Head, want) {
+		t.Errorf("%+v", x.Head)
+	}
+	if err := os.WriteFile(names, []byte("{}"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := x.File(seen[0].ID); !errors.Is(err, ErrReportChanged) {
+		t.Errorf("a replaced report was read: %v", err)
+	}
+	if _, err := IndexAnalysis(names, func(*Analyzed) {}); err == nil {
+		t.Error("another file was taken for a report")
 	}
 }
 

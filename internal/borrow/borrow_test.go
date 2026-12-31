@@ -532,3 +532,59 @@ func TestEngineHasNoCapabilities(t *testing.T) {
 		}
 	}
 }
+
+func TestTheSameOfferIsKeptOnce(t *testing.T) {
+	var files []File
+	var ids []string
+	for i := range 40 {
+		id := fmt.Sprintf("f%02d", i)
+		f := file(id)
+		if i < 3 {
+			f = file(id, title("Survey of the Northern District "+string(rune('A'+i))+"x", content))
+		}
+		files, ids = append(files, f), append(ids, id)
+	}
+	r := Combine(files, relate.Result{Texts: []relate.TextGroup{text(ids...)}}, Options{Filename: func(file, name string) string {
+		if file == "f39" {
+			return name + ".txt"
+		}
+		return name + ".pdf"
+	}})
+	a, b, other := of(t, r, "f10"), of(t, r, "f20"), of(t, r, "f39")
+	if len(a.Borrowed) == 0 || len(a.Borrowed) != len(b.Borrowed) {
+		t.Fatalf("%+v", a)
+	}
+	for i := range a.Borrowed {
+		if a.Borrowed[i] != b.Borrowed[i] {
+			t.Errorf("offer %d is held twice", i)
+		}
+		if a.Borrowed[i].Filename != a.Borrowed[i].Name+".pdf" || other.Borrowed[i].Filename != a.Borrowed[i].Name+".txt" {
+			t.Errorf("wrong names: %q and %q", a.Borrowed[i].Filename, other.Borrowed[i].Filename)
+		}
+	}
+}
+
+// A field that is added later must take part, or files would share an entry
+// that says something else.
+func TestSamenessCoversEveryField(t *testing.T) {
+	seen := map[string]string{sameness(evidence.Borrowed{}): "nothing"}
+	v := reflect.TypeFor[evidence.Borrowed]()
+	for i := range v.NumField() {
+		var b evidence.Borrowed
+		switch f := reflect.ValueOf(&b).Elem().Field(i); f.Kind() {
+		case reflect.String:
+			f.SetString("x")
+		case reflect.Bool:
+			f.SetBool(true)
+		case reflect.Slice:
+			f.Set(reflect.MakeSlice(f.Type(), 1, 1))
+		default:
+			t.Fatalf("a field of the kind %s", f.Kind())
+		}
+		key := sameness(b)
+		if other := seen[key]; other != "" {
+			t.Errorf("%s makes no difference to %s", v.Field(i).Name, other)
+		}
+		seen[key] = v.Field(i).Name
+	}
+}

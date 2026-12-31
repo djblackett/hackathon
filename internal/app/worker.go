@@ -11,6 +11,7 @@ import (
 	"github.com/djblackett/bootdev-hackathon/internal/ocr"
 	"github.com/djblackett/bootdev-hackathon/internal/parts"
 	"github.com/djblackett/bootdev-hackathon/internal/picprint"
+	"github.com/djblackett/bootdev-hackathon/internal/preview"
 	"github.com/djblackett/bootdev-hackathon/internal/salvage"
 	"github.com/djblackett/bootdev-hackathon/internal/tools"
 	"github.com/djblackett/bootdev-hackathon/internal/vision"
@@ -31,6 +32,7 @@ func WorkerMain() {
 	doctext.WorkerMain()
 	picprint.WorkerMain()
 	salvage.WorkerMain()
+	preview.WorkerMain()
 }
 
 func nativeWorker() {

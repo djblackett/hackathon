@@ -391,3 +391,49 @@ func TestExportedNamesAreSafeEverywhere(t *testing.T) {
 		}
 	}
 }
+
+func TestOnlyApprovedPartsAreWritten(t *testing.T) {
+	c := rescueFiles(t, damagedSet(t))
+	seen := c.run(t, RecoverScan{})
+	zip := filepath.Join(c.in, "plans.zip")
+	var file string
+	for _, s := range seen.Sources {
+		if s.Path == zip {
+			file = s.Artifacts[0].File
+		}
+	}
+	run := func(name string, a []Approved) Rescue {
+		t.Helper()
+		r, err := Recover(t.Context(), []string{c.in}, RecoverScan{Output: c.out + name, Workers: 2, Approved: a})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return r
+	}
+	r := run("1", []Approved{{Path: zip, SHA256: digest(c.files["plans.zip"]), Files: []string{file}}})
+	if !r.Complete || r.Tally.Written != 1 || r.Tally.Artifacts != 1 || len(r.Sources) != 1 || !slices.ContainsFunc(r.Sources[0].Left, func(l Leftover) bool { return l.Why == notApproved && l.Count > 0 }) {
+		t.Fatalf("%+v", r)
+	}
+	if got := written(t, c.out+"1"); len(got) != 3 { // the part, its manifest and the report
+		t.Errorf("%q", got)
+	}
+	for name, a := range map[string]Approved{
+		"2": {Path: zip, SHA256: digest([]byte("other")), Files: []string{file}}, "3": {Path: zip, SHA256: digest(c.files["plans.zip"]), Files: []string{file, "elsewhere.txt"}},
+		"4": {Path: filepath.Join(c.in, "gone.zip"), SHA256: digest(c.files["plans.zip"]), Files: []string{file}},
+	} {
+		r := run(name, []Approved{a})
+		want := 0
+		if name == "3" {
+			want = 1
+		}
+		if r.Complete || r.Tally.Written != want {
+			t.Errorf("%s: %+v", name, r)
+		}
+	}
+	if _, err := Recover(t.Context(), []string{c.in}, RecoverScan{Output: c.out + "5", Workers: 2, Approved: []Approved{}}); err == nil {
+		t.Error("an approval of nothing started an export")
+	}
+	if _, err := os.Lstat(c.out + "5"); !os.IsNotExist(err) {
+		t.Error("a folder was made for nothing")
+	}
+}

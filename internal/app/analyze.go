@@ -193,6 +193,9 @@ func Analyze(ctx context.Context, roots []string, c AnalyzeScan) (Analysis, erro
 	return out, ctx.Err()
 }
 
+// Valid checks the settings without starting anything.
+func (c AnalyzeScan) Valid() error { return c.valid() }
+
 func (c AnalyzeScan) valid() error {
 	switch e := c.Effort; {
 	case c.Profile == "":
@@ -351,6 +354,23 @@ func (p *pipeline) explain(u *unit, c AnalyzeScan) {
 	slices.SortStableFunc(u.runs, func(a, b StageRun) int { return slices.Index(order, a.Stage) - slices.Index(order, b.Stage) })
 }
 
+// notRead says why a file was not read completely although nothing is known to
+// be wrong with it.
+func notRead(u *unit) string {
+	if a := u.picture; a != nil {
+		switch a.Status {
+		case evidence.ImageLimited:
+			return "the picture is too large to decode safely"
+		case evidence.ImageUnsupported:
+			return "the picture was recognised, but there is no local decoder"
+		}
+	}
+	if u.Observations != nil {
+		return u.Observations.Limit
+	}
+	return ""
+}
+
 // damage says what is known to be missing from a file.
 func damage(u *unit) string {
 	if a := u.picture; a != nil {
@@ -359,10 +379,6 @@ func damage(u *unit) string {
 			return "part of the picture is missing"
 		case evidence.ImageDamaged:
 			return "nothing of the picture could be recovered"
-		case evidence.ImageLimited:
-			return "too large to decode safely"
-		case evidence.ImageUnsupported:
-			return "recognised, but there is no local decoder"
 		}
 	}
 	for _, n := range u.Name.Names {

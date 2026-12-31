@@ -147,13 +147,15 @@ type builder struct {
 	unused   map[string]int
 	unit     []int // which contents come from one source
 	deals    []deal
+	out      map[int]int     // how many files of a content were exported from damaged ones
+	outs     map[string]bool // and which
 }
 
 // Build makes collections from files, which have to be sorted by path, and the
 // relations between them. Work grows with files, relations and members of
 // groups, and never with pairs.
 func Build(files []File, r relate.Result, opt Options) Result {
-	b := &builder{opt: opt, files: files, at: make(map[string]int, len(files)), stars: map[string]*Collection{}, joined: map[place]int{}, family: map[int]string{}, deal: map[int]string{}, unused: map[string]int{}}
+	b := &builder{opt: opt, files: files, at: make(map[string]int, len(files)), stars: map[string]*Collection{}, joined: map[place]int{}, family: map[int]string{}, deal: map[int]string{}, unused: map[string]int{}, out: map[int]int{}, outs: map[string]bool{}}
 	b.index()
 	b.equal(r)
 	b.families(r)
@@ -180,6 +182,10 @@ func (b *builder) index() {
 		}
 		b.contents[c] = append(b.contents[c], i)
 		b.at[f.ID] = c
+		if f.Exported != "" {
+			b.out[c]++
+			b.outs[f.ID] = true
+		}
 	}
 }
 
@@ -187,20 +193,14 @@ func (b *builder) index() {
 // alone looks at this file only, and not at its copies.
 func (b *builder) exported(id string, alone bool) string {
 	c, ok := b.at[id]
-	if !ok {
-		return ""
-	}
-	all, some := true, false
-	for _, i := range b.contents[c] {
-		if f := &b.files[i]; !alone || f.ID == id {
-			all, some = all && f.Exported != "", some || f.Exported != ""
-		}
-	}
+	n := b.out[c] // counted once, because copies can be many
 	switch {
-	case !some:
+	case !ok, n == 0:
 		return ""
-	case all:
+	case alone && b.outs[id], !alone && n == len(b.contents[c]):
 		return "it was exported from a damaged file, so it is no separate find"
+	case alone:
+		return ""
 	}
 	return "one of its copies was exported from a damaged file, so that copy is no separate find"
 }

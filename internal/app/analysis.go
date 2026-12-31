@@ -64,6 +64,9 @@ type Analyzed struct {
 	Format    string `json:"format,omitempty"` // from the content
 	Extension string `json:"extension,omitempty"`
 	Damage    string `json:"damage,omitempty"`
+	// NotRead says why a file was not read completely although nothing is known
+	// to be wrong with it: a limit, or no reader for its format.
+	NotRead string `json:"notRead,omitempty"`
 	// Recovered is what single parts of a damaged file still say, on request.
 	Recovered *Recovery `json:"recovered,omitempty"`
 	// Exported is set for a file that recover took out of another one.
@@ -119,7 +122,7 @@ func (a *Analysis) collect(p *pipeline, c AnalyzeScan) {
 	taken := exports{}
 	for i := range p.files {
 		u := &p.files[i]
-		f := Analyzed{Path: u.Path, Bytes: u.SizeBytes, SHA256: u.SHA256, Format: u.DetectedMIME, Extension: u.Extension, Damage: damage(u), Recovered: recovery(u.Recovered), Withheld: u.Name.Withheld, Stages: u.runs, Millis: u.Millis}
+		f := Analyzed{Path: u.Path, Bytes: u.SizeBytes, SHA256: u.SHA256, Format: u.DetectedMIME, Extension: u.Extension, Damage: damage(u), NotRead: notRead(u), Recovered: recovery(u.Recovered), Withheld: u.Name.Withheld, Stages: u.runs, Millis: u.Millis}
 		f.ID = fileID(u.Path, u.SHA256)
 		f.Exported = taken.find(u.Path, u.SHA256)
 		if u.same != i {

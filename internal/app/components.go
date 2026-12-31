@@ -44,6 +44,10 @@ const (
 	stateBroken  = "broken" // it was there and stopped working
 )
 
+// Inspect looks for every part that Analyze would use with these settings. It
+// opens no file and loads no model.
+func (c AnalyzeScan) Inspect(ctx context.Context) []Component { return c.inspect(ctx) }
+
 // inspect looks for every part that the run would use. It loads no model.
 func (c AnalyzeScan) inspect(ctx context.Context) []Component {
 	var out []Component

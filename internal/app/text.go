@@ -113,3 +113,25 @@ func nativeEvidence(ctx context.Context, native *tools.Parser, path string) (evi
 	}
 	return ev, true
 }
+
+// Excerpt returns the beginning of what can be read in a file without
+// recognition, as plain text.
+func Excerpt(ctx context.Context, path string, limit int) (evidence.FileEvidence, error) {
+	if limit < 1 || limit > 1<<20 {
+		return evidence.FileEvidence{}, errors.New("an excerpt must have 1 byte to 1 megabyte")
+	}
+	if st, err := os.Lstat(path); err != nil || !st.Mode().IsRegular() || utils.CheckPath(path) != nil {
+		return evidence.FileEvidence{}, errors.New("the file cannot be read safely")
+	}
+	p := tools.Parser{Flag: nativeFlag}
+	defer p.Close()
+	ev := baseEvidence(path)
+	var some evidence.PartialEvidence
+	if err := p.Call(ctx, 30*time.Second, NativeRequest{path, limit}, &some); err != nil {
+		if ctx.Err() != nil {
+			return ev, ctx.Err()
+		}
+		return ev, errors.New("the file could not be read")
+	}
+	return evidence.Merge(ev, some), nil
+}

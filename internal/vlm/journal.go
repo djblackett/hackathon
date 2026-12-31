@@ -19,6 +19,7 @@ import (
 	"sync"
 
 	"github.com/djblackett/bootdev-hackathon/internal/ai"
+	"github.com/djblackett/bootdev-hackathon/internal/utils"
 )
 
 // Journal keeps finished answers in a file, so that a run that was cut short
@@ -106,7 +107,7 @@ func OpenJournal(path string) (*Journal, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := lock(f); err != nil {
+	if err := utils.Lock(f); err != nil {
 		f.Close()
 		return nil, errors.New("another run is using this journal")
 	}
@@ -357,7 +358,7 @@ func (j *Journal) Close() error {
 	if j.f == nil {
 		return nil
 	}
-	unlock(j.f)
+	utils.Unlock(j.f)
 	return j.f.Close()
 }
 

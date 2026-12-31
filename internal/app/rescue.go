@@ -3,9 +3,9 @@ package app
 import (
 	"context"
 	"crypto/sha256"
-	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -89,8 +89,13 @@ type Artifact struct {
 	SHA256   string    `json:"sha256,omitempty"` // of the written file
 	Sections []Section `json:"sections,omitempty"`
 
-	index int // in the list of parts, or -1 for text
+	index int // in the list of parts, or derivedPart or missingPart
 }
+
+const (
+	derivedPart = -1 // the text
+	missingPart = -2 // approved, and not found again
+)
 
 // Leftover counts parts that are not offered, for one reason.
 type Leftover struct {
@@ -163,7 +168,20 @@ type RecoverScan struct {
 	Workers int
 	Tell    func(stage Stage, done, total int)
 	Disk    func(ctx context.Context, dir string) int // free megabytes; for tests
+	// Approved limits an export to parts that a person chose from a preview with
+	// the same Kinds. Other files are not searched. Nil means everything.
+	Approved []Approved
 }
+
+// Approved names parts of one source by their File in a preview. They are
+// written only if the source still has the same content.
+type Approved struct {
+	Path   string   `json:"path"`
+	SHA256 string   `json:"sha256"`
+	Files  []string `json:"files"`
+}
+
+const notApproved = "it was not approved"
 
 // rescueLimits allow more parts and time than a proposal of a name needs.
 var rescueLimits = func() salvage.Limits {
@@ -201,6 +219,23 @@ func Recover(ctx context.Context, roots []string, c RecoverScan) (Rescue, error)
 		return out, err
 	}
 	p.full, p.tell = true, c.Tell
+	approved := map[string]Approved{}
+	if c.Approved != nil {
+		if c.Output == "" {
+			return out, errors.New("an approval has no use without an output folder")
+		}
+		for _, a := range c.Approved {
+			if len(a.Files) == 0 || len(a.SHA256) != 64 || approved[a.Path].Path != "" {
+				return out, errors.New("an approval needs a file, its checksum and at least one part, each file once")
+			}
+			approved[a.Path] = a
+		}
+		if len(approved) == 0 {
+			return out, errors.New("nothing was approved")
+		}
+		c.Every = true // the preview may have been asked for healthy files too
+		p.only(func(path string) bool { return approved[path].Path != "" })
+	}
 	var left atomic.Int64
 	if c.Output != "" {
 		if c.Output, err = newOutput(c.Output, roots); err != nil {
@@ -248,12 +283,23 @@ func Recover(ctx context.Context, roots []string, c RecoverScan) (Rescue, error)
 				return
 			}
 			text := s.plan(found, c.Kinds)
+			if a, ok := approved[s.Path]; ok {
+				if err := s.keepOnly(a); err != nil {
+					s.Outcome, s.Why, s.Artifacts = evidence.RecoveredFailed, err.Error(), nil
+					return
+				}
+			}
 			if c.Output != "" && len(s.Artifacts) > 0 {
 				export(ctx, r, c.Output, s, text, &left)
 			}
 		}, r.Close
 	})
 
+	for _, a := range c.Approved {
+		if !slices.ContainsFunc(out.Sources, func(s RescueSource) bool { return s.Path == a.Path || slices.Contains(s.Copies, a.Path) }) {
+			out.Sources = append(out.Sources, RescueSource{Path: a.Path, SHA256: a.SHA256, Asked: "it was approved", Outcome: evidence.RecoveredFailed, Why: "the file is no longer there, or cannot be read", Artifacts: []Artifact{}})
+		}
+	}
 	for i := range p.files {
 		u := &p.files[i]
 		switch {
@@ -271,11 +317,7 @@ func Recover(ctx context.Context, roots []string, c RecoverScan) (Rescue, error)
 	out.finish(ctx, len(p.files), len(once))
 	out.Millis = time.Since(start).Milliseconds()
 	if c.Output != "" {
-		b, err := json.MarshalIndent(out, "", " ")
-		if err == nil {
-			err = utils.PrivateWrite(filepath.Join(c.Output, RescueReport), append(b, '\n'), false)
-		}
-		if err != nil {
+		if err := utils.PrivateJSON(filepath.Join(c.Output, RescueReport), out, false); err != nil {
 			out.Complete, out.Incomplete = false, append(out.Incomplete, "the report could not be written: "+err.Error())
 		}
 	}
@@ -368,6 +410,45 @@ func (p *pipeline) damaged(ctx context.Context, every bool) (which []int) {
 		}
 	}
 	return which
+}
+
+// only leaves out all other files.
+func (p *pipeline) only(wanted func(path string) bool) {
+	p.paths = slices.DeleteFunc(p.paths, func(s string) bool { return !wanted(s) })
+	p.files = slices.DeleteFunc(p.files, func(u unit) bool { return !wanted(u.Path) })
+	for i := range p.files {
+		p.files[i].same = i
+	}
+	p.workers = min(p.workers, max(1, len(p.files)))
+}
+
+// keepOnly takes everything out that was not approved.
+func (s *RescueSource) keepOnly(a Approved) error {
+	if s.SHA256 != a.SHA256 {
+		return errors.New("the source changed since its parts were approved")
+	}
+	wanted := map[string]bool{}
+	for _, f := range a.Files {
+		wanted[f] = true
+	}
+	other := Leftover{Why: notApproved}
+	s.Artifacts = slices.DeleteFunc(s.Artifacts, func(x Artifact) bool {
+		if wanted[x.File] {
+			delete(wanted, x.File)
+			return false
+		}
+		if other.Count++; len(other.Parts) < 20 {
+			other.Parts = append(other.Parts, x.File)
+		}
+		return true
+	})
+	if other.Count > 0 {
+		s.Left = append(s.Left, other)
+	}
+	for _, f := range slices.Sorted(maps.Keys(wanted)) {
+		s.Artifacts = append(s.Artifacts, Artifact{File: filepath.Base(f), State: ArtifactFailed, Why: "this approved part was not found again", index: missingPart})
+	}
+	return nil
 }
 
 // newOutput makes the folder. It must be new, so that nothing in it can be
@@ -482,7 +563,7 @@ func (s *RescueSource) plan(r evidence.Recovered, kinds []string) (text string) 
 		limits = append(limits, "a later version of some part is broken, so this can be older than the document last was")
 	}
 	s.Artifacts = append(s.Artifacts, Artifact{File: utils.UniquePlannedPath("recovered-text.txt", reserved), State: ArtifactPlanned, Kind: KindText, Format: "txt", Procedure: "derived: letters read from the parts named in the sections, with line breaks and marks added; no copy of any bytes in the source",
-		Bytes: int64(len(text)), Check: evidence.CheckNone, Completeness: CompletePartly, Integrity: evidence.IntegrityPartly, Limits: limits, Sections: sections, index: -1})
+		Bytes: int64(len(text)), Check: evidence.CheckNone, Completeness: CompletePartly, Integrity: evidence.IntegrityPartly, Limits: limits, Sections: sections, index: derivedPart})
 	return text
 }
 
@@ -544,12 +625,12 @@ func export(ctx context.Context, r rescuer, output string, s *RescueSource, text
 			done[x.Index] = x
 		}
 	}
-	if text != "" {
-		x := salvage.Extracted{Index: -1, File: "text", SHA256: fmt.Sprintf("%x", sha256.Sum256([]byte(text)))}
+	if slices.ContainsFunc(s.Artifacts, func(a Artifact) bool { return a.index == derivedPart }) {
+		x := salvage.Extracted{Index: derivedPart, File: "text", SHA256: fmt.Sprintf("%x", sha256.Sum256([]byte(text)))}
 		if err := utils.PrivateWrite(filepath.Join(stage, x.File), []byte(text), false); err != nil {
 			x.Err = err.Error()
 		}
-		done[-1] = x
+		done[derivedPart] = x
 	}
 	if ctx.Err() != nil {
 		fail("cancelled")
@@ -578,11 +659,7 @@ func export(ctx context.Context, r rescuer, output string, s *RescueSource, text
 	if !slices.ContainsFunc(s.Artifacts, func(a Artifact) bool { return a.State == ArtifactWritten }) {
 		return
 	}
-	b, err := json.MarshalIndent(Manifest{ManifestSchema, manifestNote, salvage.Version, *s}, "", " ")
-	if err == nil {
-		err = utils.PrivateWrite(filepath.Join(dir, ManifestName), append(b, '\n'), false)
-	}
-	if err != nil {
+	if err := utils.PrivateJSON(filepath.Join(dir, ManifestName), Manifest{ManifestSchema, manifestNote, salvage.Version, *s}, false); err != nil {
 		s.Outcome, s.Why = evidence.RecoveredFailed, "parts were written, but not their manifest: "+err.Error()
 	}
 }

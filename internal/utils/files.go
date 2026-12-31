@@ -354,32 +354,10 @@ func Publish(ctx context.Context, src, dst, expected string, move bool) (string,
 }
 
 func PrivateWrite(path string, data []byte, update bool) error {
-	if err := CheckPath(path); err != nil {
+	return PrivateStream(path, func(w io.Writer) error {
+		_, err := w.Write(data)
 		return err
-	}
-	f, err := os.CreateTemp(filepath.Dir(path), ".report-*")
-	if err != nil {
-		return err
-	}
-	defer os.Remove(f.Name())
-	_, err = f.Write(data)
-	if err == nil {
-		err = f.Sync()
-	}
-	closeErr := f.Close()
-	if err != nil {
-		return err
-	}
-	if closeErr != nil {
-		return closeErr
-	}
-	if update {
-		if err := CheckPath(path); err != nil {
-			return err
-		}
-		return os.Rename(f.Name(), path)
-	}
-	return os.Link(f.Name(), path)
+	}, update)
 }
 
 // NameKey is how a path is compared with others that are about to be created.

@@ -1,4 +1,4 @@
-package vlm
+package utils
 
 import (
 	"os"
@@ -8,7 +8,7 @@ import (
 
 var lockFile = syscall.NewLazyDLL("kernel32.dll").NewProc("LockFileEx")
 
-func lock(f *os.File) error {
+func Lock(f *os.File) error {
 	const exclusive, now = 2, 1
 	at := syscall.Overlapped{OffsetHigh: 1 << 30} // far behind the text, which stays readable
 	if ok, _, err := lockFile.Call(f.Fd(), exclusive|now, 0, 1, 0, uintptr(unsafe.Pointer(&at))); ok == 0 {
@@ -17,6 +17,6 @@ func lock(f *os.File) error {
 	return nil
 }
 
-// unlock does nothing: Windows releases the lock with the handle, which no
+// Unlock does nothing: Windows releases the lock with the handle, which no
 // child inherits.
-func unlock(*os.File) {}
+func Unlock(*os.File) {}

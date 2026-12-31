@@ -286,7 +286,12 @@ func (e *engine) outcome(i int) (out Outcome, told bool) {
 		}
 	}
 	e.sum.Decisions[out.Decision]++
-	out.Borrowed = append(offered, rejected[:min(len(rejected), mostOffered)]...)
+	for _, b := range append(offered, rejected[:min(len(rejected), mostOffered)]...) {
+		if e.opt.Filename != nil && b.Use != evidence.UseRejected {
+			b.Filename = e.opt.Filename(f.ID, b.Name)
+		}
+		out.Borrowed = append(out.Borrowed, e.once(b))
+	}
 	if !e.opt.VerifiedOnly {
 		if out.Apart = e.apart[c]; out.Apart != nil {
 			e.sum.Apart++
@@ -299,6 +304,36 @@ func (e *engine) outcome(i int) (out Outcome, told bool) {
 	}
 	// Nothing worth telling is only counted.
 	return out, len(out.Borrowed) > 0 || out.Apart != nil || len(out.Refused) > 0
+}
+
+// once returns the entry that says exactly this. Thousands of files with equal
+// text are offered the same few names.
+func (e *engine) once(b evidence.Borrowed) *evidence.Borrowed {
+	key := sameness(b)
+	if have := e.told[key]; have != nil {
+		return have
+	}
+	e.told[key] = &b
+	return &b
+}
+
+// sameness is a text that differs between any two different entries.
+func sameness(b evidence.Borrowed) string {
+	var key strings.Builder
+	list := func(all ...string) {
+		key.WriteString(strconv.Itoa(len(all)))
+		for _, s := range all {
+			key.WriteString(strconv.Quote(s))
+		}
+	}
+	list(b.Source, b.Link, b.Relation, b.Reading, b.Strength, strconv.FormatBool(b.Verified), b.Name, b.Filename, b.Basis, b.Reliability, b.Origin, string(b.Use), b.Why)
+	for _, c := range b.Claims {
+		list(c.Is, c.Text, string(c.From))
+	}
+	list(b.LeftOut...)
+	list(b.Conflicts...)
+	list(b.Limits...)
+	return key.String()
 }
 
 const whySplit = "another counterpart offers another name, and nothing decides between them"

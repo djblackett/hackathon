@@ -24,8 +24,12 @@ import (
 	"github.com/djblackett/bootdev-hackathon/internal/vision"
 )
 
-// CombinationSchema changes when a field changes its meaning.
-const CombinationSchema = "combination-1"
+// CombinationSchema changes when a field changes its meaning. CompactSchema is
+// the form that states every offer once, see Compact.
+const (
+	CombinationSchema = "combination-1"
+	CompactSchema     = "combination-2"
+)
 
 // StageVerify checks that files are still those that the reports describe.
 const StageVerify Stage = "verify"
@@ -41,9 +45,9 @@ const (
 	VerifyChecksum Verify = "checksum" // it has the same content
 )
 
-// look compares a file with what a report says about it, and returns what is
+// Look compares a file with what a report says about it, and returns what is
 // wrong.
-func (v Verify) look(ctx context.Context, path string, bytes int64, sha string) string {
+func (v Verify) Look(ctx context.Context, path string, bytes int64, sha string) string {
 	if v == VerifyNone {
 		return ""
 	}
@@ -164,6 +168,9 @@ func readAnalysis(path string) (a Analysis, err error) {
 	return a, nil
 }
 
+// ReadRelations reads a report of relate that was made by the present rules.
+func ReadRelations(path string) (Relations, error) { return readRelations(path) }
+
 // readRelations reads a report of relate that was made by the present rules.
 func readRelations(path string) (r Relations, err error) {
 	b, err := os.ReadFile(path)
@@ -230,7 +237,8 @@ func Combine(ctx context.Context, c CombineScan) (Combination, error) {
 		s.out.Relations = &Source{Kind: "relations", Files: r.Summary.Files, Schema: r.Schema, Complete: &r.Complete}
 		s.match(&r)
 	}
-	opt := borrow.Options{Limit: c.Limit, ASCII: c.ASCII, VerifiedOnly: c.VerifiedOnly, Mentions: vision.Mentions}
+	opt := borrow.Options{Limit: c.Limit, ASCII: c.ASCII, VerifiedOnly: c.VerifiedOnly, Mentions: vision.Mentions,
+		Filename: func(file, name string) string { return withExtension(name, &s.files[s.byID[file]].Analyzed) }}
 	// What changed since the reports is left out, and the rest is decided again.
 	checked := map[string]bool{}
 	var result borrow.Result
@@ -473,7 +481,7 @@ func (s *combiner) verify(ctx context.Context, r borrow.Result, checked map[stri
 	pool.each(ctx, StageVerify, which, false, func() (func(int), func()) {
 		return func(i int) {
 			f := &s.files[i]
-			problems[i] = s.Verify.look(ctx, f.Path, f.Bytes, f.SHA256)
+			problems[i] = s.Verify.Look(ctx, f.Path, f.Bytes, f.SHA256)
 		}, func() {}
 	})
 	if ctx.Err() != nil {
@@ -491,6 +499,18 @@ func (s *combiner) verify(ctx context.Context, r borrow.Result, checked map[stri
 		}
 	}
 	return changed, nil
+}
+
+// withExtension adds the ending that fits a file.
+func withExtension(name string, f *Analyzed) string {
+	if ext := strings.TrimPrefix(f.Extension, "."); ext != "" {
+		return name + "." + ext
+	}
+	// Nothing is known about the format, so the extension stays as it is.
+	if ext := filepath.Ext(f.Path); keptExtension.MatchString(ext) {
+		return name + ext
+	}
+	return name
 }
 
 func (s *combiner) report(r borrow.Result) {
@@ -531,24 +551,12 @@ func (s *combiner) report(r borrow.Result) {
 		p := &f.Proposal
 		x := CombinedFile{ID: f.ID, Path: f.Path, Finding: f.Finding, Damage: f.Damage, Withheld: len(f.Withheld), Review: CareNone, Outcome: o,
 			Own: OwnName{Name: p.Name, Filename: p.Filename, Level: p.Level, Basis: p.Basis, Confidence: p.Confidence, Review: p.Review, Support: p.Support, Conflicts: p.Conflicts}}
-		file := func(name string) string {
-			if ext := strings.TrimPrefix(f.Extension, "."); ext != "" {
-				return name + "." + ext
-			}
-			// Nothing is known about the format, so the extension stays as it is.
-			if ext := filepath.Ext(f.Path); keptExtension.MatchString(ext) {
-				return name + ext
-			}
-			return name
-		}
 		var first *evidence.Borrowed
-		for k := range x.Borrowed {
-			b := &x.Borrowed[k]
+		for _, b := range x.Borrowed {
 			sources[b.Source] = true
 			if b.Use == evidence.UseRejected {
 				continue
 			}
-			b.Filename = file(b.Name)
 			if first == nil {
 				first = b
 			}
@@ -557,7 +565,9 @@ func (s *combiner) report(r borrow.Result) {
 			}
 		}
 		if x.Apart != nil {
-			x.Apart.Filename = file(x.Apart.Name)
+			own := *x.Apart
+			own.Filename = withExtension(own.Name, &f.Analyzed)
+			x.Apart = &own
 		}
 		if first != nil || x.Apart != nil {
 			x.Review = CareCheck // whatever the relation, a person decides

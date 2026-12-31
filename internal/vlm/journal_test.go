@@ -227,7 +227,7 @@ func TestPicturesAreShrunkUprightAndBare(t *testing.T) {
 	// Two pixels, red on the left: the red one must end up where EXIF says.
 	two := pixel.Reduced{W: 2, H: 1, RGB: []uint8{255, 0, 0, 0, 0, 255}}
 	for orientation, at := range map[int]image.Point{1: {0, 0}, 2: {1, 0}, 3: {1, 0}, 4: {0, 0}, 5: {0, 0}, 6: {0, 0}, 7: {0, 1}, 8: {0, 1}} {
-		out := upright(two, orientation)
+		out := pixel.Upright(two, orientation)
 		if r, _, _, _ := out.At(at.X, at.Y).RGBA(); r == 0 || orientation >= 5 != (out.Bounds().Dy() == 2) {
 			t.Errorf("orientation %d: %v", orientation, out)
 		}
