@@ -1,6 +1,6 @@
 # M6e · Proposal: collections to review
 
-**Status: a proposal. Nothing here is built.** It rests on what [M6d](m6d.md) and the relations of [M6a](m6a.md) to [M6c.3](m6c-3.md) measured.
+**Status: built, with changes.** [M6e](m6e.md) describes what exists. This is the proposal as it was. It rests on what [M6d](m6d.md) and the relations of [M6a](m6a.md) to [M6c.3](m6c-3.md) measured.
 
 M6e would show which recovered files seem to belong together, so that a person can review a family, a transaction or a project at once. It would suggest folders on paper. It would move, rename and merge nothing.
 

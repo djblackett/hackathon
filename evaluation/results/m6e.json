@@ -1,0 +1,1222 @@
+{
+ "schema": "m6e",
+ "rules": "collect-1, committed in 6aaf103 before the held-out half was made; measured once. collect-2 followed because of it, so its figures on the held-out half are no independent test.",
+ "note": "Counts only. A collection is wrong if one member is. Truth is the origin of a file (document or path over releases), so documents that share text but have two paths count as wrong. Review figures are counted entries, not observed work of people. Trade papers are made up. Times are from one computer.",
+ "corpus": {
+  "development": {
+   "files": 330,
+   "projects": 13
+  },
+  "held_out": {
+   "files": 979,
+   "projects": 27
+  }
+ },
+ "held_out": {
+  "files": 979,
+  "contents": 802,
+  "cost": {
+   "scan": {
+    "seconds": 23.99,
+    "peak_mb": 341,
+    "exit": 0
+   },
+   "build": {
+    "seconds": 0.05,
+    "peak_mb": 28,
+    "exit": 0
+   },
+   "plan": {
+    "seconds": 0.06,
+    "peak_mb": 28,
+    "exit": 3
+   },
+   "check": {
+    "seconds": 0.05,
+    "peak_mb": 28,
+    "exit": 3
+   },
+   "bytes": {
+    "collections.json": 605872,
+    "combined.json": 314032,
+    "journal": 5579429,
+    "names.json": 1136566,
+    "plan.json": 631525,
+    "relations.json": 770659
+   }
+  },
+  "same_twice": true,
+  "complete": true,
+  "incomplete": null,
+  "kinds": {
+   "transaction": {
+    "collections": 81,
+    "members": 216,
+    "wrong members": 0,
+    "collections with a wrong member": 0,
+    "with a title": 0,
+    "over two projects": 0,
+    "with undecided members": 0,
+    "wrong ones marked for a closer look": 0,
+    "wrong at most, by collection": 0.0363,
+    "lines over several collections": 0,
+    "members expected": 243,
+    "members missing": 27,
+    "of these in another kind of collection": 1
+   },
+   "versions": {
+    "collections": 74,
+    "members": 183,
+    "wrong members": 20,
+    "collections with a wrong member": 8,
+    "with a title": 19,
+    "over two projects": 3,
+    "with undecided members": 10,
+    "wrong ones marked for a closer look": 7,
+    "wrong at most, by collection": 0.1866,
+    "lines over several collections": 9,
+    "members expected": 238,
+    "members missing": 107,
+    "of these in another kind of collection": 45
+   },
+   "renditions": {
+    "collections": 44,
+    "members": 102,
+    "wrong members": 5,
+    "collections with a wrong member": 5,
+    "with a title": 12,
+    "over two projects": 1,
+    "with undecided members": 29,
+    "wrong ones marked for a closer look": 3,
+    "wrong at most, by collection": 0.2242,
+    "lines over several collections": 12
+   },
+   "damaged": {
+    "collections": 24,
+    "members": 48,
+    "wrong members": 0,
+    "collections with a wrong member": 0,
+    "with a title": 8,
+    "over two projects": 0,
+    "with undecided members": 0,
+    "wrong ones marked for a closer look": 0,
+    "wrong at most, by collection": 0.1173,
+    "lines over several collections": 0,
+    "members expected": 24,
+    "members missing": 0,
+    "of these in another kind of collection": 0
+   },
+   "pictures": {
+    "collections": 19,
+    "members": 49,
+    "wrong members": 3,
+    "collections with a wrong member": 2,
+    "with a title": 0,
+    "over two projects": 0,
+    "with undecided members": 0,
+    "wrong ones marked for a closer look": 0,
+    "wrong at most, by collection": 0.2958,
+    "lines over several collections": 1,
+    "members expected": 54,
+    "members missing": 21,
+    "of these in another kind of collection": 3
+   },
+   "embedded": {
+    "collections": 5,
+    "members": 17,
+    "wrong members": 0,
+    "collections with a wrong member": 0,
+    "with a title": 0,
+    "over two projects": 0,
+    "with undecided members": 0,
+    "wrong ones marked for a closer look": 0,
+    "wrong at most, by collection": 0.4507,
+    "lines over several collections": 0
+   },
+   "references": {
+    "collections": 18,
+    "members": 36,
+    "wrong members": 0,
+    "collections with a wrong member": 0,
+    "with a title": 0,
+    "over two projects": 0,
+    "with undecided members": 0,
+    "wrong ones marked for a closer look": 0,
+    "wrong at most, by collection": 0.1533,
+    "lines over several collections": 0
+   },
+   "equal-text": {
+    "collections": 18,
+    "members": 38,
+    "wrong members": 2,
+    "collections with a wrong member": 1,
+    "with a title": 9,
+    "over two projects": 0,
+    "with undecided members": 0,
+    "wrong ones marked for a closer look": 0,
+    "wrong at most, by collection": 0.2377,
+    "lines over several collections": 0
+   },
+   "equal-files": {
+    "collections": 132,
+    "members": 309,
+    "wrong members": 0,
+    "collections with a wrong member": 0,
+    "with a title": 28,
+    "over two projects": 0,
+    "with undecided members": 0,
+    "wrong ones marked for a closer look": 0,
+    "wrong at most, by collection": 0.0224,
+    "lines over several collections": 0
+   }
+  },
+  "common": {
+   "standard text": 7,
+   "shared invoice number": 9,
+   "shared purchase order number": 9,
+   "form": 10,
+   "passage": 8,
+   "component": 28
+  },
+  "undecided files": 19,
+  "review": {
+   "files one by one": 979,
+   "with a proposed name by themselves": 764,
+   "different contents": 802,
+   "collections": 415,
+   "of these proven": 155,
+   "files in no collection": 192,
+   "copies that need no look of their own": 177,
+   "decisions per 100 files": 62.0,
+   "decisions per 100 files, without proven ones": 46.2
+  },
+  "projects, an experiment": {
+   "collections as they are": {
+    "groups": 283,
+    "over_several_projects": 4,
+    "files_in_those": 18,
+    "largest": 9
+   },
+   "all collections joined": {
+    "groups": 193,
+    "over_several_projects": 4,
+    "files_in_those": 19,
+    "largest": 9,
+    "largest_share_of_a_project": 0.242
+   },
+   "all relations joined": {
+    "groups": 179,
+    "over_several_projects": 3,
+    "files_in_those": 31,
+    "largest": 58,
+    "largest_share_of_a_project": 0.326
+   },
+   "joined where two kinds agree": {
+    "groups": 0,
+    "over_several_projects": 0,
+    "files_in_those": 0,
+    "largest": 0,
+    "largest_share_of_a_project": 0.0
+   }
+  },
+  "plan": {
+   "files": 979,
+   "every file once": true,
+   "not in the plan": 0,
+   "places": 957,
+   "places used twice": 0,
+   "numbered because taken": 153,
+   "to choose": 22,
+   "folders": 188,
+   "same twice": true,
+   "check": 3,
+   "sources unchanged": true
+  }
+ },
+ "held_out_after_the_fix": {
+  "files": 979,
+  "contents": 802,
+  "cost": {
+   "scan": {
+    "seconds": 22.94,
+    "peak_mb": 328,
+    "exit": 0
+   },
+   "build": {
+    "seconds": 0.05,
+    "peak_mb": 28,
+    "exit": 0
+   },
+   "plan": {
+    "seconds": 0.06,
+    "peak_mb": 27,
+    "exit": 3
+   },
+   "check": {
+    "seconds": 0.06,
+    "peak_mb": 27,
+    "exit": 3
+   },
+   "bytes": {
+    "collections.json": 606167,
+    "combined.json": 312951,
+    "journal": 5543632,
+    "names.json": 1138002,
+    "plan.json": 628212,
+    "relations.json": 768614
+   }
+  },
+  "same_twice": true,
+  "complete": true,
+  "incomplete": null,
+  "kinds": {
+   "transaction": {
+    "collections": 81,
+    "members": 216,
+    "wrong members": 0,
+    "collections with a wrong member": 0,
+    "with a title": 0,
+    "over two projects": 0,
+    "with undecided members": 0,
+    "wrong ones marked for a closer look": 0,
+    "wrong at most, by collection": 0.0363,
+    "lines over several collections": 0,
+    "members expected": 243,
+    "members missing": 27,
+    "of these in another kind of collection": 1
+   },
+   "versions": {
+    "collections": 71,
+    "members": 168,
+    "wrong members": 12,
+    "collections with a wrong member": 5,
+    "with a title": 18,
+    "over two projects": 0,
+    "with undecided members": 10,
+    "wrong ones marked for a closer look": 4,
+    "wrong at most, by collection": 0.1424,
+    "lines over several collections": 9,
+    "members expected": 238,
+    "members missing": 113,
+    "of these in another kind of collection": 42
+   },
+   "renditions": {
+    "collections": 43,
+    "members": 99,
+    "wrong members": 4,
+    "collections with a wrong member": 4,
+    "with a title": 12,
+    "over two projects": 0,
+    "with undecided members": 29,
+    "wrong ones marked for a closer look": 3,
+    "wrong at most, by collection": 0.2004,
+    "lines over several collections": 12
+   },
+   "damaged": {
+    "collections": 24,
+    "members": 48,
+    "wrong members": 0,
+    "collections with a wrong member": 0,
+    "with a title": 8,
+    "over two projects": 0,
+    "with undecided members": 0,
+    "wrong ones marked for a closer look": 0,
+    "wrong at most, by collection": 0.1173,
+    "lines over several collections": 0,
+    "members expected": 24,
+    "members missing": 0,
+    "of these in another kind of collection": 0
+   },
+   "pictures": {
+    "collections": 19,
+    "members": 49,
+    "wrong members": 3,
+    "collections with a wrong member": 2,
+    "with a title": 0,
+    "over two projects": 0,
+    "with undecided members": 0,
+    "wrong ones marked for a closer look": 0,
+    "wrong at most, by collection": 0.2958,
+    "lines over several collections": 1,
+    "members expected": 54,
+    "members missing": 21,
+    "of these in another kind of collection": 3
+   },
+   "embedded": {
+    "collections": 5,
+    "members": 17,
+    "wrong members": 0,
+    "collections with a wrong member": 0,
+    "with a title": 0,
+    "over two projects": 0,
+    "with undecided members": 0,
+    "wrong ones marked for a closer look": 0,
+    "wrong at most, by collection": 0.4507,
+    "lines over several collections": 0
+   },
+   "references": {
+    "collections": 18,
+    "members": 36,
+    "wrong members": 0,
+    "collections with a wrong member": 0,
+    "with a title": 0,
+    "over two projects": 0,
+    "with undecided members": 0,
+    "wrong ones marked for a closer look": 0,
+    "wrong at most, by collection": 0.1533,
+    "lines over several collections": 0
+   },
+   "equal-text": {
+    "collections": 17,
+    "members": 36,
+    "wrong members": 2,
+    "collections with a wrong member": 1,
+    "with a title": 9,
+    "over two projects": 0,
+    "with undecided members": 0,
+    "wrong ones marked for a closer look": 0,
+    "wrong at most, by collection": 0.2501,
+    "lines over several collections": 0
+   },
+   "equal-files": {
+    "collections": 132,
+    "members": 309,
+    "wrong members": 0,
+    "collections with a wrong member": 0,
+    "with a title": 26,
+    "over two projects": 0,
+    "with undecided members": 0,
+    "wrong ones marked for a closer look": 0,
+    "wrong at most, by collection": 0.0224,
+    "lines over several collections": 0
+   }
+  },
+  "common": {
+   "standard text": 24,
+   "shared invoice number": 9,
+   "shared purchase order number": 9,
+   "form": 9,
+   "passage": 8,
+   "component": 28
+  },
+  "undecided files": 19,
+  "review": {
+   "files one by one": 979,
+   "with a proposed name by themselves": 764,
+   "different contents": 802,
+   "collections": 410,
+   "of these proven": 154,
+   "files in no collection": 204,
+   "copies that need no look of their own": 177,
+   "decisions per 100 files": 62.7,
+   "decisions per 100 files, without proven ones": 47.0
+  },
+  "projects, an experiment": {
+   "collections as they are": {
+    "groups": 278,
+    "over_several_projects": 0,
+    "files_in_those": 0,
+    "largest": 9
+   },
+   "all collections joined": {
+    "groups": 189,
+    "over_several_projects": 0,
+    "files_in_those": 0,
+    "largest": 9,
+    "largest_share_of_a_project": 0.242
+   },
+   "all relations joined": {
+    "groups": 179,
+    "over_several_projects": 2,
+    "files_in_those": 25,
+    "largest": 58,
+    "largest_share_of_a_project": 0.327
+   },
+   "joined where two kinds agree": {
+    "groups": 0,
+    "over_several_projects": 0,
+    "files_in_those": 0,
+    "largest": 0,
+    "largest_share_of_a_project": 0.0
+   }
+  },
+  "plan": {
+   "files": 979,
+   "every file once": true,
+   "not in the plan": 0,
+   "places": 957,
+   "places used twice": 0,
+   "numbered because taken": 154,
+   "to choose": 22,
+   "folders": 184,
+   "same twice": true,
+   "check": 3,
+   "sources unchanged": true
+  }
+ },
+ "development": {
+  "files": 330,
+  "contents": 276,
+  "cost": {
+   "scan": {
+    "seconds": 17.59,
+    "peak_mb": 390,
+    "exit": 3
+   },
+   "build": {
+    "seconds": 0.03,
+    "peak_mb": 24,
+    "exit": 3
+   },
+   "plan": {
+    "seconds": 0.03,
+    "peak_mb": 24,
+    "exit": 3
+   },
+   "check": {
+    "seconds": 0.03,
+    "peak_mb": 24,
+    "exit": 3
+   },
+   "bytes": {
+    "collections.json": 206297,
+    "combined.json": 76344,
+    "journal": 2019922,
+    "names.json": 393812,
+    "plan.json": 211370,
+    "relations.json": 273722
+   }
+  },
+  "same_twice": true,
+  "complete": false,
+  "incomplete": [
+   "the search for relations was incomplete: texts, not read completely: 1 files"
+  ],
+  "kinds": {
+   "transaction": {
+    "collections": 27,
+    "members": 72,
+    "wrong members": 0,
+    "collections with a wrong member": 0,
+    "with a title": 0,
+    "over two projects": 0,
+    "with undecided members": 0,
+    "wrong ones marked for a closer look": 0,
+    "wrong at most, by collection": 0.105,
+    "lines over several collections": 0,
+    "members expected": 81,
+    "members missing": 9,
+    "of these in another kind of collection": 2
+   },
+   "versions": {
+    "collections": 28,
+    "members": 63,
+    "wrong members": 3,
+    "collections with a wrong member": 3,
+    "with a title": 7,
+    "over two projects": 0,
+    "with undecided members": 2,
+    "wrong ones marked for a closer look": 2,
+    "wrong at most, by collection": 0.2542,
+    "lines over several collections": 5,
+    "members expected": 69,
+    "members missing": 28,
+    "of these in another kind of collection": 15
+   },
+   "renditions": {
+    "collections": 19,
+    "members": 40,
+    "wrong members": 1,
+    "collections with a wrong member": 1,
+    "with a title": 6,
+    "over two projects": 0,
+    "with undecided members": 15,
+    "wrong ones marked for a closer look": 0,
+    "wrong at most, by collection": 0.2264,
+    "lines over several collections": 7
+   },
+   "damaged": {
+    "collections": 8,
+    "members": 16,
+    "wrong members": 0,
+    "collections with a wrong member": 0,
+    "with a title": 1,
+    "over two projects": 0,
+    "with undecided members": 0,
+    "wrong ones marked for a closer look": 0,
+    "wrong at most, by collection": 0.3123,
+    "lines over several collections": 0,
+    "members expected": 9,
+    "members missing": 1,
+    "of these in another kind of collection": 0
+   },
+   "pictures": {
+    "collections": 7,
+    "members": 15,
+    "wrong members": 0,
+    "collections with a wrong member": 0,
+    "with a title": 0,
+    "over two projects": 0,
+    "with undecided members": 0,
+    "wrong ones marked for a closer look": 0,
+    "wrong at most, by collection": 0.3482,
+    "lines over several collections": 0,
+    "members expected": 12,
+    "members missing": 4,
+    "of these in another kind of collection": 0
+   },
+   "embedded": {
+    "collections": 2,
+    "members": 6,
+    "wrong members": 0,
+    "collections with a wrong member": 0,
+    "with a title": 0,
+    "over two projects": 0,
+    "with undecided members": 0,
+    "wrong ones marked for a closer look": 0,
+    "wrong at most, by collection": 0.7764,
+    "lines over several collections": 0
+   },
+   "references": {
+    "collections": 6,
+    "members": 12,
+    "wrong members": 0,
+    "collections with a wrong member": 0,
+    "with a title": 0,
+    "over two projects": 0,
+    "with undecided members": 0,
+    "wrong ones marked for a closer look": 0,
+    "wrong at most, by collection": 0.393,
+    "lines over several collections": 0
+   },
+   "equal-text": {
+    "collections": 7,
+    "members": 16,
+    "wrong members": 0,
+    "collections with a wrong member": 0,
+    "with a title": 4,
+    "over two projects": 0,
+    "with undecided members": 0,
+    "wrong ones marked for a closer look": 0,
+    "wrong at most, by collection": 0.3482,
+    "lines over several collections": 1
+   },
+   "equal-files": {
+    "collections": 38,
+    "members": 92,
+    "wrong members": 0,
+    "collections with a wrong member": 0,
+    "with a title": 1,
+    "over two projects": 0,
+    "with undecided members": 0,
+    "wrong ones marked for a closer look": 0,
+    "wrong at most, by collection": 0.0758,
+    "lines over several collections": 0
+   }
+  },
+  "common": {
+   "standard text": 5,
+   "shared purchase order number": 3,
+   "shared invoice number": 3,
+   "passage": 4
+  },
+  "undecided files": 6,
+  "review": {
+   "files one by one": 330,
+   "with a proposed name by themselves": 270,
+   "different contents": 276,
+   "collections": 142,
+   "of these proven": 47,
+   "files in no collection": 76,
+   "copies that need no look of their own": 54,
+   "decisions per 100 files": 66.1,
+   "decisions per 100 files, without proven ones": 51.8
+  },
+  "projects, an experiment": {
+   "collections as they are": {
+    "groups": 104,
+    "over_several_projects": 0,
+    "files_in_those": 0,
+    "largest": 4
+   },
+   "all collections joined": {
+    "groups": 60,
+    "over_several_projects": 0,
+    "files_in_those": 0,
+    "largest": 5,
+    "largest_share_of_a_project": 0.268
+   },
+   "all relations joined": {
+    "groups": 61,
+    "over_several_projects": 1,
+    "files_in_those": 4,
+    "largest": 10,
+    "largest_share_of_a_project": 0.406
+   },
+   "joined where two kinds agree": {
+    "groups": 1,
+    "over_several_projects": 0,
+    "files_in_those": 0,
+    "largest": 3,
+    "largest_share_of_a_project": 0.004
+   }
+  },
+  "plan": {
+   "files": 330,
+   "every file once": true,
+   "not in the plan": 0,
+   "places": 316,
+   "places used twice": 0,
+   "numbered because taken": 41,
+   "to choose": 14,
+   "folders": 65,
+   "same twice": true,
+   "check": 3,
+   "sources unchanged": true
+  }
+ },
+ "entries_in_the_report_of_relate": {
+  "dev": {
+   "copies": 38,
+   "relations": 195,
+   "texts": 8,
+   "passages": 4,
+   "templates": 0,
+   "families": 22,
+   "sharedIds": 38,
+   "pictures": 7,
+   "shared": 0
+  },
+  "held": {
+   "copies": 132,
+   "relations": 567,
+   "texts": 20,
+   "passages": 8,
+   "templates": 9,
+   "families": 69,
+   "sharedIds": 27,
+   "pictures": 17,
+   "shared": 28
+  }
+ },
+ "held_out_titles": {
+  "collections with a title, collect-2": 73,
+  "first heading of the document": 43,
+  "another heading or line": 16,
+  "not a text with headings, not checked": 14
+ },
+ "scale": {
+  "mixed, 1000": {
+   "build": {
+    "seconds": 0.06,
+    "peak_mb": 27,
+    "exit": 0
+   },
+   "reopen": {
+    "seconds": 0.02,
+    "peak_mb": 21,
+    "exit": 0
+   },
+   "accept": {
+    "seconds": 0.02,
+    "peak_mb": 21,
+    "exit": 0
+   },
+   "plan": {
+    "seconds": 0.04,
+    "peak_mb": 27,
+    "exit": 0
+   },
+   "check": {
+    "seconds": 0.03,
+    "peak_mb": 25,
+    "exit": 0
+   },
+   "collections": 450,
+   "members": 1200,
+   "input_mb": 0.7,
+   "report_mb": 0.59,
+   "decisions_mb": 0.0,
+   "plan_mb": 0.62
+  },
+  "one family, 1000": {
+   "build": {
+    "seconds": 0.05,
+    "peak_mb": 24,
+    "exit": 0
+   },
+   "reopen": {
+    "seconds": 0.01,
+    "peak_mb": 21,
+    "exit": 0
+   },
+   "accept": {
+    "seconds": 0.02,
+    "peak_mb": 21,
+    "exit": 0
+   },
+   "plan": {
+    "seconds": 0.03,
+    "peak_mb": 25,
+    "exit": 0
+   },
+   "check": {
+    "seconds": 0.02,
+    "peak_mb": 24,
+    "exit": 0
+   },
+   "collections": 1,
+   "members": 1000,
+   "input_mb": 0.6,
+   "report_mb": 0.32,
+   "decisions_mb": 0.0,
+   "plan_mb": 0.5
+  },
+  "one center, 1000": {
+   "build": {
+    "seconds": 0.02,
+    "peak_mb": 25,
+    "exit": 0
+   },
+   "reopen": {
+    "seconds": 0.01,
+    "peak_mb": 20,
+    "exit": 0
+   },
+   "accept": {
+    "seconds": 0.02,
+    "peak_mb": 21,
+    "exit": 0
+   },
+   "plan": {
+    "seconds": 0.03,
+    "peak_mb": 26,
+    "exit": 0
+   },
+   "check": {
+    "seconds": 0.03,
+    "peak_mb": 24,
+    "exit": 0
+   },
+   "collections": 1,
+   "members": 1000,
+   "input_mb": 0.8,
+   "report_mb": 0.43,
+   "decisions_mb": 0.0,
+   "plan_mb": 0.56
+  },
+  "copies, groups of 20, 1000": {
+   "build": {
+    "seconds": 0.03,
+    "peak_mb": 24,
+    "exit": 0
+   },
+   "reopen": {
+    "seconds": 0.02,
+    "peak_mb": 20,
+    "exit": 0
+   },
+   "accept": {
+    "seconds": 0.02,
+    "peak_mb": 21,
+    "exit": 0
+   },
+   "plan": {
+    "seconds": 0.03,
+    "peak_mb": 27,
+    "exit": 0
+   },
+   "check": {
+    "seconds": 0.02,
+    "peak_mb": 24,
+    "exit": 0
+   },
+   "collections": 50,
+   "members": 1000,
+   "input_mb": 0.6,
+   "report_mb": 0.34,
+   "decisions_mb": 0.0,
+   "plan_mb": 0.59
+  },
+  "all equal, 1000": {
+   "build": {
+    "seconds": 0.02,
+    "peak_mb": 23,
+    "exit": 0
+   },
+   "reopen": {
+    "seconds": 0.01,
+    "peak_mb": 21,
+    "exit": 0
+   },
+   "accept": {
+    "seconds": 0.02,
+    "peak_mb": 21,
+    "exit": 0
+   },
+   "plan": {
+    "seconds": 0.03,
+    "peak_mb": 26,
+    "exit": 0
+   },
+   "check": {
+    "seconds": 0.02,
+    "peak_mb": 24,
+    "exit": 0
+   },
+   "collections": 1,
+   "members": 1000,
+   "input_mb": 0.6,
+   "report_mb": 0.32,
+   "decisions_mb": 0.0,
+   "plan_mb": 0.59
+  },
+  "mixed, 10000": {
+   "build": {
+    "seconds": 0.29,
+    "peak_mb": 65,
+    "exit": 0
+   },
+   "reopen": {
+    "seconds": 0.05,
+    "peak_mb": 40,
+    "exit": 0
+   },
+   "accept": {
+    "seconds": 0.05,
+    "peak_mb": 43,
+    "exit": 0
+   },
+   "plan": {
+    "seconds": 0.22,
+    "peak_mb": 83,
+    "exit": 0
+   },
+   "check": {
+    "seconds": 0.14,
+    "peak_mb": 60,
+    "exit": 0
+   },
+   "collections": 4500,
+   "members": 12000,
+   "input_mb": 6.9,
+   "report_mb": 5.85,
+   "decisions_mb": 0.0,
+   "plan_mb": 6.16
+  },
+  "one family, 10000": {
+   "build": {
+    "seconds": 0.32,
+    "peak_mb": 60,
+    "exit": 0
+   },
+   "reopen": {
+    "seconds": 0.03,
+    "peak_mb": 33,
+    "exit": 0
+   },
+   "accept": {
+    "seconds": 0.04,
+    "peak_mb": 38,
+    "exit": 0
+   },
+   "plan": {
+    "seconds": 0.14,
+    "peak_mb": 74,
+    "exit": 0
+   },
+   "check": {
+    "seconds": 0.11,
+    "peak_mb": 48,
+    "exit": 0
+   },
+   "collections": 1,
+   "members": 10000,
+   "input_mb": 5.9,
+   "report_mb": 3.16,
+   "decisions_mb": 0.0,
+   "plan_mb": 4.99
+  },
+  "one center, 10000": {
+   "build": {
+    "seconds": 0.15,
+    "peak_mb": 70,
+    "exit": 0
+   },
+   "reopen": {
+    "seconds": 0.04,
+    "peak_mb": 35,
+    "exit": 0
+   },
+   "accept": {
+    "seconds": 0.05,
+    "peak_mb": 40,
+    "exit": 0
+   },
+   "plan": {
+    "seconds": 0.15,
+    "peak_mb": 80,
+    "exit": 0
+   },
+   "check": {
+    "seconds": 0.11,
+    "peak_mb": 54,
+    "exit": 0
+   },
+   "collections": 1,
+   "members": 10000,
+   "input_mb": 8.4,
+   "report_mb": 4.28,
+   "decisions_mb": 0.0,
+   "plan_mb": 5.6
+  },
+  "copies, groups of 20, 10000": {
+   "build": {
+    "seconds": 0.1,
+    "peak_mb": 54,
+    "exit": 0
+   },
+   "reopen": {
+    "seconds": 0.03,
+    "peak_mb": 34,
+    "exit": 0
+   },
+   "accept": {
+    "seconds": 0.04,
+    "peak_mb": 35,
+    "exit": 0
+   },
+   "plan": {
+    "seconds": 0.13,
+    "peak_mb": 75,
+    "exit": 0
+   },
+   "check": {
+    "seconds": 0.11,
+    "peak_mb": 50,
+    "exit": 0
+   },
+   "collections": 500,
+   "members": 10000,
+   "input_mb": 5.7,
+   "report_mb": 3.43,
+   "decisions_mb": 0.0,
+   "plan_mb": 5.92
+  },
+  "all equal, 10000": {
+   "build": {
+    "seconds": 0.08,
+    "peak_mb": 55,
+    "exit": 0
+   },
+   "reopen": {
+    "seconds": 0.03,
+    "peak_mb": 33,
+    "exit": 0
+   },
+   "accept": {
+    "seconds": 0.04,
+    "peak_mb": 35,
+    "exit": 0
+   },
+   "plan": {
+    "seconds": 0.16,
+    "peak_mb": 76,
+    "exit": 0
+   },
+   "check": {
+    "seconds": 0.12,
+    "peak_mb": 51,
+    "exit": 0
+   },
+   "collections": 1,
+   "members": 10000,
+   "input_mb": 5.7,
+   "report_mb": 3.16,
+   "decisions_mb": 0.0,
+   "plan_mb": 5.87
+  },
+  "mixed, 100000": {
+   "build": {
+    "seconds": 2.83,
+    "peak_mb": 560,
+    "exit": 0
+   },
+   "reopen": {
+    "seconds": 0.4,
+    "peak_mb": 240,
+    "exit": 0
+   },
+   "accept": {
+    "seconds": 0.42,
+    "peak_mb": 253,
+    "exit": 0
+   },
+   "plan": {
+    "seconds": 1.62,
+    "peak_mb": 526,
+    "exit": 0
+   },
+   "check": {
+    "seconds": 1.2,
+    "peak_mb": 336,
+    "exit": 0
+   },
+   "collections": 45000,
+   "members": 120000,
+   "input_mb": 69.2,
+   "report_mb": 58.58,
+   "decisions_mb": 0.0,
+   "plan_mb": 61.67
+  },
+  "one family, 100000": {
+   "build": {
+    "seconds": 2.81,
+    "peak_mb": 403,
+    "exit": 0
+   },
+   "reopen": {
+    "seconds": 0.26,
+    "peak_mb": 148,
+    "exit": 0
+   },
+   "accept": {
+    "seconds": 0.36,
+    "peak_mb": 213,
+    "exit": 0
+   },
+   "plan": {
+    "seconds": 1.4,
+    "peak_mb": 420,
+    "exit": 0
+   },
+   "check": {
+    "seconds": 1.16,
+    "peak_mb": 305,
+    "exit": 0
+   },
+   "collections": 1,
+   "members": 100000,
+   "input_mb": 59.2,
+   "report_mb": 31.6,
+   "decisions_mb": 0.0,
+   "plan_mb": 49.9
+  },
+  "one center, 100000": {
+   "build": {
+    "seconds": 1.24,
+    "peak_mb": 520,
+    "exit": 0
+   },
+   "reopen": {
+    "seconds": 0.35,
+    "peak_mb": 216,
+    "exit": 0
+   },
+   "accept": {
+    "seconds": 0.45,
+    "peak_mb": 216,
+    "exit": 0
+   },
+   "plan": {
+    "seconds": 1.59,
+    "peak_mb": 558,
+    "exit": 0
+   },
+   "check": {
+    "seconds": 1.22,
+    "peak_mb": 324,
+    "exit": 0
+   },
+   "collections": 1,
+   "members": 100000,
+   "input_mb": 84.1,
+   "report_mb": 42.8,
+   "decisions_mb": 0.0,
+   "plan_mb": 56.0
+  },
+  "copies, groups of 20, 100000": {
+   "build": {
+    "seconds": 1.01,
+    "peak_mb": 370,
+    "exit": 0
+   },
+   "reopen": {
+    "seconds": 0.3,
+    "peak_mb": 198,
+    "exit": 0
+   },
+   "accept": {
+    "seconds": 0.24,
+    "peak_mb": 199,
+    "exit": 0
+   },
+   "plan": {
+    "seconds": 1.33,
+    "peak_mb": 508,
+    "exit": 0
+   },
+   "check": {
+    "seconds": 1.4,
+    "peak_mb": 391,
+    "exit": 0
+   },
+   "collections": 5000,
+   "members": 100000,
+   "input_mb": 57.2,
+   "report_mb": 34.34,
+   "decisions_mb": 0.0,
+   "plan_mb": 59.27
+  },
+  "all equal, 100000": {
+   "build": {
+    "seconds": 1.02,
+    "peak_mb": 456,
+    "exit": 0
+   },
+   "reopen": {
+    "seconds": 0.25,
+    "peak_mb": 148,
+    "exit": 0
+   },
+   "accept": {
+    "seconds": 0.3,
+    "peak_mb": 193,
+    "exit": 0
+   },
+   "plan": {
+    "seconds": 1.49,
+    "peak_mb": 476,
+    "exit": 0
+   },
+   "check": {
+    "seconds": 1.03,
+    "peak_mb": 344,
+    "exit": 0
+   },
+   "collections": 1,
+   "members": 100000,
+   "input_mb": 57.2,
+   "report_mb": 31.6,
+   "decisions_mb": 0.0,
+   "plan_mb": 58.7
+  }
+ },
+ "equal_files_50000": {
+  "combine over differing names": {
+   "seconds": 4.65,
+   "peak_mb": 1058,
+   "report_mb": 145
+  },
+  "collections build from it": {
+   "seconds": 0.96,
+   "peak_mb": 235,
+   "report_mb": 18.6
+  },
+  "collections scan of real equal files": {
+   "seconds": 29.7,
+   "peak_mb": "476 to 632 in two runs",
+   "review_folder_mb": 76
+  }
+ }
+}

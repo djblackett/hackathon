@@ -295,6 +295,26 @@ go run ./cmd/client combine --from names.json --relations relations.json      # 
 
 In tests, a third of the unnamed documents got a usable name. For pictures the gain was small. If a folder holds many copies, `analyze --reuse-copies` opens only one of each. See [M6d](docs/m6d.md).
 
+### Review files that belong together
+
+`collections` runs the steps above, groups related files, and lets you decide about each group. Then it writes a plan with a folder and a name for every file:
+
+```sh
+go run ./cmd/recovername collections scan ./recovered     # analyse, relate and group
+go run ./cmd/recovername collections list                 # what was found
+go run ./cmd/recovername collections review               # go through it: accept, reject, rename, take files out
+go run ./cmd/recovername collections plan                 # write recovery-review/plan.json
+go run ./cmd/recovername collections check                # test the plan after you edited it
+go run ./cmd/client collections list                      # the same command
+```
+
+- **Every group has one reason,** such as equal files, versions of a document, damaged copies or one picture saved again. Forms, logos and licence texts are listed apart and connect nothing.
+- **Your decisions are kept** in `recovery-review` and stop counting when a file behind them changes.
+- **Nothing applies the plan.** No file is moved, copied, renamed or deleted.
+- **It doesn't rebuild whole projects.** Put groups together yourself with `collections merge`.
+
+In a test with 979 files, 16 of 415 groups had a member that didn't belong, mostly versions. Look before you accept. The folder `recovery-review` holds paths and titles, so keep it private. See [M6e](docs/m6e.md) for a complete example and all options.
+
 ### Names from all local evidence
 
 `suggest` combines stored titles, page text and what a picture shows. It starts with the cheapest evidence and stops when a name is good enough:
