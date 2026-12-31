@@ -342,3 +342,9 @@ func Shape(path string) relate.End {
 	}
 	return shape(f, before.Size())
 }
+
+// Complete reports that bytes in memory are of a format whose end can be
+// checked, and that they reach it.
+func Complete(b []byte) bool {
+	return shape(bytes.NewReader(b), int64(len(b))).State == relate.EndWhole
+}

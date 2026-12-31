@@ -738,6 +738,9 @@ func (p *pipeline) share() {
 			v := *o.Visual
 			u.Visual = &v
 		}
+		if o.Recovered != nil && u.Recovered == nil {
+			u.Recovered = o.Recovered
+		}
 		if o.Reading != nil && u.Reading == nil {
 			r := *o.Reading
 			u.Reading = &r

@@ -90,6 +90,9 @@ type FusedName struct {
 	support []evidence.Item
 }
 
+// Support lists the evidence behind the name, the main one first.
+func (n FusedName) Support() []evidence.Item { return n.support }
+
 func (n FusedName) has(is string) bool {
 	return slices.ContainsFunc(n.Parts, func(p Part) bool { return p.Is == is })
 }

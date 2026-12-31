@@ -31,6 +31,7 @@ type FileEvidence struct {
 	Facts       []Fact            `json:"facts,omitempty"`
 	Reading     *Reading          `json:"reading,omitempty"`
 	Visual      *Visual           `json:"visual,omitempty"`
+	Recovered   *Recovered        `json:"recovered,omitempty"` // from a damaged file
 
 	Media      *MediaEvidence    `json:"media,omitempty"`
 	Image      *ImageEvidence    `json:"image,omitempty"`

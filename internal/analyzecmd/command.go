@@ -114,6 +114,7 @@ func Command() *cli.Command {
 			&cli.StringFlag{Name: "report", Usage: "write the full report to this new file as JSON; private"},
 			&cli.BoolFlag{Name: "json", Usage: "print the full report as JSON instead of a list; private"},
 			&cli.BoolFlag{Name: "reuse-copies", Usage: "find equal files first and open only one of them; the names stay the same"},
+			&cli.BoolFlag{Name: "recover-damaged", Usage: "also read single parts of PDF files that are too damaged to open; such names are always for review"},
 			&cli.BoolFlag{Name: "evidence", Usage: "include all extracted text and evidence in the report"},
 			&cli.BoolFlag{Name: "quiet", Usage: "show no progress"},
 			&cli.IntFlag{Name: "name-bytes", Value: 80, Usage: "name limit without extension (1-80 bytes)"},
@@ -125,7 +126,7 @@ func Command() *cli.Command {
 
 func scanOf(c *cli.Context) (app.AnalyzeScan, error) {
 	s := app.AnalyzeScan{Profile: app.Profile(c.String("profile")), Limit: c.Int("name-bytes"), ASCII: c.Bool("ascii-names"), Workers: c.Int("workers"),
-		Budget: c.Duration("budget"), Keep: c.Int("keep-free"), Plan: c.Bool("check"), Free: free, Evidence: c.Bool("evidence"), Reuse: c.Bool("reuse-copies")}
+		Budget: c.Duration("budget"), Keep: c.Int("keep-free"), Plan: c.Bool("check"), Free: free, Evidence: c.Bool("evidence"), Reuse: c.Bool("reuse-copies"), Recover: c.Bool("recover-damaged")}
 	var err error
 	if s.Effort, err = s.Profile.Effort(); err != nil {
 		return s, err
@@ -288,6 +289,12 @@ func list(w io.Writer, r app.Analysis) error {
 		if f.Damage != "" {
 			out.f("  damage: %s\n", f.Damage)
 		}
+		if x := f.Recovered; x != nil {
+			out.f("  recovered=%s format=%s lines=%d parts=%d whole=%d checked=%d: %s\n", x.Outcome, x.Format, x.Lines, x.Parts, x.Whole, x.Checked, x.Why)
+			for _, s := range x.Limits {
+				out.f("    note: %s\n", s)
+			}
+		}
 		for _, a := range p.Alternatives {
 			out.f("  alternative=%s level=%s basis=%s\n", a.Name, a.Level, a.Basis)
 		}
@@ -309,7 +316,7 @@ func list(w io.Writer, r app.Analysis) error {
 	out.f("\nprofile=%s files=%d named=%d unnamed=%d failed=%d not-examined=%d\n", r.Profile, t.Files, t.Named, t.Unnamed, t.Failed, t.Files-t.Examined)
 	out.f("levels: specific=%d descriptive=%d category=%d unidentified=%d\n", t.Levels["specific"], t.Levels["descriptive"], t.Levels["category"], t.Levels["unidentified"])
 	out.f("review: confirm=%d check=%d\n", t.Review[app.CareConfirm], t.Review[app.CareCheck])
-	for _, s := range []app.Stage{app.StageLabel, app.StageRead, app.StageReread, app.StageDescribe} {
+	for _, s := range []app.Stage{app.StageRecover, app.StageLabel, app.StageRead, app.StageReread, app.StageDescribe} {
 		x, ok := t.Stages[s]
 		if !ok {
 			continue

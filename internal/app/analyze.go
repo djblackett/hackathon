@@ -15,6 +15,7 @@ import (
 	"github.com/djblackett/bootdev-hackathon/internal/ocr"
 	"github.com/djblackett/bootdev-hackathon/internal/reason"
 	"github.com/djblackett/bootdev-hackathon/internal/resources"
+	"github.com/djblackett/bootdev-hackathon/internal/salvage"
 	"github.com/djblackett/bootdev-hackathon/internal/vision"
 	"github.com/djblackett/bootdev-hackathon/internal/vlm"
 )
@@ -43,7 +44,10 @@ type AnalyzeScan struct {
 	// Reuse opens only one of several files with equal content. The names are
 	// the same without it.
 	Reuse bool
-	Tell  func(stage Stage, done, total int)
+	// Recover also reads single parts of files that are too damaged to be read
+	// as a whole.
+	Recover bool
+	Tell    func(stage Stage, done, total int)
 
 	Free func(context.Context) resources.Free // replaces the measurement, for tests
 }
@@ -111,6 +115,10 @@ func Analyze(ctx context.Context, roots []string, c AnalyzeScan) (Analysis, erro
 		p.wall[s] = time.Since(begin)
 	}
 	timed(StageOpen, func() { p.open(ctx) })
+	if c.Recover && ctx.Err() == nil {
+		out.Settings["recover"] = salvage.Version
+		timed(StageRecover, func() { p.recover(ctx) })
+	}
 	if c.Plan {
 		out.Estimate = p.estimate(c, parts)
 		out.Millis = time.Since(start).Milliseconds()
@@ -339,7 +347,7 @@ func (p *pipeline) explain(u *unit, c AnalyzeScan) {
 			u.log(StageDescribe, DidSkip, why, 0)
 		}
 	}
-	order := []Stage{StageOpen, StageMeasure, StageLabel, StageRead, StageReread, StageDescribe}
+	order := []Stage{StageOpen, StageRecover, StageMeasure, StageLabel, StageRead, StageReread, StageDescribe}
 	slices.SortStableFunc(u.runs, func(a, b StageRun) int { return slices.Index(order, a.Stage) - slices.Index(order, b.Stage) })
 }
 

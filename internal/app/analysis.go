@@ -54,19 +54,21 @@ type Analysis struct {
 // Analyzed is one file.
 type Analyzed struct {
 	// ID stays the same while path and content do. SHA256 identifies content.
-	ID         string   `json:"id"`
-	Path       string   `json:"path"`
-	Bytes      int64    `json:"bytes"`
-	SHA256     string   `json:"sha256,omitempty"`
-	PHash      string   `json:"phash,omitempty"`
-	DHash      string   `json:"dhash,omitempty"`
-	SameAs     string   `json:"sameAs,omitempty"` // id of the first file with this content
-	Format     string   `json:"format,omitempty"` // from the content
-	Extension  string   `json:"extension,omitempty"`
-	Damage     string   `json:"damage,omitempty"`
-	Finding    Finding  `json:"finding"`
-	FindingWhy string   `json:"findingWhy"`
-	Proposal   Proposal `json:"proposal"`
+	ID        string `json:"id"`
+	Path      string `json:"path"`
+	Bytes     int64  `json:"bytes"`
+	SHA256    string `json:"sha256,omitempty"`
+	PHash     string `json:"phash,omitempty"`
+	DHash     string `json:"dhash,omitempty"`
+	SameAs    string `json:"sameAs,omitempty"` // id of the first file with this content
+	Format    string `json:"format,omitempty"` // from the content
+	Extension string `json:"extension,omitempty"`
+	Damage    string `json:"damage,omitempty"`
+	// Recovered is what single parts of a damaged file still say, on request.
+	Recovered  *Recovery `json:"recovered,omitempty"`
+	Finding    Finding   `json:"finding"`
+	FindingWhy string    `json:"findingWhy"`
+	Proposal   Proposal  `json:"proposal"`
 	// Withheld names kinds of sensitive details that were kept out of the name.
 	// The filter knows some patterns only, so its silence proves nothing.
 	Withheld []string    `json:"withheld,omitempty"`
@@ -114,7 +116,7 @@ func (a *Analysis) collect(p *pipeline, c AnalyzeScan) {
 	contents := map[string]map[string]bool{} // of each proposed name
 	for i := range p.files {
 		u := &p.files[i]
-		f := Analyzed{Path: u.Path, Bytes: u.SizeBytes, SHA256: u.SHA256, Format: u.DetectedMIME, Extension: u.Extension, Damage: damage(u), Withheld: u.Name.Withheld, Stages: u.runs, Millis: u.Millis}
+		f := Analyzed{Path: u.Path, Bytes: u.SizeBytes, SHA256: u.SHA256, Format: u.DetectedMIME, Extension: u.Extension, Damage: damage(u), Recovered: recovery(u.Recovered), Withheld: u.Name.Withheld, Stages: u.runs, Millis: u.Millis}
 		f.ID = fileID(u.Path, u.SHA256)
 		if u.same != i {
 			f.SameAs = a.Files[u.same].ID

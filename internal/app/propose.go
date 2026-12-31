@@ -1,6 +1,7 @@
 package app
 
 import (
+	"cmp"
 	"fmt"
 	"slices"
 	"strings"
@@ -130,6 +131,13 @@ func propose(u *unit, a *reason.Answer, c Naming, limit int, ascii bool) Proposa
 	}
 	if out.Review = CareCheck; out.Basis == BasisFile && out.level >= naming.Descriptive && out.Confidence != naming.Low && len(out.Conflicts) == 0 && !r.Tied() {
 		out.Review = CareConfirm
+	}
+	if out.Basis == BasisFile && len(r.Names) > 0 {
+		if where, damaged := fromRecovered(r.Names[0]); damaged {
+			// Whatever else speaks for it, somebody has to look at the file.
+			out.Review, out.Check = CareCheck, "the file is damaged, and the name comes from what is left of it"
+			out.Support = append(out.Support, "read from a single part of a damaged file: "+cmp.Or(where, "its text"))
+		}
 	}
 	return out
 }
