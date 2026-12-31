@@ -1,0 +1,1264 @@
+[
+ {
+  "kind": "png",
+  "damage": "intact",
+  "files": 6,
+  "parser": 5,
+  "named": 0,
+  "format": 6,
+  "holding": {},
+  "whole": {}
+ },
+ {
+  "kind": "png",
+  "damage": "end missing 10 %",
+  "files": 6,
+  "parser": 0,
+  "named": 0,
+  "format": 6,
+  "holding": {},
+  "whole": {}
+ },
+ {
+  "kind": "png",
+  "damage": "end missing 50 %",
+  "files": 6,
+  "parser": 0,
+  "named": 0,
+  "format": 6,
+  "holding": {},
+  "whole": {}
+ },
+ {
+  "kind": "png",
+  "damage": "beginning missing 5 %",
+  "files": 6,
+  "parser": 0,
+  "named": 0,
+  "format": 0,
+  "holding": {},
+  "whole": {}
+ },
+ {
+  "kind": "png",
+  "damage": "middle overwritten 5 %",
+  "files": 6,
+  "parser": 0,
+  "named": 0,
+  "format": 6,
+  "holding": {},
+  "whole": {}
+ },
+ {
+  "kind": "png",
+  "damage": "middle zeroed 5 %",
+  "files": 6,
+  "parser": 0,
+  "named": 0,
+  "format": 6,
+  "holding": {},
+  "whole": {}
+ },
+ {
+  "kind": "xlsx",
+  "damage": "intact",
+  "files": 6,
+  "parser": 6,
+  "named": 6,
+  "format": 6,
+  "holding": {
+   "headers": 6,
+   "whole entries": 6,
+   "whole main part": 6,
+   "whole properties": 6
+  },
+  "whole": {
+   "headers": 74,
+   "whole entries": 74,
+   "whole main part": 6,
+   "whole properties": 6
+  }
+ },
+ {
+  "kind": "xlsx",
+  "damage": "end missing 10 %",
+  "files": 6,
+  "parser": 0,
+  "named": 0,
+  "format": 0,
+  "holding": {
+   "headers": 6,
+   "whole entries": 6,
+   "whole main part": 4,
+   "whole properties": 4
+  },
+  "whole": {
+   "headers": 56,
+   "whole entries": 50,
+   "whole main part": 4,
+   "whole properties": 4
+  }
+ },
+ {
+  "kind": "xlsx",
+  "damage": "end missing 50 %",
+  "files": 6,
+  "parser": 0,
+  "named": 0,
+  "format": 0,
+  "holding": {
+   "headers": 6,
+   "whole entries": 6,
+   "whole main part": 4,
+   "whole properties": 2
+  },
+  "whole": {
+   "headers": 39,
+   "whole entries": 33,
+   "whole main part": 4,
+   "whole properties": 2
+  }
+ },
+ {
+  "kind": "xlsx",
+  "damage": "beginning missing 5 %",
+  "files": 6,
+  "parser": 0,
+  "named": 0,
+  "format": 0,
+  "holding": {
+   "headers": 6,
+   "whole entries": 6,
+   "whole properties": 4,
+   "whole main part": 4
+  },
+  "whole": {
+   "headers": 53,
+   "whole entries": 53,
+   "whole properties": 4,
+   "whole main part": 4
+  }
+ },
+ {
+  "kind": "xlsx",
+  "damage": "middle overwritten 5 %",
+  "files": 6,
+  "parser": 0,
+  "named": 6,
+  "format": 6,
+  "holding": {
+   "headers": 6,
+   "whole entries": 6,
+   "whole main part": 6,
+   "whole properties": 6
+  },
+  "whole": {
+   "headers": 73,
+   "whole entries": 67,
+   "whole main part": 6,
+   "whole properties": 6
+  }
+ },
+ {
+  "kind": "xlsx",
+  "damage": "middle zeroed 5 %",
+  "files": 6,
+  "parser": 0,
+  "named": 6,
+  "format": 6,
+  "holding": {
+   "headers": 6,
+   "whole entries": 6,
+   "whole main part": 6,
+   "whole properties": 6
+  },
+  "whole": {
+   "headers": 73,
+   "whole entries": 67,
+   "whole main part": 6,
+   "whole properties": 6
+  }
+ },
+ {
+  "kind": "xlsx",
+  "damage": "index missing",
+  "files": 6,
+  "parser": 0,
+  "named": 0,
+  "format": 0,
+  "holding": {
+   "headers": 6,
+   "whole entries": 6,
+   "whole main part": 6,
+   "whole properties": 6
+  },
+  "whole": {
+   "headers": 74,
+   "whole entries": 74,
+   "whole main part": 6,
+   "whole properties": 6
+  }
+ },
+ {
+  "kind": "xlsx",
+  "damage": "index zeroed",
+  "files": 6,
+  "parser": 0,
+  "named": 0,
+  "format": 0,
+  "holding": {
+   "headers": 6,
+   "whole entries": 6,
+   "whole main part": 6,
+   "whole properties": 6
+  },
+  "whole": {
+   "headers": 74,
+   "whole entries": 74,
+   "whole main part": 6,
+   "whole properties": 6
+  }
+ },
+ {
+  "kind": "docx",
+  "damage": "intact",
+  "files": 6,
+  "parser": 6,
+  "named": 4,
+  "format": 6,
+  "holding": {
+   "headers": 6,
+   "whole entries": 6,
+   "whole main part": 6,
+   "whole properties": 6
+  },
+  "whole": {
+   "headers": 98,
+   "whole entries": 98,
+   "whole main part": 6,
+   "whole properties": 6
+  }
+ },
+ {
+  "kind": "docx",
+  "damage": "end missing 10 %",
+  "files": 6,
+  "parser": 0,
+  "named": 0,
+  "format": 0,
+  "holding": {
+   "headers": 6,
+   "whole entries": 6,
+   "whole main part": 6,
+   "whole properties": 6
+  },
+  "whole": {
+   "headers": 97,
+   "whole entries": 93,
+   "whole main part": 6,
+   "whole properties": 6
+  }
+ },
+ {
+  "kind": "docx",
+  "damage": "end missing 50 %",
+  "files": 6,
+  "parser": 0,
+  "named": 0,
+  "format": 0,
+  "holding": {
+   "headers": 6,
+   "whole entries": 6,
+   "whole main part": 6,
+   "whole properties": 1
+  },
+  "whole": {
+   "headers": 50,
+   "whole entries": 44,
+   "whole main part": 6,
+   "whole properties": 1
+  }
+ },
+ {
+  "kind": "docx",
+  "damage": "beginning missing 5 %",
+  "files": 6,
+  "parser": 0,
+  "named": 0,
+  "format": 0,
+  "holding": {
+   "headers": 6,
+   "whole entries": 6,
+   "whole properties": 6,
+   "whole main part": 4
+  },
+  "whole": {
+   "headers": 84,
+   "whole entries": 84,
+   "whole properties": 6,
+   "whole main part": 4
+  }
+ },
+ {
+  "kind": "docx",
+  "damage": "middle overwritten 5 %",
+  "files": 6,
+  "parser": 0,
+  "named": 4,
+  "format": 6,
+  "holding": {
+   "headers": 6,
+   "whole entries": 6,
+   "whole main part": 6,
+   "whole properties": 6
+  },
+  "whole": {
+   "headers": 96,
+   "whole entries": 90,
+   "whole main part": 6,
+   "whole properties": 6
+  }
+ },
+ {
+  "kind": "docx",
+  "damage": "middle zeroed 5 %",
+  "files": 6,
+  "parser": 0,
+  "named": 4,
+  "format": 6,
+  "holding": {
+   "headers": 6,
+   "whole entries": 6,
+   "whole main part": 6,
+   "whole properties": 6
+  },
+  "whole": {
+   "headers": 96,
+   "whole entries": 90,
+   "whole main part": 6,
+   "whole properties": 6
+  }
+ },
+ {
+  "kind": "docx",
+  "damage": "index missing",
+  "files": 6,
+  "parser": 0,
+  "named": 0,
+  "format": 0,
+  "holding": {
+   "headers": 6,
+   "whole entries": 6,
+   "whole main part": 6,
+   "whole properties": 6
+  },
+  "whole": {
+   "headers": 98,
+   "whole entries": 98,
+   "whole main part": 6,
+   "whole properties": 6
+  }
+ },
+ {
+  "kind": "docx",
+  "damage": "index zeroed",
+  "files": 6,
+  "parser": 0,
+  "named": 0,
+  "format": 0,
+  "holding": {
+   "headers": 6,
+   "whole entries": 6,
+   "whole main part": 6,
+   "whole properties": 6
+  },
+  "whole": {
+   "headers": 98,
+   "whole entries": 98,
+   "whole main part": 6,
+   "whole properties": 6
+  }
+ },
+ {
+  "kind": "jpeg",
+  "damage": "intact",
+  "files": 6,
+  "parser": 6,
+  "named": 0,
+  "format": 6,
+  "holding": {},
+  "whole": {}
+ },
+ {
+  "kind": "jpeg",
+  "damage": "end missing 10 %",
+  "files": 6,
+  "parser": 0,
+  "named": 0,
+  "format": 6,
+  "holding": {},
+  "whole": {}
+ },
+ {
+  "kind": "jpeg",
+  "damage": "end missing 50 %",
+  "files": 6,
+  "parser": 0,
+  "named": 0,
+  "format": 6,
+  "holding": {},
+  "whole": {}
+ },
+ {
+  "kind": "jpeg",
+  "damage": "beginning missing 5 %",
+  "files": 6,
+  "parser": 0,
+  "named": 0,
+  "format": 0,
+  "holding": {},
+  "whole": {}
+ },
+ {
+  "kind": "jpeg",
+  "damage": "middle overwritten 5 %",
+  "files": 6,
+  "parser": 0,
+  "named": 0,
+  "format": 6,
+  "holding": {},
+  "whole": {}
+ },
+ {
+  "kind": "jpeg",
+  "damage": "middle zeroed 5 %",
+  "files": 6,
+  "parser": 6,
+  "named": 0,
+  "format": 6,
+  "holding": {},
+  "whole": {}
+ },
+ {
+  "kind": "tiff",
+  "damage": "intact",
+  "files": 4,
+  "parser": 4,
+  "named": 0,
+  "format": 4,
+  "holding": {
+   "directory inside": 4
+  },
+  "whole": {
+   "directory inside": 4
+  }
+ },
+ {
+  "kind": "tiff",
+  "damage": "end missing 10 %",
+  "files": 4,
+  "parser": 0,
+  "named": 0,
+  "format": 4,
+  "holding": {
+   "directory lost": 4
+  },
+  "whole": {
+   "directory lost": 4
+  }
+ },
+ {
+  "kind": "tiff",
+  "damage": "end missing 50 %",
+  "files": 4,
+  "parser": 0,
+  "named": 0,
+  "format": 4,
+  "holding": {
+   "directory lost": 4
+  },
+  "whole": {
+   "directory lost": 4
+  }
+ },
+ {
+  "kind": "tiff",
+  "damage": "beginning missing 5 %",
+  "files": 4,
+  "parser": 0,
+  "named": 0,
+  "format": 0,
+  "holding": {},
+  "whole": {}
+ },
+ {
+  "kind": "tiff",
+  "damage": "middle overwritten 5 %",
+  "files": 4,
+  "parser": 0,
+  "named": 0,
+  "format": 4,
+  "holding": {
+   "directory inside": 4
+  },
+  "whole": {
+   "directory inside": 4
+  }
+ },
+ {
+  "kind": "tiff",
+  "damage": "middle zeroed 5 %",
+  "files": 4,
+  "parser": 0,
+  "named": 0,
+  "format": 4,
+  "holding": {
+   "directory inside": 4
+  },
+  "whole": {
+   "directory inside": 4
+  }
+ },
+ {
+  "kind": "odt",
+  "damage": "intact",
+  "files": 6,
+  "parser": 6,
+  "named": 0,
+  "format": 6,
+  "holding": {
+   "headers": 6,
+   "whole entries": 6,
+   "whole properties": 6,
+   "whole main part": 6
+  },
+  "whole": {
+   "headers": 36,
+   "whole entries": 36,
+   "whole properties": 6,
+   "whole main part": 6
+  }
+ },
+ {
+  "kind": "odt",
+  "damage": "end missing 10 %",
+  "files": 6,
+  "parser": 0,
+  "named": 0,
+  "format": 0,
+  "holding": {
+   "headers": 6,
+   "whole entries": 6,
+   "whole properties": 6,
+   "whole main part": 6
+  },
+  "whole": {
+   "headers": 36,
+   "whole entries": 30,
+   "whole properties": 6,
+   "whole main part": 6
+  }
+ },
+ {
+  "kind": "odt",
+  "damage": "end missing 50 %",
+  "files": 6,
+  "parser": 0,
+  "named": 0,
+  "format": 0,
+  "holding": {
+   "headers": 6,
+   "whole entries": 6,
+   "whole properties": 6,
+   "whole main part": 6
+  },
+  "whole": {
+   "headers": 36,
+   "whole entries": 30,
+   "whole properties": 6,
+   "whole main part": 6
+  }
+ },
+ {
+  "kind": "odt",
+  "damage": "beginning missing 5 %",
+  "files": 6,
+  "parser": 0,
+  "named": 0,
+  "format": 0,
+  "holding": {
+   "headers": 6,
+   "whole entries": 6,
+   "whole main part": 6
+  },
+  "whole": {
+   "headers": 24,
+   "whole entries": 24,
+   "whole main part": 6
+  }
+ },
+ {
+  "kind": "odt",
+  "damage": "middle overwritten 5 %",
+  "files": 6,
+  "parser": 0,
+  "named": 0,
+  "format": 6,
+  "holding": {
+   "headers": 6,
+   "whole entries": 6,
+   "whole properties": 6,
+   "whole main part": 6
+  },
+  "whole": {
+   "headers": 36,
+   "whole entries": 30,
+   "whole properties": 6,
+   "whole main part": 6
+  }
+ },
+ {
+  "kind": "odt",
+  "damage": "middle zeroed 5 %",
+  "files": 6,
+  "parser": 0,
+  "named": 0,
+  "format": 6,
+  "holding": {
+   "headers": 6,
+   "whole entries": 6,
+   "whole properties": 6,
+   "whole main part": 6
+  },
+  "whole": {
+   "headers": 36,
+   "whole entries": 30,
+   "whole properties": 6,
+   "whole main part": 6
+  }
+ },
+ {
+  "kind": "odt",
+  "damage": "index missing",
+  "files": 6,
+  "parser": 0,
+  "named": 0,
+  "format": 0,
+  "holding": {
+   "headers": 6,
+   "whole entries": 6,
+   "whole properties": 6,
+   "whole main part": 6
+  },
+  "whole": {
+   "headers": 36,
+   "whole entries": 36,
+   "whole properties": 6,
+   "whole main part": 6
+  }
+ },
+ {
+  "kind": "odt",
+  "damage": "index zeroed",
+  "files": 6,
+  "parser": 0,
+  "named": 0,
+  "format": 0,
+  "holding": {
+   "headers": 6,
+   "whole entries": 6,
+   "whole properties": 6,
+   "whole main part": 6
+  },
+  "whole": {
+   "headers": 36,
+   "whole entries": 36,
+   "whole properties": 6,
+   "whole main part": 6
+  }
+ },
+ {
+  "kind": "pdf",
+  "damage": "intact",
+  "files": 6,
+  "parser": 6,
+  "named": 6,
+  "format": 6,
+  "holding": {
+   "text streams": 6,
+   "letter tables": 5,
+   "object streams": 2
+  },
+  "whole": {
+   "text streams": 54,
+   "letter tables": 63,
+   "object streams": 9
+  }
+ },
+ {
+  "kind": "pdf",
+  "damage": "end missing 10 %",
+  "files": 6,
+  "parser": 2,
+  "named": 0,
+  "format": 6,
+  "holding": {
+   "text streams": 6,
+   "letter tables": 5,
+   "object streams": 2,
+   "cut streams": 5
+  },
+  "whole": {
+   "text streams": 32,
+   "letter tables": 43,
+   "object streams": 5,
+   "cut streams": 5
+  }
+ },
+ {
+  "kind": "pdf",
+  "damage": "end missing 50 %",
+  "files": 6,
+  "parser": 2,
+  "named": 0,
+  "format": 6,
+  "holding": {
+   "text streams": 6,
+   "letter tables": 4,
+   "object streams": 2,
+   "cut streams": 5
+  },
+  "whole": {
+   "text streams": 30,
+   "letter tables": 13,
+   "object streams": 5,
+   "cut streams": 5
+  }
+ },
+ {
+  "kind": "pdf",
+  "damage": "beginning missing 5 %",
+  "files": 6,
+  "parser": 2,
+  "named": 0,
+  "format": 0,
+  "holding": {
+   "letter tables": 5,
+   "object streams": 2,
+   "text streams": 5
+  },
+  "whole": {
+   "letter tables": 63,
+   "object streams": 9,
+   "text streams": 46
+  }
+ },
+ {
+  "kind": "pdf",
+  "damage": "middle overwritten 5 %",
+  "files": 6,
+  "parser": 6,
+  "named": 5,
+  "format": 6,
+  "holding": {
+   "text streams": 6,
+   "letter tables": 5,
+   "object streams": 2,
+   "damaged streams": 6
+  },
+  "whole": {
+   "text streams": 49,
+   "letter tables": 62,
+   "object streams": 9,
+   "damaged streams": 6
+  }
+ },
+ {
+  "kind": "pdf",
+  "damage": "middle zeroed 5 %",
+  "files": 6,
+  "parser": 6,
+  "named": 5,
+  "format": 6,
+  "holding": {
+   "text streams": 6,
+   "letter tables": 5,
+   "object streams": 2,
+   "damaged streams": 6
+  },
+  "whole": {
+   "text streams": 49,
+   "letter tables": 62,
+   "object streams": 9,
+   "damaged streams": 6
+  }
+ },
+ {
+  "kind": "pdf",
+  "damage": "index missing",
+  "files": 6,
+  "parser": 3,
+  "named": 0,
+  "format": 6,
+  "holding": {
+   "text streams": 6,
+   "letter tables": 5,
+   "object streams": 2
+  },
+  "whole": {
+   "text streams": 54,
+   "letter tables": 63,
+   "object streams": 9
+  }
+ },
+ {
+  "kind": "pdf",
+  "damage": "index zeroed",
+  "files": 6,
+  "parser": 3,
+  "named": 0,
+  "format": 6,
+  "holding": {
+   "text streams": 6,
+   "letter tables": 5,
+   "object streams": 2
+  },
+  "whole": {
+   "text streams": 54,
+   "letter tables": 63,
+   "object streams": 9
+  }
+ },
+ {
+  "kind": "pptx",
+  "damage": "intact",
+  "files": 3,
+  "parser": 3,
+  "named": 3,
+  "format": 3,
+  "holding": {
+   "headers": 3,
+   "whole entries": 3,
+   "whole main part": 3,
+   "whole properties": 3
+  },
+  "whole": {
+   "headers": 417,
+   "whole entries": 417,
+   "whole main part": 3,
+   "whole properties": 3
+  }
+ },
+ {
+  "kind": "pptx",
+  "damage": "end missing 10 %",
+  "files": 3,
+  "parser": 0,
+  "named": 0,
+  "format": 0,
+  "holding": {
+   "headers": 3,
+   "whole entries": 3,
+   "whole main part": 3
+  },
+  "whole": {
+   "headers": 350,
+   "whole entries": 347,
+   "whole main part": 3
+  }
+ },
+ {
+  "kind": "pptx",
+  "damage": "end missing 50 %",
+  "files": 3,
+  "parser": 0,
+  "named": 0,
+  "format": 0,
+  "holding": {
+   "headers": 3,
+   "whole entries": 3,
+   "whole main part": 3
+  },
+  "whole": {
+   "headers": 319,
+   "whole entries": 316,
+   "whole main part": 3
+  }
+ },
+ {
+  "kind": "pptx",
+  "damage": "beginning missing 5 %",
+  "files": 3,
+  "parser": 0,
+  "named": 0,
+  "format": 0,
+  "holding": {
+   "headers": 3,
+   "whole entries": 3,
+   "whole properties": 3
+  },
+  "whole": {
+   "headers": 133,
+   "whole entries": 133,
+   "whole properties": 3
+  }
+ },
+ {
+  "kind": "pptx",
+  "damage": "middle overwritten 5 %",
+  "files": 3,
+  "parser": 0,
+  "named": 3,
+  "format": 3,
+  "holding": {
+   "headers": 3,
+   "whole entries": 3,
+   "whole main part": 3,
+   "whole properties": 3
+  },
+  "whole": {
+   "headers": 416,
+   "whole entries": 413,
+   "whole main part": 3,
+   "whole properties": 3
+  }
+ },
+ {
+  "kind": "pptx",
+  "damage": "middle zeroed 5 %",
+  "files": 3,
+  "parser": 0,
+  "named": 3,
+  "format": 3,
+  "holding": {
+   "headers": 3,
+   "whole entries": 3,
+   "whole main part": 3,
+   "whole properties": 3
+  },
+  "whole": {
+   "headers": 416,
+   "whole entries": 413,
+   "whole main part": 3,
+   "whole properties": 3
+  }
+ },
+ {
+  "kind": "pptx",
+  "damage": "index missing",
+  "files": 3,
+  "parser": 0,
+  "named": 0,
+  "format": 0,
+  "holding": {
+   "headers": 3,
+   "whole entries": 3,
+   "whole main part": 3,
+   "whole properties": 3
+  },
+  "whole": {
+   "headers": 417,
+   "whole entries": 417,
+   "whole main part": 3,
+   "whole properties": 3
+  }
+ },
+ {
+  "kind": "pptx",
+  "damage": "index zeroed",
+  "files": 3,
+  "parser": 0,
+  "named": 0,
+  "format": 0,
+  "holding": {
+   "headers": 3,
+   "whole entries": 3,
+   "whole main part": 3,
+   "whole properties": 3
+  },
+  "whole": {
+   "headers": 417,
+   "whole entries": 417,
+   "whole main part": 3,
+   "whole properties": 3
+  }
+ },
+ {
+  "kind": "zip",
+  "damage": "intact",
+  "files": 4,
+  "parser": 4,
+  "named": 0,
+  "format": 4,
+  "holding": {
+   "headers": 4,
+   "whole entries": 4
+  },
+  "whole": {
+   "headers": 61,
+   "whole entries": 61
+  }
+ },
+ {
+  "kind": "zip",
+  "damage": "end missing 10 %",
+  "files": 4,
+  "parser": 0,
+  "named": 0,
+  "format": 0,
+  "holding": {
+   "headers": 4,
+   "whole entries": 3
+  },
+  "whole": {
+   "headers": 55,
+   "whole entries": 51
+  }
+ },
+ {
+  "kind": "zip",
+  "damage": "end missing 50 %",
+  "files": 4,
+  "parser": 0,
+  "named": 0,
+  "format": 0,
+  "holding": {
+   "headers": 4,
+   "whole entries": 2
+  },
+  "whole": {
+   "headers": 23,
+   "whole entries": 19
+  }
+ },
+ {
+  "kind": "zip",
+  "damage": "beginning missing 5 %",
+  "files": 4,
+  "parser": 0,
+  "named": 0,
+  "format": 0,
+  "holding": {
+   "headers": 4,
+   "whole entries": 4
+  },
+  "whole": {
+   "headers": 39,
+   "whole entries": 39
+  }
+ },
+ {
+  "kind": "zip",
+  "damage": "middle overwritten 5 %",
+  "files": 4,
+  "parser": 0,
+  "named": 0,
+  "format": 4,
+  "holding": {
+   "headers": 4,
+   "whole entries": 4
+  },
+  "whole": {
+   "headers": 61,
+   "whole entries": 57
+  }
+ },
+ {
+  "kind": "zip",
+  "damage": "middle zeroed 5 %",
+  "files": 4,
+  "parser": 0,
+  "named": 0,
+  "format": 4,
+  "holding": {
+   "headers": 4,
+   "whole entries": 4
+  },
+  "whole": {
+   "headers": 61,
+   "whole entries": 57
+  }
+ },
+ {
+  "kind": "zip",
+  "damage": "index missing",
+  "files": 4,
+  "parser": 0,
+  "named": 0,
+  "format": 0,
+  "holding": {
+   "headers": 4,
+   "whole entries": 4
+  },
+  "whole": {
+   "headers": 61,
+   "whole entries": 61
+  }
+ },
+ {
+  "kind": "zip",
+  "damage": "index zeroed",
+  "files": 4,
+  "parser": 0,
+  "named": 0,
+  "format": 0,
+  "holding": {
+   "headers": 4,
+   "whole entries": 4
+  },
+  "whole": {
+   "headers": 61,
+   "whole entries": 61
+  }
+ },
+ {
+  "kind": "webp",
+  "damage": "intact",
+  "files": 6,
+  "parser": 6,
+  "named": 0,
+  "format": 6,
+  "holding": {},
+  "whole": {}
+ },
+ {
+  "kind": "webp",
+  "damage": "end missing 10 %",
+  "files": 6,
+  "parser": 0,
+  "named": 0,
+  "format": 6,
+  "holding": {},
+  "whole": {}
+ },
+ {
+  "kind": "webp",
+  "damage": "end missing 50 %",
+  "files": 6,
+  "parser": 0,
+  "named": 0,
+  "format": 6,
+  "holding": {},
+  "whole": {}
+ },
+ {
+  "kind": "webp",
+  "damage": "beginning missing 5 %",
+  "files": 6,
+  "parser": 0,
+  "named": 0,
+  "format": 0,
+  "holding": {},
+  "whole": {}
+ },
+ {
+  "kind": "webp",
+  "damage": "middle overwritten 5 %",
+  "files": 6,
+  "parser": 5,
+  "named": 0,
+  "format": 6,
+  "holding": {},
+  "whole": {}
+ },
+ {
+  "kind": "webp",
+  "damage": "middle zeroed 5 %",
+  "files": 6,
+  "parser": 6,
+  "named": 0,
+  "format": 6,
+  "holding": {},
+  "whole": {}
+ },
+ {
+  "kind": "mp4",
+  "damage": "intact",
+  "files": 3,
+  "parser": 3,
+  "named": 0,
+  "format": 3,
+  "holding": {
+   "index inside": 3
+  },
+  "whole": {
+   "index inside": 3
+  }
+ },
+ {
+  "kind": "mp4",
+  "damage": "end missing 10 %",
+  "files": 3,
+  "parser": 0,
+  "named": 0,
+  "format": 3,
+  "holding": {
+   "index inside": 2,
+   "index lost": 1
+  },
+  "whole": {
+   "index inside": 2,
+   "index lost": 1
+  }
+ },
+ {
+  "kind": "mp4",
+  "damage": "end missing 50 %",
+  "files": 3,
+  "parser": 0,
+  "named": 0,
+  "format": 3,
+  "holding": {
+   "index inside": 2,
+   "index lost": 1
+  },
+  "whole": {
+   "index inside": 2,
+   "index lost": 1
+  }
+ },
+ {
+  "kind": "mp4",
+  "damage": "beginning missing 5 %",
+  "files": 3,
+  "parser": 0,
+  "named": 0,
+  "format": 0,
+  "holding": {
+   "index lost": 2,
+   "index inside": 1
+  },
+  "whole": {
+   "index lost": 2,
+   "index inside": 1
+  }
+ },
+ {
+  "kind": "mp4",
+  "damage": "middle overwritten 5 %",
+  "files": 3,
+  "parser": 0,
+  "named": 0,
+  "format": 3,
+  "holding": {
+   "index inside": 3
+  },
+  "whole": {
+   "index inside": 3
+  }
+ },
+ {
+  "kind": "mp4",
+  "damage": "middle zeroed 5 %",
+  "files": 3,
+  "parser": 0,
+  "named": 0,
+  "format": 3,
+  "holding": {
+   "index inside": 3
+  },
+  "whole": {
+   "index inside": 3
+  }
+ }
+]
