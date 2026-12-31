@@ -39,8 +39,8 @@ func (textExtractor) ExtractInfo(path string) (ExtractedFileInfo, error) {
 		info.Warnings = append(info.Warnings, "text preview truncated")
 	}
 	lines := nonEmptyTextLines(content)
-	for _, line := range lines {
-		line = strings.TrimSpace(line)
+	if len(lines) > 0 {
+		line := strings.TrimSpace(lines[0])
 		source := "first-meaningful-line"
 		score := 0.55
 		if strings.HasPrefix(line, "#") {
@@ -53,7 +53,6 @@ func (textExtractor) ExtractInfo(path string) (ExtractedFileInfo, error) {
 			Text:   line,
 			Score:  score,
 		}}, info.TextSamples...)
-		break
 	}
 
 	if summary := firstSubstantiveTextLine(lines); summary != "" {

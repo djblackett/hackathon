@@ -110,7 +110,7 @@ func TestWithoutTheFlagNothingIsNew(t *testing.T) {
 			t.Errorf("the default report mentions %q", word)
 		}
 	}
-	if r.Relations != nil && len(r.Relations) != 0 {
+	if len(r.Relations) != 0 {
 		t.Errorf("relations %v", r.Relations)
 	}
 }

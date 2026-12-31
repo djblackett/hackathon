@@ -4,12 +4,11 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"go/parser"
-	"go/token"
 	"slices"
 	"strings"
 	"testing"
 
+	"github.com/djblackett/bootdev-hackathon/internal/puretest"
 	"github.com/djblackett/bootdev-hackathon/internal/relate"
 )
 
@@ -230,22 +229,11 @@ func FuzzSign(f *testing.F) {
 
 // Text is handled here, so nothing in this package may reach a file or a wire.
 func TestTouchesNothingOutside(t *testing.T) {
-	pkgs, err := parser.ParseDir(token.NewFileSet(), ".", nil, parser.ImportsOnly)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, p := range pkgs {
-		for name, f := range p.Files {
-			if strings.HasSuffix(name, "_test.go") {
-				continue
-			}
-			for _, i := range f.Imports {
-				for _, bad := range []string{`"os`, `"net`, `"io/ioutil`, `"syscall`, `"log`} {
-					if strings.HasPrefix(i.Path.Value, bad) {
-						t.Errorf("%s imports %s", name, i.Path.Value)
-					}
-				}
+	puretest.Imports(t, func(name, p string) {
+		for _, bad := range []string{"os", "net", "io/ioutil", "syscall", "log"} {
+			if strings.HasPrefix(p, bad) {
+				t.Errorf("%s imports %s", name, p)
 			}
 		}
-	}
+	})
 }

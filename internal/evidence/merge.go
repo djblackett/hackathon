@@ -44,9 +44,7 @@ func Merge(base FileEvidence, partials ...PartialEvidence) FileEvidence {
 		if p.Extension != "" {
 			base.Extension = p.Extension
 		}
-		for _, id := range p.FormatIDs {
-			base.FormatIDs = append(base.FormatIDs, id)
-		}
+		base.FormatIDs = append(base.FormatIDs, p.FormatIDs...)
 		for key, value := range p.Metadata {
 			if strings.TrimSpace(value) == "" {
 				continue

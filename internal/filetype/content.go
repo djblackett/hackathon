@@ -189,7 +189,7 @@ func Decode(b []byte, partial bool) ([]byte, string) {
 	if utf8.Valid(b) {
 		return b, "utf-8"
 	}
-	if len(b) >= 6 && (bytes.IndexAny(b, " \t\n") >= 0 || bytes.HasPrefix(b, []byte("{\\rtf"))) {
+	if len(b) >= 6 && (bytes.ContainsAny(b, " \t\n") || bytes.HasPrefix(b, []byte("{\\rtf"))) {
 		decoded, err := charmap.Windows1252.NewDecoder().Bytes(b)
 		if err == nil && !bytes.Contains(decoded, []byte("�")) {
 			return decoded, "windows-1252"

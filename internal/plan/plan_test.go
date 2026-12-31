@@ -25,7 +25,7 @@ func TestBuildResolvesDuplicateSuggestedNamesDeterministically(t *testing.T) {
 		"recovered/statement-april_003.pdf",
 	}
 	for i := range want {
-		if got.Items[i].SuggestedPath != want[i] {
+		if filepath.ToSlash(got.Items[i].SuggestedPath) != want[i] {
 			t.Fatalf("item %d suggested = %q, want %q", i, got.Items[i].SuggestedPath, want[i])
 		}
 	}

@@ -58,7 +58,7 @@ func (c *Client) ExtractFile(ctx context.Context, path string) (Extraction, erro
 	}
 	st, err := os.Lstat(path)
 	if err != nil || !st.Mode().IsRegular() || st.Size() > 64<<20 {
-		return Extraction{}, fmt.Errorf("Tika requires a regular input up to 64 MiB")
+		return Extraction{}, fmt.Errorf("a file for Tika must be a regular one of up to 64 MiB")
 	}
 	f, err := os.Open(path)
 	if err != nil {
@@ -67,11 +67,11 @@ func (c *Client) ExtractFile(ctx context.Context, path string) (Extraction, erro
 	defer f.Close()
 	actual, err := f.Stat()
 	if err != nil || !os.SameFile(st, actual) {
-		return Extraction{}, fmt.Errorf("Tika input changed")
+		return Extraction{}, fmt.Errorf("the file changed before it was sent to Tika")
 	}
 	data, err := io.ReadAll(io.LimitReader(f, (64<<20)+1))
 	if len(data) > 64<<20 {
-		return Extraction{}, fmt.Errorf("Tika upload exceeds 64 MiB")
+		return Extraction{}, fmt.Errorf("more than 64 MiB for Tika")
 	}
 	if err != nil {
 		return Extraction{}, err
@@ -156,7 +156,7 @@ func (c *Client) put(ctx context.Context, endpoint string, data []byte, accept s
 
 	limited, err := io.ReadAll(io.LimitReader(resp.Body, (1<<20)+1))
 	if len(limited) > 1<<20 {
-		return "", fmt.Errorf("Tika output too large")
+		return "", fmt.Errorf("the answer of Tika is too large")
 	}
 	if err != nil {
 		return "", err

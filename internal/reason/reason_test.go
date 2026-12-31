@@ -4,14 +4,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"go/parser"
-	"go/token"
 	"slices"
 	"strings"
 	"testing"
 
 	"github.com/djblackett/bootdev-hackathon/internal/evidence"
 	"github.com/djblackett/bootdev-hackathon/internal/naming"
+	"github.com/djblackett/bootdev-hackathon/internal/puretest"
 )
 
 func heading(text string, strength evidence.Strength, role evidence.Role) evidence.Item {
@@ -389,25 +388,16 @@ func TestWordsFromAPictureStayUnverified(t *testing.T) {
 // The component that handles text from files and models cannot touch files,
 // start programs or use the network.
 func TestReasoningHasNoCapabilities(t *testing.T) {
-	pkgs, err := parser.ParseDir(token.NewFileSet(), ".", nil, parser.ImportsOnly)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for name, f := range pkgs["reason"].Files {
-		if strings.HasSuffix(name, "_test.go") {
-			continue
-		}
-		for _, i := range f.Imports {
-			switch p := strings.Trim(i.Path.Value, `"`); p {
-			case "os", "os/exec", "io/fs", "syscall", "plugin", "unsafe", "path/filepath":
+	puretest.Imports(t, func(name, p string) {
+		switch p {
+		case "os", "os/exec", "io/fs", "syscall", "plugin", "unsafe", "path/filepath":
+			t.Errorf("%s imports %s", name, p)
+		default:
+			if strings.HasPrefix(p, "net") {
 				t.Errorf("%s imports %s", name, p)
-			default:
-				if strings.HasPrefix(p, "net") {
-					t.Errorf("%s imports %s", name, p)
-				}
 			}
 		}
-	}
+	})
 }
 
 func TestTitlesMayHoldOrdinaryPunctuation(t *testing.T) {

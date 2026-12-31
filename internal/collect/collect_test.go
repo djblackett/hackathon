@@ -3,8 +3,6 @@ package collect
 import (
 	"encoding/json"
 	"fmt"
-	"go/parser"
-	"go/token"
 	"slices"
 	"strings"
 	"testing"
@@ -13,6 +11,7 @@ import (
 	"github.com/djblackett/bootdev-hackathon/internal/borrow"
 	"github.com/djblackett/bootdev-hackathon/internal/evidence"
 	"github.com/djblackett/bootdev-hackathon/internal/naming"
+	"github.com/djblackett/bootdev-hackathon/internal/puretest"
 	"github.com/djblackett/bootdev-hackathon/internal/relate"
 )
 
@@ -422,22 +421,13 @@ func TestLargeGroupsStayLinear(t *testing.T) {
 }
 
 func TestPackageHasNoCapabilities(t *testing.T) {
-	pkgs, err := parser.ParseDir(token.NewFileSet(), ".", nil, parser.ImportsOnly)
-	if err != nil {
-		t.Fatal(err)
-	}
 	const own = "github.com/djblackett/bootdev-hackathon/internal/"
-	for name, f := range pkgs["collect"].Files {
-		if strings.HasSuffix(name, "_test.go") {
-			continue
+	puretest.Imports(t, func(name, p string) {
+		switch p {
+		case "cmp", "crypto/sha256", "encoding/hex", "errors", "fmt", "io", "path", "regexp", "slices", "strconv", "strings", "unicode", "golang.org/x/text/unicode/norm",
+			own + "borrow", own + "evidence", own + "naming", own + "relate", own + "utils":
+		default:
+			t.Errorf("%s imports %s", name, p)
 		}
-		for _, i := range f.Imports {
-			switch p := strings.Trim(i.Path.Value, `"`); p {
-			case "cmp", "crypto/sha256", "encoding/hex", "errors", "fmt", "io", "path", "regexp", "slices", "strconv", "strings", "unicode", "golang.org/x/text/unicode/norm",
-				own + "borrow", own + "evidence", own + "naming", own + "relate", own + "utils":
-			default:
-				t.Errorf("%s imports %s", name, p)
-			}
-		}
-	}
+	})
 }

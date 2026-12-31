@@ -68,7 +68,6 @@ type unit struct {
 	runs    []StageRun
 	asked   string // why the next stage is wanted
 	answer  *reason.Answer
-	millis  int64 // of the answer
 	spent   time.Duration
 	began   time.Time
 }

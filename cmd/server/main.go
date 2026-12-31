@@ -87,14 +87,14 @@ func registerHandlers(mux *http.ServeMux, cfg config.Config, factory clientFacto
 			limited := count > 10
 			mu.Unlock()
 			if limited {
-				http.Error(w, "rate limited", 429)
+				http.Error(w, "rate limited", http.StatusTooManyRequests)
 				return
 			}
 			select {
 			case slots <- struct{}{}:
 				defer func() { <-slots }()
 			default:
-				http.Error(w, "busy", 429)
+				http.Error(w, "busy", http.StatusTooManyRequests)
 				return
 			}
 			r.Body = http.MaxBytesReader(w, r.Body, 64<<10)
@@ -118,7 +118,7 @@ func registerHandlers(mux *http.ServeMux, cfg config.Config, factory clientFacto
 
 		resp := suggestFilename(r.Context(), cfg, factory, req)
 		if resp.Error != "" {
-			http.Error(w, "analysis failed", 502)
+			http.Error(w, "analysis failed", http.StatusBadGateway)
 			return
 		}
 		writeJSON(w, resp)
@@ -153,7 +153,7 @@ func registerHandlers(mux *http.ServeMux, cfg config.Config, factory clientFacto
 func decodeJSONRequest(w http.ResponseWriter, r *http.Request, dest any) bool {
 	data, err := io.ReadAll(r.Body)
 	if err != nil {
-		http.Error(w, "request too large", 413)
+		http.Error(w, "request too large", http.StatusRequestEntityTooLarge)
 		return false
 	}
 	if json.Unmarshal(data, dest) != nil {

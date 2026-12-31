@@ -261,9 +261,7 @@ func (v *View) Seen(x *Collection) string {
 	for _, m := range x.Members {
 		lines = append(lines, fmt.Sprintln(m.File, m.How, m.Strength, m.Against, m.States, m.Undecided))
 		if m.Copies > 0 {
-			for _, id := range v.copies[v.files[m.File].SHA256] {
-				lines = append(lines, id)
-			}
+			lines = append(lines, v.copies[v.files[m.File].SHA256]...)
 		}
 	}
 	slices.Sort(lines)

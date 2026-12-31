@@ -22,7 +22,7 @@ func TestBlock(t *testing.T) {
 		if r.URL.Path == "/private" {
 			called.Store(true)
 		}
-		http.Redirect(w, r, "/private", 307)
+		http.Redirect(w, r, "/private", http.StatusTemporaryRedirect)
 	}))
 	defer server.Close()
 	res, err := Client("test", false, time.Second).Get(server.URL)

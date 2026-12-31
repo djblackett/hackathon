@@ -4,8 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"go/parser"
-	"go/token"
+	"github.com/djblackett/bootdev-hackathon/internal/puretest"
 	"path"
 	"reflect"
 	"slices"
@@ -339,20 +338,11 @@ func TestLargeGroupsStayCompact(t *testing.T) {
 }
 
 func TestEngineHasNoCapabilities(t *testing.T) {
-	pkgs, err := parser.ParseDir(token.NewFileSet(), ".", nil, parser.ImportsOnly)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for name, f := range pkgs["relate"].Files {
-		if strings.HasSuffix(name, "_test.go") {
-			continue
+	puretest.Imports(t, func(name, p string) {
+		switch p {
+		case "context", "cmp", "maps", "math/bits", "sync", "sync/atomic", "slices", "strings", "time", "fmt", "strconv", "math", "errors", "crypto/sha256", "encoding/base64", "encoding/binary", "encoding/json":
+		default:
+			t.Errorf("%s imports %s", name, p)
 		}
-		for _, i := range f.Imports {
-			switch p := strings.Trim(i.Path.Value, `"`); p {
-			case "context", "cmp", "maps", "math/bits", "sync", "sync/atomic", "slices", "strings", "time", "fmt", "strconv", "math", "errors", "crypto/sha256", "encoding/base64", "encoding/binary", "encoding/json":
-			default:
-				t.Errorf("%s imports %s", name, p)
-			}
-		}
-	}
+	})
 }

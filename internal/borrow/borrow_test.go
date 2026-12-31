@@ -3,8 +3,6 @@ package borrow
 import (
 	"encoding/json"
 	"fmt"
-	"go/parser"
-	"go/token"
 	"reflect"
 	"slices"
 	"strings"
@@ -12,6 +10,7 @@ import (
 
 	"github.com/djblackett/bootdev-hackathon/internal/evidence"
 	"github.com/djblackett/bootdev-hackathon/internal/naming"
+	"github.com/djblackett/bootdev-hackathon/internal/puretest"
 	"github.com/djblackett/bootdev-hackathon/internal/relate"
 )
 
@@ -514,23 +513,14 @@ func BenchmarkCombine(b *testing.B) {
 }
 
 func TestEngineHasNoCapabilities(t *testing.T) {
-	pkgs, err := parser.ParseDir(token.NewFileSet(), ".", nil, parser.ImportsOnly)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for name, f := range pkgs["borrow"].Files {
-		if strings.HasSuffix(name, "_test.go") {
-			continue
+	puretest.Imports(t, func(name, p string) {
+		switch p {
+		case "cmp", "regexp", "slices", "strconv", "strings", "unicode",
+			"github.com/djblackett/bootdev-hackathon/internal/evidence", "github.com/djblackett/bootdev-hackathon/internal/naming", "github.com/djblackett/bootdev-hackathon/internal/relate":
+		default:
+			t.Errorf("%s imports %s", name, p)
 		}
-		for _, i := range f.Imports {
-			switch p := strings.Trim(i.Path.Value, `"`); p {
-			case "cmp", "regexp", "slices", "strconv", "strings", "unicode",
-				"github.com/djblackett/bootdev-hackathon/internal/evidence", "github.com/djblackett/bootdev-hackathon/internal/naming", "github.com/djblackett/bootdev-hackathon/internal/relate":
-			default:
-				t.Errorf("%s imports %s", name, p)
-			}
-		}
-	}
+	})
 }
 
 func TestTheSameOfferIsKeptOnce(t *testing.T) {

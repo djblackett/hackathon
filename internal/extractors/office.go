@@ -90,9 +90,7 @@ func (officeExtractor) ExtractInfo(path string) (info ExtractedFileInfo, err err
 
 	switch subtype {
 	case "docx":
-		for _, sample := range docxParagraphSamples(z) {
-			info.TextSamples = append(info.TextSamples, sample)
-		}
+		info.TextSamples = append(info.TextSamples, docxParagraphSamples(z)...)
 	case "xlsx":
 		for _, sheet := range xlsxSheetNames(z) {
 			info.TextSamples = append(info.TextSamples, TextSample{

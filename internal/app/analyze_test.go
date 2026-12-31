@@ -529,10 +529,10 @@ func TestCancelledRunGoesOnFromItsJournal(t *testing.T) {
 	pictures := len(vlmtest.Requests(state))
 	path := filepath.Join(t.TempDir(), "journal")
 	started := func(state string) bool { return vlmtest.Arguments(state) != "" }
-	run := func(ctx context.Context, path string, tell func(Stage, int, int)) (Analysis, error, int) {
+	run := func(ctx context.Context, path string, tell func(Stage, int, int)) (Analysis, int, error) {
 		j, err := vlm.OpenJournal(path)
 		if err != nil {
-			return Analysis{}, err, 0
+			return Analysis{}, 0, err
 		}
 		defer j.Close()
 		c, state := setup(t, Balanced, "chart", `{"name":"castle on green hill"}`, "")
@@ -541,7 +541,7 @@ func TestCancelledRunGoesOnFromItsJournal(t *testing.T) {
 		if asked := len(vlmtest.Requests(state)); asked == 0 && started(state) {
 			t.Error("the model was loaded for nothing")
 		}
-		return r, err, len(vlmtest.Requests(state))
+		return r, len(vlmtest.Requests(state)), err
 	}
 	var wg sync.WaitGroup // subtests cannot run in parallel once PATH is set
 	for _, at := range []Stage{StageOpen, StageLabel, StageRead, StageDescribe} {
@@ -549,7 +549,7 @@ func TestCancelledRunGoesOnFromItsJournal(t *testing.T) {
 			path := path + string(at)
 			ctx, cancel := context.WithCancel(t.Context())
 			defer cancel()
-			r, err, asked := run(ctx, path, func(s Stage, _, _ int) {
+			r, asked, err := run(ctx, path, func(s Stage, _, _ int) {
 				if s == at {
 					cancel()
 				}
@@ -558,7 +558,7 @@ func TestCancelledRunGoesOnFromItsJournal(t *testing.T) {
 				t.Errorf("%s: %v %v %+v", at, err, r.Incomplete, r.Summary)
 				return
 			}
-			r, err, more := run(t.Context(), path, nil)
+			r, more, err := run(t.Context(), path, nil)
 			if err != nil || !r.Complete || !slices.Equal(names(r), whole) {
 				t.Errorf("%s: %v\n%q\n%q", at, err, names(r), whole)
 			}
@@ -566,7 +566,7 @@ func TestCancelledRunGoesOnFromItsJournal(t *testing.T) {
 				t.Errorf("%s: %d and %d questions about %d pictures", at, asked, more, pictures)
 			}
 			// A third run has nothing left to do.
-			if r, err, again := run(t.Context(), path, nil); err != nil || again != 0 || r.Summary.Stages[StageLabel].Did[DidRun]+r.Summary.Stages[StageRead].Did[DidRun] != 0 || !slices.Equal(names(r), whole) {
+			if r, again, err := run(t.Context(), path, nil); err != nil || again != 0 || r.Summary.Stages[StageLabel].Did[DidRun]+r.Summary.Stages[StageRead].Did[DidRun] != 0 || !slices.Equal(names(r), whole) {
 				t.Errorf("%s: %v, %d questions, %+v", at, err, again, r.Summary.Stages)
 			}
 		})
