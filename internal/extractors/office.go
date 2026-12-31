@@ -31,23 +31,22 @@ func (officeExtractor) Extract(path string) (string, error) {
 	return info.RawContent, nil
 }
 
-func (officeExtractor) ExtractInfo(path string) (ExtractedFileInfo, error) {
+func (officeExtractor) ExtractInfo(path string) (info ExtractedFileInfo, err error) {
 	zr, err := zip.OpenReader(path)
 	if err != nil {
 		return ExtractedFileInfo{}, err
 	}
 	defer zr.Close()
-	if err := validateDocumentZip(zr.File); err != nil {
-		return ExtractedFileInfo{}, err
-	}
+	z := &zipParts{files: zr.File}
 
-	subtype := officeSubtype(zr.File)
-	content := officeText(zr.File, subtype)
-	info := NewExtractedFileInfo(path, "office", content)
+	subtype := officeSubtype(z)
+	defer func() { z.report(&info) }()
+	content := officeText(z, subtype)
+	info = NewExtractedFileInfo(path, "office", content)
 	info.SuggestedExtension = subtype
 	if subtype == "pptx" {
 		count := 0
-		for _, f := range zr.File {
+		for _, f := range z.files {
 			if strings.HasPrefix(f.Name, "ppt/slides/slide") && strings.HasSuffix(f.Name, ".xml") {
 				count++
 			}
@@ -61,7 +60,7 @@ func (officeExtractor) ExtractInfo(path string) (ExtractedFileInfo, error) {
 		info.Metadata["detected_subtype"] = subtype
 	}
 
-	if meta := officeCoreMetadata(zr.File); len(meta) > 0 {
+	if meta := officeCoreMetadata(z); len(meta) > 0 {
 		for k, v := range meta {
 			info.Metadata[k] = v
 		}
@@ -91,18 +90,18 @@ func (officeExtractor) ExtractInfo(path string) (ExtractedFileInfo, error) {
 
 	switch subtype {
 	case "docx":
-		for _, sample := range docxParagraphSamples(zr.File) {
+		for _, sample := range docxParagraphSamples(z) {
 			info.TextSamples = append(info.TextSamples, sample)
 		}
 	case "xlsx":
-		for _, sheet := range xlsxSheetNames(zr.File) {
+		for _, sheet := range xlsxSheetNames(z) {
 			info.TextSamples = append(info.TextSamples, TextSample{
 				Source: "office-sheet-name",
 				Text:   sheet,
 				Score:  0.78,
 			})
 		}
-		if headers := xlsxFirstRowHeaders(zr.File); headers != "" {
+		if headers := xlsxFirstRowHeaders(z); headers != "" {
 			info.TextSamples = append(info.TextSamples, TextSample{
 				Source: "office-headers",
 				Text:   headers,
@@ -110,7 +109,7 @@ func (officeExtractor) ExtractInfo(path string) (ExtractedFileInfo, error) {
 			})
 		}
 	case "pptx":
-		for _, title := range pptxSlideTitles(zr.File) {
+		for _, title := range pptxSlideTitles(z) {
 			info.TextSamples = append(info.TextSamples, TextSample{
 				Source: "office-slide-title",
 				Text:   title,
@@ -125,8 +124,8 @@ func (officeExtractor) ExtractInfo(path string) (ExtractedFileInfo, error) {
 	return info, nil
 }
 
-func officeSubtype(files []*zip.File) string {
-	for _, file := range files {
+func officeSubtype(z *zipParts) string {
+	for _, file := range z.files {
 		name := strings.ToLower(file.Name)
 		switch {
 		case name == "word/document.xml":
@@ -140,9 +139,9 @@ func officeSubtype(files []*zip.File) string {
 	return "office"
 }
 
-func officeCoreMetadata(files []*zip.File) map[string]string {
+func officeCoreMetadata(z *zipParts) map[string]string {
 	meta := map[string]string{}
-	data := readZipFile(files, "docProps/core.xml")
+	data := z.read("docProps/core.xml")
 	if data == "" {
 		return meta
 	}
@@ -173,7 +172,7 @@ func officeCoreMetadata(files []*zip.File) map[string]string {
 	return meta
 }
 
-func officeText(files []*zip.File, subtype string) string {
+func officeText(z *zipParts, subtype string) string {
 	var paths []string
 	switch subtype {
 	case "docx":
@@ -181,7 +180,7 @@ func officeText(files []*zip.File, subtype string) string {
 	case "xlsx":
 		paths = []string{"xl/sharedStrings.xml", "xl/workbook.xml"}
 	case "pptx":
-		for _, file := range files {
+		for _, file := range z.files {
 			if len(paths) >= 16 {
 				break
 			}
@@ -195,15 +194,15 @@ func officeText(files []*zip.File, subtype string) string {
 
 	var parts []string
 	for _, path := range paths {
-		if text := xmlText(readZipFile(files, path)); text != "" {
+		if text := xmlText(z.read(path)); text != "" {
 			parts = append(parts, text)
 		}
 	}
 	return strings.Join(parts, " ")
 }
 
-func docxParagraphSamples(files []*zip.File) []TextSample {
-	paragraphs := docxParagraphs(readZipFile(files, "word/document.xml"))
+func docxParagraphSamples(z *zipParts) []TextSample {
+	paragraphs := docxParagraphs(z.read("word/document.xml"))
 	var samples []TextSample
 	for _, paragraph := range paragraphs {
 		if paragraph.text == "" {
@@ -320,8 +319,8 @@ func firstOfficeSentence(text string) string {
 	return text
 }
 
-func xlsxSheetNames(files []*zip.File) []string {
-	data := readZipFile(files, "xl/workbook.xml")
+func xlsxSheetNames(z *zipParts) []string {
+	data := z.read("xl/workbook.xml")
 	if data == "" {
 		return nil
 	}
@@ -349,9 +348,9 @@ func xlsxSheetNames(files []*zip.File) []string {
 	return names
 }
 
-func xlsxFirstRowHeaders(files []*zip.File) string {
-	shared := xlsxSharedStrings(files)
-	data := readZipFile(files, "xl/worksheets/sheet1.xml")
+func xlsxFirstRowHeaders(z *zipParts) string {
+	shared := xlsxSharedStrings(z)
+	data := z.read("xl/worksheets/sheet1.xml")
 	if data == "" {
 		return ""
 	}
@@ -412,6 +411,8 @@ func xlsxFirstRowHeaders(files []*zip.File) string {
 			if cellType == "s" {
 				if idx, ok := parseSharedStringIndex(value, len(shared)); ok {
 					value = shared[idx]
+				} else if z.cut["xl/sharedStrings.xml"] {
+					continue // its text lies beyond what is read
 				}
 			}
 			if value != "" {
@@ -422,8 +423,8 @@ func xlsxFirstRowHeaders(files []*zip.File) string {
 	return strings.Join(headers, " ")
 }
 
-func xlsxSharedStrings(files []*zip.File) []string {
-	data := readZipFile(files, "xl/sharedStrings.xml")
+func xlsxSharedStrings(z *zipParts) []string {
+	data := z.read("xl/sharedStrings.xml")
 	if data == "" {
 		return nil
 	}
@@ -467,10 +468,10 @@ func parseSharedStringIndex(value string, max int) (int, bool) {
 	return idx, idx >= 0 && idx < max
 }
 
-func pptxSlideTitles(files []*zip.File) []string {
+func pptxSlideTitles(z *zipParts) []string {
 	var titles []string
 	slides := 0
-	for _, file := range files {
+	for _, file := range z.files {
 		if slides >= 16 {
 			break
 		}
@@ -478,7 +479,7 @@ func pptxSlideTitles(files []*zip.File) []string {
 			continue
 		}
 		slides++
-		text := xmlText(readZipFile(files, file.Name))
+		text := xmlText(z.read(file.Name))
 		if text == "" {
 			continue
 		}
@@ -491,45 +492,6 @@ func pptxSlideTitles(files []*zip.File) []string {
 	return titles
 }
 
-// Cap both the number of candidates and the aggregate expansion of
-// document parts. readZipFile also enforces the limit on the actual reader.
-func validateDocumentZip(files []*zip.File) error {
-	if len(files) > 4096 {
-		return fmt.Errorf("document entry budget exceeded")
-	}
-	var total uint64
-	for _, f := range files {
-		name := strings.ToLower(f.Name)
-		if !strings.HasSuffix(name, ".xml") && !strings.HasSuffix(name, ".opf") && !strings.HasSuffix(name, ".html") && !strings.HasSuffix(name, ".xhtml") {
-			continue
-		}
-		if f.UncompressedSize64 > 2<<20 || f.UncompressedSize64 > (12<<20)-total {
-			return fmt.Errorf("document XML budget exceeded")
-		}
-		total += f.UncompressedSize64
-	}
-	return nil
-}
-
-func readZipFile(files []*zip.File, name string) string {
-	for _, file := range files {
-		if file.Name != name {
-			continue
-		}
-		rc, err := file.Open()
-		if err != nil {
-			return ""
-		}
-		defer rc.Close()
-		b, err := io.ReadAll(io.LimitReader(rc, int64(min(file.UncompressedSize64, 2<<20))+1))
-		if err != nil || uint64(len(b)) != file.UncompressedSize64 {
-			return ""
-		}
-		return string(b)
-	}
-	return ""
-}
-
 func xmlText(data string) string {
 	if data == "" {
 		return ""
@@ -540,6 +502,9 @@ func xmlText(data string) string {
 		token, err := decoder.Token()
 		if err == io.EOF {
 			break
+		}
+		if e, ok := err.(*xml.SyntaxError); ok && e.Msg == "unexpected EOF" && len(parts) > 0 {
+			break // only the beginning was read
 		}
 		if err != nil {
 			if len(parts) > 0 {

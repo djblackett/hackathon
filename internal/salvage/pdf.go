@@ -3,6 +3,7 @@ package salvage
 import (
 	"bytes"
 	"compress/zlib"
+	"context"
 	"crypto/md5"
 	"encoding/ascii85"
 	"errors"
@@ -53,6 +54,7 @@ type document struct {
 	fonts    map[*object]*font
 	direct   map[string]*font
 	outdated bool
+	torn     bool        // text that was read breaks off
 	broken   []object    // marks of objects whose content can't be read
 	unread   int         // letters without a known meaning
 	clear    map[int]int // letters read on each page, less those that were not
@@ -65,12 +67,8 @@ type document struct {
 
 // readPDF finds the objects of a PDF by their own marks.
 func readPDF(w *work, b []byte) evidence.Recovered {
-	d := &document{clear: map[int]int{}, work: w, b: b, nodes: maxNodes, now: map[int]*object{}, fonts: map[*object]*font{}, direct: map[string]*font{}}
+	d := openPDF(w, b)
 	r := evidence.Recovered{Format: "pdf", Outcome: evidence.RecoveredNothing, Why: "no whole part with readable content was found"}
-	d.scan()
-	d.trailers()
-	d.unfold()
-	d.versions()
 	if d.locked {
 		r.Outcome, r.Why = evidence.RecoveredLocked, "its contents are encrypted"
 		return r
@@ -95,6 +93,49 @@ func readPDF(w *work, b []byte) evidence.Recovered {
 		r.Outcome, r.Why = evidence.RecoveredSome, fmt.Sprintf("%d lines of text and %d parts were read from single objects", len(r.Text), len(r.Parts))
 	}
 	return r
+}
+
+func openPDF(w *work, b []byte) *document {
+	d := &document{clear: map[int]int{}, work: w, b: b, nodes: maxNodes, now: map[int]*object{}, fonts: map[*object]*font{}, direct: map[string]*font{}}
+	d.scan()
+	d.trailers()
+	d.unfold()
+	d.versions()
+	return d
+}
+
+// Leading reads the text of the first pages of an intact PDF, in the order in
+// which they draw it. It is for documents whose letters or letter widths the
+// ordinary parser doesn't know, and ok is false unless the document states its
+// pages, none of these is mostly unreadable, and no limit was reached.
+func Leading(ctx context.Context, b []byte, pages int, l Limits) (lines []evidence.RecoveredText, ok bool) {
+	ctx, cancel := context.WithTimeout(ctx, l.Time)
+	defer cancel()
+	d := openPDF(&work{ctx: ctx, limit: l}, b)
+	if d.locked || d.outdated || d.over() {
+		return nil, false
+	}
+	order, stated := d.order()
+	if !stated {
+		return nil, false
+	}
+	d.names()
+	for _, p := range order {
+		if p.number > 0 && p.number <= pages {
+			d.page(p.object, p.number, false)
+		}
+	}
+	for page := 1; page <= pages; page++ {
+		if d.torn || d.clear[page] < 0 {
+			return nil, false
+		}
+	}
+	for _, t := range d.lines() {
+		if t.Page > 0 { // and not outside the visible part of a page
+			lines = append(lines, t)
+		}
+	}
+	return lines, len(lines) > 0 && !d.over()
 }
 
 func (d *document) limit(s string) { d.limits = addOnce(d.limits, s) }
@@ -598,6 +639,9 @@ func (d *document) parts() (out []evidence.RecoveredPart) {
 		default:
 			continue
 		}
+		if p.Integrity == "" {
+			p.Integrity = integrity(p)
+		}
 		out = append(out, p)
 		d.open = append(d.open, func() ([]byte, error) {
 			if p.Kind == "picture" && len(filters) > 0 {
@@ -675,6 +719,12 @@ func (d *document) picture(o *object, p *evidence.RecoveredPart, filters []name)
 			p.Check = evidence.CheckStructure
 		default:
 			p.Notes = append(p.Notes, "it has no end-of-image mark")
+		}
+		if good, tried := d.work.decodable(b); whole && tried {
+			if p.Integrity = evidence.IntegrityDecoded; !good {
+				p.Integrity = evidence.IntegrityPartly
+				p.Notes = append(p.Notes, "its data can't be decoded to the end")
+			}
 		}
 	default:
 		p.Whole = true

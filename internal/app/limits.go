@@ -18,6 +18,7 @@ const (
 	CauseFileTime  Cause = "file-time" // the time for this file is used up
 	CausePictures  Cause = "pictures"  // the number of pictures to describe is used up
 	CauseMemory    Cause = "memory"    // the computer has too little left
+	CauseSize      Cause = "size"      // the file is larger than local extraction reads
 	CauseCancelled Cause = "cancelled"
 )
 
@@ -27,6 +28,7 @@ func (c Cause) String() string {
 		CauseFileTime:  "the time limit for one file was reached",
 		CausePictures:  "the limit of pictures to describe was reached",
 		CauseMemory:    "too little memory or disk space was free",
+		CauseSize:      "the file is larger than local extraction reads",
 		CauseCancelled: "the run was cancelled",
 	}[c]
 }

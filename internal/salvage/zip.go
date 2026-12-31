@@ -51,10 +51,12 @@ type entry struct {
 	whole, cut    bool
 	sure          bool // the sizes confirm where it ends
 	old, inside   bool
-	rival         bool // another entry has the same name and other content
+	holder        string // the damaged entry it stands in
+	rival         bool   // another entry has the same name and other content
 	notes         []string
 	head          []byte
-	used          string // text or properties, if the document text came from it
+	used          string                 // text or properties, if the document text came from it
+	load          func() ([]byte, error) // reads an entry of a whole archive
 }
 
 func (e *entry) note(s string) { e.notes = addOnce(e.notes, s) }
@@ -121,7 +123,7 @@ func readZIP(w *work, b []byte) evidence.Recovered {
 }
 
 func (a *archive) scan() {
-	doubtful := int64(0) // up to here, entries may belong to an archive in a damaged entry
+	doubtful, holder := int64(0), "" // up to here, entries may belong to an archive in a damaged entry
 	for i := int64(0); !a.over(); {
 		n := bytes.Index(a.b[i:], []byte(entryMark))
 		if n < 0 {
@@ -133,7 +135,9 @@ func (a *archive) scan() {
 			i = from + 4
 			continue
 		}
-		e.inside = e.from < doubtful
+		if e.inside = e.from < doubtful; e.inside {
+			e.holder = holder
+		}
 		stated := a.measure(e)
 		if strings.HasSuffix(e.name, "/") && e.whole && e.size == 0 {
 			i = e.end // a folder
@@ -153,7 +157,12 @@ func (a *archive) scan() {
 			if e.cut {
 				stated = int64(len(a.b))
 			}
-			doubtful = max(doubtful, min(stated, int64(len(a.b))))
+			if end := min(stated, int64(len(a.b))); end > doubtful {
+				doubtful = end
+				if !e.inside {
+					holder = shown(e.name)
+				}
+			}
 		}
 	}
 }
@@ -488,7 +497,8 @@ func (a *archive) lost() (out []string) {
 }
 
 func (e *entry) part() evidence.RecoveredPart {
-	p := evidence.RecoveredPart{ID: e.id, Kind: "entry", From: e.at, To: e.end, Bytes: e.size, Method: methods[e.method], Check: e.check, Whole: e.whole, Old: e.old, Notes: e.notes}
+	p := evidence.RecoveredPart{ID: e.id, Kind: "entry", From: e.at, To: e.end, Bytes: e.size, Method: methods[e.method], Check: e.check, Whole: e.whole, Old: e.old, Inside: e.holder, Notes: e.notes}
+	p.Integrity = integrity(p)
 	if e.check == evidence.CheckSum {
 		p.Sum = fmt.Sprintf("crc32 %08x", e.sum)
 	}
@@ -532,6 +542,9 @@ func (a *archive) content(e *entry) []byte {
 
 // data unpacks an entry whose end is known.
 func (a *archive) data(e *entry) ([]byte, error) {
+	if e.load != nil {
+		return e.load()
+	}
 	in := bytes.NewReader(a.b[e.at:e.end])
 	var r io.Reader = in
 	switch e.method {

@@ -28,7 +28,7 @@ import (
 )
 
 // Version changes whenever the same file would give another result.
-const Version = "salvage-4"
+const Version = "salvage-5"
 
 // Limits bound the work for one file.
 type Limits struct {
@@ -39,6 +39,7 @@ type Limits struct {
 	Parts  int           // objects or entries looked at
 	Listed int           // parts in the report
 	Text   int           // bytes of text in the report
+	Pixels int64         // decoded to check pictures, all together. 0 decodes none
 	Time   time.Duration // the Reader kills the parser a little later
 }
 
@@ -104,11 +105,12 @@ func sniff(b []byte) string {
 
 // work holds the limits that all parts of a file share.
 type work struct {
-	ctx   context.Context
-	limit Limits
-	total int64
-	stop  string                   // why the search ended early
-	open  []func() ([]byte, error) // the content of each part, in the order of the report
+	ctx    context.Context
+	limit  Limits
+	total  int64
+	pixels int64
+	stop   string                   // why the search ended early
+	open   []func() ([]byte, error) // the content of each part, in the order of the report
 }
 
 // over reports that nothing more may be done.

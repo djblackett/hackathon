@@ -21,6 +21,7 @@ type Observations struct {
 	Encoding  string  `json:"encoding,omitempty"`
 	Status    string  `json:"status,omitempty"`
 	Truncated bool    `json:"truncated,omitempty"`
+	Limit     string  `json:"limit,omitempty"` // which limit kept a part unread. It says nothing against the file
 	Blocks    []Block `json:"blocks,omitempty"`
 }
 
@@ -69,7 +70,7 @@ func Clip(s string, n int) string {
 // NeedsMore reports known gaps in local document parsing.
 func (o Observations) NeedsMore() bool {
 	switch o.Status {
-	case "failed", "partial", "properties-only", "unsupported":
+	case "failed", "limited", "partial", "properties-only", "unsupported":
 		return true
 	}
 	return false

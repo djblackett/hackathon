@@ -12,6 +12,7 @@ untrusted: they are only ever read, and none is kept in the repository.
 
 import hashlib
 import json
+import os
 import re
 import sys
 import time
@@ -22,7 +23,7 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-WORK = ROOT / ".m3-recover"
+WORK = Path(os.environ.get("RECOVER_WORK") or ROOT / ".m3-recover")  # another folder keeps earlier results
 SOURCES = Path(__file__).resolve().parent / "sources.json"
 TITLES = WORK / "titles.json"  # kept out of the repository, like the files
 WANT = {  # dev, held

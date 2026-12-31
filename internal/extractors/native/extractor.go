@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/csv"
 	"encoding/json"
+	"errors"
 	"image"
 	_ "image/gif"
 	_ "image/jpeg"
@@ -92,8 +93,11 @@ func (e Extractor) Extract(ctx context.Context, path string) (evidence.PartialEv
 		}
 	}
 
+	if detection.Inside != nil {
+		ev.Facts = componentFacts(path, *detection.Inside)
+	}
 	switch detection.Type {
-	case "pdf", "office", "ole", "rtf":
+	case "pdf", "office", "opendocument", "ole", "rtf":
 		info, err := extractors.ExtractDetected(path, detection)
 		if info.Observations != nil {
 			ev.Observations = info.Observations
@@ -108,7 +112,8 @@ func (e Extractor) Extract(ctx context.Context, path string) (evidence.PartialEv
 				ev.Metadata[k] = evidence.Clip(v, 1024)
 			}
 		}
-		if err != nil {
+		// A file that no parser here can read, or that is too large, isn't broken.
+		if err != nil && !errors.Is(err, extractors.ErrNoParser) && !errors.Is(err, extractors.ErrBudget) {
 			ev.Errors = append(ev.Errors, evidence.ToolError{Source: evidence.SourceNativeMIME, Message: "local document extraction failed"})
 		}
 		limit := e.MaxTextPreview
@@ -119,6 +124,10 @@ func (e Extractor) Extract(ctx context.Context, path string) (evidence.PartialEv
 		ev.TextPreview = evidence.Clip(info.RawContent, limit)
 		if len(info.RawContent) > limit {
 			ev.Observations.Truncated = true
+		}
+		if detection.Type == "opendocument" {
+			ev.Facts = documentFacts(info.TextSamples)
+			info.TextSamples = nil
 		}
 		for _, sample := range info.TextSamples {
 			if len(ev.TextSignals) >= 8 {
@@ -160,6 +169,43 @@ func (e Extractor) Extract(ctx context.Context, path string) (evidence.PartialEv
 	}
 
 	return evidence.PartialEvidence{Source: evidence.SourceNativeMIME, Evidence: ev}, nil
+}
+
+// documentFacts keeps what the structure of a document says about its lines.
+// Stored properties are read from the metadata.
+func documentFacts(samples []extractors.TextSample) (out []evidence.Fact) {
+	for _, s := range samples {
+		f := evidence.Fact{Producer: s.Source, Origin: evidence.OriginExtracted, Text: evidence.Clip(s.Text, 512), Partial: len(s.Text) > 512}
+		switch s.Source {
+		case "opendocument-heading":
+			f.Role, f.Reliability = evidence.RoleHeading, 1
+		case "office-sheet-name":
+			f.Role, f.Reliability = evidence.RoleHeading, .85
+		case "office-headers":
+			f.Role, f.Reliability = evidence.RoleHeader, .7
+		case "opendocument-first-paragraph":
+			f.Role, f.Reliability = evidence.RoleLine, .75
+		default:
+			continue
+		}
+		out = append(out, f)
+	}
+	return out
+}
+
+// componentFacts says what a file inside this one is about. It is kept as
+// evidence and can't name the file around it.
+func componentFacts(path string, inside filetype.Detection) (out []evidence.Fact) {
+	info, err := extractors.ExtractDetected(path, inside)
+	if err != nil {
+		return nil
+	}
+	for _, s := range info.TextSamples {
+		if len(out) < 4 && s.Source != "content" && s.Source != "office-text" && evidence.Meaningful(s.Text) {
+			out = append(out, evidence.Fact{Producer: s.Source, Role: evidence.RoleLabel, Origin: evidence.OriginComponent, Text: evidence.Clip(s.Text, 384), Note: "from a file of type " + inside.CanonicalExtension + " inside this one"})
+		}
+	}
+	return out
 }
 
 func warnings(warning string) []string {

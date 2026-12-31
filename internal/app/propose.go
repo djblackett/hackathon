@@ -220,7 +220,7 @@ func finding(u *unit) (Finding, string) {
 	}
 	v := reason.Triage(naming.See(u.FileEvidence), u.Name)
 	why := v.Why[0]
-	undone := slices.ContainsFunc(u.runs, func(r StageRun) bool {
+	undone := u.Observations != nil && u.Observations.Limit != "" || slices.ContainsFunc(u.runs, func(r StageRun) bool {
 		return r.Did == DidLimit || r.Did == DidMiss || r.Did == DidFail && r.Stage != StageMeasure
 	})
 	switch v.Case {

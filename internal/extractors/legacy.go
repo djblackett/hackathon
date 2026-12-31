@@ -2,6 +2,7 @@ package extractors
 
 import (
 	"errors"
+	"fmt"
 	"io"
 	"os"
 	"strings"
@@ -31,8 +32,7 @@ func legacyInfo(path string) (info ExtractedFileInfo, err error) {
 		return info, err
 	}
 	if st.Size() > 64<<20 {
-		info.Observations.Truncated = true
-		return info, errors.New("compound file exceeds local budget")
+		return info, fmt.Errorf("a compound file of more than 64 MB is %w", ErrBudget)
 	}
 	r, err := mscfb.New(f)
 	if err != nil {

@@ -53,7 +53,7 @@ func Extract(ctx context.Context, path, digest, dir string, l Limits, want []Wan
 	}
 	ctx, cancel := context.WithTimeout(ctx, l.Time)
 	defer cancel()
-	l.Listed = l.Parts
+	l.Listed, l.Pixels = l.Parts, 0 // pictures were checked when they were found
 	r, open := search(ctx, b, l)
 	var out []Extracted
 	for _, w := range want {

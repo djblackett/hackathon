@@ -24,6 +24,8 @@ type Detection struct {
 	Encoding           string
 	Basis              string
 	Warning            string
+	// Inside is a readable file at the end of one that isn't, if there is one.
+	Inside *Detection
 }
 
 func Detect(path string) Detection { return detect(path, false) }
@@ -90,6 +92,11 @@ func detect(path string, recovery bool) Detection {
 		if detection.Type == "unknown" {
 			detection.Warning = "damaged or incomplete ZIP"
 			return detection
+		}
+		if borrowedDirectory(f) {
+			detection.CanonicalExtension = canonicalExtension(detection.Type, detection.Subtype, "")
+			inside := detection
+			return Detection{Type: "unknown", Extension: ext, Basis: "signature", Warning: InnerDirectory, Inside: &inside}
 		}
 
 	case isTarSignature(sample):

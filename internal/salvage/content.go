@@ -83,6 +83,7 @@ func (p *painter) draw(o *object, resources dict, depth int) {
 	o.used = o.used || !p.old
 	partBefore, cutBefore := p.part, p.cut
 	p.part, p.cut = o, err != nil || !o.ended
+	p.d.torn = p.d.torn || p.cut
 	defer func() { p.flush(); p.part, p.cut = partBefore, cutBefore }()
 	in := p.d.parser(b, 0)
 	var args []any
@@ -439,14 +440,13 @@ func (d *document) keep(p *painter) {
 
 // clip takes text that lies outside the visible part of a page away from it.
 func (d *document) clip(p *painter, o *object) {
-	box, ok := numbers(d.listOf(d.attribute(o, "CropBox")), 4)
-	if !ok {
-		if box, ok = numbers(d.listOf(d.attribute(o, "MediaBox")), 4); !ok {
-			return
+	left, low, right, high := math.Inf(-1), math.Inf(-1), math.Inf(1), math.Inf(1)
+	for _, key := range []name{"MediaBox", "CropBox"} { // readers show what lies in both
+		if box, ok := numbers(d.listOf(d.attribute(o, key)), 4); ok {
+			left, right = max(left, min(box[0], box[2])-1), min(right, max(box[0], box[2])+1)
+			low, high = max(low, min(box[1], box[3])-1), min(high, max(box[1], box[3])+1)
 		}
 	}
-	left, right := min(box[0], box[2])-1, max(box[0], box[2])+1
-	low, high := min(box[1], box[3])-1, max(box[1], box[3])+1
 	for i := range p.out {
 		if x := &p.out[i]; x.Page > 0 && (x.X < left || x.X > right || x.Y < low || x.Y > high) {
 			x.Page = 0

@@ -2,10 +2,14 @@ package extractors
 
 import (
 	"archive/zip"
+	"context"
 	"encoding/xml"
 	"io"
 	"path/filepath"
 	"strings"
+
+	"github.com/djblackett/bootdev-hackathon/internal/evidence"
+	"github.com/djblackett/bootdev-hackathon/internal/salvage"
 )
 
 type openDocumentExtractor struct{}
@@ -31,22 +35,39 @@ func (openDocumentExtractor) Extract(path string) (string, error) {
 	return info.RawContent, nil
 }
 
+// ExtractInfo reads a document with the rules that also read what is left of a
+// damaged one.
 func (openDocumentExtractor) ExtractInfo(path string) (ExtractedFileInfo, error) {
 	zr, err := zip.OpenReader(path)
 	if err != nil {
 		return ExtractedFileInfo{}, err
 	}
 	defer zr.Close()
-	if err := validateDocumentZip(zr.File); err != nil {
-		return ExtractedFileInfo{}, err
+	z := &zipParts{files: zr.File}
+	found, broken := salvage.Contents(context.Background(), zr.File, salvage.ForContents)
+	subtype := found.Format
+	if subtype != "odt" && subtype != "ods" && subtype != "odp" {
+		subtype = openDocumentExtension(path)
 	}
 
-	subtype := openDocumentExtension(path)
-	info := NewExtractedFileInfo(path, "opendocument", "")
+	var body strings.Builder
+	for _, t := range found.Text {
+		if t.Role != evidence.RoleTitle {
+			body.WriteString(t.Text + "\n")
+		}
+	}
+	info := NewExtractedFileInfo(path, "opendocument", strings.TrimSpace(body.String()))
 	info.SuggestedExtension = subtype
 	info.Metadata["detected_subtype"] = subtype
+	if broken != nil {
+		z.corrupt = "text"
+	}
+	if len(found.Limits) > 0 {
+		z.limit = strings.Join(found.Limits, "; ")
+	}
 
-	meta := openDocumentMetadata(readZipFile(zr.File, "meta.xml"))
+	meta := openDocumentMetadata(z.read("meta.xml"))
+	z.report(&info)
 	if meta.title != "" {
 		info.Metadata["title"] = meta.title
 		info.TextSamples = append(info.TextSamples, TextSample{
@@ -63,13 +84,23 @@ func (openDocumentExtractor) ExtractInfo(path string) (ExtractedFileInfo, error)
 			Score:  0.84,
 		})
 	}
+	if found.Outcome == evidence.RecoveredLocked {
+		info.Warnings = append(info.Warnings, "the document is encrypted")
+		return info, ErrNoParser
+	}
 
-	if heading := firstOpenDocumentHeading(readZipFile(zr.File, "content.xml")); heading != "" {
-		info.TextSamples = append(info.TextSamples, TextSample{
-			Source: "opendocument-heading",
-			Text:   heading,
-			Score:  0.88,
-		})
+	lines, _ := salvage.Opening(subtype, found.Text)
+	for _, t := range lines {
+		s := TextSample{Source: "opendocument-heading", Text: t.Text, Score: 0.88}
+		switch {
+		case t.Role == evidence.RoleHeader:
+			s.Source, s.Score = "office-headers", 0.86
+		case t.Role == evidence.RoleLine:
+			s.Source, s.Score = "opendocument-first-paragraph", 0.74
+		case subtype == "ods":
+			s.Source, s.Score = "office-sheet-name", 0.78
+		}
+		info.TextSamples = append(info.TextSamples, s)
 	}
 	if len(info.TextSamples) == 0 {
 		info.Warnings = append(info.Warnings, "no opendocument metadata or headings extracted")
@@ -130,39 +161,6 @@ func openDocumentMetadata(data string) openDocumentMeta {
 		}
 	}
 	return meta
-}
-
-func firstOpenDocumentHeading(data string) string {
-	if data == "" {
-		return ""
-	}
-	decoder := xml.NewDecoder(strings.NewReader(data))
-	var current string
-	for {
-		token, err := decoder.Token()
-		if err == io.EOF {
-			break
-		}
-		if err != nil {
-			return ""
-		}
-		switch t := token.(type) {
-		case xml.StartElement:
-			name := strings.ToLower(t.Name.Local)
-			if name == "h" || name == "p" {
-				current = name
-			}
-		case xml.EndElement:
-			current = ""
-		case xml.CharData:
-			if current != "" {
-				if text := strings.Join(strings.Fields(string(t)), " "); text != "" {
-					return text
-				}
-			}
-		}
-	}
-	return ""
 }
 
 func init() { Register(openDocumentExtractor{}) }

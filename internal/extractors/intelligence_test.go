@@ -3,6 +3,7 @@ package extractors
 import (
 	"archive/zip"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -63,8 +64,34 @@ func TestDamagedSignatureAndMetadataBudget(t *testing.T) {
 	if err == nil || info.Observations.Status != "failed" || !needsFallback(info) {
 		t.Fatalf("%+v %v", info, err)
 	}
-	if err := validateDocumentZip([]*zip.File{{FileHeader: zip.FileHeader{Name: "word/document.xml", UncompressedSize64: ^uint64(0)}}}); err == nil {
-		t.Fatal("oversized XML accepted")
+}
+
+func TestPartsAreReadWithinLimits(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "big.docx")
+	parts := map[string]string{"small.xml": "<a>small</a>"}
+	for i := range 8 {
+		parts[fmt.Sprintf("big%d.xml", i)] = strings.Repeat("<a>words</a>", 400_000)
+	}
+	writeZip(t, path, parts)
+	r, err := zip.OpenReader(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r.Close()
+	z := &zipParts{files: r.File}
+	total := 0
+	if z.read("small.xml") != "<a>small</a>" || z.limit != "" {
+		t.Fatal("small part")
+	}
+	for i := range 8 {
+		n := len(z.read(fmt.Sprintf("big%d.xml", i)))
+		if total += n; n > partLimit {
+			t.Fatalf("read %d bytes of one part", n)
+		}
+		z.read(fmt.Sprintf("big%d.xml", i)) // read once only
+	}
+	if total > partsLimit || total < partsLimit-partLimit || z.limit == "" || z.corrupt != "" {
+		t.Fatalf("total %d, %q %q", total, z.limit, z.corrupt)
 	}
 }
 

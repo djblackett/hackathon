@@ -48,7 +48,7 @@ var Kinds = []string{KindPicture, KindFile, KindText, KindComponent}
 type Completeness string
 
 const (
-	CompleteWhole  Completeness = "complete"    // both ends and a checksum or the structure agree
+	CompleteWhole  Completeness = "complete"    // it agrees with a checksum stored in the source
 	CompleteUnsure Completeness = "unconfirmed" // both ends are there, and nothing in the file confirms the rest
 	CompletePartly Completeness = "partial"     // something is known or likely to be missing
 )
@@ -79,10 +79,15 @@ type Artifact struct {
 	Check        evidence.Check `json:"check"`
 	Expected     string         `json:"expected,omitempty"` // checksum stored in the source, which the content agrees with
 	Completeness Completeness   `json:"completeness"`
-	Old          bool           `json:"old,omitempty"` // replaced later in the source
-	Limits       []string       `json:"limits,omitempty"`
-	SHA256       string         `json:"sha256,omitempty"` // of the written file
-	Sections     []Section      `json:"sections,omitempty"`
+	// Integrity says how far the content was checked.
+	Integrity evidence.Integrity `json:"integrity,omitempty"`
+	// Inside is the damaged part of the source that this one stands in. It is
+	// then no part of the document itself.
+	Inside   string    `json:"inside,omitempty"`
+	Old      bool      `json:"old,omitempty"` // replaced later in the source
+	Limits   []string  `json:"limits,omitempty"`
+	SHA256   string    `json:"sha256,omitempty"` // of the written file
+	Sections []Section `json:"sections,omitempty"`
 
 	index int // in the list of parts, or -1 for text
 }
@@ -163,7 +168,7 @@ type RecoverScan struct {
 // rescueLimits allow more parts and time than a proposal of a name needs.
 var rescueLimits = func() salvage.Limits {
 	l := salvage.Defaults
-	l.Listed, l.Time = 10_000, time.Minute
+	l.Listed, l.Time, l.Pixels = 10_000, time.Minute, 400_000_000
 	return l
 }()
 
@@ -343,8 +348,6 @@ func (p *pipeline) damaged(ctx context.Context, every bool) (which []int) {
 		container := slices.Contains([]string{"pdf", "office", "opendocument", "archive"}, u.Observations.Format)
 		switch u.asked = u.broken(); {
 		case u.asked != "" || !container:
-		case borrowedDirectory(u.Path):
-			u.asked = mistaken
 		case every:
 			u.asked = "every document and archive was to be searched"
 		default:
@@ -449,9 +452,12 @@ func (s *RescueSource) plan(r evidence.Recovered, kinds []string) (text string) 
 		case !slices.Contains(kinds, kind):
 			skip("the kind "+kind+" was not asked for", p.ID)
 		default:
-			a := Artifact{Kind: kind, Format: p.Format, Part: p.ID, From: p.From, To: p.To, Procedure: procedure(p, r.Format), Bytes: p.Bytes, Check: p.Check, Expected: p.Sum, Completeness: CompleteUnsure, Old: p.Old, Limits: p.Notes, State: ArtifactPlanned, index: i}
-			if p.Check == evidence.CheckSum || p.Check == evidence.CheckStructure {
+			a := Artifact{Kind: kind, Format: p.Format, Part: p.ID, From: p.From, To: p.To, Procedure: procedure(p, r.Format), Bytes: p.Bytes, Check: p.Check, Expected: p.Sum, Completeness: CompleteUnsure, Integrity: p.Integrity, Inside: p.Inside, Old: p.Old, Limits: p.Notes, State: ArtifactPlanned, index: i}
+			switch {
+			case p.Check == evidence.CheckSum:
 				a.Completeness = CompleteWhole
+			case p.Integrity == evidence.IntegrityPartly:
+				a.Completeness = CompletePartly
 			}
 			if p.Old {
 				a.Limits = append(slices.Clone(a.Limits), "a later version of this part is in the source")
@@ -476,7 +482,7 @@ func (s *RescueSource) plan(r evidence.Recovered, kinds []string) (text string) 
 		limits = append(limits, "a later version of some part is broken, so this can be older than the document last was")
 	}
 	s.Artifacts = append(s.Artifacts, Artifact{File: utils.UniquePlannedPath("recovered-text.txt", reserved), State: ArtifactPlanned, Kind: KindText, Format: "txt", Procedure: "derived: letters read from the parts named in the sections, with line breaks and marks added; no copy of any bytes in the source",
-		Bytes: int64(len(text)), Check: evidence.CheckNone, Completeness: CompletePartly, Limits: limits, Sections: sections, index: -1})
+		Bytes: int64(len(text)), Check: evidence.CheckNone, Completeness: CompletePartly, Integrity: evidence.IntegrityPartly, Limits: limits, Sections: sections, index: -1})
 	return text
 }
 

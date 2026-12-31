@@ -13,6 +13,7 @@ import (
 	"github.com/urfave/cli/v2"
 
 	"github.com/djblackett/bootdev-hackathon/internal/app"
+	"github.com/djblackett/bootdev-hackathon/internal/evidence"
 	"github.com/djblackett/bootdev-hackathon/internal/utils"
 )
 
@@ -29,9 +30,12 @@ each part where it comes from, how it was read, what confirms it and what may be
 missing. A folder without a manifest was not finished. recover-report.json covers the whole
 run, with everything that was left out.
 
-  complete      both ends are there, and a checksum or the structure agrees
+  complete      it agrees with a checksum stored in the source
   unconfirmed   both ends are there, and nothing in the file confirms the rest
   partial       something is known or likely to be missing
+
+Pictures in PDF files have no checksum. They are decoded as a check, but a picture
+that was partly overwritten can still be decoded, so look at it before you rely on it.
 
 Only whole parts are written, as they were stored. A part that contradicts its
 checksum is listed and never written. Text is the exception: recovered-text.txt is
@@ -119,6 +123,13 @@ func runRecover(c *cli.Context) error {
 	return nil
 }
 
+var integrityText = map[evidence.Integrity]string{
+	evidence.IntegrityDecoded:    "it can be decoded, which is no proof that it is intact",
+	evidence.IntegrityStructure:  "only its beginning and end were checked",
+	evidence.IntegrityPartly:     "it can't be decoded completely",
+	evidence.IntegrityUnverified: "nothing confirms it",
+}
+
 func listRescue(w io.Writer, r app.Rescue, all bool) error {
 	out := &printer{w: w}
 	const some = 10
@@ -149,8 +160,13 @@ func listRescue(w io.Writer, r app.Rescue, all bool) error {
 				out.f("      from %q, bytes %d to %d, %s", a.Part, a.From, a.To, a.Procedure)
 				if a.Expected != "" {
 					out.f("; agrees with %s", a.Expected)
+				} else if said := integrityText[a.Integrity]; said != "" {
+					out.f("; %s", said)
 				}
 				out.f("\n")
+			}
+			if a.Inside != "" {
+				out.f("      it stands inside the damaged part %q and belongs to a file in there\n", a.Inside)
 			}
 			if a.Old {
 				out.f("      an older version: the source holds a later one\n")

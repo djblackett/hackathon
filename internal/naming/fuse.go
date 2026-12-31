@@ -688,13 +688,26 @@ func (f *fuser) settle() {
 				n.Merit += meritDisputed
 			}
 		}
-		if damaged || slices.ContainsFunc(n.support[:min(1, len(n.support))], func(i evidence.Item) bool { return i.Partial }) {
+		first := n.support[:min(1, len(n.support))]
+		switch {
+		case damaged || slices.ContainsFunc(first, fromPart):
 			n.Confidence = Low
 			n.Conflicts = append(n.Conflicts, missingPart)
+		case slices.ContainsFunc(first, func(i evidence.Item) bool { return i.Partial }):
+			n.Confidence = Low // the file is whole, but this text was shortened
+			if !slices.Contains(n.Conflicts, clippedText) {
+				n.Conflicts = append(n.Conflicts, clippedText)
+			}
 		}
 		n.LevelName = n.Level.String()
 	}
 	f.sort()
+}
+
+// fromPart reports evidence that is incomplete because the file or picture is.
+// Whole files have shortened lines too, which says nothing against them.
+func fromPart(i evidence.Item) bool {
+	return i.Partial && (i.Origin == evidence.OriginInferred || strings.HasPrefix(i.Producer, "recovered:"))
 }
 
 // agreeing finds other channels that make the same claim in the same words.

@@ -24,21 +24,20 @@ func (epubExtractor) Extract(path string) (string, error) {
 	return info.RawContent, nil
 }
 
-func (epubExtractor) ExtractInfo(path string) (ExtractedFileInfo, error) {
+func (epubExtractor) ExtractInfo(path string) (info ExtractedFileInfo, err error) {
 	zr, err := zip.OpenReader(path)
 	if err != nil {
 		return ExtractedFileInfo{}, err
 	}
 	defer zr.Close()
-	if err := validateDocumentZip(zr.File); err != nil {
-		return ExtractedFileInfo{}, err
-	}
+	z := &zipParts{files: zr.File}
 
-	info := NewExtractedFileInfo(path, "epub", "")
+	defer func() { z.report(&info) }()
+	info = NewExtractedFileInfo(path, "epub", "")
 	info.SuggestedExtension = "epub"
 
-	opfPath := epubOPFPath(zr.File)
-	meta := epubMetadata(readZipFile(zr.File, opfPath))
+	opfPath := epubOPFPath(z)
+	meta := epubMetadata(z.read(opfPath))
 	if meta.title != "" {
 		info.Metadata["title"] = meta.title
 		info.TextSamples = append(info.TextSamples, TextSample{
@@ -55,7 +54,7 @@ func (epubExtractor) ExtractInfo(path string) (ExtractedFileInfo, error) {
 			Score:  0.7,
 		})
 	}
-	if heading := firstEPUBHeading(zr.File); heading != "" {
+	if heading := firstEPUBHeading(z); heading != "" {
 		info.TextSamples = append(info.TextSamples, TextSample{
 			Source: "epub-heading",
 			Text:   heading,
@@ -68,8 +67,8 @@ func (epubExtractor) ExtractInfo(path string) (ExtractedFileInfo, error) {
 	return info, nil
 }
 
-func epubOPFPath(files []*zip.File) string {
-	container := readZipFile(files, "META-INF/container.xml")
+func epubOPFPath(z *zipParts) string {
+	container := z.read("META-INF/container.xml")
 	if container == "" {
 		return ""
 	}
@@ -140,9 +139,9 @@ func epubMetadata(data string) epubMeta {
 	return meta
 }
 
-func firstEPUBHeading(files []*zip.File) string {
+func firstEPUBHeading(z *zipParts) string {
 	remaining := 16
-	for _, file := range files {
+	for _, file := range z.files {
 		name := strings.ToLower(file.Name)
 		if !strings.HasSuffix(name, ".xhtml") && !strings.HasSuffix(name, ".html") {
 			continue
@@ -151,7 +150,7 @@ func firstEPUBHeading(files []*zip.File) string {
 			break
 		}
 		remaining--
-		if heading := firstHTMLHeading(readZipFile(files, file.Name)); heading != "" {
+		if heading := firstHTMLHeading(z.read(file.Name)); heading != "" {
 			return heading
 		}
 	}

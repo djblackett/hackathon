@@ -96,6 +96,8 @@ func itemOf(f evidence.Fact) evidence.Item {
 		i.Channel = evidence.ChannelStored
 	case evidence.OriginFilesystem:
 		i.Channel, i.Strength, i.Unfit = evidence.ChannelOutside, evidence.Weak, "recovery often invents or loses names and dates kept outside the file"
+	case evidence.OriginComponent:
+		i.Channel, i.Strength, i.Unfit = evidence.ChannelOutside, evidence.Weak, "it describes a file inside this one"
 	case evidence.OriginInferred:
 		i.Strength = evidence.Weak
 		if strings.HasPrefix(f.Producer, "ocr") {

@@ -1,12 +1,8 @@
 package app
 
 import (
-	"bytes"
 	"context"
-	"encoding/binary"
-	"io"
 	"math"
-	"os"
 	"slices"
 	"strings"
 	"time"
@@ -14,6 +10,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/djblackett/bootdev-hackathon/internal/evidence"
+	"github.com/djblackett/bootdev-hackathon/internal/filetype"
 	"github.com/djblackett/bootdev-hackathon/internal/naming"
 	"github.com/djblackett/bootdev-hackathon/internal/salvage"
 )
@@ -74,42 +71,14 @@ func (u *unit) broken() string {
 		return "the ordinary parser could not read the file"
 	case o.Format == "pdf" && o.Status == "partial" && !evidence.Meaningful(u.TextPreview):
 		return "the ordinary parser found no text in a file that is damaged"
+	case o.Format == "pdf" && o.Status == "partial" && !slices.ContainsFunc(o.Blocks, func(b evidence.Block) bool { return b.Page == 1 }):
+		return "the ordinary parser could not read the first page"
+	case o.Warning == filetype.InnerDirectory:
+		return o.Warning
 	case o.Format == "unknown" && u.SizeBytes > 0:
 		return "the file is not recognised as a whole"
 	}
 	return ""
-}
-
-const mistaken = "the directory at its end belongs to a file inside it"
-
-// borrowedDirectory reports a ZIP-based file that lost its own directory right
-// behind an embedded archive. Ordinary parsers look for a directory from the
-// end, so they take the embedded file for the whole. It reads the last bytes
-// only, and no number in them decides how much.
-func borrowedDirectory(path string) bool {
-	f, err := os.Open(path)
-	if err != nil {
-		return false
-	}
-	defer f.Close()
-	st, err := f.Stat()
-	if err != nil || !st.Mode().IsRegular() || st.Size() < 30+22 {
-		return false
-	}
-	head := make([]byte, 4)
-	tail := make([]byte, min(st.Size(), 22+1<<16))
-	if _, err := f.ReadAt(head, 0); err != nil || string(head) != "PK\x03\x04" {
-		return false
-	}
-	if _, err := f.ReadAt(tail, st.Size()-int64(len(tail))); err != nil && err != io.EOF {
-		return false
-	}
-	at := bytes.LastIndex(tail[:len(tail)-18], []byte("PK\x05\x06"))
-	if at < 0 {
-		return false
-	}
-	size, offset := int64(binary.LittleEndian.Uint32(tail[at+12:])), int64(binary.LittleEndian.Uint32(tail[at+16:]))
-	return offset != 1<<32-1 && size != 1<<32-1 && st.Size()-int64(len(tail))+int64(at)-size-offset > 0
 }
 
 // recover looks for surviving parts in files that ordinary reading failed on.
@@ -119,9 +88,6 @@ func (p *pipeline) recover(ctx context.Context) {
 		u := &p.files[i]
 		if u.asked = u.broken(); u.asked == "" && u.same != i {
 			u.asked = p.files[u.same].asked // the first of equal files comes first
-		}
-		if u.asked == "" && u.reached && u.open && u.Observations != nil && slices.Contains([]string{"office", "opendocument", "archive"}, u.Observations.Format) && borrowedDirectory(u.Path) {
-			u.asked = mistaken
 		}
 		if u.asked == "" {
 			continue
@@ -177,12 +143,6 @@ func (u *unit) takeRecovered(r evidence.Recovered) {
 		return
 	}
 	u.Recovered = &r
-	if u.asked == mistaken {
-		// Everything that was read so far describes the file inside.
-		u.Observations = &evidence.Observations{Format: "unknown", Basis: "signature", Status: "damaged", Validation: "incomplete", Warning: mistaken}
-		u.TextPreview, u.TextSignals, u.Metadata, u.Facts = "", nil, map[string]string{}, nil
-		u.DetectedMIME, u.Extension = "application/octet-stream", ""
-	}
 	// Without its beginning, a file isn't one of its format any more.
 	if kind := recoveredKinds[r.Format]; kind != "" && !slices.Contains(r.Lost, "beginning") {
 		u.DetectedMIME, u.Extension = kind, "."+r.Format
@@ -203,50 +163,15 @@ var recoveredKinds = map[string]string{
 	"odp":  "application/vnd.oasis.opendocument.presentation",
 }
 
-// opening is how many lines of a text document count as its beginning.
-const opening = 12
-
-// officeFacts reads titles from the structure of an Office document, as the
-// ordinary reading does. Sizes would mislead: few paragraphs state one. enough
+// officeFacts reads titles from the structure of an Office document. enough
 // means that page layout has nothing to add.
 func officeFacts(r evidence.Recovered) (out []evidence.Fact, enough bool) {
-	add := func(t evidence.RecoveredText, role evidence.Role, reliability float64) {
-		out = append(out, evidence.Fact{Producer: producerRecovered + string(role), Role: role, Origin: evidence.OriginExtracted, Text: t.Text, Reliability: reliability, Partial: true, Note: t.Part})
+	lines, enough := salvage.Opening(r.Format, r.Text)
+	for _, t := range lines {
+		weight := map[evidence.Role]float64{evidence.RoleHeading: 1, evidence.RoleLine: .75, evidence.RoleHeader: .7}[t.Role]
+		out = append(out, evidence.Fact{Producer: producerRecovered + string(t.Role), Role: t.Role, Origin: evidence.OriginExtracted, Text: t.Text, Reliability: weight, Partial: true, Note: t.Part})
 	}
-	var lines []evidence.RecoveredText
-	for _, t := range r.Text {
-		if !t.Old && t.Role != evidence.RoleTitle {
-			lines = append(lines, t)
-		}
-	}
-	heading := func(t evidence.RecoveredText) bool { return t.Role == evidence.RoleHeading }
-	switch r.Format {
-	case "docx", "odt":
-		first := lines[:min(len(lines), opening)]
-		if n := slices.IndexFunc(first, heading); n >= 0 {
-			add(first[n], evidence.RoleHeading, 1)
-		}
-		if len(first) > 0 && !heading(first[0]) && utf8.RuneCountInString(first[0].Text) <= 200 {
-			add(first[0], evidence.RoleLine, .75)
-		}
-		return out, true
-	case "xlsx", "ods":
-		for _, t := range lines {
-			switch {
-			case heading(t) && len(out) < 8:
-				add(t, evidence.RoleHeading, 1) // the name of a sheet
-			case t.Role == evidence.RoleHeader && t.Page == 1:
-				add(t, evidence.RoleHeader, .7)
-			}
-		}
-		return out, true
-	case "pptx", "odp":
-		if n := slices.IndexFunc(lines, func(t evidence.RecoveredText) bool { return heading(t) && t.Page == 1 }); n >= 0 {
-			add(lines[n], evidence.RoleHeading, 1)
-			return out, true
-		}
-	}
-	return nil, false
+	return out, enough
 }
 
 // recoveredFacts passes the surviving text through the same rules that choose

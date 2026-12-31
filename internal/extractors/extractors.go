@@ -1,6 +1,7 @@
 package extractors
 
 import (
+	"archive/zip"
 	"context"
 	"errors"
 	"fmt"
@@ -44,7 +45,7 @@ func Walk(dir string, types map[string]struct{}, fn func(string, string) error) 
 		if info.Observations == nil || info.Observations.Status == "unsupported" && info.Observations.Fallback == "" {
 			return nil
 		}
-		if info.Observations.Status == "failed" && info.Observations.Fallback == "" {
+		if s := info.Observations.Status; (s == "failed" || s == "limited") && info.Observations.Fallback == "" {
 			return errors.New("local extraction failed")
 		}
 		return fn(info.Path, info.RawContent)
@@ -97,9 +98,17 @@ func ExtractDetected(path string, d filetype.Detection) (info ExtractedFileInfo,
 		if err == ErrNoParser {
 			info.Observations.Status = "unsupported"
 			info.Observations.BodyParser = ""
+		} else if errors.Is(err, ErrBudget) {
+			// The file was not read, so nothing is known against it.
+			info.Observations.Status, info.Observations.Truncated = "limited", true
+			info.Observations.Limit = "not read: " + err.Error()
+			info.Warnings = append(info.Warnings, info.Observations.Limit)
 		} else if err != nil {
 			info.Observations.Status = "failed"
-			if !info.Observations.Truncated {
+			switch {
+			case errors.Is(err, zip.ErrFormat), errors.Is(err, zip.ErrChecksum):
+				info.Observations.Validation = "corrupt"
+			case !info.Observations.Truncated:
 				info.Observations.Validation = "parse-error"
 			}
 			info.Warnings = append(info.Warnings, "local extraction failed")
@@ -123,10 +132,12 @@ func ExtractDetected(path string, d filetype.Detection) (info ExtractedFileInfo,
 	}
 	switch d.Type {
 	case "json", "yaml", "csv", "notebook", "html", "email", "xml":
-		if st, e := os.Stat(path); e != nil || st.Size() > 2<<20 {
-			info = NewExtractedFileInfo(path, d.Type, "")
-			info.Observations = &evidence.Observations{Truncated: true}
-			return info, fmt.Errorf("structured text exceeds local budget")
+		st, e := os.Stat(path)
+		if e != nil {
+			return info, e
+		}
+		if st.Size() > 2<<20 {
+			return info, fmt.Errorf("structured text of more than 2 MB is %w", ErrBudget)
 		}
 	}
 	for _, ex := range registered {
@@ -224,7 +235,7 @@ func applyDetection(info *ExtractedFileInfo, detection filetype.Detection) {
 	if obs.Validation == "" {
 		obs.Validation = "unchecked"
 	}
-	if detection.Type == "pdf" || detection.Type == "office" || detection.Type == "ole" {
+	if detection.Type == "pdf" || detection.Type == "office" || detection.Type == "opendocument" || detection.Type == "ole" {
 		obs.Properties = map[string]string{}
 		for key, value := range info.Metadata {
 			if key == "detected_subtype" {

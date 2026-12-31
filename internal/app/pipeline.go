@@ -228,6 +228,11 @@ func (p *pipeline) open(ctx context.Context) Cause {
 					hashes[i] = u.SHA256 // empty in Suggest
 					if u.runs = slices.Insert(u.runs, 0, StageRun{Stage: StageOpen, Did: DidRun, Why: "every file is read once", Millis: time.Since(u.began).Milliseconds()}); len(u.Errors) > 0 {
 						u.runs[0].Did, u.runs[0].Why = DidFail, u.Errors[0].Message
+					} else if o := u.Observations; o != nil && o.Limit != "" {
+						u.runs[0].Why += ", " + o.Limit
+						if o.Status == "limited" {
+							u.runs[0].Did, u.runs[0].Why, u.runs[0].Cause = DidLimit, o.Limit, CauseSize
+						}
 					}
 					u.native = len(u.Facts)
 				}, func() {

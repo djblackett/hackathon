@@ -72,9 +72,10 @@ func Escalate(s Seen, r Fused) *Unresolved {
 	if read {
 		doubtful = s.Reading.Words >= 5 && s.Reading.Trusted*3 < s.Reading.Words
 	}
-	disputed := slices.ContainsFunc(best.Conflicts, func(c string) bool { return !strings.HasPrefix(c, "part of the file") })
+	missing := func(c string) bool { return strings.HasPrefix(c, "part of the file") }
+	disputed := slices.ContainsFunc(best.Conflicts, func(c string) bool { return !missing(c) && c != clippedText })
 	switch {
-	case s.Failed || len(best.Conflicts) > 0 && !disputed:
+	case s.Failed || slices.ContainsFunc(best.Conflicts, missing) && !disputed:
 		set(GapDamage, AskPerson, "part of the file is missing or unreadable")
 	case disputed:
 		set(GapConflict, AskChoose, "sources disagree about the subject")

@@ -43,4 +43,7 @@ const (
 	// OriginFilesystem covers names, paths and timestamps kept outside the
 	// file. Recovery often invents or loses these, so they never name a file.
 	OriginFilesystem Origin = "filesystem"
+	// OriginComponent covers what a file inside this one says about itself.
+	// It is worth knowing, and never names the file around it.
+	OriginComponent Origin = "component"
 )

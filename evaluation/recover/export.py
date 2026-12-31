@@ -8,6 +8,7 @@ from the code under test.
 """
 
 import hashlib
+import io
 import json
 import re
 import shutil
@@ -88,20 +89,31 @@ def main(kind, half, program):
             if "FlateDecode" in a["procedure"]:
                 true = zlib.decompress(true)
             return x, sha(true) == digest
-        return x, digest in entries[path].get(re.sub(r" \(\d+\)$", "", a["part"]), ())
+        held = inner if a.get("inside") else entries
+        return x, digest in held[path].get(re.sub(r" \(\d+\)$", "", a["part"]), ())
 
+    def index(z, into, path):
+        for i in z.infolist():
+            try:
+                b = z.read(i)
+            except Exception:
+                counts["not readable in the original"] += 1
+                continue
+            into.setdefault(re.sub(r"[\x00-\x1f\x7f]", "\ufffd", i.filename), set()).add(sha(b))
+            if into is entries[path] and b[:4] == b"PK\x03\x04":  # a workbook in a presentation, for example
+                with zipfile.ZipFile(io.BytesIO(b)) as within:
+                    index(within, inner[path], path)
+
+    inner = {}
     for path in {x[0] for x in todo if x[1] != "pdf"}:
-        entries[path] = {}
+        entries[path], inner[path] = {}, {}
         with zipfile.ZipFile(path) as z:
-            for i in z.infolist():
-                try:
-                    entries[path].setdefault(re.sub(r"[\x00-\x1f\x7f]", "\ufffd", i.filename), set()).add(sha(z.read(i)))
-                except Exception:
-                    counts["not readable in the original"] += 1
+            index(z, entries[path], path)
     with ThreadPoolExecutor(12) as pool:
         for x, same in pool.map(compare, todo):
             group = "saved again by the evaluation" if x[2].startswith("saved") else "damaged" if x[2] != "intact" else "intact"
             counts[group, "same as in the original" if same else "different"] += 1
+            counts["integrity: " + x[3].get("integrity", "?"), "same" if same else "different"] += 1
             if not same:
                 odd.append((x[5], x[2], x[3]["part"], x[3]["file"], x[3].get("old", False), x[3].get("limits")))
     result = dict(kind=kind, half=half, files=len(before), searched=got["tally"]["searched"], status=status, seconds=dict(preview=plan_time, export=took), peakMB=peak, bytes=got["tally"]["bytes"], incomplete=got.get("incomplete", []),

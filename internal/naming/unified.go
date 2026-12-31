@@ -76,7 +76,7 @@ func Unify(in Input, limit int, ascii bool) Result {
 
 func propose(f evidence.Fact, body string, counts map[string]int, limit int, ascii bool) (Proposal, bool) {
 	weight, named := roleWeight[f.Role]
-	if !named || f.Origin == evidence.OriginFilesystem {
+	if !named || f.Origin == evidence.OriginFilesystem || f.Origin == evidence.OriginComponent {
 		return Proposal{}, false
 	}
 	if len(f.Text) > maxFactBytes {
@@ -263,7 +263,7 @@ func qualify(pool []Proposal, facts []evidence.Fact, limit int, ascii bool) []Pr
 	}
 	for _, role := range []evidence.Role{evidence.RoleIdentifier, evidence.RoleDate} {
 		for _, f := range facts[:min(maxFacts, len(facts))] {
-			if f.Role != role || f.Origin == evidence.OriginFilesystem || strings.ContainsFunc(pool[0].Base, unicode.IsDigit) || invalidDate(f.Text) {
+			if f.Role != role || f.Origin == evidence.OriginFilesystem || f.Origin == evidence.OriginComponent || strings.ContainsFunc(pool[0].Base, unicode.IsDigit) || invalidDate(f.Text) {
 				continue
 			}
 			p := pool[0]

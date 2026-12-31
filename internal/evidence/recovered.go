@@ -55,6 +55,11 @@ type RecoveredPart struct {
 	Sum string `json:"sum,omitempty"`
 	// Whole means that both ends were found and nothing in between is missing.
 	Whole bool `json:"whole"`
+	// Integrity says how far the content was confirmed.
+	Integrity Integrity `json:"integrity,omitempty"`
+	// Inside is the ID of a damaged part that this one stands in. It then
+	// belongs to a file in there, and not to the document itself.
+	Inside string `json:"inside,omitempty"`
 	// Old means that a later version of the same part stands in the file.
 	Old   bool     `json:"old,omitempty"`
 	Notes []string `json:"notes,omitempty"`
@@ -69,6 +74,20 @@ const (
 	CheckStructure Check = "structure" // begins and ends as its format requires
 	CheckNone      Check = "none"      // nothing in the file confirms it
 	CheckFailed    Check = "mismatch"  // contradicts its checksum. Never used and never exported as whole
+)
+
+// Integrity says what is known about content between its two ends. Only a
+// checksum confirms it. Data that was overwritten can still have a right
+// beginning and end, and can even be decoded.
+type Integrity string
+
+const (
+	IntegritySum        Integrity = "checksum"   // agrees with a checksum stored for it
+	IntegrityDecoded    Integrity = "decoded"    // all of it could be decoded. Not proven to be intact
+	IntegrityStructure  Integrity = "structure"  // both ends are right, and the rest was not decoded
+	IntegrityPartly     Integrity = "partial"    // it breaks off, or only a part can be decoded
+	IntegrityCorrupt    Integrity = "corrupt"    // contradicts its checksum
+	IntegrityUnverified Integrity = "unverified" // nothing confirms or contradicts it
 )
 
 // RecoveredText is a run of text from one part.
