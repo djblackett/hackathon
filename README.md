@@ -315,6 +315,23 @@ go run ./cmd/client collections list                      # the same command
 
 In a test with 979 files, 16 of 415 groups had a member that didn't belong, mostly versions. Look before you accept. The folder `recovery-review` holds paths and titles, so keep it private. See [M6e](docs/m6e.md) for a complete example and all options.
 
+### Parts of damaged files
+
+A PDF or Office file that was cut off often still holds whole pictures and readable text. `recover` shows them, and writes them to a new folder if you ask for it:
+
+```sh
+go run ./cmd/recovername recover ./damaged                        # show only
+go run ./cmd/recovername recover --output ./rescued ./damaged     # write to the new folder ./rescued
+go run ./cmd/recovername analyze --recover-damaged ./damaged      # use the surviving text to propose names
+```
+
+- **It works for** PDF, ZIP, Word, Excel, PowerPoint and OpenDocument files that lost their end, their index or a part in the middle.
+- **It repairs nothing and invents nothing.** Only whole parts are written, as they were stored. Text is put into a new file that marks what is missing.
+- **Every new folder has a `manifest.json`** with the source, the byte range and the checks of each part.
+- **Sources never change,** and nothing is overwritten. Exported files are not checked for viruses.
+
+In a test, 142 of 180 cut-off PDF files got a name for review, where none had one before. See [M7c](docs/m7c.md) for the export, and the [summary](docs/m7-summary.md) for formats and limits.
+
 ### Names from all local evidence
 
 `suggest` combines stored titles, page text and what a picture shows. It starts with the cheapest evidence and stops when a name is good enough:

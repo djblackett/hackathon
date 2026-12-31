@@ -106,6 +106,7 @@ func readZIP(w *work, b []byte) evidence.Recovered {
 	whole := 0
 	for _, e := range a.entries {
 		p := e.part()
+		a.open = append(a.open, func() ([]byte, error) { return a.data(e) })
 		if r.Parts = append(r.Parts, p); p.Whole {
 			whole++
 		}
@@ -488,6 +489,9 @@ func (a *archive) lost() (out []string) {
 
 func (e *entry) part() evidence.RecoveredPart {
 	p := evidence.RecoveredPart{ID: e.id, Kind: "entry", From: e.at, To: e.end, Bytes: e.size, Method: methods[e.method], Check: e.check, Whole: e.whole, Old: e.old, Notes: e.notes}
+	if e.check == evidence.CheckSum {
+		p.Sum = fmt.Sprintf("crc32 %08x", e.sum)
+	}
 	if e.used != "" {
 		p.Kind = e.used
 	}
@@ -519,6 +523,15 @@ func (a *archive) content(e *entry) []byte {
 	if !e.whole && !e.cut || e.old || e.rival || e.inside {
 		return nil
 	}
+	b, err := a.data(e)
+	if err != nil && !e.cut {
+		return nil
+	}
+	return b
+}
+
+// data unpacks an entry whose end is known.
+func (a *archive) data(e *entry) ([]byte, error) {
 	in := bytes.NewReader(a.b[e.at:e.end])
 	var r io.Reader = in
 	switch e.method {
@@ -527,9 +540,5 @@ func (a *archive) content(e *entry) []byte {
 	case methodBzip2:
 		r = bzip2.NewReader(in)
 	}
-	b, err := a.unpack(r, e.end-e.at)
-	if err != nil && !e.cut {
-		return nil
-	}
-	return b
+	return a.unpack(r, e.end-e.at)
 }

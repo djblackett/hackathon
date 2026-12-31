@@ -80,6 +80,9 @@ func Collect(ctx context.Context, c CollectScan) (collect.Report, error) {
 				x.Undone = fmt.Sprintf("the stage %q did not run, %s", q.Stage, q.Why)
 			}
 		}
+		if f.Exported != nil {
+			x.Exported = f.Exported.Kind
+		}
 		files = append(files, x)
 		if f.gone != "" {
 			files[len(files)-1].Undone = f.gone

@@ -576,11 +576,11 @@ func (d *document) parts() (out []evidence.RecoveredPart) {
 			if want, ok := d.get(d.dictOf(t["Params"])["CheckSum"]).(text); ok && len(want) == md5.Size && p.Whole {
 				// The format prescribes MD5. It shows damage, not forgery.
 				if p.Check = evidence.CheckFailed; md5.Sum(b) == [md5.Size]byte([]byte(want)) {
-					p.Check = evidence.CheckSum
+					p.Check, p.Sum = evidence.CheckSum, fmt.Sprintf("md5 %x", string(want))
 				}
 				p.Whole = p.Check == evidence.CheckSum
 			} else if p.Whole && packedWithSum(filters) {
-				p.Check = evidence.CheckSum
+				p.Check, p.Sum = evidence.CheckSum, packedSum
 			}
 		case from[o]:
 			p.Kind = "text"
@@ -591,7 +591,7 @@ func (d *document) parts() (out []evidence.RecoveredPart) {
 			case !p.Whole:
 				p.Notes = append(p.Notes, broken(o, err))
 			case packedWithSum(filters):
-				p.Check = evidence.CheckSum
+				p.Check, p.Sum = evidence.CheckSum, packedSum
 			default:
 				p.Check = evidence.CheckStructure
 			}
@@ -599,9 +599,21 @@ func (d *document) parts() (out []evidence.RecoveredPart) {
 			continue
 		}
 		out = append(out, p)
+		d.open = append(d.open, func() ([]byte, error) {
+			if p.Kind == "picture" && len(filters) > 0 {
+				return d.unfilter(o, filters[:len(filters)-1]) // the last one is the picture's own packing
+			}
+			return d.data(o)
+		})
 	}
 	return out
 }
+
+// gap is what lost sectors usually read as. An empty area of a picture can look
+// the same, so it is no proof.
+var gap = make([]byte, 256)
+
+const packedSum = "adler32 at the end of the packed data"
 
 // packedWithSum reports that unpacking compared a checksum: zlib data ends
 // with an Adler-32 of its content.
@@ -646,22 +658,26 @@ func (d *document) picture(o *object, p *evidence.RecoveredPart, filters []name)
 		p.Notes = append(p.Notes, "bare pixels, which are no picture file of their own")
 		return
 	}
+	if t["SMask"] != nil || t["Mask"] != nil || t["Decode"] != nil {
+		p.Notes = append(p.Notes, "the page changes its colours or cuts parts out")
+	}
 	b, err := d.unfilter(o, filters[:len(filters)-1])
 	p.Bytes = int64(len(b))
 	switch {
 	case !o.ended || err != nil:
 		p.Notes = append(p.Notes, broken(o, err))
 	case p.Format == "jpeg":
-		if p.Whole = parts.Complete(b); p.Whole {
+		start, whole := parts.Picture(b)
+		switch p.Whole = whole; {
+		case whole && bytes.Contains(b[start:], gap):
+			p.Notes = append(p.Notes, "its data holds a long run of zeros, which can be a gap")
+		case whole:
 			p.Check = evidence.CheckStructure
-		} else {
+		default:
 			p.Notes = append(p.Notes, "it has no end-of-image mark")
 		}
 	default:
 		p.Whole = true
 		p.Notes = append(p.Notes, "its structure can't be checked here")
-	}
-	if t["SMask"] != nil || t["Mask"] != nil || t["Decode"] != nil {
-		p.Notes = append(p.Notes, "the page changes its colours or cuts parts out")
 	}
 }

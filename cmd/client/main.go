@@ -48,7 +48,7 @@ func main() {
 
 // commands are the ones this program shares with recovername.
 func commands() []*cli.Command {
-	return []*cli.Command{analyzecmd.Command(), analyzecmd.RelateCommand(), analyzecmd.CombineCommand(), analyzecmd.CollectionsCommand()}
+	return []*cli.Command{analyzecmd.Command(), analyzecmd.RelateCommand(), analyzecmd.CombineCommand(), analyzecmd.CollectionsCommand(), analyzecmd.RecoverCommand()}
 }
 
 func runApp(args []string) error {

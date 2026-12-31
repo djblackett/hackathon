@@ -16,6 +16,10 @@ import (
 
 func TestMain(m *testing.M) {
 	WorkerMain()
+	if len(os.Args) == 2 && os.Args[1] == "--internal-hang" {
+		time.Sleep(time.Minute)
+		os.Exit(0)
+	}
 	os.Exit(m.Run())
 }
 

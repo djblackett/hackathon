@@ -51,6 +51,8 @@ type RecoveredPart struct {
 	Bytes  int64  `json:"bytes"`            // after unpacking
 	Method string `json:"method,omitempty"` // how it is packed
 	Check  Check  `json:"check"`
+	// Sum is the stored checksum that the content agrees with, if there is one.
+	Sum string `json:"sum,omitempty"`
 	// Whole means that both ends were found and nothing in between is missing.
 	Whole bool `json:"whole"`
 	// Old means that a later version of the same part stands in the file.

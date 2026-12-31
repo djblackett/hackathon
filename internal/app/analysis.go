@@ -65,7 +65,9 @@ type Analyzed struct {
 	Extension string `json:"extension,omitempty"`
 	Damage    string `json:"damage,omitempty"`
 	// Recovered is what single parts of a damaged file still say, on request.
-	Recovered  *Recovery `json:"recovered,omitempty"`
+	Recovered *Recovery `json:"recovered,omitempty"`
+	// Exported is set for a file that recover took out of another one.
+	Exported   *Exported `json:"exported,omitempty"`
 	Finding    Finding   `json:"finding"`
 	FindingWhy string    `json:"findingWhy"`
 	Proposal   Proposal  `json:"proposal"`
@@ -114,10 +116,12 @@ func (a *Analysis) collect(p *pipeline, c AnalyzeScan) {
 	t := Tally{Files: len(p.files), Findings: map[Finding]int{}, Levels: map[string]int{}, Basis: map[Basis]int{}, Review: map[Care]int{}, Stages: map[Stage]StageTally{}, LimitedFor: map[Cause]int{}}
 	a.Files = make([]Analyzed, len(p.files))
 	contents := map[string]map[string]bool{} // of each proposed name
+	taken := exports{}
 	for i := range p.files {
 		u := &p.files[i]
 		f := Analyzed{Path: u.Path, Bytes: u.SizeBytes, SHA256: u.SHA256, Format: u.DetectedMIME, Extension: u.Extension, Damage: damage(u), Recovered: recovery(u.Recovered), Withheld: u.Name.Withheld, Stages: u.runs, Millis: u.Millis}
 		f.ID = fileID(u.Path, u.SHA256)
+		f.Exported = taken.find(u.Path, u.SHA256)
 		if u.same != i {
 			f.SameAs = a.Files[u.same].ID
 			t.Copies++

@@ -48,6 +48,7 @@ func runApp(args []string) error {
 			analyzecmd.RelateCommand(),
 			analyzecmd.CombineCommand(),
 			analyzecmd.CollectionsCommand(),
+			analyzecmd.RecoverCommand(),
 			{
 				Name:      "scan",
 				Usage:     "scan a directory and write rename-plan.json",

@@ -286,6 +286,9 @@ func list(w io.Writer, r app.Analysis) error {
 		if f.SameAs != "" {
 			out.f("  same content as %q\n", paths[f.SameAs])
 		}
+		if x := f.Exported; x != nil {
+			out.f("  exported by recover from %q, so it is no separate find\n", x.Source)
+		}
 		if f.Damage != "" {
 			out.f("  damage: %s\n", f.Damage)
 		}

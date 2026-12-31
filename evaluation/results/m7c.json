@@ -1,0 +1,217 @@
+{
+ "milestone": "M7c",
+ "build": "salvage-4",
+ "note": "Every exported part is compared with the intact original by qpdf or zipfile. The held-out files were seen in M7a and M7b, so this is a check and no independent estimate.",
+ "interrupted": {
+  "ctrl-c": {
+   "status": 3,
+   "files": 1125,
+   "wrong": 0,
+   "partialLeft": 0
+  },
+  "program killed": {
+   "files": 1235,
+   "wrong": 0,
+   "partialFoldersLeft": 4,
+   "foldersWithoutManifest": 4
+  },
+  "worker killed three times": {
+   "status": 3,
+   "files": 3346,
+   "wrong": 0,
+   "partsFailed": 5,
+   "filesNotSearched": 2
+  }
+ },
+ "runs": {
+  "pdf-dev": {
+   "kind": "pdf",
+   "half": "dev",
+   "files": 348,
+   "searched": 273,
+   "status": 0,
+   "seconds": {
+    "preview": 2.9,
+    "export": 5.8
+   },
+   "peakMB": 49,
+   "bytes": 46287299,
+   "incomplete": [],
+   "counts": {
+    "left out: bare pixels, which are no picture file of their own": 1256,
+    "left out: it breaks off": 16,
+    "damaged / different": 2,
+    "damaged / same as in the original": 275,
+    "file / written": 6,
+    "picture / written": 413,
+    "saved again by the evaluation / same as in the original": 142,
+    "text / written": 247
+   }
+  },
+  "office-dev": {
+   "kind": "office",
+   "half": "dev",
+   "files": 387,
+   "searched": 340,
+   "status": 0,
+   "seconds": {
+    "preview": 0.8,
+    "export": 14.3
+   },
+   "peakMB": 67,
+   "bytes": 315048605,
+   "incomplete": [],
+   "counts": {
+    "left out: it breaks off": 59,
+    "left out: it breaks off, or its stated size is wrong": 39,
+    "left out: it is empty": 68,
+    "left out: it stands inside a damaged entry and may belong to an archive in there": 12,
+    "left out: its packed data is damaged": 26,
+    "left out: the checksum that should follow it is missing": 2,
+    "left out: the content contradicts the checksum stored for it": 110,
+    "component / written": 7531,
+    "damaged / same as in the original": 7662,
+    "file / written": 484,
+    "picture / written": 1130,
+    "saved again by the evaluation / different": 64,
+    "saved again by the evaluation / same as in the original": 1419,
+    "text / written": 254
+   }
+  },
+  "pdf-held": {
+   "kind": "pdf",
+   "half": "held",
+   "files": 788,
+   "searched": 593,
+   "status": 0,
+   "seconds": {
+    "preview": 9.9,
+    "export": 13.0
+   },
+   "peakMB": 56,
+   "bytes": 131835580,
+   "incomplete": [],
+   "counts": {
+    "left out: bare pixels, which are no picture file of their own": 4167,
+    "left out: it breaks off": 32,
+    "left out: it has no end-of-image mark": 3,
+    "damaged / same as in the original": 1090,
+    "file / written": 5,
+    "picture / written": 1597,
+    "saved again by the evaluation / same as in the original": 512,
+    "text / written": 545
+   }
+  },
+  "office-held": {
+   "kind": "office",
+   "half": "held",
+   "files": 632,
+   "searched": 558,
+   "status": 0,
+   "seconds": {
+    "preview": 1.6,
+    "export": 17.4
+   },
+   "peakMB": 87,
+   "bytes": 950286086,
+   "incomplete": [],
+   "counts": {
+    "left out: it breaks off": 94,
+    "left out: it breaks off, or its stated size is wrong": 65,
+    "left out: it is empty": 188,
+    "left out: it stands inside a damaged entry and may belong to an archive in there": 1,
+    "left out: its packed data is damaged": 26,
+    "left out: the content contradicts the checksum stored for it": 53,
+    "component / written": 11804,
+    "damaged / different": 6,
+    "damaged / same as in the original": 12367,
+    "file / written": 999,
+    "picture / written": 1953,
+    "saved again by the evaluation / different": 104,
+    "saved again by the evaluation / same as in the original": 2279,
+    "text / written": 400
+   }
+  }
+ },
+ "needForM7d": {
+  "office": {
+   "cut 50-80 %": {
+    "files": 72,
+    "core parts whole": 48,
+    "core whole, no broken entry": 0
+   },
+   "cut 90 %": {
+    "files": 72,
+    "core parts whole": 55,
+    "core whole, no broken entry": 1
+   },
+   "no index": {
+    "files": 72,
+    "core parts whole": 72,
+    "core whole, no broken entry": 72
+   },
+   "index zeroed": {
+    "files": 72,
+    "core parts whole": 72,
+    "core whole, no broken entry": 72
+   },
+   "no beginning": {
+    "files": 72,
+    "core parts whole": 8,
+    "core whole, no broken entry": 8
+   },
+   "hole, no index": {
+    "files": 72,
+    "core parts whole": 56,
+    "core whole, no broken entry": 1
+   }
+  },
+  "pdf": {
+   "intact": {
+    "files": 84,
+    "poppler reads text": 83,
+    "qpdf finds pages": 84
+   },
+   "cut 50-80 %": {
+    "files": 84,
+    "poppler reads text": 1,
+    "qpdf finds pages": 50
+   },
+   "cut 90 %": {
+    "files": 84,
+    "poppler reads text": 2,
+    "qpdf finds pages": 54
+   },
+   "no index": {
+    "files": 75,
+    "poppler reads text": 24,
+    "qpdf finds pages": 60
+   },
+   "index zeroed": {
+    "files": 75,
+    "poppler reads text": 27,
+    "qpdf finds pages": 62
+   },
+   "no beginning": {
+    "files": 84,
+    "poppler reads text": 8,
+    "qpdf finds pages": 21
+   },
+   "hole": {
+    "files": 84,
+    "poppler reads text": 82,
+    "qpdf finds pages": 84
+   },
+   "saved again, no index": {
+    "files": 84,
+    "poppler reads text": 83,
+    "qpdf finds pages": 84
+   },
+   "saved again, cut": {
+    "files": 84,
+    "poppler reads text": 83,
+    "qpdf finds pages": 84
+   }
+  }
+ }
+}

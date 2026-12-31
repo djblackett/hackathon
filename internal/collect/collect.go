@@ -24,6 +24,9 @@ type File struct {
 	Borrowed bool   `json:"borrowed,omitempty"`
 	Area     string `json:"area"` // documents, images and so on, from the content
 
+	// Exported is the kind of part that recover took out of another file.
+	Exported string `json:"exported,omitempty"`
+
 	Names   []borrow.Name `json:"-"`
 	Table   bool          `json:"-"` // rows of data, whose numbers are not about the file
 	Guarded bool          `json:"-"` // sensitive details were kept out of its name
@@ -178,6 +181,28 @@ func (b *builder) index() {
 		b.contents[c] = append(b.contents[c], i)
 		b.at[f.ID] = c
 	}
+}
+
+// exported tells a member that came out of another file from a separate find.
+// alone looks at this file only, and not at its copies.
+func (b *builder) exported(id string, alone bool) string {
+	c, ok := b.at[id]
+	if !ok {
+		return ""
+	}
+	all, some := true, false
+	for _, i := range b.contents[c] {
+		if f := &b.files[i]; !alone || f.ID == id {
+			all, some = all && f.Exported != "", some || f.Exported != ""
+		}
+	}
+	switch {
+	case !some:
+		return ""
+	case all:
+		return "it was exported from a damaged file, so it is no separate find"
+	}
+	return "one of its copies was exported from a damaged file, so that copy is no separate find"
 }
 
 func (b *builder) first(c int) *File { return &b.files[b.contents[c][0]] }
@@ -662,6 +687,9 @@ func (b *builder) describe(x *Collection, in []int, twice func(int) bool) {
 	undecided, against := 0, 0
 	for i := range x.Members {
 		m := &x.Members[i]
+		if note := b.exported(m.File, x.Kind == Files); note != "" {
+			m.Notes = append(slices.Clone(m.Notes), note)
+		}
 		if x.Kind == Files {
 			x.Files++
 			continue

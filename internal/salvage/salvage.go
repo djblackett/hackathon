@@ -28,7 +28,7 @@ import (
 )
 
 // Version changes whenever the same file would give another result.
-const Version = "salvage-3"
+const Version = "salvage-4"
 
 // Limits bound the work for one file.
 type Limits struct {
@@ -50,6 +50,13 @@ const ratioFrom = 4 << 20
 func find(ctx context.Context, b []byte, l Limits) evidence.Recovered {
 	ctx, cancel := context.WithTimeout(ctx, l.Time)
 	defer cancel()
+	r, _ := search(ctx, b, l)
+	return r
+}
+
+// search also returns how to open each part. The parts share limits, and ctx
+// has to last until they were opened.
+func search(ctx context.Context, b []byte, l Limits) (evidence.Recovered, []func() ([]byte, error)) {
 	w := &work{ctx: ctx, limit: l}
 	var r evidence.Recovered
 	switch sniff(b) {
@@ -58,10 +65,10 @@ func find(ctx context.Context, b []byte, l Limits) evidence.Recovered {
 	case "zip":
 		r = readZIP(w, b)
 	default:
-		return evidence.Recovered{Version: Version, Outcome: evidence.RecoveredNone, Why: "no parts of a PDF or ZIP-based file were found"}
+		return evidence.Recovered{Version: Version, Outcome: evidence.RecoveredNone, Why: "no parts of a PDF or ZIP-based file were found"}, nil
 	}
 	if r.Outcome == evidence.RecoveredNone {
-		return evidence.Recovered{Version: Version, Outcome: r.Outcome, Why: r.Why}
+		return evidence.Recovered{Version: Version, Outcome: r.Outcome, Why: r.Why}, nil
 	}
 	r.Version = Version
 	r.Count = len(r.Parts)
@@ -72,7 +79,9 @@ func find(ctx context.Context, b []byte, l Limits) evidence.Recovered {
 			r.Outcome, r.Why = evidence.RecoveredLimited, w.stop
 		}
 	}
-	return r
+	// What was read so far doesn't count when parts are opened again.
+	w.total, w.stop = 0, ""
+	return r, w.open
 }
 
 // sniff decides by the start of a file, and by marks inside only where the
@@ -98,7 +107,8 @@ type work struct {
 	ctx   context.Context
 	limit Limits
 	total int64
-	stop  string // why the search ended early
+	stop  string                   // why the search ended early
+	open  []func() ([]byte, error) // the content of each part, in the order of the report
 }
 
 // over reports that nothing more may be done.
@@ -193,6 +203,9 @@ const workerFlag = "--internal-salvage"
 type request struct {
 	Path   string
 	Limits Limits
+	Digest string // the parts are to be written if there is one
+	Dir    string
+	Want   []Want
 }
 
 // WorkerMain turns the process into a parser when asked to. Call it first in
@@ -208,7 +221,18 @@ func WorkerMain() {
 		if in.Decode(&r) != nil {
 			os.Exit(0)
 		}
-		if out.Encode(Read(context.Background(), r.Path, r.Limits)) != nil {
+		var answer any
+		if r.Digest == "" {
+			answer = Read(context.Background(), r.Path, r.Limits)
+		} else {
+			parts, err := Extract(context.Background(), r.Path, r.Digest, r.Dir, r.Limits, r.Want)
+			said := map[string]any{"Parts": parts}
+			if err != nil {
+				said["Err"] = err.Error()
+			}
+			answer = said
+		}
+		if out.Encode(answer) != nil {
 			os.Exit(2)
 		}
 	}
@@ -230,7 +254,7 @@ func (r *Reader) Read(ctx context.Context, path string, l Limits) (evidence.Reco
 		return failed("the path cannot be resolved"), nil
 	}
 	var out evidence.Recovered
-	if err := r.parser.Call(ctx, l.Time+5*time.Second, request{path, l}, &out); err != nil {
+	if err := r.parser.Call(ctx, l.Time+5*time.Second, request{Path: path, Limits: l}, &out); err != nil {
 		return failed("the parser had to be stopped"), ctx.Err()
 	}
 	return out, nil
