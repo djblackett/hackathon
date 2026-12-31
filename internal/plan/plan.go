@@ -99,8 +99,21 @@ func Read(path string) (Plan, error) {
 	if err != nil {
 		return p, err
 	}
+	// Other reports are JSON as well, and would pass for a plan without items.
+	var form struct {
+		Schema string `json:"schema"`
+	}
+	if err := json.Unmarshal(data, &form); err != nil {
+		return p, err
+	}
+	if form.Schema != "" {
+		return p, fmt.Errorf("this is a file in the form %s and not a rename plan of scan", form.Schema)
+	}
 	if err := json.Unmarshal(data, &p); err != nil {
 		return p, err
+	}
+	if p.Version > 1 { // hand-written plans may have none
+		return Plan{}, fmt.Errorf("this rename plan has version %d, and this program knows version 1", p.Version)
 	}
 	return p, nil
 }

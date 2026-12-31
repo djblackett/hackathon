@@ -2,6 +2,7 @@ package report
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"math"
 	"os"
@@ -228,6 +229,17 @@ func Read(path string) (Report, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return report, err
+	}
+	// Other reports are JSON as well, and would pass for one without entries.
+	var form struct {
+		Schema string          `json:"schema"`
+		Items  json.RawMessage `json:"items"`
+	}
+	if err := json.Unmarshal(data, &form); err != nil {
+		return report, err
+	}
+	if form.Schema != "" || form.Items != nil {
+		return report, errors.New("this is not a report of the copying program (--report)")
 	}
 	if err := json.Unmarshal(data, &report); err != nil {
 		return report, err

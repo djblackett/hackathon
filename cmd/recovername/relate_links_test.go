@@ -83,6 +83,7 @@ func TestTwoRunsGiveOneReport(t *testing.T) {
 			t.Fatal(err, e)
 		}
 		delete(r, "millis")
+		delete(r, "memory") // the limit goes down when other programs leave little free
 		b, _ := json.Marshal(r)
 		return string(b)
 	}
