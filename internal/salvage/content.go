@@ -422,6 +422,7 @@ func (d *document) page(o *object, number int, old bool) {
 			p.draw(s, resources, 0)
 		}
 	}
+	d.clip(p, o)
 	d.keep(p)
 }
 
@@ -436,11 +437,33 @@ func (d *document) keep(p *painter) {
 	}
 }
 
-func (d *document) inherited(o *object) dict {
+// clip takes text that lies outside the visible part of a page away from it.
+func (d *document) clip(p *painter, o *object) {
+	box, ok := numbers(d.listOf(d.attribute(o, "CropBox")), 4)
+	if !ok {
+		if box, ok = numbers(d.listOf(d.attribute(o, "MediaBox")), 4); !ok {
+			return
+		}
+	}
+	left, right := min(box[0], box[2])-1, max(box[0], box[2])+1
+	low, high := min(box[1], box[3])-1, max(box[1], box[3])+1
+	for i := range p.out {
+		if x := &p.out[i]; x.Page > 0 && (x.X < left || x.X > right || x.Y < low || x.Y > high) {
+			x.Page = 0
+			d.limit("some text lies outside the visible part of its page")
+		}
+	}
+}
+
+func (d *document) inherited(o *object) dict { return d.dictOf(d.attribute(o, "Resources")) }
+
+// attribute looks up what a page states itself or takes over from the list of
+// pages above it.
+func (d *document) attribute(o *object, key name) any {
 	t := o.dict()
 	for range deepest {
-		if r := d.dictOf(t["Resources"]); r != nil {
-			return r
+		if v := d.get(t[key]); v != nil {
+			return v
 		}
 		if t = d.dictOf(t["Parent"]); t == nil {
 			return nil

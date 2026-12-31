@@ -20,8 +20,16 @@ Rules are fixed and committed before held-out files are measured. They aren't ch
 | Stage | State |
 |---|---|
 | M7.0 inventory | done, [report](m7-0.md) |
-| M7a text from damaged PDFs | in progress |
-| M7b entries of damaged ZIP and Office files | not started |
+| M7a text from damaged PDFs | done, [report](m7a.md). 142 of 180 held-out cut files named. The 1 % target for contradicting names was not shown: 4 of 288, one source, cause fixed |
+| M7b entries of damaged ZIP and Office files | in progress |
 | M7c export of whole parts | not started |
 
-**Next:** read PDF objects without the cross-reference table, in the disposable worker.
+**Next:** read ZIP entries by their local headers, with the same limits, worker and evidence.
+
+## Findings and mistakes
+
+- M7a: a repeated letter table kept the parser busy for nine seconds. Work is now limited, not only size.
+- M7a: an earlier version of a page counted as current when its later version was broken. Found by a test, fixed before the freeze.
+- M7a: text outside the visible part of a page gave wrong names in one held-out source. Fixed after the held-out run, so the report shows both figures.
+- Two of 259 downloads failed at first and were repeated before the held-out run.
+- `govulncheck`, `mutool` and LibreOffice are not installed here.

@@ -288,3 +288,19 @@ func TestAccentUnderItsLetter(t *testing.T) {
 		t.Errorf("%+q", words(r))
 	}
 }
+
+// A double page can be cut to one half. The other half stays in the file, but
+// no reader sees it.
+func TestTextOutsideThePageBelongsToNoPage(t *testing.T) {
+	d := newDraft().object(1, "<</Type/Catalog/Pages 2 0 R>>").object(2, "<</Type/Pages/Count 1/Kids[10 0 R]/MediaBox[0 0 800 600]>>")
+	d.object(10, "<</Type/Page/Parent 2 0 R/CropBox[400 0 800 600]/Contents 11 0 R/Resources<</Font<</F1 "+plainFont+">>>>>>")
+	d.stream(11, "", "BT /F1 9 Tf 50 500 Td (Left Half) Tj ET BT /F1 9 Tf 450 500 Td (Right Half) Tj ET")
+	r := salvage(t, d.Bytes())
+	got := map[string]int{}
+	for _, x := range r.Text {
+		got[x.Text] = x.Page
+	}
+	if len(got) != 2 || got["Left Half"] != 0 || got["Right Half"] != 1 {
+		t.Errorf("%v", got)
+	}
+}

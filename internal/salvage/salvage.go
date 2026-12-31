@@ -28,7 +28,7 @@ import (
 )
 
 // Version changes whenever the same file would give another result.
-const Version = "salvage-1"
+const Version = "salvage-2"
 
 // Limits bound the work for one file.
 type Limits struct {

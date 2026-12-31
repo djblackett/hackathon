@@ -18,6 +18,7 @@ import subprocess
 import sys
 import time
 import unicodedata
+import zlib
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -200,5 +201,31 @@ def pdf(half, program):
     return rows
 
 
+def pictures(half, program):
+    """Decodes every JPEG that is called whole with a second program. Needs Pillow."""
+    import io
+
+    from PIL import Image
+    folder = WORK / f"pdf-{half}"
+    got, _, _ = analyze(program, folder, "--recover-damaged")
+    counts, same = Counter(), 0
+    for name, f in sorted(got.items()):
+        b = (folder / name).read_bytes()
+        for p in ((f.get("evidence") or {}).get("recovered") or {}).get("parts") or []:
+            if p["kind"] != "picture":
+                continue
+            counts[p.get("format", ""), "whole" if p["whole"] else "not whole"] += 1
+            if p.get("format") == "jpeg" and p["whole"]:
+                try:
+                    data = b[p["from"]:p["to"]]
+                    if p.get("method", "").startswith("FlateDecode"):
+                        data = zlib.decompressobj().decompress(data)
+                    Image.open(io.BytesIO(data)).load()
+                    same += 1
+                except Exception as e:
+                    print(name, p["id"], e)
+    print(json.dumps({"parts": {" ".join(k).strip(): v for k, v in counts.items()}, "jpegDecoded": same}, indent=1))
+
+
 if __name__ == "__main__":
-    dict(pdf=pdf)[sys.argv[1]](*sys.argv[2:])
+    dict(pdf=pdf, pictures=pictures)[sys.argv[1]](*sys.argv[2:])

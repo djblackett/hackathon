@@ -1,0 +1,408 @@
+{
+ "what": "M7a: names and text from damaged PDF files. evaluation/recover/measure.py, corpus in evaluation/recover/sources.json",
+ "heldOut": {
+  "half": "held",
+  "sources": 90,
+  "files": 788,
+  "seconds": {
+   "plain": 7.3,
+   "recovery": 13.0
+  },
+  "peakMB": 753,
+  "intactNamesChanged": 0,
+  "byDamage": {
+   "intact": {
+    "files": 90,
+    "namedBefore": 79,
+    "unnamed": 11,
+    "withText": 0,
+    "named": 0,
+    "verdicts": {}
+   },
+   "cut 50-80 %": {
+    "files": 90,
+    "namedBefore": 0,
+    "unnamed": 90,
+    "withText": 75,
+    "named": 68,
+    "verdicts": {
+     "title": 46,
+     "page 1": 22
+    }
+   },
+   "cut 90 %": {
+    "files": 90,
+    "namedBefore": 0,
+    "unnamed": 90,
+    "withText": 80,
+    "named": 74,
+    "verdicts": {
+     "title": 50,
+     "page 1": 23,
+     "wrong": 1
+    }
+   },
+   "no index": {
+    "files": 81,
+    "namedBefore": 21,
+    "unnamed": 60,
+    "withText": 55,
+    "named": 53,
+    "verdicts": {
+     "page 1": 16,
+     "title": 36,
+     "wrong": 1
+    }
+   },
+   "index zeroed": {
+    "files": 81,
+    "namedBefore": 0,
+    "unnamed": 81,
+    "withText": 76,
+    "named": 74,
+    "verdicts": {
+     "title": 51,
+     "page 1": 22,
+     "wrong": 1
+    }
+   },
+   "no beginning": {
+    "files": 90,
+    "namedBefore": 4,
+    "unnamed": 86,
+    "withText": 63,
+    "named": 15,
+    "verdicts": {
+     "page 1": 8,
+     "title": 6,
+     "document": 1
+    }
+   },
+   "hole": {
+    "files": 90,
+    "namedBefore": 75,
+    "unnamed": 15,
+    "withText": 4,
+    "named": 4,
+    "verdicts": {
+     "wrong": 1,
+     "title": 2,
+     "page 1": 1
+    }
+   },
+   "saved again, no index": {
+    "files": 88,
+    "namedBefore": 0,
+    "unnamed": 88,
+    "withText": 88,
+    "named": 88,
+    "verdicts": {
+     "title": 88
+    }
+   },
+   "saved again, cut": {
+    "files": 88,
+    "namedBefore": 0,
+    "unnamed": 88,
+    "withText": 87,
+    "named": 0,
+    "verdicts": {}
+   }
+  },
+  "cutUnnamed": 180,
+  "cutNamed": 142,
+  "cutShare": 0.789,
+  "cutShareAtLeast": 0.724,
+  "namedDamaged": 288,
+  "wrong": 4,
+  "wrongSources": 1,
+  "wrongAtMost": 0.035,
+  "wordsRead": 816017,
+  "wordsKnown": 815285,
+  "filesUnder95": 2,
+  "filesJudged": 346,
+  "historical": 0,
+  "notForReview": 0,
+  "medianMS": 19,
+  "maxMS": 149
+ },
+ "heldOutAfterFix": {
+  "half": "held",
+  "sources": 90,
+  "files": 788,
+  "seconds": {
+   "plain": 7.9,
+   "recovery": 13.1
+  },
+  "peakMB": 689,
+  "intactNamesChanged": 0,
+  "byDamage": {
+   "intact": {
+    "files": 90,
+    "namedBefore": 79,
+    "unnamed": 11,
+    "withText": 0,
+    "named": 0,
+    "verdicts": {}
+   },
+   "cut 50-80 %": {
+    "files": 90,
+    "namedBefore": 0,
+    "unnamed": 90,
+    "withText": 75,
+    "named": 68,
+    "verdicts": {
+     "title": 46,
+     "page 1": 22
+    }
+   },
+   "cut 90 %": {
+    "files": 90,
+    "namedBefore": 0,
+    "unnamed": 90,
+    "withText": 80,
+    "named": 74,
+    "verdicts": {
+     "title": 50,
+     "page 1": 24
+    }
+   },
+   "no index": {
+    "files": 81,
+    "namedBefore": 21,
+    "unnamed": 60,
+    "withText": 55,
+    "named": 53,
+    "verdicts": {
+     "page 1": 17,
+     "title": 36
+    }
+   },
+   "index zeroed": {
+    "files": 81,
+    "namedBefore": 0,
+    "unnamed": 81,
+    "withText": 76,
+    "named": 74,
+    "verdicts": {
+     "title": 51,
+     "page 1": 23
+    }
+   },
+   "no beginning": {
+    "files": 90,
+    "namedBefore": 4,
+    "unnamed": 86,
+    "withText": 63,
+    "named": 15,
+    "verdicts": {
+     "page 1": 8,
+     "title": 6,
+     "document": 1
+    }
+   },
+   "hole": {
+    "files": 90,
+    "namedBefore": 75,
+    "unnamed": 15,
+    "withText": 4,
+    "named": 4,
+    "verdicts": {
+     "page 1": 2,
+     "title": 2
+    }
+   },
+   "saved again, no index": {
+    "files": 88,
+    "namedBefore": 0,
+    "unnamed": 88,
+    "withText": 88,
+    "named": 88,
+    "verdicts": {
+     "title": 88
+    }
+   },
+   "saved again, cut": {
+    "files": 88,
+    "namedBefore": 0,
+    "unnamed": 88,
+    "withText": 87,
+    "named": 0,
+    "verdicts": {}
+   }
+  },
+  "cutUnnamed": 180,
+  "cutNamed": 142,
+  "cutShare": 0.789,
+  "cutShareAtLeast": 0.724,
+  "namedDamaged": 288,
+  "wrong": 0,
+  "wrongSources": 0,
+  "wrongAtMost": 0.013,
+  "wordsRead": 816017,
+  "wordsKnown": 815285,
+  "filesUnder95": 2,
+  "filesJudged": 346,
+  "historical": 0,
+  "notForReview": 0,
+  "medianMS": 19,
+  "maxMS": 152
+ },
+ "development": {
+  "half": "dev",
+  "sources": 40,
+  "files": 348,
+  "seconds": {
+   "plain": 2.4,
+   "recovery": 4.6
+  },
+  "peakMB": 262,
+  "intactNamesChanged": 0,
+  "byDamage": {
+   "intact": {
+    "files": 40,
+    "namedBefore": 37,
+    "unnamed": 3,
+    "withText": 0,
+    "named": 0,
+    "verdicts": {}
+   },
+   "cut 50-80 %": {
+    "files": 40,
+    "namedBefore": 0,
+    "unnamed": 40,
+    "withText": 34,
+    "named": 30,
+    "verdicts": {
+     "title": 20,
+     "page 1": 10
+    }
+   },
+   "cut 90 %": {
+    "files": 40,
+    "namedBefore": 0,
+    "unnamed": 40,
+    "withText": 34,
+    "named": 31,
+    "verdicts": {
+     "title": 21,
+     "page 1": 10
+    }
+   },
+   "no index": {
+    "files": 36,
+    "namedBefore": 12,
+    "unnamed": 24,
+    "withText": 19,
+    "named": 17,
+    "verdicts": {
+     "title": 11,
+     "page 1": 6
+    }
+   },
+   "index zeroed": {
+    "files": 36,
+    "namedBefore": 0,
+    "unnamed": 36,
+    "withText": 31,
+    "named": 29,
+    "verdicts": {
+     "title": 19,
+     "page 1": 10
+    }
+   },
+   "no beginning": {
+    "files": 40,
+    "namedBefore": 0,
+    "unnamed": 40,
+    "withText": 29,
+    "named": 5,
+    "verdicts": {
+     "document": 1,
+     "page 1": 1,
+     "title": 3
+    }
+   },
+   "hole": {
+    "files": 40,
+    "namedBefore": 34,
+    "unnamed": 6,
+    "withText": 3,
+    "named": 3,
+    "verdicts": {
+     "title": 2,
+     "page 1": 1
+    }
+   },
+   "saved again, no index": {
+    "files": 38,
+    "namedBefore": 0,
+    "unnamed": 38,
+    "withText": 38,
+    "named": 38,
+    "verdicts": {
+     "title": 38
+    }
+   },
+   "saved again, cut": {
+    "files": 38,
+    "namedBefore": 0,
+    "unnamed": 38,
+    "withText": 38,
+    "named": 0,
+    "verdicts": {}
+   }
+  },
+  "cutUnnamed": 80,
+  "cutNamed": 61,
+  "cutShare": 0.762,
+  "cutShareAtLeast": 0.659,
+  "namedDamaged": 115,
+  "wrong": 0,
+  "wrongSources": 0,
+  "wrongAtMost": 0.032,
+  "wordsRead": 251002,
+  "wordsKnown": 250962,
+  "filesUnder95": 0,
+  "filesJudged": 151,
+  "historical": 0,
+  "notForReview": 0,
+  "medianMS": 14.0,
+  "maxMS": 59
+ },
+ "perSource": {
+  "heldSources": 90,
+  "cutNamedInBothVariants": 68,
+  "cutNamedInAtLeastOne": 74
+ },
+ "readable": {
+  "cutFiles": 180,
+  "originalHasReadableText": 172,
+  "textRecovered": 155,
+  "named": 142,
+  "encrypted": 4
+ },
+ "judgedByEye": {
+  "namedCutFiles": 142,
+  "publishedTitle": 96,
+  "otherTextOfPage1": 45,
+  "contradicts": 1,
+  "ofWhichJournalOrRepositoryNameSources": 3
+ },
+ "pictures": {
+  "jpegWhole": 1597,
+  "decodedByPillow": 1597,
+  "jpegNotWhole": 34
+ },
+ "m6eCutPDFs": {
+  "files": 19,
+  "namedBefore": 0,
+  "named": 10,
+  "note": "seen before, so no independent evidence"
+ },
+ "regression": {
+  "m6eFiles": 1309,
+  "changedWithoutFlag": 0
+ },
+ "peakMBWithoutEvidenceInReport": 187
+}
