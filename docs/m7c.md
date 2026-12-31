@@ -41,6 +41,8 @@ A checksum shows that a part is as it was stored. It doesn't show who made it, t
 
 **Text is no copy.** `recovered-text.txt` is made from the letters that could be read. It marks breaks, unreadable pages, assumed letters and text that was replaced later. Since a document can imitate such marks, the manifest repeats them with line numbers.
 
+> **Changed in [M8a](m8a.md):** only a matching checksum makes a part `complete`. The two marks "both ends are there, and the structure agrees" and "decoded" are now `unconfirmed`, with an own field `integrity`. The 6 archive parts below are right: they were compared with the wrong file.
+
 ## Result
 
 The damaged files of [M7a](m7a.md) and [M7b](m7b.md) were exported, and every part was compared with the intact original by `qpdf` or Python's `zipfile`. Those files were seen before, so this is a check and not a new estimate.

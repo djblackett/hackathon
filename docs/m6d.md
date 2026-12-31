@@ -218,6 +218,8 @@ With 10,000 files it takes about a fifth of that. **Many copies with contradicti
 
 Each file is offered at most five names per equality and asks at most eight counterparts, so work grows with the number of files. Two runs gave the same report in every case.
 
+> **Since [M8a](m8a.md)** the two large cases need about 300 MB, and `--compact` writes 16 MB instead of 128 MB.
+
 **The memory shown is that of the whole process.** `combine` has no limit of its own: it holds the reports it reads and the one it writes.
 
 ### Checked by tests

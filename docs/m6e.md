@@ -228,7 +228,7 @@ The held-out scan took 24 s and 341 MB. Grouping took 0.05 s of that.
 
 - The largest one has 120,000 memberships. One decision takes about 0.3 KB.
 - **Memory is that of the whole process.** `--memory` of `relate` limits only its index. Grouping has no limit of its own and needs about 6 KB for each file.
-- **The large reports of [M6d](m6d.md) remain in `combine`:** 50,000 equal files with different names still give 145 MB and need 1.1 GB. `collections` reads that report piece by piece, with 235 MB, and writes 19 MB.
+- **Solved in [M8a](m8a.md): the large reports of [M6d](m6d.md) in `combine`.** Before that, 50,000 equal files with different names gave 145 MB and needed 1.1 GB. `collections` reads that report piece by piece, with 235 MB, and writes 19 MB.
 - **A scan doesn't get there with equal files.** It analyses one of each, so all have the same name. 50,000 real copies took 30 s and 480 to 630 MB.
 
 ### Checked by tests

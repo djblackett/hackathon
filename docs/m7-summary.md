@@ -64,6 +64,8 @@ If you decide for it, it should do only this:
 
 ## Proposal for M8: consolidate
 
+> Point 2 and much of point 4 were done in [M8a](m8a.md). The plan for the rest is in the [M8b proposal](m8b-proposal.md).
+
 In this order:
 
 1. **Try it with people and real recovered files.** All damage here was made by a script.

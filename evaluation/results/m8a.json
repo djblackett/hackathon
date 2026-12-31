@@ -1,0 +1,305 @@
+{
+ "milestone": "M8a",
+ "baseline": "M7c, 891b28a",
+ "note": "Best of three alternating runs. Peak memory is that of the largest process unless it says otherwise. The document lists were seen in M7, so they are a check and no independent estimate.",
+ "ordinaryReading": {
+  "dev": {
+   "files": 89,
+   "namedBefore": 67,
+   "namedAfter": 80,
+   "failedBefore": 3,
+   "failedAfter": 1,
+   "calledDamagedBefore": 14,
+   "calledDamagedAfter": 0
+  },
+  "held": {
+   "files": 170,
+   "namedBefore": 123,
+   "namedAfter": 155,
+   "failedBefore": 6,
+   "failedAfter": 0,
+   "calledDamagedBefore": 28,
+   "calledDamagedAfter": 0
+  },
+  "pdfNamesBothLists": {
+   "title": [
+    66,
+    79
+   ],
+   "page 1": [
+    39,
+    35
+   ],
+   "none": [
+    14,
+    7
+   ],
+   "wrong": [
+    9,
+    9
+   ],
+   "order": "before, after"
+  }
+ },
+ "compare": {
+  "start": {
+   "before": {
+    "seconds": 0.01,
+    "peakMb": 21
+   },
+   "after": {
+    "seconds": 0.01,
+    "peakMb": 20
+   }
+  },
+  "analyse 170 intact documents": {
+   "before": {
+    "seconds": 19.81,
+    "peakMb": 353
+   },
+   "after": {
+    "seconds": 21.41,
+    "peakMb": 346
+   }
+  },
+  "measure 120 pictures": {
+   "before": {
+    "seconds": 0.36,
+    "peakMb": 70
+   },
+   "after": {
+    "seconds": 0.35,
+    "peakMb": 79
+   }
+  },
+  "relate 979 files by text, versions and pictures": {
+   "before": {
+    "seconds": 9.54,
+    "peakMb": 263
+   },
+   "after": {
+    "seconds": 9.44,
+    "peakMb": 263
+   }
+  },
+  "combine 50,000 equal texts": {
+   "before": {
+    "seconds": 2.55,
+    "peakMb": 964,
+    "reportMb": 127.1
+   },
+   "after": {
+    "seconds": 2.38,
+    "peakMb": 297,
+    "reportMb": 127.1
+   },
+   "afterCompact": {
+    "seconds": 2.44,
+    "peakMb": 264,
+    "reportMb": 16.3
+   }
+  },
+  "export parts of 387 damaged Office files": {
+   "before": {
+    "seconds": 5.55,
+    "peakMb": 44
+   },
+   "after": {
+    "seconds": 5.54,
+    "peakMb": 43
+   }
+  },
+  "reopen the review of 979 files": {
+   "before": {
+    "seconds": 0.02,
+    "peakMb": 23
+   },
+   "after": {
+    "seconds": 0.02,
+    "peakMb": 23
+   }
+  },
+  "collections build, 100,000 equal files": {
+   "before": {
+    "seconds": 63.57,
+    "peakMb": 447
+   },
+   "after": {
+    "seconds": 0.96,
+    "peakMb": 373
+   }
+  }
+ },
+ "allProcesses": {
+  "work": "collections scan of 979 files",
+  "workers4": {
+   "peakAllMb": 663,
+   "peakProgramMb": 158,
+   "processes": 9
+  },
+  "workers12": {
+   "peakAllMb": 1211,
+   "peakProgramMb": 359,
+   "processes": 25
+  }
+ },
+ "catalog": {
+  "10000": {
+   "a page by path, worst of 5, ms": 0.211,
+   "a page by proposed name, worst of 5, ms": 1.071,
+   "a page by size, reversed, worst of 5, ms": 1.015,
+   "collections": 2666,
+   "collections, worst of 5, ms": 0.054,
+   "copied files, worst of 5, ms": 0.128,
+   "counts for the filters, worst of 5, ms": 0.496,
+   "duplicate groups, worst of 5, ms": 0.509,
+   "files": 10000,
+   "files of a collection, worst of 5, ms": 0.246,
+   "heap_mb": 16.123268127441406,
+   "members, worst of 5, ms": 0.003,
+   "one file, worst of 5, ms": 0.081,
+   "open_ms": 94.23,
+   "reports_mb": 12.0,
+   "text in names, worst of 5, ms": 0.775,
+   "version families, worst of 5, ms": 0.036
+  },
+  "100000": {
+   "a page by path, worst of 5, ms": 6.424,
+   "a page by proposed name, worst of 5, ms": 20.105,
+   "a page by size, reversed, worst of 5, ms": 23.763,
+   "collections": 26666,
+   "collections, worst of 5, ms": 0.52,
+   "copied files, worst of 5, ms": 3.221,
+   "counts for the filters, worst of 5, ms": 4.473,
+   "duplicate groups, worst of 5, ms": 10.927,
+   "files": 100000,
+   "files of a collection, worst of 5, ms": 2.17,
+   "heap_mb": 155.6251220703125,
+   "members, worst of 5, ms": 0.006,
+   "one file, worst of 5, ms": 0.096,
+   "open_ms": 1037.108,
+   "reports_mb": 120.6,
+   "text in names, worst of 5, ms": 8.828,
+   "version families, worst of 5, ms": 0.042
+  }
+ },
+ "combineScale": {
+  "equal bytes, groups of 20, 50000": {
+   "seconds": 2.4,
+   "peak_mb": 306,
+   "report_mb": 130.0,
+   "input_mb": 18.4,
+   "listed": 50000,
+   "same_twice": true
+  },
+  "unrelated, 50000": {
+   "seconds": 0.29,
+   "peak_mb": 198,
+   "report_mb": 0.0,
+   "input_mb": 18.4,
+   "listed": 0,
+   "same_twice": true
+  },
+  "pairs of equal texts, 50000": {
+   "seconds": 0.67,
+   "peak_mb": 216,
+   "report_mb": 15.6,
+   "input_mb": 22.8,
+   "listed": 16667,
+   "same_twice": true
+  },
+  "one group of equal texts, 50000": {
+   "seconds": 2.4,
+   "peak_mb": 293,
+   "report_mb": 128.0,
+   "input_mb": 19.4,
+   "listed": 50000,
+   "same_twice": true
+  },
+  "one family of versions, 50000": {
+   "seconds": 1.55,
+   "peak_mb": 313,
+   "report_mb": 49.8,
+   "input_mb": 19.4,
+   "listed": 50000,
+   "same_twice": true
+  },
+  "one form, 50000": {
+   "seconds": 0.45,
+   "peak_mb": 200,
+   "report_mb": 15.2,
+   "input_mb": 19.4,
+   "listed": 33333,
+   "same_twice": true
+  },
+  "looks in tens, 50000": {
+   "seconds": 0.53,
+   "peak_mb": 227,
+   "report_mb": 16.4,
+   "input_mb": 20.3,
+   "listed": 33333,
+   "same_twice": true
+  },
+  "all cut from one file, 50000": {
+   "seconds": 1.83,
+   "peak_mb": 405,
+   "report_mb": 50.1,
+   "input_mb": 28.2,
+   "listed": 49999,
+   "same_twice": true
+  },
+  "ambiguous, 50000": {
+   "seconds": 0.49,
+   "peak_mb": 256,
+   "report_mb": 14.8,
+   "input_mb": 29.5,
+   "listed": 33333,
+   "same_twice": true
+  }
+ },
+ "regression": {
+  "identical": [
+   "relate with all options on 330 files",
+   "images on 330 files",
+   "scan and copying program on testdata/recovered",
+   "collections list, show, plan and check on an M7 folder"
+  ],
+  "collectionsScan": {
+   "dev": {
+    "files": 330,
+    "namesChanged": 16,
+    "newlyNamed": 14,
+    "lost": 0,
+    "noLongerCalledDamaged": 9,
+    "collections": [
+     142,
+     142
+    ]
+   },
+   "held": {
+    "files": 979,
+    "namesChanged": 54,
+    "newlyNamed": 50,
+    "lost": 0,
+    "noLongerCalledDamaged": 40,
+    "collections": [
+     410,
+     411
+    ]
+   }
+  },
+  "knownWorse": [
+   "one PDF title loses the letters rt, which its font does not explain"
+  ]
+ },
+ "prototype": {
+  "framework": "Wails v3.2.0",
+  "ran": false,
+  "bytes": {
+   "windows/amd64": 19353600,
+   "linux/amd64 purego": 18682119,
+   "darwin/arm64 purego": 17386162,
+   "command line, windows/amd64": 17286656
+  }
+ }
+}

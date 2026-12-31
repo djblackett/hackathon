@@ -226,6 +226,18 @@ go run ./cmd/recovername vision --ocr ./recovered   # read text first, look only
 
 The program never downloads anything and sends nothing anywhere. **Every suggestion is unverified and needs review.** Between one in eight and one in four is wrong at least in part, depending on the pictures. `--local-vision` adds the same evidence to `recovername scan` and `client --explain`. Suggested names in the plan do not change. See [M4b.2](docs/m4b-2.md) for setup, GPU use, accuracy and limits.
 
+### Where to start
+
+```sh
+go run ./cmd/recovername doctor                          # what is installed; every optional part may be missing
+go run ./cmd/recovername collections scan ./recovered    # names, relations and groups, in one private folder
+go run ./cmd/recovername collections review              # decide about the groups
+go run ./cmd/recovername recover ./recovered             # what survives in damaged files
+go run ./cmd/recovername collections plan                # a name and a folder for every file, for you to edit
+```
+
+These commands change no source file. The exit status is 0 when all went well, 1 for an error, and 3 for a valid but incomplete result. The next sections explain the single steps. For the structure of the program see [Application architecture](docs/application-architecture.md), for the planned desktop program the [M8b proposal](docs/m8b-proposal.md).
+
 ### Analyze with a chosen amount of work
 
 `analyze` is the shortest way to good names for a folder. It runs the local steps below in a sensible order, each only where it could still help, and prints a proposed name with its reasons for every file. Both programs have the same command:
@@ -292,6 +304,7 @@ go run ./cmd/client combine --from names.json --relations relations.json      # 
 - **Uncertain relations give marked names only,** such as `regional-population-report-possible-fragment.pdf`. Numbers, dates, people and organisations never cross them. `--verified-only` leaves these names out.
 - **A file's own name always stays.** Invoices and orders that name each other, and forms filled in twice, don't share names.
 - **Nothing is renamed,** and every suggestion needs review.
+- **For folders with many copies,** `--compact` writes a much smaller report with the same facts.
 
 In tests, a third of the unnamed documents got a usable name. For pictures the gain was small. If a folder holds many copies, `analyze --reuse-copies` opens only one of each. See [M6d](docs/m6d.md).
 
