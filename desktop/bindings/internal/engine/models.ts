@@ -940,6 +940,11 @@ export enum Sort {
      */
     $zero = "",
 
+    /**
+     * ByFiles orders groups by their size.
+     */
+    ByFiles = "files",
+
     ByPath = "path",
 
     /**
@@ -950,11 +955,6 @@ export enum Sort {
     ByType = "type",
     ByCopies = "copies",
     ByStrength = "confidence",
-
-    /**
-     * ByFiles orders groups by their size.
-     */
-    ByFiles = "files",
 };
 
 /**

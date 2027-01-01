@@ -17,6 +17,10 @@ import (
 	"github.com/djblackett/bootdev-hackathon/internal/preview"
 )
 
+var numbers atomic.Int64
+
+func next() int { return int(numbers.Add(1)) }
+
 // real opens a review of files that exist.
 func real(t *testing.T, files map[string][]byte) (r *Review, session int, ids map[string]string, sources, reports string) {
 	t.Helper()
@@ -74,7 +78,7 @@ func TestPreviewsChangeNothing(t *testing.T) {
 			var status, why string
 			switch kind {
 			case engine.ShowPicture:
-				x, err := r.Picture(session, id)
+				x, err := r.Picture(session, next(), id)
 				if err != nil {
 					t.Error(name, err)
 				}
@@ -85,13 +89,13 @@ func TestPreviewsChangeNothing(t *testing.T) {
 				}
 				status, why = string(x.Status), x.Why
 			case engine.ShowPage:
-				x, err := r.Page(session, id, 1)
+				x, err := r.Page(session, next(), id, 1)
 				if err != nil {
 					t.Error(name, err)
 				}
 				status, why = string(x.Status), x.Why
 			case engine.ShowText:
-				x, err := r.Text(session, id)
+				x, err := r.Text(session, next(), id)
 				if err != nil {
 					t.Error(name, err)
 				}
@@ -113,8 +117,8 @@ func TestPreviewsChangeNothing(t *testing.T) {
 }
 
 // slow replaces the work of a preview, which then lasts until it is stopped.
-func slow(r *Review, session int, id string, started chan<- string) (string, error) {
-	return look(r, session, id, func(ctx context.Context, _ *engine.Catalog) (string, error) {
+func slow(r *Review, session, number int, id string, started chan<- string) (string, error) {
+	return look(r, session, number, id, func(ctx context.Context, _ *engine.Catalog) (string, error) {
 		started <- id
 		<-ctx.Done()
 		return "", ctx.Err()
@@ -125,8 +129,10 @@ func TestPreviewsAreStopped(t *testing.T) {
 	r, session, ids, _, _ := real(t, map[string][]byte{"a.txt": []byte("The harbour was quiet."), "b.txt": []byte("Nobody came at all.")})
 	a, b := ids["a.txt"], ids["b.txt"]
 	started, ended := make(chan string, 100), make(chan error, 100)
-	begin := func(id string) {
-		go func() { _, err := slow(r, session, id, started); ended <- err }()
+	begin := func(id string) (number int) {
+		number = next()
+		go func() { _, err := slow(r, session, number, id, started); ended <- err }()
+		return number
 	}
 	stopped := func(when string) {
 		t.Helper()
@@ -147,27 +153,36 @@ func TestPreviewsAreStopped(t *testing.T) {
 		t.Error(err)
 	}
 	// The next one ends it and is made.
-	if x, err := r.Text(session, b); err != nil || x.Text != "Nobody came at all." {
+	if x, err := r.Text(session, next(), b); err != nil || x.Text != "Nobody came at all." {
 		t.Errorf("%v %+v", err, x)
 	}
 	stopped("by the next one")
 
-	begin(a)
+	late := next()
+	n := begin(a)
 	<-started
-	r.StopPreview(b) // another file, which comes too late
+	r.StopPreview(late) // calls can overtake each other
+	if _, err := r.Text(session, late, a); err != errStopped {
+		t.Errorf("an older question: %v", err)
+	}
 	select {
 	case <-ended:
 		t.Error("the wrong preview was stopped")
 	case <-time.After(50 * time.Millisecond):
 	}
-	r.StopPreview(a)
+	r.StopPreview(n)
 	stopped("by leaving the file")
+	n = next()
+	r.StopPreview(n)
+	if _, err := r.Text(session, n, a); err != errStopped {
+		t.Errorf("stopped before it came: %v", err)
+	}
 
 	begin(a)
 	<-started
 	r.Close()
 	stopped("by closing the review")
-	if _, err := r.Text(session, a); err != errStale {
+	if _, err := r.Text(session, next(), a); err != errStale {
 		t.Errorf("after closing: %v", err)
 	}
 
@@ -196,7 +211,7 @@ func TestManyPreviewsAtOnce(t *testing.T) {
 	var all sync.WaitGroup
 	for range 200 {
 		all.Go(func() {
-			_, _ = look(r, session, ids["a.png"], func(ctx context.Context, c *engine.Catalog) (engine.Image, error) {
+			_, _ = look(r, session, next(), ids["a.png"], func(ctx context.Context, c *engine.Catalog) (engine.Image, error) {
 				made.Add(1)
 				most.Store(max(most.Load(), running.Add(1)))
 				defer running.Add(-1)
@@ -209,16 +224,16 @@ func TestManyPreviewsAtOnce(t *testing.T) {
 		t.Errorf("%d workers at once", most.Load())
 	}
 	t.Logf("%d of 200 began", made.Load())
-	if x, err := r.Text(session, ids["b.txt"]); err != nil || x.Status != engine.ShowText {
+	if x, err := r.Text(session, next(), ids["b.txt"]); err != nil || x.Status != engine.ShowText {
 		t.Errorf("%v %+v", err, x)
 	}
 	// Closing while many are asked for.
 	for range 50 {
-		all.Go(func() { _, _ = r.Picture(session, ids["a.png"]) })
+		all.Go(func() { _, _ = r.Picture(session, next(), ids["a.png"]) })
 	}
 	r.Close()
 	all.Wait()
-	if _, err := r.Picture(session, ids["a.png"]); err != errStale {
+	if _, err := r.Picture(session, next(), ids["a.png"]); err != errStale {
 		t.Error(err)
 	}
 }
@@ -226,19 +241,19 @@ func TestManyPreviewsAtOnce(t *testing.T) {
 func TestPreviewsTakeOnlyIDs(t *testing.T) {
 	r, session, ids, sources, _ := real(t, map[string][]byte{"a.txt": []byte("The harbour was quiet.")})
 	for _, id := range []string{"", "a.txt", filepath.Join(sources, "a.txt"), "../a.txt", `\\server\share`, strings.Repeat("a", 1<<20)} {
-		if x, err := r.Text(session, id); err == nil || strings.Contains(err.Error(), "a.txt") {
+		if x, err := r.Text(session, next(), id); err == nil || strings.Contains(err.Error(), "a.txt") {
 			t.Errorf("%.40q: %v %+v", id, err, x)
 		}
-		if x, err := r.Picture(session, id); err == nil {
+		if x, err := r.Picture(session, next(), id); err == nil {
 			t.Errorf("%.40q: %+v", id, x)
 		}
 	}
 	for _, page := range []int{-1, 0, 1, 1 << 40} {
-		if x, err := r.Page(session, ids["a.txt"], page); err != nil || x.Status != preview.None {
+		if x, err := r.Page(session, next(), ids["a.txt"], page); err != nil || x.Status != preview.None {
 			t.Errorf("page %d: %v %+v", page, err, x)
 		}
 	}
-	if _, err := r.Text(session+1, ids["a.txt"]); err != errStale {
+	if _, err := r.Text(session+1, next(), ids["a.txt"]); err != errStale {
 		t.Error(err)
 	}
 }

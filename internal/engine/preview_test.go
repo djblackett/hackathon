@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"image/jpeg"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime"
 	"slices"
@@ -279,6 +280,40 @@ func TestPlacesThatAreNotOpened(t *testing.T) {
 		if _, err := c.Text(t.Context(), c.rows[n].ID); err == nil || strings.Contains(err.Error(), "note") || time.Since(begin) > time.Second {
 			t.Errorf("%q: %v after %s", path, err, time.Since(begin))
 		}
+	}
+}
+
+// A folder that became a link is not followed, wherever it leads.
+func TestLinkedFoldersAreNotFollowed(t *testing.T) {
+	c, p, id := shown(t, map[string][]byte{"a/b/note.txt": []byte("The harbour was quiet.")})
+	if !straight(p.at("a/b/note.txt")) || !straight(p.at("a/missing/note.txt")) {
+		t.Error("a folder passed for a link")
+	}
+	if err := os.Rename(p.at("a"), p.at("z")); err != nil {
+		t.Fatal(err)
+	}
+	join(t, p.at("z"), p.at("a"))
+	var no Refusal
+	if x, err := c.Text(t.Context(), id("a/b/note.txt")); !errors.As(err, &no) || !strings.Contains(no.Why, "link") {
+		t.Errorf("%v %+v", err, x)
+	}
+	if err := os.Remove(p.at("a")); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// join makes a link to a folder, or on Windows a junction, which needs no
+// privilege.
+func join(t *testing.T, to, at string) {
+	t.Helper()
+	if runtime.GOOS == "windows" {
+		if out, err := exec.Command("cmd", "/c", "mklink", "/J", at, to).CombinedOutput(); err != nil {
+			t.Fatalf("%v: %s", err, out)
+		}
+		return
+	}
+	if err := os.Symlink(to, at); err != nil {
+		t.Fatal(err)
 	}
 }
 

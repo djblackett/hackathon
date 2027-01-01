@@ -145,6 +145,9 @@ func (c *Catalog) source(ctx context.Context, id string) (source, error) {
 	if !onThisComputer(f.Path, runtime.GOOS == "windows") {
 		return s, Refusal{"The report names a place that is not opened for previews, such as another computer."}
 	}
+	if !straight(f.Path) {
+		return s, Refusal{"The way to the file leads through a link, which is not followed."}
+	}
 	// A missing file is told below, by Look.
 	if s.st, err = os.Lstat(f.Path); err == nil && elsewhere(s.st) {
 		return s, Refusal{"The file is not on this computer, only its name is. Showing it would fetch it from the cloud."}
@@ -267,7 +270,8 @@ func (c *Catalog) Text(ctx context.Context, id string) (Text, error) {
 	if err := s.still(); err != nil {
 		return Text{}, err
 	}
-	return out, c.recognised(id, &out)
+	err = c.recognised(id, &out)
+	return out, err
 }
 
 // survivors looks for text in single parts of a file that can't be read as a whole.

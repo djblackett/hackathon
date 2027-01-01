@@ -101,15 +101,16 @@ export function Overview(session: number): $CancellablePromise<engine$0.Overview
 /**
  * Page returns a picture of one page of a PDF, counted from 1.
  */
-export function Page(session: number, id: string, page: number): $CancellablePromise<engine$0.Image> {
-    return $Call.ByName("github.com/djblackett/bootdev-hackathon/desktop/bridge.Review.Page", session, id, page);
+export function Page(session: number, $number: number, id: string, page: number): $CancellablePromise<engine$0.Image> {
+    return $Call.ByName("github.com/djblackett/bootdev-hackathon/desktop/bridge.Review.Page", session, $number, id, page);
 }
 
 /**
  * Picture opens a picture in a process of its own and returns a small new one.
+ * Number has to be higher than that of every preview before.
  */
-export function Picture(session: number, id: string): $CancellablePromise<engine$0.Image> {
-    return $Call.ByName("github.com/djblackett/bootdev-hackathon/desktop/bridge.Review.Picture", session, id);
+export function Picture(session: number, $number: number, id: string): $CancellablePromise<engine$0.Image> {
+    return $Call.ByName("github.com/djblackett/bootdev-hackathon/desktop/bridge.Review.Picture", session, $number, id);
 }
 
 /**
@@ -120,15 +121,15 @@ export function Related(session: number, id: string, kin: engine$0.Kin, w: engin
 }
 
 /**
- * StopPreview ends the preview of a file that is no longer looked at.
+ * StopPreview ends the preview with this number, as nobody looks at it any more.
  */
-export function StopPreview(id: string): $CancellablePromise<void> {
-    return $Call.ByName("github.com/djblackett/bootdev-hackathon/desktop/bridge.Review.StopPreview", id);
+export function StopPreview($number: number): $CancellablePromise<void> {
+    return $Call.ByName("github.com/djblackett/bootdev-hackathon/desktop/bridge.Review.StopPreview", $number);
 }
 
 /**
  * Text returns the beginning of the text in a file.
  */
-export function Text(session: number, id: string): $CancellablePromise<engine$0.Text> {
-    return $Call.ByName("github.com/djblackett/bootdev-hackathon/desktop/bridge.Review.Text", session, id);
+export function Text(session: number, $number: number, id: string): $CancellablePromise<engine$0.Text> {
+    return $Call.ByName("github.com/djblackett/bootdev-hackathon/desktop/bridge.Review.Text", session, $number, id);
 }

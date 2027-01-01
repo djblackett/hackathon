@@ -12,6 +12,12 @@ export enum Channel {
     $zero = "",
 
     /**
+     * ChannelRelated is what another file says. It never confirms anything: it is
+     * weaker than all that a file states itself.
+     */
+    ChannelRelated = "related",
+
+    /**
      * text decoded from the file
      */
     ChannelContent = "content",
@@ -35,12 +41,6 @@ export enum Channel {
      * names, folders and times kept by the filesystem
      */
     ChannelOutside = "outside",
-
-    /**
-     * ChannelRelated is what another file says. It never confirms anything: it is
-     * weaker than all that a file states itself.
-     */
-    ChannelRelated = "related",
 };
 
 /**

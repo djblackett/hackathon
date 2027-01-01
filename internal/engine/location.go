@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"os"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -30,6 +31,28 @@ func onThisComputer(path string, windows bool) bool {
 		base, _, _ := strings.Cut(part, ".")
 		if part == "" || strings.ContainsAny(part, `<>:"|?*`) || strings.TrimRight(part, ". ") != part || device.MatchString(strings.TrimSpace(base)) {
 			return false // streams, devices, and names that Windows would change
+		}
+	}
+	return true
+}
+
+// straight says whether no folder on the way is a link. It begins at the top,
+// as asking for anything below a link would already follow it, and that can lead
+// to another computer. What is missing is no link.
+func straight(path string) bool {
+	top := filepath.VolumeName(path) + string(filepath.Separator)
+	rest := strings.Trim(filepath.Clean(path)[len(top):], string(filepath.Separator))
+	for part := range strings.SplitSeq(filepath.Dir(rest), string(filepath.Separator)) {
+		if part == "." {
+			break
+		}
+		top = filepath.Join(top, part)
+		st, err := os.Lstat(top)
+		if err != nil {
+			return true // the next check says why
+		}
+		if !st.IsDir() || st.Mode()&(os.ModeSymlink|os.ModeIrregular) != 0 {
+			return false
 		}
 	}
 	return true

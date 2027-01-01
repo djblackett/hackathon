@@ -236,7 +236,7 @@ go run ./cmd/recovername recover ./recovered             # what survives in dama
 go run ./cmd/recovername collections plan                # a name and a folder for every file, for you to edit
 ```
 
-These commands change no source file. The exit status is 0 when all went well, 1 for an error, and 3 for a valid but incomplete result. The next sections explain the single steps. For the structure of the program see [Application architecture](docs/application-architecture.md), for the read-only desktop prototype [M8b.2b](docs/m8b2b.md) and its [privacy architecture](docs/privacy-architecture.md).
+These commands change no source file. The exit status is 0 when all went well, 1 for an error, and 3 for a valid but incomplete result. The next sections explain the single steps. For the structure of the program see [Application architecture](docs/application-architecture.md), for the read-only desktop prototype [M8b.2b](docs/m8b2b.md), [previews of files](docs/m8b2c.md) and its [privacy architecture](docs/privacy-architecture.md).
 
 ### Analyze with a chosen amount of work
 

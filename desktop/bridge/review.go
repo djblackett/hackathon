@@ -48,7 +48,7 @@ func (r *Review) Close() {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	r.generation++
-	r.looks.end("")
+	r.looks.reset()
 	if r.catalog != nil {
 		r.catalog = nil
 		release()

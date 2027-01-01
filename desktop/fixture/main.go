@@ -91,7 +91,7 @@ func scan(sources, out string) error {
 	all := corpus.Hostile()
 	maps.Copy(all, corpus.Ordinary())
 	all["poster.jpg"] = corpus.JPEG(9900, 10_000) // nearly as large as is decoded at all
-	for i := range 40 { // to walk through quickly
+	for i := range 40 {                           // to walk through quickly
 		all[fmt.Sprintf("roll/shot-%02d.jpg", i)] = corpus.JPEG(1600+i, 1200)
 	}
 	for name, b := range all {

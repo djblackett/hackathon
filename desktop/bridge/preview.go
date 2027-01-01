@@ -1,5 +1,7 @@
 package bridge
 
+//lint:file-ignore ST1005 a person reads these errors in the window
+
 import (
 	"context"
 	"encoding/json"
@@ -15,38 +17,56 @@ import (
 const previewSide = 1024
 
 // looks makes one preview at a time. A new one ends the one before, as the
-// person has moved on.
+// person has moved on. The page numbers its questions, because calls can
+// overtake each other: an older one never ends a newer one.
 type looks struct {
 	mu   sync.Mutex
-	id   string
+	last int // the highest number that was begun or stopped
 	stop context.CancelFunc
 	turn chan struct{} // holds a value while a preview is made
 }
 
-func (l *looks) begin(id string) (context.Context, context.CancelFunc) {
+func (l *looks) begin(number int) (context.Context, context.CancelFunc, bool) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	if l.stop != nil {
-		l.stop()
+	if number <= l.last {
+		return nil, nil, false
 	}
+	l.halt()
 	ctx, stop := context.WithCancel(context.Background())
-	l.id, l.stop = id, stop
-	return ctx, stop
+	l.last, l.stop = number, stop
+	return ctx, stop, true
 }
 
-// end stops the preview of a file, or any if id is empty.
-func (l *looks) end(id string) {
+func (l *looks) halt() {
+	if l.stop != nil {
+		l.stop()
+		l.stop = nil
+	}
+}
+
+// end stops this preview, also if it has not begun yet.
+func (l *looks) end(number int) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	if l.stop != nil && (id == "" || id == l.id) {
-		l.stop()
+	if number >= l.last {
+		l.last = number
+		l.halt()
 	}
+}
+
+// reset stops any. The next page or review counts from the start again.
+func (l *looks) reset() {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.last = 0
+	l.halt()
 }
 
 // look makes one preview. It doesn't hold the lock of the review while it works,
 // so a slow file delays nothing else, and closing a review ends it. What it
 // refuses is told by no.
-func look[T any](r *Review, session int, id string, make func(context.Context, *engine.Catalog) (T, error), no func(why string) T) (_ T, err error) {
+func look[T any](r *Review, session, number int, id string, make func(context.Context, *engine.Catalog) (T, error), no func(why string) T) (_ T, err error) {
 	defer Observe()()
 	defer caught(&err)
 	var none T
@@ -56,8 +76,11 @@ func look[T any](r *Review, session int, id string, make func(context.Context, *
 		return none, errStale
 	}
 	c, dir := r.catalog, r.dir
-	ctx, stop := r.looks.begin(id) // before the lock is given up, so Close finds it
+	ctx, stop, ok := r.looks.begin(number) // before the lock is given up, so Close finds it
 	r.mu.RUnlock()
+	if !ok {
+		return none, errStopped
+	}
 	defer stop()
 	select {
 	case r.looks.turn <- struct{}{}:
@@ -99,31 +122,28 @@ func noImage(why string) engine.Image {
 }
 
 // Picture opens a picture in a process of its own and returns a small new one.
-func (r *Review) Picture(session int, id string) (engine.Image, error) {
-	return look(r, session, id, func(ctx context.Context, c *engine.Catalog) (engine.Image, error) {
+// Number has to be higher than that of every preview before.
+func (r *Review) Picture(session, number int, id string) (engine.Image, error) {
+	return look(r, session, number, id, func(ctx context.Context, c *engine.Catalog) (engine.Image, error) {
 		return c.Picture(ctx, id, previewSide)
 	}, noImage)
 }
 
 // Page returns a picture of one page of a PDF, counted from 1.
-func (r *Review) Page(session int, id string, page int) (engine.Image, error) {
-	return look(r, session, id, func(ctx context.Context, c *engine.Catalog) (engine.Image, error) {
+func (r *Review) Page(session, number int, id string, page int) (engine.Image, error) {
+	return look(r, session, number, id, func(ctx context.Context, c *engine.Catalog) (engine.Image, error) {
 		return c.Page(ctx, id, page, previewSide)
 	}, noImage)
 }
 
 // Text returns the beginning of the text in a file.
-func (r *Review) Text(session int, id string) (engine.Text, error) {
-	return look(r, session, id, func(ctx context.Context, c *engine.Catalog) (engine.Text, error) { return c.Text(ctx, id) },
+func (r *Review) Text(session, number int, id string) (engine.Text, error) {
+	return look(r, session, number, id, func(ctx context.Context, c *engine.Catalog) (engine.Text, error) { return c.Text(ctx, id) },
 		func(why string) engine.Text { return engine.Text{Status: string(preview.None), Why: why} })
 }
 
-// StopPreview ends the preview of a file that is no longer looked at.
-func (r *Review) StopPreview(id string) {
-	if id != "" {
-		r.looks.end(id)
-	}
-}
+// StopPreview ends the preview with this number, as nobody looks at it any more.
+func (r *Review) StopPreview(number int) { r.looks.end(number) }
 
 // ServiceShutdown is called when the program ends. It waits for a worker to be
 // gone. The system would end it as well, with this process.

@@ -677,7 +677,7 @@ func TestOldReportsAreReadOrRefused(t *testing.T) {
 // sources. What it may do to files is listed here by name.
 func TestTheEngineCannotTouchSources(t *testing.T) {
 	allowed := map[string][]string{
-		"os": {"Lstat", "SameFile", "FileInfo", "ReadFile", "ReadDir", "OpenFile", "O_RDWR", "O_CREATE", "ErrNotExist", "Remove", "Rename"},
+		"os": {"Lstat", "SameFile", "FileInfo", "ModeSymlink", "ModeIrregular", "ReadFile", "ReadDir", "OpenFile", "O_RDWR", "O_CREATE", "ErrNotExist", "Remove", "Rename"},
 		// Remove and Rename are only for reports, in workspace.go and scan.go.
 		"utils": {"CheckPath", "PrivateJSON", "Lock", "Unlock"},
 	}

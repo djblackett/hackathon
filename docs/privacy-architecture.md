@@ -2,7 +2,7 @@
 
 Written for: the owner of the project, and people who work on it or judge whether it fits their files.
 
-File review shows private names, paths and texts. This page says what keeps them on the computer, how each point was checked, and what is only assumed. It describes the desktop program in `desktop/`. For the command line see [M0](m0.md).
+File review shows private names, paths, texts and, if asked to, what is in files. This page says what keeps them on the computer, how each point was checked, and what is only assumed. It describes the desktop program in `desktop/`. For the command line see [M0](m0.md).
 
 **In short:** our own code makes no connection, and everything works without a network. Microsoft's WebView2, which draws the window, does make one, encrypted and with unknown contents. So the program must not be called "offline" or "isolated from the network". That connection is accepted for internal prototypes only, not for a public release.
 
@@ -13,7 +13,7 @@ File review shows private names, paths and texts. This page says what keeps them
 | Go program (engine and bridge) | the chosen review | makes no connection and opens no port |
 | Page (HTML, script) | answers of the bridge: names, paths, evidence, at most 100 rows each | forbidden by its content policy, except for the program itself |
 | WebView2 (Edge, by Microsoft) | everything that the page shows | **has the rights of the user, and uses them** |
-| Source files | are not opened | – |
+| Workers: our program, started again for one preview, and `pdftoppm` if installed | one source file, which a person asked to see | use none, but **are not kept from it**: they have the rights of the user |
 
 ## What was checked
 
@@ -24,9 +24,11 @@ File review shows private names, paths and texts. This page says what keeps them
 | The page reaches nothing else | content policy, and a browser test that fails on any other request | established |
 | A review is not changed | checksums, sizes and times after each stage, also with 2,950 damaged reviews | established for those runs |
 | The page can't name a file to read | no method takes a path; ids are looked up in the open review | established by tests |
-| Paths in a report are not followed | network paths, devices and streams in a report stay text | established by tests |
+| Paths in a report are not followed while browsing | network paths, devices and streams in a report stay text | established by tests |
+| A preview opens only the file that was analysed, on this computer | path judged before Windows is asked; links, cloud files and changed files refused; checksum compared up to 256 MB, above that only the size | established by tests, except for a drive letter that stands for a network drive, which is allowed |
+| A preview changes no source file | checksums, sizes and times around all previews of 33 files | established for those runs |
 | WebView2 gets no camera, microphone, location, notification or clipboard reading | refused when the window is made | set; not tried out |
-| The WebView2 profile holds no report text | searched for paths and proposed names after browsing 150 views | none found in two runs, **no guarantee** |
+| The WebView2 profile holds no report text | searched for paths and proposed names after browsing 150 views, and for words and names of previewed files after about 1,500 previews | none found, **no guarantee** |
 | What WebView2 sends | encrypted | **unknown** |
 | WebView2 behaves the same after its next update | – | **unknown**, it updates itself |
 
@@ -90,7 +92,9 @@ Open questions for the first way:
 - someone who can change the program or its reports. Changed reports are checked for form, not for truth
 - screenshots, screen sharing and the clipboard
 
-Worker processes and limits of time and memory are **not a sandbox**. A worker has all rights of the user.
+Worker processes and limits of time and memory are **not a sandbox**. A worker has all rights of the user. Since M8b.2c the window hands it files that may come from strangers, so this matters more than before. A file that takes over a reader through a fault in it could read other files and use the network. See [M8b.2c](m8b2c.md#is-it-safe).
+
+Small pictures and texts of previews are handed to WebView2, as everything else that is shown. They are not stored on purpose; what WebView2 or Windows write to the disk under pressure, such as the page file, is not known.
 
 ## Repeat it
 

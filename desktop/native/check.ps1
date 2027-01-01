@@ -132,6 +132,7 @@ foreach ($x in $list) {
     }
     Say "no worker stays after its preview" (@(Workers).Count -eq 0)
     Unchanged "previews"
+    $own = Get-NetTCPConnection -EA SilentlyContinue | ? { $_.OwningProcess -eq $p.Id }; Say "no connection of the program itself" (-not $own)
     Look "poster.jpg"; Press (Find $w $C::Button "Show picture"); $end = (Get-Date).AddSeconds(3)
     do { $at = @(Workers) } while (-not $at -and (Get-Date) -lt $end)
     Say "a worker reads the largest picture" ($at.Count -eq 1) "$(($at | % { "$($_.Name), $([math]::Round($_.WorkingSetSize / 1MB)) MB" }) -join ', ')"

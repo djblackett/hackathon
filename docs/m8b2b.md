@@ -187,6 +187,8 @@ With `desktop/FileReview.exe` and a made-up review:
 
 ## Proposal for M8b.2c
 
+Done since, see [M8b.2c](m8b2c.md).
+
 Looking into files, still read-only. In this order:
 
 1. **Workers in the window program.** The engine starts its parsers by calling its own program again. Show that this works in a program without a console, that cancelling and closing end them, and that memory and time are limited on Windows too, where only a timeout exists today.

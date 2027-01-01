@@ -69,10 +69,10 @@ export interface Adapter {
   steps(session: number, id: string, w: Window): Promise<Page<StepRow>>
   collections(session: number, q: CollectionQuery, w: Window): Promise<Page<CollectionRow>>
   collection(session: number, id: string, w: Window): Promise<CollectionDetail>
-  picture(session: number, id: string): Promise<Image>
-  page(session: number, id: string, page: number): Promise<Image>
-  text(session: number, id: string): Promise<Text>
-  stopPreview(id: string): Promise<void>
+  picture(session: number, number: number, id: string): Promise<Image>
+  page(session: number, number: number, id: string, page: number): Promise<Image>
+  text(session: number, number: number, id: string): Promise<Text>
+  stopPreview(number: number): Promise<void>
 }
 
 // Each view owns a lane. Invalidate synchronously on input, including during debounce.

@@ -6,6 +6,9 @@ import type { Adapter, FileRow, Image, Text } from './state.ts'
 // review only, and off at first: a preview opens the file.
 export const AsIGo = createContext<[boolean, (on: boolean) => void]>([false, () => {}])
 
+// Numbers of all previews, for the bridge: only the newest counts.
+let asked = 0
+
 type Kind = 'picture' | 'text' | 'page'
 const names: Record<Kind, string> = { picture: 'picture', text: 'text', page: 'page' }
 type Shown = { kind: 'text'; text: Text } | { kind: 'picture' | 'page'; image: Image }
@@ -22,22 +25,23 @@ export function Preview({ api, session, file, kinds }: { api: Adapter; session: 
   const title = useId()
   useEffect(() => {
     if (!wanted) return
-    let over = false
+    let pending = 0
     const { kind, page } = wanted
     // Who walks through a list with this on doesn't want each file opened.
     const timer = setTimeout(
       () =>
         lane.run(
           async (): Promise<Shown> => {
-            if (kind === 'text') return { kind, text: await api.text(session, file.id) }
-            return { kind, image: await (kind === 'page' ? api.page(session, file.id, page) : api.picture(session, file.id)) }
+            const number = (pending = ++asked)
+            if (kind === 'text') return { kind, text: await api.text(session, number, file.id) }
+            return { kind, image: await (kind === 'page' ? api.page(session, number, file.id, page) : api.picture(session, number, file.id)) }
           },
           (what) => {
-            over = true
+            pending = 0
             show({ of: wanted, what })
           },
           () => {
-            over = true
+            pending = 0
             show({ of: wanted })
           },
         ),
@@ -46,7 +50,7 @@ export function Preview({ api, session, file, kinds }: { api: Adapter; session: 
     return () => {
       clearTimeout(timer)
       lane.invalidate()
-      if (!over) void api.stopPreview(file.id).catch(() => {})
+      if (pending) void api.stopPreview(pending).catch(() => {})
     }
   }, [wanted])
   const ready = !!wanted && shown.of === wanted
