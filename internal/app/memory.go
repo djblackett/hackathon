@@ -40,8 +40,12 @@ func (s *relater) reserve(ctx context.Context) {
 	if s.out.Memory != nil {
 		return
 	}
+	free := s.Free
+	if free == nil {
+		free = func(ctx context.Context) resources.Free { return resources.Read(ctx, "") }
+	}
 	asked := cmp.Or(s.Memory, DefaultMemory)
-	s.out.Memory = &Memory{MB: affordable(asked, resources.Read(ctx, ""))}
+	s.out.Memory = &Memory{MB: affordable(asked, free(ctx))}
 	if s.out.Memory.MB < asked {
 		s.out.Memory.Asked = asked
 	}

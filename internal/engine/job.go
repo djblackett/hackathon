@@ -93,6 +93,7 @@ type Job struct {
 	err      error
 	watchers map[chan Status]bool
 	changed  func(Status) // keeps important changes, may be nil
+	release  func()       // gives the folder free, may be nil
 	last     app.Stage    // of the last step
 }
 
@@ -253,12 +254,32 @@ func (j *Job) finish(err error) {
 			s.Steps[i].State = "stopped"
 		}
 	}
-	j.tell(true)
+	// First the record, then the lock, and only then everybody who waits. Who
+	// hears of the end may begin the next job in the same folder at once.
+	if j.changed != nil {
+		j.changed(j.status.clone())
+	}
+	if j.release != nil {
+		j.release()
+	}
+	j.tell(false)
 	for c := range j.watchers {
 		close(c)
 	}
 	j.watchers = nil
 	close(j.done)
+}
+
+// holds gives the job a lock, which it releases before it says that it is done.
+// The lock is held until the record tells how the job ended.
+func (j *Job) holds(release func()) {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	if j.status.State.Final() {
+		release()
+		return
+	}
+	j.release = release
 }
 
 // step runs one step.

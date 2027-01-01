@@ -16,6 +16,7 @@ import (
 	"github.com/djblackett/bootdev-hackathon/internal/parts"
 	"github.com/djblackett/bootdev-hackathon/internal/parts/partstest"
 	"github.com/djblackett/bootdev-hackathon/internal/relate"
+	"github.com/djblackett/bootdev-hackathon/internal/resources"
 	"github.com/djblackett/bootdev-hackathon/internal/vlm"
 )
 
@@ -77,8 +78,18 @@ func tree(t *testing.T, dir string) (out []string) {
 
 func scan() RelateScan { return RelateScan{Inspect: true, Limits: parts.Defaults, Workers: 4} }
 
+// roomy is a computer with enough free memory. A report says how much of it a
+// run was given, and with the real amount two equal runs differ whenever other
+// programs are busy.
+func roomy(context.Context) resources.Free {
+	return resources.Free{Memory: 1 << 20, Commit: 1 << 20, Disk: 1 << 20, GPU: resources.Unknown}
+}
+
 func relateFolder(t *testing.T, c RelateScan, roots ...string) Relations {
 	t.Helper()
+	if c.Free == nil {
+		c.Free = roomy
+	}
 	r, err := Relate(context.Background(), roots, c)
 	if err != nil {
 		t.Fatal(err)

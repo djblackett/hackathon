@@ -173,3 +173,44 @@ func TestTheRestIsEstimatedOnlyWhenKnown(t *testing.T) {
 		t.Error("an estimate from one second")
 	}
 }
+
+// Who waits for a scan may begin the next one at once. The lock of the folder
+// was given up by another goroutine after the end was told, and a start in
+// between failed as if another program were at work.
+func TestTheFolderIsFreeWhenAJobHasEnded(t *testing.T) {
+	e := New(Models{})
+	w := At(t.TempDir())
+	for range 2000 {
+		release, err := w.hold(jobLock)
+		if err != nil {
+			t.Fatal("the folder is still locked after the end: ", err)
+		}
+		j := start(t.Context(), e, "test", nil, "", func(context.Context, *Job) (int, error) { return 0, nil })
+		j.holds(release)
+		<-j.Done()
+	}
+}
+
+// Asking how an interrupted job stands must not keep the next one from starting.
+func TestAskingForTheRecordStopsNoScan(t *testing.T) {
+	e, p := without(t), recovered(t)
+	scanned(t, e, p, nil)
+	if err := p.w.keep(Record{Status: Status{State: Running}}); err != nil {
+		t.Fatal(err)
+	}
+	stop, done := make(chan struct{}), make(chan struct{})
+	go func() {
+		defer close(done)
+		for {
+			select {
+			case <-stop:
+				return
+			default:
+				_, _ = p.w.Record()
+			}
+		}
+	}()
+	scanned(t, e, p, func(q *Request) { q.Replace = true })
+	close(stop)
+	<-done
+}

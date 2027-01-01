@@ -248,3 +248,28 @@ func TestTheMemoryBudgetLeavesRoomForOtherPrograms(t *testing.T) {
 		}
 	}
 }
+
+// How much memory is free changes what the report says about memory. Whether it
+// changes the findings is another question, which the report has to answer.
+func TestFreeMemoryChangesNoFindingsOfASmallFolder(t *testing.T) {
+	dir := collection(t)
+	one := func(free int) (string, *Memory) {
+		c := damaged()
+		c.Free = func(context.Context) resources.Free {
+			return resources.Free{Memory: free, Commit: free, Disk: resources.Unknown, GPU: resources.Unknown}
+		}
+		r := relateFolder(t, c, dir)
+		m := r.Memory
+		r.Millis, r.Memory = 0, nil
+		b, _ := json.Marshal(r)
+		return string(b), m
+	}
+	a, roomy := one(1 << 20)
+	b, tight := one(1)
+	if roomy.MB != DefaultMemory || roomy.Asked != 0 || tight.MB != leastMemory || tight.Asked != DefaultMemory {
+		t.Errorf("%+v %+v", roomy, tight)
+	}
+	if a != b {
+		t.Errorf("\n%s\n%s", a, b)
+	}
+}

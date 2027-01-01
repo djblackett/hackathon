@@ -101,7 +101,8 @@ func (e *Engine) Scan(ctx context.Context, q Request) (Task[collect.Report], err
 	if err := w.Make(); err != nil {
 		return none, err
 	}
-	release, err := w.hold(jobLock)
+	// Who asks for the record of an interrupted job holds the lock for a moment.
+	release, err := w.patiently(jobLock)
 	if err != nil {
 		return none, err
 	}
@@ -150,8 +151,7 @@ func (e *Engine) Scan(ctx context.Context, q Request) (Task[collect.Report], err
 		return out, nil
 	})
 	t.remember(w, Record{Roots: roots, Config: q.Config})
-	// The lock is held until the record says how the job ended.
-	go func() { <-t.done; release() }()
+	t.holds(release)
 	return t, nil
 }
 

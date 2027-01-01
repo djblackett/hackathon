@@ -19,6 +19,7 @@ import (
 	"github.com/djblackett/bootdev-hackathon/internal/doctext"
 	"github.com/djblackett/bootdev-hackathon/internal/parts"
 	"github.com/djblackett/bootdev-hackathon/internal/relate"
+	"github.com/djblackett/bootdev-hackathon/internal/resources"
 	"github.com/djblackett/bootdev-hackathon/internal/utils"
 	"github.com/djblackett/bootdev-hackathon/internal/vlm"
 )
@@ -59,6 +60,8 @@ type RelateScan struct {
 	Digests    bool          // put checksums into the report
 	Memory     int           // megabytes for comparing files, 0 for DefaultMemory
 	Tell       func(stage Stage, done, total int)
+
+	Free func(context.Context) resources.Free // replaces the measurement, for tests
 }
 
 // Relations is the report of one run.
