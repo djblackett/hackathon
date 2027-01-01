@@ -24,7 +24,7 @@ imaging  ocr  vision  vlm  parts  doctext  picprint  salvage  extractors
 tools  utils  resources  filetype              processes, safe paths and writing, free memory
 ```
 
-A desktop program calls `internal/engine` and nothing below it. The older commands `scan`, `suggest`, `apply` and `undo`, and the copying mode of `cmd/client`, still call `internal/app` or their own code directly. They are finished and frozen, and the desktop program doesn't need them.
+A desktop program calls `internal/engine` and nothing below it. It exists as a module of its own in `desktop/`, read-only so far: `bridge` checks and bounds calls, `ui` displays. See [M8b.2a](m8b2a.md). The older commands `scan`, `suggest`, `apply` and `undo`, and the copying mode of `cmd/client`, still call `internal/app` or their own code directly. They are finished and frozen, and the desktop program doesn't need them.
 
 ## Where each concern lives
 
@@ -76,6 +76,7 @@ A desktop program calls `internal/engine` and nothing below it. The older comman
 | `Workspace` | one private folder with reports, journal, decisions, plan and `job.json` |
 | `Engine.Scan`, `Job` | analysis, relations, names from related files and collections, as one job with states, progress and cancellation |
 | `Catalog` | files, copies, versions, collections, members, evidence: filtered, sorted, searched, in pages |
+| `Catalog.Kins`, `Related`, `Link`, `CopyGroup` | relations of one file by kind, one relation with evidence and limits, one group of equal files, all in pages. They sort what `relate` found and judge nothing |
 | `Workspace.OpenReview`, `Review` | `Decide`, `Merge`, `Reset`: decisions of a person, kept at once; two programs lose nothing of each other |
 | `PreparePlan`, `CheckPlan` | a proposed order; nothing applies it |
 | `PreviewRecovery`, `Approve`, `Export`, `Artifacts` | parts of damaged files; export needs an `Approval` that names each part and a new folder |
