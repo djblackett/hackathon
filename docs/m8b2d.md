@@ -1,5 +1,9 @@
 # M8b.2d — Windows PDF previews
 
+Since [M8e.2](m8e2.md) pages are drawn in software instead of by the graphics
+card, which is faster, and contained mode also needs ReviewReader.exe beside
+FileReview.exe. The steps to build are there.
+
 Windows x64 now uses Windows.Data.Pdf. Build from desktop with VS 2022
 Community (Desktop C++ workload and Windows SDK), run native\pdf\build.cmd
 from that directory, then npm run build and

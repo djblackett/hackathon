@@ -41,6 +41,7 @@ A desktop program calls `internal/engine` and nothing below it. It exists as a m
 | Names from related files | `internal/borrow` | pure |
 | Collections, decisions, plans | `internal/collect` | pure |
 | Previews | `Catalog.Picture`, `Page`, `Text`, `internal/preview` | worker process; a new small JPEG or plain text with its origin, never the original bytes. Only for a local file that is as it was analysed, see [M8b.2c](m8b2c.md) |
+| Contained previews | `internal/contain`, `internal/source` | the broker checks the file in memory and hands a restricted worker that memory. Off unless `FILE_REVIEW_CONTAINED=1`, and never replaced by an ordinary reader, see [M8e.2](m8e2.md) |
 | Damaged files | `internal/salvage` | worker process, limits for work and for size |
 | Export | `internal/app/rescue.go`, `utils.Publish` | new folder only, manifest last |
 | Private journal | `internal/vlm/journal.go` | one user at a time, checksummed lines |

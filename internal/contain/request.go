@@ -90,6 +90,8 @@ var policies = map[Capability]policy{
 
 // reader is a program in the same folder that reads pictures and text, instead
 // of this one.
+//
+//lint:ignore U1000 builds without restricted readers only set it
 var reader string
 
 // ReadWith names that program. One with windows needs it: its toolkit asks for

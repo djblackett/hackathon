@@ -68,12 +68,12 @@ Only documented options that Wails offers are used.
 
 ## How the network could really be closed (design only)
 
-Nothing of this is built. It belongs to M8e, together with the sandbox for the workers that read documents.
+Nothing of this is built for the window. For the readers of previews the second way exists since [M8e.2](m8e2.md), as a setting that is off at first.
 
 | Way | Effect | Problem |
 |---|---|---|
 | **AppContainer without network rights, for the whole program** | Windows refuses every connection, also those of WebView2. **Shown to work** with our test tool: all 7 processes were inside | see below |
-| The same only for the workers | documents from strangers are read without network and without access to other files | the window still connects |
+| The same only for the workers | documents from strangers are read without network and without access to other files. **Built for previews**, see [M8e.2](m8e2.md) | the window still connects, and the readers of a scan are not included |
 | Firewall rule for `msedgewebview2.exe` | blocks it | needs an administrator, and hits every other program that uses WebView2 |
 | Another way to draw the window | no Microsoft process | a migration, and not planned |
 
@@ -83,7 +83,7 @@ Open questions for the first way:
 2. Before opening a file, the program checks every folder above it for links. In the container even `C:\` can't be looked at, so the check refuses everything. The test gave the review a temporary drive letter; a finished program needs a real answer.
 3. The folder dialog runs in our process and would show the container's view.
 
-**Recommendation:** in M8e, put the workers in a container first, as they face files from strangers and need neither network nor windows. Then decide about the window with the same helper. For a public release, either the window is contained or the user is told about the connection before the first review is opened.
+**Recommendation:** the workers come first, as they face files from strangers and need neither network nor windows. M8e.2 did that for previews. The readers of a scan are next, then the window. For a public release, either the window is contained or the user is told about the connection before the first review is opened.
 
 ## What the program doesn't protect against
 
@@ -92,7 +92,9 @@ Open questions for the first way:
 - someone who can change the program or its reports. Changed reports are checked for form, not for truth
 - screenshots, screen sharing and the clipboard
 
-Worker processes and limits of time and memory are **not a sandbox**. A worker has all rights of the user. Since M8b.2c the window hands it files that may come from strangers, so this matters more than before. A file that takes over a reader through a fault in it could read other files and use the network. See [M8b.2c](m8b2c.md#is-it-safe).
+Worker processes and limits of time and memory are **not a sandbox**. An ordinary worker has all rights of the user. A file that takes over such a reader through a fault in it could read other files and use the network. See [M8b.2c](m8b2c.md#is-it-safe).
+
+**Contained mode** (`FILE_REVIEW_CONTAINED=1`) changes that for previews only: their readers can open no file, make no connection and start no program, and no copy of a document is written. The PDF renderer can still read the registry of the user. The window says for each preview how it was made. This says nothing about the window itself, WebView2, or a scan. See the [verdicts](m8e2.md#five-verdicts).
 
 Small pictures and texts of previews are handed to WebView2, as everything else that is shown. They are not stored on purpose; what WebView2 or Windows write to the disk under pressure, such as the page file, is not known.
 
