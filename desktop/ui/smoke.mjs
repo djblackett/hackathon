@@ -29,6 +29,12 @@ try {
      case 'Inspect':return {Row:{id:s,path:'<img src=x>'+s,bytes:1},Support:['<script>alert(1)</script>'],Kins:{part:1},OffersInAll:1,
       Offers:[{Name:'<b>name</b>\u202e',Use:'later use',Source:{},Link:'relation-1',Relation:'<i>later</i>',Strength:'<u>s</u>',Why:'<style>*{display:none}</style>'}]}
      case 'Related':return {total:1,offset:0,items:[{id:'relation-1',type:'<iframe src=x>',strength:'<u>s</u>',role:'from',files:1}]}
+     case 'Overview':return {files:100000,types:{'<img src=x>':3},own:1,borrowed:0,unnamed:2,review:{check:1},damaged:1,notRead:1,unreadable:0,notExamined:0,reasons:[{why:'<b>why</b>\\u202e',files:1}],
+      equal:{groups:0,files:0,extra:0,stored:0,unlooked:0},gaps:[{report:'<i>r</i>',what:'<script>alert(2)</script>'}],parts:[{part:'<u>p</u>',state:'broken',detail:'<img src=x>',help:'<a href=x>'}]}
+     case 'Families':return {total:1,offset:0,items:[{id:'versions-1',title:'<img src=x>t',first:'<b>p</b>',files:2,order:'<i>o</i>',reading:{what:'versions',strength:'<u>s</u>'},conflicts:['<b>c</b>']}]}
+     case 'Family':return {family:{id:'versions-1',title:'<img src=x>t',first:'<b>p</b>',files:2,order:'<i>o</i>',reading:{what:'x',strength:'<u>s</u>',because:['<script>b</script>']},conflicts:['<b>c</b>']},
+      first:{},ordered:0,pairs:1,steps:1,silent:0,members:{total:1,offset:0,items:[{file:{id:'1',path:'<img src=x>'},says:'<b>1</b>',steps:1,with:[{id:'relation-1',type:'<b>t</b>',strength:'<u>s</u>',role:'from',files:1}]}]}}
+     case 'FamilySteps':return {total:1,offset:0,items:[{earlier:{id:'1',path:'<img src=x>'},later:{},because:['<style>*{display:none}</style>']}]}
      default:throw Error('unbound')
     }
    }}`,
@@ -45,17 +51,27 @@ try {
     await open.waitFor()
     const ready = performance.now()
     await open.press('Enter')
-    const first = page.locator('tbody button').first()
+    await page.getByText('<script>alert(2)</script>').waitFor()
+    await page.getByText('<b>why</b>[U+202e]').first().waitFor()
+    // No report about relations or collections, so their choices have no answer.
+    await page.getByText('This review holds no report about relations').waitFor()
+    await page.getByRole('navigation').getByRole('button', { name: 'Versions' }).click()
+    await page.getByText('<img src=x>t').first().click()
+    await page.getByText('<script>b</script>').waitFor()
+    await page.getByText('<style>*{display:none}</style>').waitFor()
+    await page.getByRole('navigation').getByRole('button', { name: 'Files' }).click()
+    assert.equal(await page.getByRole('option', { name: 'In no collection' }).count(), 0)
+    const first = page.locator('.view:not([hidden]) tbody button').first()
     await first.waitFor()
     const rows = performance.now()
-    assert.equal(await page.locator('tbody tr').count(), 50)
+    assert.equal(await page.locator('.view:not([hidden]) tbody tr').count(), 50)
     await first.press('ArrowDown')
     await page.keyboard.press('Enter')
     await page.getByText('<script>alert(1)</script>').waitFor()
     await page.getByText('<b>name</b>[U+202e]').waitFor()
     await page.getByText('has the relation “<iframe src=x>” with').waitFor()
     const metrics = await page.evaluate(async () => {
-      const box = document.querySelector('.scroll')
+      const box = document.querySelector('.view:not([hidden]) .scroll')
       const frames = []
       let last = performance.now()
       for (let i = 0; i < 60; i++) {
@@ -72,9 +88,9 @@ try {
       rows - ready,
       ...metrics,
     )
-    await page.getByText('Next', { exact: true }).click()
+    await page.locator('.view:not([hidden])').getByText('Next', { exact: true }).click()
     await page.getByText('<img src=x>写真50', { exact: true }).waitFor()
-    const input = page.getByRole('searchbox')
+    const input = page.locator('.view:not([hidden])').getByRole('searchbox')
     await first.press('Enter')
     await page.keyboard.press('ArrowRight')
     assert.equal(await page.evaluate(() => document.activeElement.id), 'evidence')
@@ -82,10 +98,10 @@ try {
     assert.equal(await first.evaluate((b) => document.activeElement === b), true)
     await page.getByText('<script>alert(1)</script>', { exact: true }).waitFor()
     assert.equal(await page.locator('script:not([src])').count(), 0)
-    await page.locator('thead button').first().press('Enter')
-    await page.locator('th[aria-sort=descending]').waitFor()
+    await page.locator('.view:not([hidden]) thead button').first().press('Enter')
+    await page.locator('.view:not([hidden]) th[aria-sort=descending]').waitFor()
     await first.waitFor()
-    const separator = page.getByRole('separator').first()
+    const separator = page.locator('.view:not([hidden])').getByRole('separator').first()
     const width = Number(await separator.getAttribute('aria-valuenow'))
     await separator.press('ArrowRight')
     assert.equal(Number(await separator.getAttribute('aria-valuenow')), width + 20)
@@ -101,10 +117,11 @@ try {
     await page.waitForTimeout(160)
     await open.click()
     await open.click()
+    await page.getByRole('navigation').getByRole('button', { name: 'Files' }).click()
     await first.waitFor()
     await page.waitForTimeout(450)
     assert.doesNotMatch(await first.innerText(), /slow/)
-    assert.equal(await page.locator('iframe,img,style,b:has-text("name")').count(), 0)
+    assert.equal(await page.locator('iframe,img,style,b:has-text("name"),a').count(), 0)
     assert.deepEqual(requests, [])
     assert.deepEqual(errors, [])
   }

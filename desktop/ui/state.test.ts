@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { back, go, Latest, initial, pageOf, phrase, place, query, reading, safe, size } from './state.ts'
+import { back, collectionQuery, go, Latest, initial, initialCollections, leave, own, pageOf, phrase, place, query, reading, safe, short, size, slots, visit, type Trip, zoom } from './state.ts'
 
 test('rapid changes discard late successes, errors and closed workspace results', async () => {
   const lane = new Latest()
@@ -31,6 +31,7 @@ test('page boundaries and report text', () => {
     descending: false,
     notRead: true,
   })
+  assert.deepEqual(query({ ...initial, only: { label: 'x', query: { family: 'versions-1' } } }).family, 'versions-1')
   assert.equal(safe('é\u202eexe'), 'é[U+202e]exe')
 })
 test('a result leads to its page, and nonsense to the nearest one', () => {
@@ -63,4 +64,43 @@ test('relations read right from both sides, and unknown ones are not hidden', ()
 })
 test('sizes', () => {
   assert.deepEqual([0, 999, 1000, 15_500_000, 2e15].map(size), ['0 bytes', '999 bytes', '1.0 KB', '16 MB', '2000 TB'])
+})
+test('the way back between views undoes what a link changed, and nothing else', () => {
+  let t: Trip = { view: 'overview', slots: slots(), steps: [] }
+  t = visit(t, 'files')
+  t.slots.files = { q: { ...initial, text: 'mine', offset: 50 }, trail: [place('file', 'a', 'a')], top: 320 }
+  const mine = t.slots.files
+  t = visit(t, 'collections')
+  t = visit(t, 'files', { only: { label: 'members', query: { collection: 'x' } } })
+  assert.equal(t.slots.files.q.text, '')
+  assert.equal(t.slots.files.trail.length, 0)
+  t.slots.collections = { ...t.slots.collections, q: { ...initialCollections, text: 'later' } }
+  t = leave(t)
+  assert.equal(t.view, 'collections')
+  assert.deepEqual(t.slots.files, { ...mine, keep: true })
+  assert.equal(t.slots.collections.q.text, 'later')
+  t = leave(leave(t))
+  assert.equal(t.view, 'overview')
+  assert.equal(leave(t), t)
+  assert.equal(visit(t, 'overview'), t)
+  for (let i = 0; i < 200; i++) t = visit(t, i % 2 ? 'files' : 'versions')
+  assert.equal(t.steps.length, 50)
+})
+test('collections that other views show are left out at first, and can be asked for', () => {
+  const [first, w] = collectionQuery(initialCollections)
+  assert.ok(!(first.kinds as string[]).includes('equal-files') && !(first.kinds as string[]).includes('versions') && first.kinds!.length > 5)
+  assert.deepEqual(w, { offset: 0, limit: 50 })
+  assert.deepEqual(collectionQuery({ ...initialCollections, kind: '' })[0].kinds, [])
+  assert.equal(initialCollections.kind, own)
+})
+test('the end of a path of either system', () => {
+  assert.deepEqual(['/a/b.txt', 'C:\\x\\y.pdf', '\\\\server\\share', ''].map(short), ['b.txt', 'y.pdf', 'share', ''])
+})
+test('larger and smaller text', () => {
+  assert.equal(zoom(1, '='), 1.1)
+  assert.equal(zoom(3, '+'), 3)
+  assert.equal(zoom(0.8, '-'), 0.8)
+  assert.equal(zoom(2, '-'), 1.75)
+  assert.equal(zoom(2, '0'), 1)
+  assert.equal(zoom(2, 'a'), undefined)
 })

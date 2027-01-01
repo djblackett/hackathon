@@ -62,6 +62,22 @@ export enum Care {
 };
 
 /**
+ * Component is what was found of a part before any work. Nothing is ever
+ * downloaded or replaced by a service elsewhere.
+ */
+export interface Component {
+    "part": Part;
+
+    /**
+     * ready, unavailable, not-used or broken
+     */
+    "state": string;
+    "detail": string;
+    "device"?: string;
+    "help"?: string;
+}
+
+/**
  * Finding is how far the evidence in the file got, before any model wrote
  * something. It stays the same whatever is proposed.
  */
@@ -105,4 +121,39 @@ export enum Finding {
      * the run ended before this file
      */
     NotExamined = "not-examined",
+};
+
+/**
+ * Part is an optional component. The program works without any of them.
+ */
+export enum Part {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = "",
+
+    /**
+     * Tesseract
+     */
+    PartOCR = "ocr",
+
+    /**
+     * pdftoppm, to read scanned PDFs
+     */
+    PartPages = "pages",
+
+    /**
+     * another recognition program
+     */
+    PartSecond = "ocr2",
+
+    /**
+     * the small picture model
+     */
+    PartLabels = "labels",
+
+    /**
+     * the vision-language model
+     */
+    PartDescribe = "describe",
 };

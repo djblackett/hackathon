@@ -1,19 +1,53 @@
 import type {
+  CollectionDetail,
+  CollectionQuery,
+  CollectionRow,
   CopyGroup,
   CopyRow,
+  FamilyDetail,
+  FamilyQuery,
+  FamilyRow,
   FileQuery,
   FileRow,
   Kin,
   LinkDetail,
   LinkMember,
   LinkRow,
+  MemberRow,
+  OpenRow,
+  Overview,
   Page as EnginePage,
   Sort,
+  StepRow,
+  VersionRow,
   Window,
 } from '../bindings/internal/engine/models'
 import type { Evidence, Offer, Summary } from '../bindings/desktop/bridge/models'
 
-export type { CopyGroup, CopyRow, Evidence, FileRow, Kin, LinkDetail, LinkMember, LinkRow, Offer, Summary, Window }
+export type {
+  CollectionDetail,
+  CollectionQuery,
+  CollectionRow,
+  CopyGroup,
+  CopyRow,
+  Evidence,
+  FamilyDetail,
+  FamilyQuery,
+  FamilyRow,
+  FileRow,
+  Kin,
+  LinkDetail,
+  LinkMember,
+  LinkRow,
+  MemberRow,
+  Offer,
+  OpenRow,
+  Overview,
+  StepRow,
+  Summary,
+  VersionRow,
+  Window,
+}
 export type Page<T = FileRow> = EnginePage<T>
 export type Query = FileQuery
 export interface Adapter {
@@ -25,6 +59,12 @@ export interface Adapter {
   copies(session: number, id: string, w: Window): Promise<CopyGroup>
   related(session: number, id: string, kin: Kin, w: Window): Promise<Page<LinkRow>>
   link(session: number, id: string, w: Window): Promise<LinkDetail>
+  overview(session: number): Promise<Overview>
+  families(session: number, q: FamilyQuery): Promise<Page<FamilyRow>>
+  family(session: number, id: string, w: Window): Promise<FamilyDetail>
+  steps(session: number, id: string, w: Window): Promise<Page<StepRow>>
+  collections(session: number, q: CollectionQuery, w: Window): Promise<Page<CollectionRow>>
+  collection(session: number, id: string, w: Window): Promise<CollectionDetail>
 }
 
 // Each view owns a lane. Invalidate synchronously on input, including during debounce.
@@ -43,24 +83,187 @@ export class Latest {
     }
   }
 }
+// ---- what each view is asked for
+
+// The choices of the file table, in groups. needs names the report without
+// which a choice has no answer.
+type Choice = { query: { [k in keyof Query]?: boolean | string[] }; group?: string; needs?: 'related' | 'collections' }
 export const filters = {
-  'All files': {},
-  'Damage reported': { damaged: true },
-  'Incomplete reading': { notRead: true },
-  'No proposal': { named: false },
-  'With copies': { copied: true },
-}
+  'All files': { query: {} },
+  'Name from own evidence': { query: { named: true, borrowed: false }, group: 'Names' },
+  'Name from a related file': { query: { borrowed: true }, group: 'Names' },
+  'No proposal': { query: { named: false }, group: 'Names' },
+  'Name needs a close look': { query: { review: ['check'] }, group: 'Names' },
+  'Name needs a glance': { query: { review: ['confirm'] }, group: 'Names' },
+  'Damage reported': { query: { damaged: true }, group: 'Reading' },
+  'Incomplete reading': { query: { notRead: true }, group: 'Reading' },
+  'Could not be processed': { query: { findings: ['unreadable'] }, group: 'Reading' },
+  'Not reached by the scan': { query: { findings: ['not-examined'] }, group: 'Reading' },
+  'With copies': { query: { copied: true }, group: 'Related files' },
+  'With relations': { query: { related: true }, group: 'Related files', needs: 'related' },
+  'In a family of versions': { query: { versioned: true }, group: 'Related files', needs: 'related' },
+  'In several collections': { query: { several: true }, group: 'Collections', needs: 'collections' },
+  'In no collection': { query: { collected: false }, group: 'Collections', needs: 'collections' },
+  'Fits several, joined none': { query: { unsettled: true }, group: 'Collections', needs: 'collections' },
+} satisfies Record<string, Choice>
+export type Filter = keyof typeof filters
+
 export const pageSize = 50
+// Only narrows a list to what was chosen elsewhere, such as the members of a
+// collection. It is always shown and can be removed.
+export interface Only {
+  label: string
+  query: Partial<Query>
+}
 export const initial = {
   text: '',
-  filter: 'All files' as keyof typeof filters,
+  filter: 'All files' as Filter,
+  only: undefined as Only | undefined,
   sort: 'path' as Sort,
   descending: false,
   offset: 0,
 }
-export function query({ filter, ...rest }: typeof initial): Query {
-  return { ...rest, ...filters[filter], limit: pageSize }
+export function query({ filter, only, ...rest }: typeof initial): Query {
+  return { ...rest, ...(filters[filter].query as Partial<Query>), ...only?.query, limit: pageSize }
 }
+
+export const orders = {
+  'All families': {},
+  'Complete order': { orders: ['complete'] },
+  'Order of some': { orders: ['partial'] },
+  'No order': { orders: ['none'] },
+  'Contradictory statements': { contradictory: true },
+} as const
+export const initialVersions = {
+  text: '',
+  filter: 'All families' as keyof typeof orders,
+  sort: '' as Sort,
+  descending: false,
+  offset: 0,
+}
+export function familyQuery({ filter, ...rest }: typeof initialVersions): FamilyQuery {
+  return { ...rest, ...(orders[filter] as Partial<FamilyQuery>), limit: pageSize }
+}
+
+// Kinds of collections in the order of the report. Two of them are what other
+// views show, with more about them.
+export const kinds: Record<string, string> = {
+  manual: 'Put together by a person',
+  'stated-project': 'One project number',
+  transaction: 'One transaction',
+  versions: 'Versions',
+  renditions: 'Forms and parts of one document',
+  damaged: 'Damaged copies of one file',
+  'damaged-siblings': 'Damaged files with a common source',
+  pictures: 'One picture saved again or cropped',
+  embedded: 'A file and what it holds',
+  references: 'References to one document',
+  'equal-text': 'The same words',
+  'equal-pictures': 'The same pixels',
+  'equal-files': 'The same bytes',
+}
+export const elsewhere = ['equal-files', 'versions']
+export const own = 'Not shown in other views'
+export const doubts = {
+  'All collections': {},
+  'With doubts': { doubtful: true },
+  'Members in several collections': { overlapping: true },
+  'Without a title': { named: false },
+  'Nobody has decided': { state: 'open' },
+  'Accepted by a person': { state: 'accepted' },
+  'Rejected by a person': { state: 'rejected' },
+} as const
+export const initialCollections = {
+  text: '',
+  kind: own, // or a kind, or '' for all
+  filter: 'All collections' as keyof typeof doubts,
+  sort: '' as Sort,
+  descending: false,
+  offset: 0,
+}
+export function collectionQuery({ kind, filter, offset, ...rest }: typeof initialCollections): [CollectionQuery, Window] {
+  const some = kind === own ? Object.keys(kinds).filter((k) => !elsewhere.includes(k)) : kind ? [kind] : []
+  return [
+    { ...rest, anywhere: true, kinds: some as CollectionQuery['kinds'], ...(doubts[filter] as Partial<CollectionQuery>) },
+    { offset, limit: pageSize },
+  ]
+}
+
+// ---- views, and the way back between them
+
+export const views = {
+  overview: 'Overview',
+  files: 'Files',
+  duplicates: 'Exact duplicates',
+  versions: 'Versions',
+  collections: 'Collections',
+} as const
+export type View = keyof typeof views
+
+// What a person left in a view: the question, what was opened beside the
+// table, and how far it was scrolled. Keep asks to scroll there again.
+export interface Slot<Q> {
+  q: Q
+  trail: Place[]
+  top: number
+  keep?: boolean
+}
+const slot = <Q>(q: Q): Slot<Q> => ({ q, trail: [], top: 0 })
+export const slots = () => ({
+  files: slot(initial),
+  duplicates: slot({ offset: 0 }),
+  versions: slot(initialVersions),
+  collections: slot(initialCollections),
+})
+export type Slots = ReturnType<typeof slots>
+
+// A step from one view to another. Before is set if the step changed what the
+// other view showed, so that going back can undo it.
+export interface Step {
+  view: View
+  before?: Partial<Slots>
+}
+export interface Trip {
+  view: View
+  slots: Slots
+  steps: Step[]
+}
+export type Patch = {
+  files?: Partial<typeof initial>
+  versions?: Partial<typeof initialVersions>
+  collections?: Partial<typeof initialCollections>
+}
+const starts = { files: initial, versions: initialVersions, collections: initialCollections }
+export function visit(t: Trip, view: View, patch?: Patch[keyof Patch]): Trip {
+  if (view === t.view && !patch) return t
+  const step: Step = { view: t.view }
+  let next = t.slots
+  if (patch && view !== 'overview' && view !== 'duplicates') {
+    step.before = { [view]: t.slots[view] }
+    next = { ...next, [view]: slot({ ...starts[view], ...patch }) }
+  }
+  return { view, slots: next, steps: [...t.steps, step].slice(-mostPlaces) }
+}
+export function leave(t: Trip): Trip {
+  const step = t.steps.at(-1)
+  if (!step) return t
+  const before = Object.entries(step.before ?? {}).map(([k, x]) => [k, { ...x, keep: true }])
+  return { view: step.view, slots: { ...t.slots, ...Object.fromEntries(before) }, steps: t.steps.slice(0, -1) }
+}
+
+// Sizes of the text, as browsers offer them. Undefined for another key.
+const zooms = [0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3]
+export function zoom(now: number, key: string): number | undefined {
+  if (key === '0') return 1
+  if (key === '+' || key === '=') return zooms.find((z) => z > now) ?? now
+  if (key === '-' || key === '_') return zooms.filter((z) => z < now).at(-1) ?? now
+}
+
+// The last part of a path of either system.
+export const short = (path: string) => path.split(/[\\/]/).filter(Boolean).at(-1) ?? path
+export const range = (p: Page<unknown>) => `${p.offset + 1}–${p.offset + (p.items?.length ?? 0)} of ${p.total}`
+export const count = (n: number) => n.toLocaleString('en')
+export const files = (n: number, what = 'file') => `${count(n)} ${what}${n === 1 ? '' : 's'}`
 
 export function safe(s: string) {
   return s.replace(
@@ -86,7 +289,7 @@ export function size(bytes: number) {
 // A place in the details pane. What a person left there is kept, so that going
 // back shows it again.
 export interface Place {
-  kind: 'file' | 'link' | 'copies'
+  kind: 'file' | 'link' | 'copies' | 'family' | 'collection'
   id: string
   name: string // for the button that leads back
   from?: string // the file that led to a link

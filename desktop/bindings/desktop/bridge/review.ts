@@ -18,6 +18,20 @@ export function Close(): $CancellablePromise<void> {
 }
 
 /**
+ * Collection returns one proposed group with a page of its members.
+ */
+export function Collection(session: number, id: string, w: engine$0.Window): $CancellablePromise<engine$0.CollectionDetail> {
+    return $Call.ByName("github.com/djblackett/bootdev-hackathon/desktop/bridge.Review.Collection", session, id, w);
+}
+
+/**
+ * Collections lists proposed groups.
+ */
+export function Collections(session: number, q: engine$0.CollectionQuery, w: engine$0.Window): $CancellablePromise<engine$0.Page<engine$0.CollectionRow>> {
+    return $Call.ByName("github.com/djblackett/bootdev-hackathon/desktop/bridge.Review.Collections", session, q, w);
+}
+
+/**
  * Copies returns the group of a file with a page of its members.
  */
 export function Copies(session: number, id: string, w: engine$0.Window): $CancellablePromise<engine$0.CopyGroup> {
@@ -29,6 +43,27 @@ export function Copies(session: number, id: string, w: engine$0.Window): $Cancel
  */
 export function Duplicates(session: number, w: engine$0.Window): $CancellablePromise<engine$0.Page<engine$0.CopyRow>> {
     return $Call.ByName("github.com/djblackett/bootdev-hackathon/desktop/bridge.Review.Duplicates", session, w);
+}
+
+/**
+ * Families lists families of versions.
+ */
+export function Families(session: number, q: engine$0.FamilyQuery): $CancellablePromise<engine$0.Page<engine$0.FamilyRow>> {
+    return $Call.ByName("github.com/djblackett/bootdev-hackathon/desktop/bridge.Review.Families", session, q);
+}
+
+/**
+ * Family returns one family with a page of its members.
+ */
+export function Family(session: number, id: string, w: engine$0.Window): $CancellablePromise<engine$0.FamilyDetail> {
+    return $Call.ByName("github.com/djblackett/bootdev-hackathon/desktop/bridge.Review.Family", session, id, w);
+}
+
+/**
+ * FamilySteps lists what the documents state about their order.
+ */
+export function FamilySteps(session: number, id: string, w: engine$0.Window): $CancellablePromise<engine$0.Page<engine$0.StepRow>> {
+    return $Call.ByName("github.com/djblackett/bootdev-hackathon/desktop/bridge.Review.FamilySteps", session, id, w);
 }
 
 /**
@@ -54,6 +89,13 @@ export function Link(session: number, id: string, w: engine$0.Window): $Cancella
 
 export function Open(): $CancellablePromise<$models.Summary | null> {
     return $Call.ByName("github.com/djblackett/bootdev-hackathon/desktop/bridge.Review.Open");
+}
+
+/**
+ * Overview counts what the reports say.
+ */
+export function Overview(session: number): $CancellablePromise<engine$0.Overview> {
+    return $Call.ByName("github.com/djblackett/bootdev-hackathon/desktop/bridge.Review.Overview", session);
 }
 
 /**

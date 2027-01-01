@@ -24,7 +24,7 @@ func TestAWorkspaceIsComplete(t *testing.T) {
 	all := engine.Window{Limit: 100}
 	files := c.Facets()
 	copies, _ := c.Duplicates(all)
-	families, _ := c.Families(all)
+	families, _ := c.Families(engine.FamilyQuery{Window: all})
 	groups, err := c.Collections(engine.CollectionQuery{}, all)
 	if err != nil {
 		t.Fatal(err)

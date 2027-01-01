@@ -8,6 +8,8 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"path/filepath"
+	"runtime"
 
 	"github.com/djblackett/bootdev-hackathon/desktop/bridge"
 	"github.com/djblackett/bootdev-hackathon/internal/engine"
@@ -43,14 +45,39 @@ func serveAsset(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// profile is where WebView2 keeps what it stores. Its default folder is in the
+// part of a Windows profile that companies copy to a server. This is no promise
+// about what WebView2 writes there, see docs/privacy-architecture.md.
+func profile() string {
+	dir := os.Getenv("LOCALAPPDATA")
+	if runtime.GOOS != "windows" || !filepath.IsAbs(dir) {
+		return ""
+	}
+	return filepath.Join(dir, "File review", "WebView2")
+}
+
+// denied refuses every permission that a page can ask for, without a question.
+func denied() map[application.CoreWebView2PermissionKind]application.CoreWebView2PermissionState {
+	all := map[application.CoreWebView2PermissionKind]application.CoreWebView2PermissionState{}
+	for kind := application.CoreWebView2PermissionKindUnknownPermission; kind <= application.CoreWebView2PermissionKindClipboardRead; kind++ {
+		all[kind] = application.CoreWebView2PermissionStateDeny
+	}
+	return all
+}
+
 func main() {
 	engine.WorkerMain()
 	os.Unsetenv("FRONTEND_DEVSERVER_URL")
 
 	app := application.Options{Name: "File review", Logger: slog.New(slog.DiscardHandler),
+		Windows:  application.WindowsOptions{WebviewUserDataPath: profile()},
 		Services: []application.Service{application.NewService(bridge.New(pick))},
 		Assets:   application.AssetOptions{Handler: http.HandlerFunc(serveAsset)}}
-	window := application.WebviewWindowOptions{Title: "File review", Width: 1180, Height: 760, MinWidth: 640, MinHeight: 440, URL: "/"}
+	window := application.WebviewWindowOptions{Title: "File review", Width: 1180, Height: 760, MinWidth: 640, MinHeight: 440, URL: "/",
+		// The page needs none of this. The menu offers to print and to save.
+		DefaultContextMenuDisabled: true,
+		ZoomControlEnabled:         true, // Ctrl and the wheel; the page handles the keys
+		Windows:                    application.WindowsWindow{Permissions: denied()}}
 	options(&app, &window)
 	program := application.New(app)
 	program.Window.NewWithOptions(window)

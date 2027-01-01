@@ -1,7 +1,25 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Pager, useLoad } from './parts.tsx'
-import { back, go, kins, phrase, place, reading, safe, size } from './state.ts'
-import type { Adapter, Evidence, FileRow, Kin, LinkDetail, LinkMember, LinkRow, Offer, Place } from './state.ts'
+import { back, count, go, kinds, kins, phrase, place, range, reading, safe, short, size } from './state.ts'
+import type {
+  Adapter,
+  CollectionDetail,
+  CollectionRow,
+  Evidence,
+  FileRow,
+  Kin,
+  LinkDetail,
+  LinkMember,
+  LinkRow,
+  MemberRow,
+  Offer,
+  Page,
+  OpenRow,
+  Patch,
+  Place,
+  VersionRow,
+  View,
+} from './state.ts'
 
 interface Here {
   api: Adapter
@@ -9,6 +27,7 @@ interface Here {
   at: Place
   open: (next: Place, focus: string) => void
   redraw: () => void
+  jump: (view: View, patch?: Patch[keyof Patch]) => void
 }
 
 // The pane beside a table. It shows one place and keeps those before it.
@@ -17,12 +36,14 @@ export function Details({
   session,
   trail,
   walk,
+  jump,
   leave,
 }: {
   api: Adapter
   session: number
   trail: Place[]
   walk: (trail: Place[]) => void
+  jump: Here['jump']
   leave: () => void // back to the table
 }) {
   const at = trail.at(-1)!
@@ -37,8 +58,9 @@ export function Details({
       walk(go(trail, next))
     },
     redraw: () => walk([...trail]),
+    jump,
   }
-  const View = { file: File, link: Link, copies: Copies }[at.kind]
+  const Shown = { file: File, link: Link, copies: Copies, family: Family, collection: Collection }[at.kind]
   return (
     <aside
       id="evidence"
@@ -62,7 +84,7 @@ export function Details({
           <button onClick={leave}>Back to the list</button>
         )}
       </div>
-      <View key={trail.length + at.kind + at.id} {...here} />
+      <Shown key={trail.length + at.kind + at.id} {...here} />
     </aside>
   )
 }
@@ -208,6 +230,7 @@ function File(here: Here) {
               <Links key={k} kin={k as Kin} here={here} />
             ),
           )}
+          <Memberships d={d} here={here} />
         </>
       )}
     </>
@@ -273,6 +296,52 @@ function Offers({ d, here }: { d: Evidence; here: Here }) {
   )
 }
 
+// Where the file was grouped. A file can be in several collections, and that
+// decides nothing about its place.
+function Memberships({ d, here }: { d: Evidence; here: Here }) {
+  const some: CollectionRow[] = d.Collections ?? []
+  const open: OpenRow[] = d.Unsettled ?? []
+  if (!some.length && !open.length) return null
+  return (
+    <>
+      <h3>Proposed collections · {d.CollectionsInAll}</h3>
+      {d.CollectionsInAll > 1 && <p>It is in several. That does not say which one matters, or where the file should be stored.</p>}
+      {d.CollectionsInAll > some.length && <p>The first {some.length} are shown.</p>}
+      <ul className="links">
+        {some.map((x) => (
+          <li key={x.id}>
+            <button
+              data-key={'collection ' + x.id}
+              className="to"
+              onClick={() => here.open(place('collection', x.id, 'the collection', d.Row.id), 'collection ' + x.id)}
+            >
+              <bdi>{safe(x.name || 'No title: ' + (x.first ? short(x.first) : x.id))}</bdi>
+            </button>
+            <div className="sure">
+              {kinds[x.kind] ?? safe(x.kind)} · {safe(x.strength)} · {count(x.files)} files · {decided(x)}
+            </div>
+          </li>
+        ))}
+      </ul>
+      {open.map((x, i) => (
+        <section key={i}>
+          <h4>Fits {x.fits} files and joined none</h4>
+          <p>
+            {safe(x.why)} ({reading(x.how)})
+          </p>
+          <ul className="links">
+            {x.candidates?.map((f, k) => (
+              <li key={k}>
+                <ToFile file={f} here={here} at={`fits ${i} ${k}`} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </>
+  )
+}
+
 const fewLinks = 10
 function Links({ kin, here }: { kin: Kin; here: Here }) {
   const { api, session, at } = here
@@ -294,23 +363,14 @@ function Links({ kin, here }: { kin: Kin; here: Here }) {
           <LinkLine key={x.id} x={x} here={here} />
         ))}
       </ul>
-      {value && value.total > fewLinks && (
-        <Pager
-          offset={value.offset}
-          shown={value.items?.length ?? 0}
-          total={value.total}
-          size={fewLinks}
-          what={about.title}
-          fresh={fresh}
-          move={(to) => {
-            at.offsets[kin] = to
-            here.redraw()
-          }}
-        />
-      )}
+      <Turn of={value} here={here} list={kin} size={fewLinks} what={about.title} fresh={fresh} />
     </section>
   )
 }
+
+// A family of versions has a view of its own, which says more than the relation.
+const linkPlace = (x: { id: string; type: string }, from: string) =>
+  x.type === 'versions' ? place('family', x.id, 'the family of versions', from) : place('link', x.id, 'a relation', from)
 
 function LinkLine({ x, here }: { x: LinkRow; here: Here }) {
   const key = 'link ' + x.id
@@ -331,8 +391,8 @@ function LinkLine({ x, here }: { x: LinkRow; here: Here }) {
         {!!x.conflicts && ' · has conflicts'}
         {x.through && ' · found by comparing an equal copy of this file'}
       </div>
-      <button data-key={key} onClick={() => here.open(place('link', x.id, 'a relation', here.at.id), key)}>
-        Evidence
+      <button data-key={key} onClick={() => here.open(linkPlace(x, here.at.id), key)}>
+        {x.type === 'versions' ? 'Family of versions' : 'Evidence'}
       </button>
     </li>
   )
@@ -481,20 +541,7 @@ function Members({
           </li>
         ))}
       </ul>
-      {page.total > someFiles && (
-        <Pager
-          offset={page.offset}
-          shown={page.items?.length ?? 0}
-          total={page.total}
-          size={someFiles}
-          what="files"
-          fresh={fresh}
-          move={(to) => {
-            here.at.offsets.members = to
-            here.redraw()
-          }}
-        />
-      )}
+      <Turn of={page} here={here} list="members" size={someFiles} what="files" fresh={fresh} />
     </>
   )
 }
@@ -545,5 +592,311 @@ function Copies(here: Here) {
         </>
       )}
     </>
+  )
+}
+
+// ---- a family of versions
+
+const listed = (here: Here, key: string, label: string, query: NonNullable<Patch['files']>['only']) => (
+  <button data-key={key} onClick={() => here.jump('files', { only: query })}>
+    {label}
+  </button>
+)
+
+// The relations that connect a member with the one that it was compared with.
+function With({ of, here, at }: { of?: LinkRow[] | null; here: Here; at: string }) {
+  return (
+    <>
+      {of?.map((x, i) => {
+        const key = `${at} ${i}`
+        return (
+          <div key={x.id} className="sure">
+            It {phrase(x.type, x.role)} that one. <Sure strength={x.strength} what={x.reading} its={x.readingStrength} />{' '}
+            <button data-key={key} onClick={() => here.open(linkPlace(x, here.at.id), key)}>
+              Evidence
+            </button>
+          </div>
+        )
+      })}
+    </>
+  )
+}
+
+// The way through a long list of the pane, and which part of it is shown.
+function Turn({
+  of,
+  here,
+  list,
+  size,
+  what,
+  fresh,
+}: {
+  of?: Page<unknown>
+  here: Here
+  list: string
+  size: number
+  what: string
+  fresh: boolean
+}) {
+  if (!of || of.total <= size) return null
+  return (
+    <div className="turn">
+      <span role="status">{fresh ? range(of) : 'Loading…'}</span>
+      <Pager
+        offset={of.offset}
+        shown={of.items?.length ?? 0}
+        total={of.total}
+        size={size}
+        what={what}
+        fresh={fresh}
+        move={(to) => {
+          here.at.offsets[list] = to
+          here.redraw()
+        }}
+      />
+    </div>
+  )
+}
+
+function Family(here: Here) {
+  const { api, session, at } = here
+  const offset = at.offsets.members ?? 0
+  const { value: d, fresh, failed } = useLoad(at.id + ' ' + offset, () => api.family(session, at.id, { offset, limit: someFiles }))
+  const f = d?.family
+  return (
+    <>
+      <Title at={at}>{f?.title || f?.proposed ? <bdi>{safe(f.title || f.proposed!)}</bdi> : 'Family of versions'}</Title>
+      <State value={d} failed={failed} what="Family" />
+      {d && f && (
+        <>
+          <p>
+            {count(f.files)} documents that may be versions of one another (<b>{safe(f.reading.strength)}</b>). Each was compared
+            with one of them, not with all others.
+          </p>
+          <div className="does">
+            {listed(here, 'list', 'List them under Files', { label: 'members of this family', query: { family: f.id } })}
+            {d.collection && (
+              <button data-key="group" onClick={() => here.open(place('collection', d.collection!, 'the collection'), 'group')}>
+                The collection that rests on it
+              </button>
+            )}
+          </div>
+          <h3>Order</h3>
+          <p>
+            {f.order === 'complete'
+              ? d.places
+                ? 'The documents state a complete order. They are listed from the earliest to the latest.'
+                : 'The report calls the order complete, but its statements contradict each other. So none is shown.'
+              : f.order === 'partial'
+                ? 'The documents state an order for some of them only, so the list below is in no order.'
+                : 'Nothing in the documents settles an order. The list below is in no order, and the first one is not the oldest.'}
+          </p>
+          <Fields
+            of={{
+              'Pairs with a stated order': f.order === 'none' && !d.ordered ? '' : `${count(d.ordered)} of ${count(d.pairs)}`,
+              'Without any statement': d.silent && f.order === 'partial' ? count(d.silent) + ' documents' : '',
+              'Not used for the order': 'dates of the files, their names and their length',
+            }}
+          />
+          <Points title="Contradictions" of={f.conflicts} />
+          <h3>Documents · {count(d.members.total)}</h3>
+          <p>
+            Compared with: <ToFile file={d.first} here={here} at="first" />
+          </p>
+          {f.order === 'complete' && !!d.places ? (
+            <ol className="links" start={offset + 1} aria-busy={!fresh}>
+              {versions(d.members.items, here, d.first.id, d.places)}
+            </ol>
+          ) : (
+            <ul className="links" aria-busy={!fresh}>
+              {versions(d.members.items, here, d.first.id)}
+            </ul>
+          )}
+          <Turn of={d.members} here={here} list="members" size={someFiles} what="documents" fresh={fresh} />
+          {d.steps > 0 && <Steps here={here} />}
+          <Points title="Why it suggests versions" of={f.reading.because} />
+          <Points title="What this does not show" of={d.limits} />
+        </>
+      )}
+    </>
+  )
+}
+
+const versions = (some: VersionRow[] | null, here: Here, first: string, places?: number) =>
+  some?.map((m, i) => (
+    <li key={i}>
+      {m.unlisted ? <span>A file that this analysis does not list</span> : <ToFile file={m.file} here={here} at={'file ' + m.file.id} />}
+      <div className="sure">
+        {[
+          places && `Place ${m.place} of ${places} as stated`,
+          m.says ? 'states ' + safe(m.says) : 'states no version or date that was recorded',
+          m.file.proposed && 'proposed: ' + safe(m.file.proposed) + (m.file.borrowed ? ' (borrowed)' : ''),
+          m.file.id === here.at.from && 'the file you came from',
+          m.file.id === first && 'the others were compared with this one',
+          m.file.damage && 'damage reported',
+        ]
+          .filter(Boolean)
+          .join(' · ')}
+      </div>
+      <With of={m.with} here={here} at={'with ' + m.file.id} />
+    </li>
+  ))
+
+const fewSteps = 10
+function Steps({ here }: { here: Here }) {
+  const { api, session, at } = here
+  const offset = at.offsets.steps ?? 0
+  const { value, fresh, failed } = useLoad(`${at.id} steps ${offset}`, () => api.steps(session, at.id, { offset, limit: fewSteps }))
+  return (
+    <section aria-busy={!fresh}>
+      <h3>What the order rests on{value && ' · ' + count(value.total)}</h3>
+      <p>These are statements in the documents. They can be wrong or forged. What follows from others is left out.</p>
+      {failed && <p role="alert">These statements cannot be shown.</p>}
+      <ul className="links">
+        {value?.items?.map((s, i) => (
+          <li key={i}>
+            <ToFile file={s.earlier} here={here} at={`earlier ${i}`} /> comes before <ToFile file={s.later} here={here} at={`later ${i}`} />
+            <div className="sure">{list(s.because) || 'The report gives no reason.'}</div>
+          </li>
+        ))}
+      </ul>
+      <Turn of={value} here={here} list="steps" size={fewSteps} what="statements" fresh={fresh} />
+    </section>
+  )
+}
+
+// ---- a collection
+
+const decided = (x: CollectionRow) =>
+  x.into
+    ? 'put into another collection by a person'
+    : x.state === 'accepted'
+      ? 'accepted by a person'
+      : x.state === 'rejected'
+        ? 'rejected by a person'
+        : x.state === 'left'
+          ? 'left open by a person'
+          : x.reviewed
+            ? 'seen by a person, not decided'
+            : 'nobody has decided'
+
+const standing = (d: CollectionDetail) => {
+  if (d.kind === 'manual') return 'A person put these files together.'
+  if (d.state === 'accepted') return 'The program proposed this group, and a person accepted that the files belong together.'
+  if (d.state === 'rejected') return 'The program proposed this group, and a person rejected it.'
+  return 'The program proposes this group. Nobody has confirmed it.'
+}
+
+function Collection(here: Here) {
+  const { api, session, at } = here
+  const offset = at.offsets.members ?? 0
+  const { value: d, fresh, failed } = useLoad(at.id + ' ' + offset, () => api.collection(session, at.id, { offset, limit: someFiles }))
+  return (
+    <>
+      <Title at={at}>{d?.name ? <bdi>{safe(d.name)}</bdi> : 'Collection without a title'}</Title>
+      <State value={d} failed={failed} what="Collection" />
+      {d && (
+        <>
+          <p className={d.state === 'accepted' || d.kind === 'manual' ? 'standing person' : 'standing'}>
+            {standing(d)} It does not say where the files should be stored.
+          </p>
+          <div className="does">
+            {listed(here, 'list', 'List them under Files', { label: d.name ? `members of “${safe(d.name)}”` : 'members of this collection', query: { collection: d.id } })}
+            {d.link && (
+              <button
+                data-key="link"
+                onClick={() =>
+                  here.open(
+                    d.kind === 'versions'
+                      ? place('family', d.link!, 'the family of versions')
+                      : d.kind === 'equal-files'
+                        ? place('copies', d.link!.replace(/^content-/, ''), 'the group of equal files')
+                        : place('link', d.link!, 'the relation'),
+                    'link',
+                  )
+                }
+              >
+                {d.kind === 'versions' ? 'Order of these versions' : d.kind === 'equal-files' ? 'Sizes and storage' : 'The relation behind it'}
+              </button>
+            )}
+          </div>
+          <Fields
+            of={{
+              'Why they are together': d.why,
+              'What that does not prove': d.limit,
+              Strength: d.strength + ', that of the weakest member',
+              Title: d.name ? d.nameWhy : 'None. ' + (d.nameWhy ?? ''),
+              'Other titles found': list(d.otherNames?.map((t) => t.name + (t.why ? ` (${t.why})` : ''))),
+              Decision: decided(d) + (d.edited ? ', and changed by a person' : ''),
+              'Taken out by a person': d.removed ? count(d.removed) + ' files' : '',
+              Id: d.id,
+            }}
+          />
+          <Points title="Evidence" of={d.evidence} />
+          <Points title="Contradictions" of={d.conflicts} />
+          <Points title="What to look at" of={d.look} />
+          {(!!d.undecided || !!d.overlap) && (
+            <>
+              <h3>Unclear membership</h3>
+              <p>
+                {[
+                  d.undecided && `${count(d.undecided)} of these also fit another collection of this kind, and nothing decides between them.`,
+                  d.overlap && `${count(d.overlap)} of these are in other collections as well, for other reasons. That is no contradiction.`,
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+              </p>
+            </>
+          )}
+          <h3>Members · {count(d.page.total)}</h3>
+          <p>
+            {d.files > d.members && `One file stands for all with the same bytes, ${count(d.files)} in all. `}
+            {d.center && (
+              <>
+                Compared with: <ToFile file={d.center} here={here} at="center" />
+              </>
+            )}
+          </p>
+          <ul className="links" aria-busy={!fresh}>
+            {d.page.items?.map((m, i) => (
+              <Member key={i} m={m} d={d} here={here} />
+            ))}
+          </ul>
+          <Turn of={d.page} here={here} list="members" size={someFiles} what="members" fresh={fresh} />
+        </>
+      )}
+    </>
+  )
+}
+
+const fewNotes = 5
+function Member({ m, d, here }: { m: MemberRow; d: CollectionDetail; here: Here }) {
+  const f = m.file as FileRow
+  return (
+    <li>
+      <ToFile file={f} here={here} at={'file ' + f.id} />
+      <div className="sure">
+        {[
+          f.id === d.center?.id ? 'the others were compared with this one' : m.how && m.how !== 'center' && 'joined as ' + reading(m.how),
+          m.strength && safe(m.strength),
+          m.states && 'states ' + safe(m.states),
+          f.proposed && 'proposed: ' + safe(f.proposed) + (f.borrowed ? ' (borrowed)' : ''),
+          m.copies && count(m.copies) + ' more with the same bytes',
+          f.id === d.openFirst?.id && 'suggested to open first',
+          f.id === here.at.from && 'the file you came from',
+        ]
+          .filter(Boolean)
+          .join(' · ')}
+      </div>
+      {m.undecided && <div className="doubt">It fits another collection of this kind as well.</div>}
+      {!!m.also && <div className="sure">Also in {count(m.also)} other collections. Open the file to see them.</div>}
+      {[...(m.against ?? []).slice(0, fewNotes).map((x) => ['Against: ', x]), ...[...(m.evidence ?? []), ...(m.notes ?? [])].slice(0, fewNotes).map((x) => ['', x])].map(([what, x], i) => (
+        <div key={i} className={what ? 'doubt' : 'sure'}>
+          {what}
+          {safe(x)}
+        </div>
+      ))}
+      <With of={m.with} here={here} at={'with ' + f.id} />
+    </li>
   )
 }

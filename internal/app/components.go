@@ -44,6 +44,10 @@ const (
 	stateBroken  = "broken" // it was there and stopped working
 )
 
+// Missing says that a scan asked for the part and could not use it, or that it
+// stopped working.
+func (c Component) Missing() bool { return c.State == stateMissing || c.State == stateBroken }
+
 // Inspect looks for every part that Analyze would use with these settings. It
 // opens no file and loads no model.
 func (c AnalyzeScan) Inspect(ctx context.Context) []Component {

@@ -31,7 +31,9 @@ type Catalog struct {
 	links  map[string][]link // relations and groups by content, see same
 	named  map[string]link   // groups by their id
 	equal  map[string]*relate.Group
-	groups map[string][]string // collections by file
+	groups map[string][]string      // collections by content, because a member stands for its copies
+	from   map[string]*collect.Item // collections by the group of relations behind them
+	open   map[string][]int         // undecided files by content, by their place in the report
 }
 
 // FileRow is one line of a table of files.
@@ -54,7 +56,17 @@ type FileRow struct {
 	Copies     int         `json:"copies,omitempty"`  // other files with the same bytes
 
 	content string
+	marks   uint8
 }
+
+// says looks for a text in the present path and the proposed name.
+func (f *FileRow) says(text string) bool {
+	return strings.Contains(strings.ToLower(filepath.ToSlash(f.Path)), text) || strings.Contains(strings.ToLower(f.Proposed), text)
+}
+
+// wanted prepares a text to search for. Either separator finds a folder on
+// Windows.
+func wanted(text string) string { return strings.ToLower(filepath.ToSlash(text)) }
 
 // OpenCatalog reads the reports of a finished scan. Only the names are needed.
 func (w Workspace) OpenCatalog() (*Catalog, error) { return w.catalog(true) }
@@ -63,7 +75,7 @@ func (w Workspace) OpenCatalog() (*Catalog, error) { return w.catalog(true) }
 func (w Workspace) OpenUnfinished() (*Catalog, error) { return w.unfinished().catalog(false) }
 
 func (w Workspace) catalog(review bool) (*Catalog, error) {
-	c := &Catalog{w: w, at: map[string]int{}, copies: map[string][]int{}, links: map[string][]link{}, named: map[string]link{}, equal: map[string]*relate.Group{}, groups: map[string][]string{}}
+	c := &Catalog{w: w, at: map[string]int{}, copies: map[string][]int{}, links: map[string][]link{}, named: map[string]link{}, equal: map[string]*relate.Group{}, groups: map[string][]string{}, from: map[string]*collect.Item{}, open: map[string][]int{}}
 	missing := func(err error) bool { return errors.Is(err, os.ErrNotExist) }
 	var err error
 	if c.names, err = app.IndexAnalysis(w.File(app.NamesFile), c.add); err != nil {
@@ -89,16 +101,32 @@ func (w Workspace) catalog(review bool) (*Catalog, error) {
 		return nil, err
 	}
 	if !review || !w.Scanned() {
+		c.mark()
 		return c, nil
 	}
 	if c.review, err = w.OpenReview(); err != nil {
 		return nil, err
 	}
-	for _, x := range c.review.View().Report.Collections {
+	v := c.review.View()
+	for _, x := range v.Items {
 		for _, m := range x.Members {
-			c.groups[m.File] = append(c.groups[m.File], x.ID)
+			if i, ok := c.at[m.File]; ok {
+				k := c.same(i)
+				if have := c.groups[k]; len(have) == 0 || have[len(have)-1] != x.ID {
+					c.groups[k] = append(have, x.ID)
+				}
+			}
+		}
+		if x.From != "" && c.from[x.From] == nil {
+			c.from[x.From] = x
 		}
 	}
+	for n := range v.Report.Open {
+		if i, ok := c.at[v.Report.Open[n].File]; ok {
+			c.open[c.same(i)] = append(c.open[c.same(i)], n)
+		}
+	}
+	c.mark()
 	return c, nil
 }
 
@@ -163,8 +191,15 @@ type FileQuery struct {
 	Borrowed   *bool         `json:"borrowed,omitempty"`
 	Collected  *bool         `json:"collected,omitempty"`  // in some collection that was not rejected
 	Collection string        `json:"collection,omitempty"` // a member of this one
-	Sort       Sort          `json:"sort,omitempty"`
-	Descending bool          `json:"descending,omitempty"`
+	Family     string        `json:"family,omitempty"`     // a member of this family of versions
+	Reasons    []string      `json:"reasons,omitempty"`    // why a file was not read completely
+	// A file takes part in these with its content, so copies count as well.
+	Related    *bool `json:"related,omitempty"`   // some relation besides equal bytes
+	Versioned  *bool `json:"versioned,omitempty"` // some family of versions
+	Several    *bool `json:"several,omitempty"`   // more than one collection
+	Unsettled  *bool `json:"unsettled,omitempty"` // fits several others and joined none
+	Sort       Sort  `json:"sort,omitempty"`
+	Descending bool  `json:"descending,omitempty"`
 	Window
 }
 
@@ -210,6 +245,19 @@ func (c *Catalog) Files(q FileQuery) (Page[FileRow], error) {
 			in[m.File] = true
 		}
 	}
+	if q.Family != "" {
+		f, err := c.family(q.Family)
+		if err != nil {
+			return Page[FileRow]{}, err
+		}
+		both := map[string]bool{}
+		for _, id := range f.Files {
+			if in == nil || in[id] {
+				both[id] = true
+			}
+		}
+		in = both
+	}
 	var alone map[string]bool
 	if q.Collected != nil {
 		alone = map[string]bool{}
@@ -220,14 +268,15 @@ func (c *Catalog) Files(q FileQuery) (Page[FileRow], error) {
 			alone[f.ID] = true
 		}
 	}
-	text := strings.ToLower(filepath.ToSlash(q.Text)) // either separator finds a folder on Windows
+	text := wanted(q.Text)
 	var found []*FileRow
 	for i := range c.rows {
 		f := &c.rows[i]
 		if in != nil && !in[f.ID] || alone != nil && alone[f.ID] == *q.Collected ||
 			!among(q.Types, f.Type) || !among(q.Formats, f.Format) || !among(q.Levels, f.Level) || !among(q.Confidence, f.Confidence) || !among(q.Review, f.Review) || !among(q.Findings, f.Finding) ||
-			!agrees(q.Named, f.Proposed != "") || !agrees(q.Damaged, f.Damage != "") || !agrees(q.NotRead, f.NotRead != "") || !agrees(q.Copied, f.Copies > 0) || !agrees(q.Borrowed, f.Borrowed) ||
-			text != "" && !strings.Contains(strings.ToLower(filepath.ToSlash(f.Path)), text) && !strings.Contains(strings.ToLower(f.Proposed), text) {
+			!agrees(q.Named, f.Proposed != "") || !agrees(q.Damaged, f.Damage != "") || !agrees(q.NotRead, f.NotRead != "") || !agrees(q.Copied, f.Copies > 0) || !agrees(q.Borrowed, f.Borrowed) || !among(q.Reasons, f.NotRead) ||
+			!agrees(q.Related, f.marks&markRelated != 0) || !agrees(q.Versioned, f.marks&markVersions != 0) || !agrees(q.Several, f.marks&markSeveral != 0) || !agrees(q.Unsettled, f.marks&markUnsettled != 0) ||
+			text != "" && !f.says(text) {
 			continue
 		}
 		found = append(found, f)
@@ -291,7 +340,9 @@ type Detail struct {
 	// Relations are the first of Related.
 	Relations   []relate.Relation `json:"relations,omitempty"`
 	Related     int               `json:"related"`
-	Collections []CollectionRow   `json:"collections,omitempty"`
+	Collections []CollectionRow   `json:"collections,omitempty"` // that hold it or an equal copy
+	// Unsettled says where the file fits several others, so that it joined none.
+	Unsettled []OpenRow `json:"unsettled,omitempty"`
 }
 
 // File reads the evidence of one file.
@@ -325,11 +376,12 @@ func (c *Catalog) File(id string) (d Detail, err error) {
 	}
 	if c.review != nil {
 		v := c.review.View()
-		for _, id := range c.groups[id] {
+		for _, id := range c.groups[c.same(i)] {
 			if i, err := v.Find(id); err == nil {
-				d.Collections = append(d.Collections, rowOf(i))
+				d.Collections = append(d.Collections, c.collectionRow(i))
 			}
 		}
+		d.Unsettled = c.unsettled(i)
 	}
 	return d, nil
 }
@@ -393,56 +445,12 @@ func (c *Catalog) Duplicates(w Window) (Page[CopyRow], error) {
 	return Cut(out, w)
 }
 
-// FamilyRow is a set of documents that seem to be versions of one another.
-type FamilyRow struct {
-	ID        string         `json:"id"`
-	First     string         `json:"first"` // path of one member
-	Files     int            `json:"files"`
-	Order     string         `json:"order"` // as the documents state it: complete, partial or none
-	Reading   relate.Reading `json:"reading"`
-	Conflicts []string       `json:"conflicts,omitempty"`
-}
-
-// Families lists families of versions.
-func (c *Catalog) Families(w Window) (Page[FamilyRow], error) {
-	var all []relate.Family
-	if c.rel != nil {
-		all = c.rel.Families
-	}
-	return cutTo(all, w, func(f relate.Family) FamilyRow {
-		x := FamilyRow{ID: f.ID, Files: len(f.Files), Order: f.Order, Reading: f.Reading, Conflicts: f.Conflicts}
-		if i, ok := c.at[f.Files[0]]; ok {
-			x.First = c.rows[i].Path
-		}
-		return x
-	})
-}
-
-// Family returns the members of one family and the steps between them that the
-// documents state.
-func (c *Catalog) Family(id string, w Window) (Page[FileRow], []relate.Step, error) {
-	if c.rel != nil {
-		for _, f := range c.rel.Families {
-			if f.ID != id {
-				continue
-			}
-			p, err := cutTo(f.Files, w, func(id string) FileRow {
-				if i, ok := c.at[id]; ok {
-					return c.rows[i]
-				}
-				return FileRow{ID: id}
-			})
-			return p, f.Steps[:min(len(f.Steps), mostTold)], err
-		}
-	}
-	return Page[FileRow]{}, nil, ErrNotFound
-}
-
 // CollectionRow is one line of a list of collections.
 type CollectionRow struct {
 	ID       string          `json:"id"`
 	Kind     collect.Kind    `json:"kind"`
-	Name     string          `json:"name,omitempty"` // empty without a title
+	Name     string          `json:"name,omitempty"`  // empty without a title
+	First    string          `json:"first,omitempty"` // path of the member to open first, to tell untitled ones apart
 	Why      string          `json:"why"`
 	Limit    string          `json:"limit,omitempty"` // what the reason does not prove
 	Strength relate.Strength `json:"strength"`
@@ -456,10 +464,13 @@ type CollectionRow struct {
 	Look     []string        `json:"look,omitempty"` // what to look at
 }
 
-func rowOf(i *collect.Item) CollectionRow {
+func (c *Catalog) collectionRow(i *collect.Item) CollectionRow {
 	x := CollectionRow{ID: i.ID, Kind: i.Kind, Why: i.Kind.Why(), Limit: i.Kind.Limit(), Strength: i.Strength, Members: len(i.Members), Files: i.Files, State: i.State, Reviewed: i.Reviewed, Edited: i.Edited, Into: i.Into, Doubtful: doubtful(i), Look: i.Collection.Review}
 	if !i.Neutral {
 		x.Name = i.Name
+	}
+	if r, ok := c.Row(cmp.Or(i.Prefer, i.Collection.Look)); ok {
+		x.First = r.Path
 	}
 	return x
 }
@@ -473,13 +484,15 @@ func (c *Catalog) Collections(q CollectionQuery, w Window) (Page[CollectionRow],
 	if err != nil {
 		return Page[CollectionRow]{}, err
 	}
-	return cutTo(all, w, rowOf)
+	return cutTo(all, w, c.collectionRow)
 }
 
 // MemberRow is a member with its reasons.
 type MemberRow struct {
 	File FileRow `json:"file"`
 	collect.Member
+	// With are its relations with the center, in the details of a collection.
+	With []LinkRow `json:"with,omitempty"`
 }
 
 // Members returns one page of the members of a collection.

@@ -30,6 +30,13 @@ export interface Evidence {
      */
     "Offers": Offer[] | null;
     "OffersInAll": number;
+
+    /**
+     * the first of CollectionsInAll
+     */
+    "Collections": engine$0.CollectionRow[] | null;
+    "CollectionsInAll": number;
+    "Unsettled": engine$0.OpenRow[] | null;
 }
 
 /**

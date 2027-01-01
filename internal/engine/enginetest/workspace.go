@@ -30,7 +30,16 @@ type Options struct {
 	// Equal is the size of one large group of copies, and Hub the number of
 	// relations of one file. Both come on top of the usual mix. 0 leaves it out.
 	Equal, Hub int
+	// Family is the size of one large family of versions, which has no order as
+	// relate orders only 64. One of 60 with a complete order comes with it.
+	Family int
 }
+
+// overlaps is how many files the collections take that share a member.
+const overlaps = 6
+
+// ordered is the size of the largest family with a complete order.
+const ordered = 60
 
 // Made says what was written, so that tests need not search for it.
 type Made struct {
@@ -40,6 +49,8 @@ type Made struct {
 	Hub      string // the file with many relations
 	Borrower string // a file whose name comes from Lender
 	Lender   string
+	Family   string // the large family of versions
+	Ordered  string // the largest one with a complete order
 }
 
 // block is how many files the usual mix takes. Its parts follow the shares in a
@@ -129,6 +140,45 @@ func (m *maker) overlap(from, to, reading string) {
 	r.Text = &relate.TextOverlap{From: 0.97, To: 0.91, Words: [2]int{1309, 1386}, Common: 1201, Longest: 840, Where: [2]float64{0.03, 0.94}, In: [2]float64{0.03, 0.95}, SameOrder: true, Equal: 187, Differ: 3}
 }
 
+// versions adds a family of n documents, each compared with the first.
+func (m *maker) versions(n int, order string) string {
+	f := relate.Family{ID: fmt.Sprintf("versions-%d", len(m.families)+1), Order: order, Pairs: n * (n - 1) / 2, Reading: *possible("versions", "most of the text is the same, or they state one id or replace each other")}
+	for k := range n {
+		f.Files = append(f.Files, m.file(3, []string{"specific", "descriptive"}[k%2]).ID)
+		if k > 0 {
+			m.overlap(f.Files[0], f.Files[k], "revised")
+		}
+		if order == "complete" {
+			f.Stated = append(f.Stated, relate.StatedVersion{File: f.Files[k], Version: fmt.Sprintf("version %d", n-k)})
+			if k > 0 { // the report lists the latest one first
+				f.Steps = append(f.Steps, relate.Step{Earlier: f.Files[k], Later: f.Files[k-1], Because: []string{fmt.Sprintf("they state version %d and version %d", n-k, n-k+1)}})
+			}
+		}
+	}
+	if order == "complete" {
+		f.Ordered = f.Pairs
+	} else if n > 64 {
+		f.Reading.Because = append(f.Reading.Because, "it has more than 64 members, so no order was looked for")
+	}
+	m.families = append(m.families, f)
+	return f.ID
+}
+
+// shared puts a file into more than one collection: it has copies and another
+// format. And one damaged file fits two others.
+func (m *maker) shared(id string) {
+	i := slices.IndexFunc(m.files, func(f app.Analyzed) bool { return f.ID == id })
+	for range 2 {
+		x := m.file(3, "")
+		x.SHA256, x.Bytes, x.SameAs = m.files[i].SHA256, m.files[i].Bytes, id
+	}
+	m.overlap(m.file(0, "").ID, id, "converted")
+	short := m.file(0, "").ID
+	for range 2 {
+		m.relate(relate.PrefixOf, short, m.file(0, "specific").ID, relate.Proven, "the first bytes of the longer file have the SHA-256 of the whole shorter file", possible("cut-off", "the shorter file has no end mark"))
+	}
+}
+
 func (m *maker) mix(n int) {
 	for _, size := range []int{2, 2, 3, 5, 8} { // 20 files
 		m.equal(size)
@@ -209,7 +259,11 @@ func (m *maker) mix(n int) {
 // Write makes a workspace in an empty or new folder. The same options give the
 // same records.
 func Write(ctx context.Context, dir string, o Options) (Made, error) {
-	if o.Files < block+o.Equal+o.Hub {
+	extra := 0
+	if o.Family > 0 {
+		extra = o.Family + ordered + overlaps
+	}
+	if o.Files < block+o.Equal+o.Hub+extra {
 		return Made{}, errors.New("a workspace needs 100 files besides the large groups")
 	}
 	m := &maker{random: rand.New(rand.NewPCG(1, 2)), places: map[string]string{}}
@@ -221,6 +275,10 @@ func Write(ctx context.Context, dir string, o Options) (Made, error) {
 		for range o.Hub - 1 {
 			m.overlap(m.made.Hub, m.file(3, "descriptive").ID, "unclear")
 		}
+	}
+	if o.Family > 0 {
+		m.made.Family, m.made.Ordered = m.versions(o.Family, "none"), m.versions(ordered, "complete")
+		m.shared(m.families[1].Files[3])
 	}
 	for len(m.files)+block <= o.Files {
 		m.mix(len(m.files))
@@ -234,7 +292,8 @@ func Write(ctx context.Context, dir string, o Options) (Made, error) {
 	if err := w.Make(); err != nil {
 		return Made{}, err
 	}
-	names := app.Analysis{Schema: app.AnalysisSchema, Complete: false, Incomplete: []string{"some files were larger than a limit"}, Files: m.files}
+	names := app.Analysis{Schema: app.AnalysisSchema, Complete: false, Incomplete: []string{"some files were larger than a limit"}, Files: m.files,
+		Components: []app.Component{{Part: app.PartOCR, State: "unavailable", Detail: "tesseract is not installed", Help: "install Tesseract to read pictures of text"}, {Part: app.PartPages, State: "ready", Detail: "pdftoppm"}, {Part: app.PartLabels, State: "not-used", Detail: "this profile does not use it"}}}
 	if err := utils.PrivateJSON(w.File(app.NamesFile), names, true); err != nil {
 		return Made{}, err
 	}
@@ -261,7 +320,7 @@ func Write(ctx context.Context, dir string, o Options) (Made, error) {
 		found.Limits[kind] = limit
 	}
 	complete := true
-	relations := app.Relations{Schema: app.RelationsSchema, Note: "Made up for tests and measurements.", Complete: true, Versions: map[string]string{"content": "sha256", "rules": relate.Version}, Sources: []app.Source{{Kind: "analysis", Files: len(files), Complete: &complete}}, Unsupported: []string{}, Result: found, Files: listed}
+	relations := app.Relations{Schema: app.RelationsSchema, Note: "Made up for tests and measurements.", Complete: true, Versions: map[string]string{"content": "sha256", "rules": relate.Version}, Sources: []app.Source{{Kind: "analysis", Files: len(files), Complete: &complete}}, Unsupported: []string{}, NotLooked: []string{"pictures were not compared with each other"}, Result: found, Files: listed}
 	if err := utils.PrivateJSON(w.File(app.RelationsFile), relations, true); err != nil {
 		return Made{}, err
 	}

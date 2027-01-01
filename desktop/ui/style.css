@@ -14,7 +14,7 @@ main,
 .view {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  height: calc(100vh / var(--zoom, 1));
   min-height: 0;
 }
 header,
@@ -70,6 +70,112 @@ button:disabled {
 header :focus-visible {
   outline-color: #df7900;
 }
+h3 {
+  font-size: 15px;
+  margin: 0;
+}
+.toolbar .about {
+  flex-basis: 100%;
+  order: 1;
+  margin: 0;
+  color: #455873;
+}
+.only {
+  background: #fff3d6;
+  border: 1px solid #b88a1b;
+  border-radius: 4px;
+  padding: 3px 4px 3px 10px;
+  max-width: 46ch;
+}
+nav .back {
+  margin-left: auto;
+  border-bottom-width: 1px;
+  border-radius: 4px;
+  align-self: center;
+}
+.overview {
+  overflow: auto;
+  padding: 12px 18px 24px;
+  flex: 1;
+}
+.overview p {
+  margin: 4px 0;
+  max-width: 80ch;
+  overflow-wrap: anywhere;
+}
+.cards {
+  columns: 340px 3;
+  column-gap: 14px;
+  margin-top: 12px;
+}
+.cards section {
+  break-inside: avoid;
+  background: white;
+  border: 1px solid #b4c2cf;
+  border-radius: 6px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+.cards h4 {
+  font-size: 14px;
+  margin: 12px 0 2px;
+}
+.cards ul {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0;
+}
+.cards li {
+  padding: 3px 0;
+  overflow-wrap: anywhere;
+}
+.cards li p {
+  color: #455873;
+  font-size: 13px;
+  margin: 0 0 2px;
+}
+.cards li button {
+  border: 0;
+  padding: 2px 0;
+  text-align: left;
+  text-decoration: underline;
+  background: transparent;
+  font-weight: 500;
+}
+.how {
+  color: #455873;
+  font-size: 13px;
+  font-style: italic;
+}
+.turn {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.does {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+.standing {
+  border-left: 4px solid #b88a1b;
+  background: #fff8e8;
+  padding: 6px 10px;
+}
+.standing.person {
+  border-color: #1360ac;
+  background: #e9f3fc;
+}
+.doubt {
+  color: #7a4a00;
+  font-size: 13px;
+}
+ol.links {
+  list-style: decimal;
+  padding-left: 32px;
+}
 .empty {
   justify-content: center;
   align-items: center;
@@ -104,7 +210,7 @@ nav [aria-current] {
   gap: 6px;
 }
 .summary {
-  max-height: 18vh;
+  max-height: calc(18vh / var(--zoom, 1));
   overflow: auto;
   padding: 10px 18px;
   background: white;
@@ -258,7 +364,10 @@ tr.selected {
   color: #932620;
   margin: 8px 16px;
 }
-@media (max-width: 850px) {
+main {
+  container-type: inline-size;
+}
+@container (max-width: 850px) {
   .panels {
     flex-direction: column;
   }

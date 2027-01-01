@@ -1,11 +1,13 @@
 // Fixture writes a complete review folder about files that don't exist, for
 // tests of the desktop program. With -answer it opens such folders with the
 // bridge of that program and answers the calls of ui/explore.mjs, which come and
-// go as lines of JSON. It opens no port.
+// go as lines of JSON. It opens no port. With -snapshot and -changes it says what
+// happened to folders, for native/check.ps1.
 package main
 
 import (
 	"bufio"
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -25,8 +27,18 @@ func main() {
 	files := flag.Int("files", 10_000, "files in it")
 	equal := flag.Int("equal", 0, "size of one large group of copies (default a hundredth of the files)")
 	hub := flag.Int("hub", 0, "relations of one file (default a hundredth of the files)")
+	family := flag.Int("family", 0, "size of one large family of versions, and its collection (default a hundredth of the files, and none below 20,000)")
 	answers := flag.Bool("answer", false, "answer calls about the folders that follow")
+	snapshot := flag.String("snapshot", "", "write what the folder that follows holds into this file, once it is at rest")
+	changes := flag.String("changes", "", "compare the folder that follows with this file, and bring the file up to date")
 	flag.Parse()
+	if *snapshot != "" || *changes != "" {
+		if err := watch(*snapshot, *changes, flag.Arg(0)); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
 	if *answers {
 		if err := answer(flag.Args(), os.Stdin, os.Stdout); err != nil {
 			fmt.Fprintln(os.Stderr, err)
@@ -40,10 +52,47 @@ func main() {
 	if *hub == 0 {
 		*hub = *files / 100
 	}
-	if err := write(*out, enginetest.Options{Files: *files, Equal: *equal, Hub: *hub}); err != nil {
+	if *family == 0 && *files >= 20_000 {
+		*family = *files / 100
+	}
+	if err := write(*out, enginetest.Options{Files: *files, Equal: *equal, Hub: *hub, Family: *family}); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
+}
+
+// watch prints one line for each difference, and nothing if there is none.
+func watch(snapshot, changes, dir string) error {
+	var now enginetest.Snapshot
+	var out []enginetest.Change
+	var err error
+	if snapshot != "" {
+		now, out, err = enginetest.Settled(dir)
+	} else {
+		var old enginetest.Snapshot
+		b, err := os.ReadFile(changes)
+		if err != nil {
+			return err
+		}
+		if err := json.Unmarshal(b, &old); err != nil {
+			return err
+		}
+		if now, err = enginetest.Take(dir); err != nil {
+			return err
+		}
+		out = old.Compare(now)
+	}
+	if err != nil {
+		return err
+	}
+	for _, c := range out {
+		fmt.Println(c)
+	}
+	b, err := json.Marshal(now)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(cmp.Or(snapshot, changes), b, 0o600)
 }
 
 func write(dir string, o enginetest.Options) error {

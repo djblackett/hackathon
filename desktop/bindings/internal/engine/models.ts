@@ -6,7 +6,208 @@
 import * as app$0 from "../app/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as collect$0 from "../collect/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as relate$0 from "../relate/models.js";
+
+/**
+ * CollectionCount is about groups that were proposed or made by a person.
+ */
+export interface CollectionCount {
+    "all": number;
+    "kinds": { [_ in collect$0.Kind]?: number } | null;
+    "strength": { [_ in relate$0.Strength]?: number } | null;
+    "named": number;
+    "doubtful": number;
+
+    /**
+     * files in more than one
+     */
+    "several": number;
+
+    /**
+     * files that fit several others and joined none
+     */
+    "unsettled": number;
+
+    /**
+     * files in none that is not rejected
+     */
+    "without": number;
+    "progress": Progress;
+}
+
+/**
+ * CollectionDetail is everything about one collection.
+ */
+export interface CollectionDetail {
+    "id": string;
+    "kind": collect$0.Kind;
+
+    /**
+     * empty without a title
+     */
+    "name"?: string;
+
+    /**
+     * path of the member to open first, to tell untitled ones apart
+     */
+    "first"?: string;
+    "why": string;
+
+    /**
+     * what the reason does not prove
+     */
+    "limit"?: string;
+    "strength": relate$0.Strength;
+    "members": number;
+
+    /**
+     * with all copies
+     */
+    "files": number;
+    "state"?: collect$0.State;
+    "reviewed"?: boolean;
+    "edited"?: boolean;
+
+    /**
+     * the collection it was put into
+     */
+    "into"?: string;
+    "doubtful"?: boolean;
+
+    /**
+     * what to look at
+     */
+    "look"?: string[] | null;
+    "nameWhy"?: string;
+    "otherNames"?: collect$0.Title[] | null;
+    "evidence"?: string[] | null;
+    "conflicts"?: string[] | null;
+    "order"?: string;
+
+    /**
+     * Center is what the others were compared with, OpenFirst the one to look at
+     * first. Neither is said to be the original.
+     */
+    "center"?: FileRow | null;
+    "openFirst"?: FileRow | null;
+
+    /**
+     * Link is the group of relations that it rests on, where there is one.
+     */
+    "link"?: string;
+
+    /**
+     * members that fit another collection of this kind too
+     */
+    "undecided": number;
+
+    /**
+     * members that are in other collections as well
+     */
+    "overlap": number;
+    "removed"?: number;
+
+    /**
+     * of members
+     */
+    "page": Page<MemberRow>;
+}
+
+/**
+ * CollectionQuery chooses collections. The zero value means all.
+ */
+export interface CollectionQuery {
+    "kinds"?: collect$0.Kind[] | null;
+
+    /**
+     * proven, likely or possible
+     */
+    "strength"?: string;
+
+    /**
+     * open, accepted, rejected, left or reviewed
+     */
+    "state"?: string;
+
+    /**
+     * with a contradiction or an undecided member
+     */
+    "doubtful"?: boolean;
+
+    /**
+     * in the name or id
+     */
+    "text"?: string;
+
+    /**
+     * Anywhere looks for the text in paths and proposed names of members too.
+     */
+    "anywhere"?: boolean;
+
+    /**
+     * Overlapping collections have members that are in others as well.
+     */
+    "overlapping"?: boolean;
+
+    /**
+     * with a title
+     */
+    "named"?: boolean | null;
+
+    /**
+     * name or files; otherwise the order of the report
+     */
+    "sort"?: Sort;
+    "descending"?: boolean;
+}
+
+/**
+ * CollectionRow is one line of a list of collections.
+ */
+export interface CollectionRow {
+    "id": string;
+    "kind": collect$0.Kind;
+
+    /**
+     * empty without a title
+     */
+    "name"?: string;
+
+    /**
+     * path of the member to open first, to tell untitled ones apart
+     */
+    "first"?: string;
+    "why": string;
+
+    /**
+     * what the reason does not prove
+     */
+    "limit"?: string;
+    "strength": relate$0.Strength;
+    "members": number;
+
+    /**
+     * with all copies
+     */
+    "files": number;
+    "state"?: collect$0.State;
+    "reviewed"?: boolean;
+    "edited"?: boolean;
+
+    /**
+     * the collection it was put into
+     */
+    "into"?: string;
+    "doubtful"?: boolean;
+
+    /**
+     * what to look at
+     */
+    "look"?: string[] | null;
+}
 
 /**
  * CopyGroup is one group of equal files with a page of its members. The member
@@ -62,6 +263,135 @@ export interface CopyRow {
 }
 
 /**
+ * EqualCount is about files with the same checksum.
+ */
+export interface EqualCount {
+    "groups": number;
+
+    /**
+     * in these groups
+     */
+    "files": number;
+
+    /**
+     * Extra is the size of all copies but one of each group. It says nothing
+     * about what may be deleted. Stored leaves out paths that share their
+     * storage, and covers only the groups in which somebody looked.
+     */
+    "extra": number;
+    "stored": number;
+
+    /**
+     * groups without that information
+     */
+    "unlooked": number;
+}
+
+/**
+ * FamilyDetail is everything about one family.
+ */
+export interface FamilyDetail {
+    "family": FamilyRow;
+    "first": FileRow;
+
+    /**
+     * that rests on it
+     */
+    "collection"?: string;
+    "limits"?: string[] | null;
+
+    /**
+     * in a complete order
+     */
+    "places"?: number;
+
+    /**
+     * pairs whose order is stated
+     */
+    "ordered": number;
+
+    /**
+     * that could have one
+     */
+    "pairs": number;
+
+    /**
+     * see FamilySteps
+     */
+    "steps": number;
+
+    /**
+     * members that no listed statement places
+     */
+    "silent": number;
+
+    /**
+     * in their stated order if that is complete
+     */
+    "members": Page<VersionRow>;
+
+    /**
+     * members that the analysis doesn't list
+     */
+    "unlisted"?: number;
+}
+
+/**
+ * FamilyQuery chooses families of versions. The zero value means all, in the
+ * order of the report.
+ */
+export interface FamilyQuery {
+    /**
+     * in a path or proposed name of a member, or in the title
+     */
+    "text"?: string;
+
+    /**
+     * Orders are complete, partial and none.
+     */
+    "orders"?: string[] | null;
+    "contradictory"?: boolean | null;
+
+    /**
+     * path or name of the first one, or files
+     */
+    "sort"?: Sort;
+    "descending"?: boolean;
+    "offset": number;
+    "limit": number;
+}
+
+/**
+ * FamilyRow is a set of documents that seem to be versions of one another.
+ */
+export interface FamilyRow {
+    "id": string;
+
+    /**
+     * that its collection found in the text of members
+     */
+    "title"?: string;
+
+    /**
+     * path of the one that the others were compared with
+     */
+    "first": string;
+    "proposed"?: string;
+
+    /**
+     * different contents
+     */
+    "files": number;
+
+    /**
+     * as the documents state it: complete, partial or none
+     */
+    "order": string;
+    "reading": relate$0.Reading;
+    "conflicts"?: string[] | null;
+}
+
+/**
  * FileQuery chooses files. A list means any of its values, and an empty field
  * means all.
  */
@@ -91,6 +421,37 @@ export interface FileQuery {
      * a member of this one
      */
     "collection"?: string;
+
+    /**
+     * a member of this family of versions
+     */
+    "family"?: string;
+
+    /**
+     * why a file was not read completely
+     */
+    "reasons"?: string[] | null;
+
+    /**
+     * A file takes part in these with its content, so copies count as well.
+     * some relation besides equal bytes
+     */
+    "related"?: boolean | null;
+
+    /**
+     * some family of versions
+     */
+    "versioned"?: boolean | null;
+
+    /**
+     * more than one collection
+     */
+    "several"?: boolean | null;
+
+    /**
+     * fits several others and joined none
+     */
+    "unsettled"?: boolean | null;
     "sort"?: Sort;
     "descending"?: boolean;
     "offset": number;
@@ -136,6 +497,22 @@ export interface FileRow {
      * other files with the same bytes
      */
     "copies"?: number;
+}
+
+/**
+ * Gap is something that a report says it left out.
+ */
+export interface Gap {
+    /**
+     * names, relations, combined or collections
+     */
+    "report": string;
+    "what": string;
+
+    /**
+     * Chosen means that the scan was not asked for it. That is no fault.
+     */
+    "chosen"?: boolean;
 }
 
 /**
@@ -262,12 +639,168 @@ export interface LinkRow {
 }
 
 /**
+ * MemberRow is a member with its reasons.
+ */
+export interface MemberRow {
+    "file": FileRow;
+
+    /**
+     * further files with this content
+     */
+    "copies"?: number;
+
+    /**
+     * reading or type of the relation with the center
+     */
+    "how"?: string;
+    "strength"?: relate$0.Strength;
+    "evidence"?: string[] | null;
+
+    /**
+     * its own version or date
+     */
+    "states"?: string;
+    "against"?: string[] | null;
+    "notes"?: string[] | null;
+
+    /**
+     * Undecided members fit another collection of this kind as well.
+     */
+    "undecided"?: boolean;
+
+    /**
+     * other collections with this content
+     */
+    "also"?: number;
+
+    /**
+     * With are its relations with the center, in the details of a collection.
+     */
+    "with"?: LinkRow[] | null;
+}
+
+/**
+ * OpenRow says that a file fits several others, so that it joined none.
+ */
+export interface OpenRow {
+    "how": string;
+    "why": string;
+    "fits": number;
+
+    /**
+     * the first of them
+     */
+    "candidates": FileRow[] | null;
+}
+
+/**
+ * Overview counts what the reports of a workspace say. It measures nothing
+ * itself: Own, Borrowed and Unnamed tell how many files have a proposal, and
+ * nobody knows from them how many proposals are right.
+ */
+export interface Overview {
+    "files": number;
+    "types": { [_ in string]?: number } | null;
+
+    /**
+     * named from their own evidence
+     */
+    "own": number;
+    "borrowed": number;
+    "unnamed": number;
+    "review": { [_ in app$0.Care]?: number } | null;
+
+    /**
+     * Damaged files miss something. NotRead files met a limit or have no
+     * reader, and nothing is known to be wrong with them. Unreadable ones could
+     * not be processed, whatever the cause. A file can count in several.
+     */
+    "damaged": number;
+    "notRead": number;
+    "unreadable": number;
+    "notExamined": number;
+
+    /**
+     * of NotRead, the most frequent first
+     */
+    "reasons"?: Reason[] | null;
+    "equal": EqualCount;
+
+    /**
+     * nil without a report of relate
+     */
+    "related"?: RelatedCount | null;
+
+    /**
+     * nil without collections
+     */
+    "collections"?: CollectionCount | null;
+    "gaps"?: Gap[] | null;
+
+    /**
+     * Parts are the optional parts that the scan did not have or that broke.
+     */
+    "parts"?: app$0.Component[] | null;
+}
+
+/**
  * Page is a part of a list.
  */
 export interface Page<T> {
     "total": number;
     "offset": number;
     "items": T[] | null;
+}
+
+/**
+ * Progress counts what a person has decided.
+ */
+export interface Progress {
+    "accepted": number;
+    "rejected": number;
+
+    /**
+     * open on purpose
+     */
+    "left": number;
+    "reviewed": number;
+    "open": number;
+
+    /**
+     * decisions that no longer count
+     */
+    "stale": number;
+}
+
+/**
+ * Reason is why some files were not read completely.
+ */
+export interface Reason {
+    "why": string;
+    "files": number;
+}
+
+/**
+ * RelatedCount is about relations other than equal bytes.
+ */
+export interface RelatedCount {
+    /**
+     * with at least one
+     */
+    "files": number;
+    "links": { [_ in Kin]?: number } | null;
+    "families": number;
+
+    /**
+     * files in a family, with their copies
+     */
+    "versions": number;
+    "orders": { [_ in string]?: number } | null;
+
+    /**
+     * Contradictory families hold statements that exclude each other.
+     */
+    "contradictory": number;
 }
 
 /**
@@ -289,6 +822,11 @@ export enum Sort {
     ByType = "type",
     ByCopies = "copies",
     ByStrength = "confidence",
+
+    /**
+     * ByFiles orders groups by their size.
+     */
+    ByFiles = "files",
 };
 
 /**
@@ -342,6 +880,35 @@ export interface StepRow {
     "earlier": FileRow;
     "later": FileRow;
     "because": string[] | null;
+}
+
+/**
+ * VersionRow is one member of a family.
+ */
+export interface VersionRow {
+    "file": FileRow;
+    "unlisted"?: boolean;
+
+    /**
+     * Says is the version and date that the document states about itself.
+     */
+    "says"?: string;
+
+    /**
+     * Place is set only in a complete order: 1 is the earliest. Two formats of
+     * one version have the same.
+     */
+    "place"?: number;
+
+    /**
+     * statements about its order that are listed
+     */
+    "steps": number;
+
+    /**
+     * With are the relations with the first one that made it a member.
+     */
+    "with"?: LinkRow[] | null;
 }
 
 /**

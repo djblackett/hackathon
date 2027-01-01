@@ -82,6 +82,13 @@ type CollectionQuery struct {
 	State    string         `json:"state,omitempty"`    // open, accepted, rejected, left or reviewed
 	Doubtful bool           `json:"doubtful,omitempty"` // with a contradiction or an undecided member
 	Text     string         `json:"text,omitempty"`     // in the name or id
+	// Anywhere looks for the text in paths and proposed names of members too.
+	Anywhere bool `json:"anywhere,omitempty"`
+	// Overlapping collections have members that are in others as well.
+	Overlapping bool  `json:"overlapping,omitempty"`
+	Named       *bool `json:"named,omitempty"` // with a title
+	Sort        Sort  `json:"sort,omitempty"`  // name or files; otherwise the order of the report
+	Descending  bool  `json:"descending,omitempty"`
 }
 
 var (
@@ -106,9 +113,26 @@ func (r *Review) Items(q CollectionQuery) ([]*collect.Item, error) {
 	if q.State != "" && !slices.Contains(states, q.State) {
 		return nil, SettingError{"state", fmt.Sprintf("can be open, accepted, rejected, left or reviewed, not %q", q.State)}
 	}
-	text := strings.ToLower(q.Text)
+	order, ok := map[Sort]func(a, b *collect.Item) int{
+		"": nil, ByFiles: func(a, b *collect.Item) int { return a.Files - b.Files },
+		ByName: func(a, b *collect.Item) int {
+			if a.Neutral != b.Neutral { // an id is no name, so it comes last
+				return strings.Compare(fmt.Sprint(a.Neutral), fmt.Sprint(b.Neutral))
+			}
+			return strings.Compare(strings.ToLower(a.Name), strings.ToLower(b.Name))
+		},
+	}[q.Sort]
+	if !ok {
+		return nil, SettingError{"sort", "can be name or files"}
+	}
+	text, inside := strings.ToLower(q.Text), wanted(q.Text)
+	v := r.View()
+	member := func(m collect.Member) bool {
+		f := v.File(m.File)
+		return f != nil && (strings.Contains(wanted(f.Path), inside) || strings.Contains(strings.ToLower(f.Filename), inside))
+	}
 	var out []*collect.Item
-	for _, i := range r.View().Items {
+	for _, i := range v.Items {
 		switch {
 		case len(q.Kinds) > 0 && !slices.Contains(q.Kinds, i.Kind),
 			q.Strength != "" && string(i.Strength) != q.Strength,
@@ -116,11 +140,14 @@ func (r *Review) Items(q CollectionQuery) ([]*collect.Item, error) {
 			q.State == "reviewed" && !i.Reviewed,
 			q.State != "" && q.State != "open" && q.State != "reviewed" && string(i.State) != q.State,
 			q.Doubtful && !doubtful(i),
-			text != "" && !strings.Contains(strings.ToLower(i.Name+"\n"+i.ID), text):
+			q.Overlapping && !slices.ContainsFunc(i.Members, func(m collect.Member) bool { return m.Also > 0 }),
+			!agrees(q.Named, !i.Neutral),
+			text != "" && !strings.Contains(strings.ToLower(i.Name+"\n"+i.ID), text) && !(q.Anywhere && slices.ContainsFunc(i.Members, member)):
 			continue
 		}
 		out = append(out, i)
 	}
+	sorted(out, order, q.Descending)
 	return out, nil
 }
 

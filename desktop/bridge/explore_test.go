@@ -81,6 +81,9 @@ func TestExploreRefuses(t *testing.T) {
 			_, err := r.Related(n, id, engine.KinCopy, w)
 			return err
 		},
+		"family":     func(n int, id string, w engine.Window) error { _, err := r.Family(n, id, w); return err },
+		"steps":      func(n int, id string, w engine.Window) error { _, err := r.FamilySteps(n, id, w); return err },
+		"collection": func(n int, id string, w engine.Window) error { _, err := r.Collection(n, id, w); return err },
 	}
 	for name, call := range calls {
 		for _, id := range []string{"", secret, "../names.json", strings.Repeat("x", 1<<20)} {
@@ -90,8 +93,18 @@ func TestExploreRefuses(t *testing.T) {
 		}
 		for _, w := range []engine.Window{{Limit: 0}, {Limit: 101}, {Offset: -1, Limit: 1}, {Offset: 1 << 31, Limit: 1}} {
 			good := m.Borrower
-			if name == "link" {
+			switch name {
+			case "link", "family", "steps":
 				good = "versions-1"
+			case "collection":
+				p, err := r.Collections(s, engine.CollectionQuery{}, first(1))
+				if err != nil {
+					t.Fatal(err)
+				}
+				good = p.Items[0].ID
+			}
+			if err := call(s, good, first(1)); err != nil && name != "copies" { // it has none
+				t.Errorf("%s refuses %q: %v", name, good, err)
 			}
 			if err := call(s, good, w); err == nil {
 				t.Errorf("%s accepted %+v", name, w)
@@ -101,7 +114,33 @@ func TestExploreRefuses(t *testing.T) {
 	if _, err := r.Duplicates(s, first(101)); err == nil {
 		t.Error("an endless page")
 	}
+	huge := strings.Repeat("x", 1<<20)
+	lists := map[string]func(w engine.Window, text string) error{
+		"files": func(w engine.Window, x string) error {
+			_, err := r.Files(s, engine.FileQuery{Window: w, Reasons: []string{x}})
+			return err
+		},
+		"families": func(w engine.Window, x string) error {
+			_, err := r.Families(s, engine.FamilyQuery{Window: w, Text: x})
+			return err
+		},
+		"collections": func(w engine.Window, x string) error {
+			_, err := r.Collections(s, engine.CollectionQuery{Text: x}, w)
+			return err
+		},
+	}
+	for name, list := range lists {
+		if err := list(first(1), "x"); err != nil {
+			t.Error(name, err)
+		}
+		if list(first(101), "x") == nil || list(first(1), huge) == nil {
+			t.Error(name, "has no limit")
+		}
+	}
 	r.Close()
+	if _, err := r.Overview(s); err != stale {
+		t.Error(err)
+	}
 	for name, call := range calls {
 		if err := call(s, m.Borrower, first(1)); err != stale {
 			t.Errorf("%s after closing: %v", name, err)

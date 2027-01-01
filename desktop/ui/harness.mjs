@@ -1,0 +1,105 @@
+// The production page with the real bridge and engine behind it, in Chromium,
+// for explore.mjs and views.mjs. The reviews are about files that don't exist.
+// Calls go through a pipe to fixture -answer, and nothing else can be reached.
+import { chromium } from 'playwright'
+import { execFileSync, spawn } from 'node:child_process'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { createInterface } from 'node:readline'
+import assert from 'node:assert/strict'
+
+// run makes the reviews, opens the page and gives both to the test.
+export async function run(reviews, test) {
+  const dir = mkdtempSync(join(tmpdir(), 'review-explore-'))
+  let go, browser
+  try {
+    const program = join(dir, process.platform === 'win32' ? 'fixture.exe' : 'fixture')
+    execFileSync('go', ['build', '-o', program, './fixture'], { stdio: 'inherit' })
+    const made = reviews.map((o, i) =>
+      JSON.parse(execFileSync(program, [...Object.entries(o).flatMap(([k, v]) => ['-' + k, v]), '-out', join(dir, String(i))])).made,
+    )
+    go = spawn(program, ['-answer', ...reviews.map((_, i) => join(dir, String(i)))], { stdio: ['pipe', 'pipe', 'inherit'] })
+    const waiting = []
+    createInterface({ input: go.stdout }).on('line', (line) => waiting.shift()(line))
+    const calls = []
+    const t = { made, calls, slow: () => 0 }
+    const answer = async (name, args) => {
+      const line = await new Promise((done) => {
+        waiting.push(done)
+        go.stdin.write(JSON.stringify({ Name: name, Args: args }) + '\n')
+      })
+      calls.push({ name, args, bytes: line.length })
+      await new Promise((done) => setTimeout(done, t.slow(name, args)))
+      return line
+    }
+    browser = await chromium.launch({ executablePath: process.env.CHROME })
+    const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
+    page.setDefaultTimeout(4000)
+    const wrong = []
+    page.on('pageerror', (e) => wrong.push(e.message))
+    page.on('console', (m) => m.type() === 'error' && wrong.push(m.text()))
+    await page.exposeFunction('ask', answer)
+    const assets = { '/': 'ui/index.html', '/style.css': 'ui/style.css', '/app.js': 'out/app.js' }
+    await page.route('**/*', (r) => {
+      const u = new URL(r.request().url())
+      if (u.origin === 'https://review.invalid') {
+        if (u.pathname === '/wails/runtime.js')
+          return r.fulfill({
+            contentType: 'text/javascript',
+            body: `export const Call = { async ByName(name, ...args) {
+              const reply = JSON.parse(await window.ask(name.split('.').at(-1), args))
+              if (reply.error) throw Error(reply.error)
+              return reply.value
+            } }`,
+          })
+        if (Object.hasOwn(assets, u.pathname)) return r.fulfill({ path: assets[u.pathname] })
+      }
+      wrong.push(u.href)
+      return r.abort()
+    })
+    await page.goto('https://review.invalid')
+
+    // What can be seen. Views that are hidden stay in the page.
+    const view = page.locator('.view:not([hidden])')
+    Object.assign(t, {
+      page,
+      view,
+      aside: view.locator('aside'),
+      rows: view.locator('tbody tr'),
+      search: view.getByRole('searchbox'),
+      button: (name) => page.getByRole('button', { name }),
+      nav: (name) => page.getByRole('navigation').getByRole('button', { name, exact: true }),
+      text: (s) => view.getByText(s).first().waitFor(),
+      focused: () => page.evaluate(() => document.activeElement.textContent),
+      settled: () => page.waitForFunction(() => document.querySelector('.view:not([hidden]) table')?.getAttribute('aria-busy') === 'false'),
+      // The number of results above the table, once it is there.
+      total: async () => {
+        await t.settled()
+        const s = await view.locator('.toolbar [role=status]').innerText()
+        return s.startsWith('No ') ? 0 : Number(/ of (\d+)/.exec(s)[1])
+      },
+      // Rules for WCAG 2.2 A and AA that a program can check. They find some
+      // faults and prove nothing about what a person hears or sees.
+      accessible: async (where) => {
+        if (!(await page.evaluate(() => !!window.axe))) await page.evaluate(readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8'))
+        const found = await page.evaluate(async () => {
+          const r = await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] })
+          return r.violations.map((v) => [v.id, v.help, v.nodes.length, v.nodes[0].html.slice(0, 200)])
+        })
+        assert.deepEqual(found, [], where)
+      },
+    })
+    await test(t)
+    assert.equal(await page.locator('iframe,img,script:not([src]),a').count(), 0)
+    assert.deepEqual(wrong, [])
+    const worst = {}
+    for (const c of calls) worst[c.name] = Math.max(worst[c.name] ?? 0, c.bytes)
+    console.log('largest answer in bytes', worst)
+  } finally {
+    await browser?.close()
+    go?.kill()
+    rmSync(dir, { recursive: true, maxRetries: 10, retryDelay: 100 })
+  }
+}

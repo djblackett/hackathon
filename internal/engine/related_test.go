@@ -138,7 +138,7 @@ func TestALinkTellsItsEvidenceAndLimits(t *testing.T) {
 	if d.Members.Total != 2 || d.Members.Items[0].File.ID != m.Borrower || d.Members.Items[1].Role != "to" || len(d.Evidence) != 1 || d.Evidence[0].Origin != relate.Compared || len(d.Limits) == 0 || len(d.Reading.Because) != 2 {
 		t.Errorf("%+v", d)
 	}
-	families, err := c.Families(page(0, 100))
+	families, err := c.Families(engine.FamilyQuery{Window: page(0, 100)})
 	if err != nil {
 		t.Fatal(err)
 	}

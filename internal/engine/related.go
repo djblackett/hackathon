@@ -307,6 +307,9 @@ func (c *Catalog) Related(id string, kin Kin, w Window) (Page[LinkRow], error) {
 
 // ---- one link
 
+// contentLink begins the id of a group of equal files, followed by one of them.
+const contentLink = "content-"
+
 // LinkMember is a file of a relation or group.
 type LinkMember struct {
 	File FileRow `json:"file"`
@@ -356,7 +359,7 @@ func (c *Catalog) Row(id string) (FileRow, bool) {
 
 // Link reads one relation or group by the id of a LinkRow or of an offer.
 func (c *Catalog) Link(id string, w Window) (LinkDetail, error) {
-	if file, ok := strings.CutPrefix(id, "content-"); ok {
+	if file, ok := strings.CutPrefix(id, contentLink); ok {
 		return c.equalLink(id, file, w)
 	}
 	l, ok := c.named[id]

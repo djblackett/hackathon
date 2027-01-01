@@ -12,5 +12,11 @@ export async function native(): Promise<Adapter> {
     copies: service.Copies,
     related: service.Related,
     link: service.Link,
+    overview: service.Overview,
+    families: service.Families,
+    family: service.Family,
+    steps: service.FamilySteps,
+    collections: service.Collections,
+    collection: service.Collection,
   }
 }

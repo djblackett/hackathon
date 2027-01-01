@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime/debug"
+	"slices"
 	"sync"
 
 	"github.com/djblackett/bootdev-hackathon/internal/app"
@@ -75,7 +76,8 @@ func check(dir string) error {
 	return nil
 }
 
-func (r *Review) Open() (*Summary, error) {
+func (r *Review) Open() (_ *Summary, err error) {
+	defer caught(&err)
 	r.Close()
 	r.mu.RLock()
 	session := r.generation
@@ -129,12 +131,35 @@ const (
 	mostSent = 4 << 20 // bytes of JSON for the window
 )
 
+// caught turns a crash into a refusal. A report that contradicts itself may find
+// a fault that no test found, and the window must survive it. Nothing of the
+// report gets into the message.
+func caught(err *error) {
+	if why := recover(); why != nil {
+		*err = invalid
+		crashed(why)
+	}
+}
+
+// crashed lets a test know of a fault that the window survived.
+var crashed = func(why any) {}
+
+// short says whether texts of a query are of a size that a person could mean.
+func short(all ...string) bool {
+	n := 0
+	for _, s := range all {
+		n += len(s) + 1
+	}
+	return n <= 4096
+}
+
 // ask runs one query on the review of a session. Its errors say nothing about
 // what was asked, and a report can't flood the window with an endless text.
-func ask[T any](r *Review, session int, w engine.Window, id string, query func(*engine.Catalog) (T, error)) (T, error) {
+func ask[T any](r *Review, session int, w engine.Window, id string, query func(*engine.Catalog) (T, error)) (_ T, err error) {
 	defer Observe()()
 	r.mu.RLock()
 	defer r.mu.RUnlock()
+	defer caught(&err)
 	var none T
 	if r.catalog == nil || session != r.generation {
 		return none, stale
@@ -168,10 +193,46 @@ var one = engine.Window{Limit: 1}
 
 // Files lists one page of files.
 func (r *Review) Files(session int, q engine.FileQuery) (engine.Page[engine.FileRow], error) {
-	if len(q.Text) > 2048 {
+	if !short(slices.Concat([]string{q.Text, q.Collection, q.Family}, q.Types, q.Formats, q.Levels, q.Confidence, q.Reasons)...) || len(q.Review)+len(q.Findings) > 50 {
 		q.Limit = 0 // refused below
 	}
 	return ask(r, session, q.Window, "", func(c *engine.Catalog) (engine.Page[engine.FileRow], error) { return c.Files(q) })
+}
+
+// Overview counts what the reports say.
+func (r *Review) Overview(session int) (engine.Overview, error) {
+	return ask(r, session, one, "", func(c *engine.Catalog) (engine.Overview, error) { return c.Overview(), nil })
+}
+
+// Families lists families of versions.
+func (r *Review) Families(session int, q engine.FamilyQuery) (engine.Page[engine.FamilyRow], error) {
+	if !short(append(q.Orders, q.Text)...) {
+		q.Limit = 0
+	}
+	return ask(r, session, q.Window, "", func(c *engine.Catalog) (engine.Page[engine.FamilyRow], error) { return c.Families(q) })
+}
+
+// Family returns one family with a page of its members.
+func (r *Review) Family(session int, id string, w engine.Window) (engine.FamilyDetail, error) {
+	return ask(r, session, w, id, func(c *engine.Catalog) (engine.FamilyDetail, error) { return c.Family(id, w) })
+}
+
+// FamilySteps lists what the documents state about their order.
+func (r *Review) FamilySteps(session int, id string, w engine.Window) (engine.Page[engine.StepRow], error) {
+	return ask(r, session, w, id, func(c *engine.Catalog) (engine.Page[engine.StepRow], error) { return c.FamilySteps(id, w) })
+}
+
+// Collections lists proposed groups.
+func (r *Review) Collections(session int, q engine.CollectionQuery, w engine.Window) (engine.Page[engine.CollectionRow], error) {
+	if !short(q.Text, q.State, q.Strength) || len(q.Kinds) > 50 {
+		w.Limit = 0
+	}
+	return ask(r, session, w, "", func(c *engine.Catalog) (engine.Page[engine.CollectionRow], error) { return c.Collections(q, w) })
+}
+
+// Collection returns one proposed group with a page of its members.
+func (r *Review) Collection(session int, id string, w engine.Window) (engine.CollectionDetail, error) {
+	return ask(r, session, w, id, func(c *engine.Catalog) (engine.CollectionDetail, error) { return c.Collection(id, w) })
 }
 
 // Duplicates lists groups of equal files.
@@ -203,6 +264,9 @@ type Evidence struct {
 	Kins                           map[engine.Kin]int
 	Offers                         []Offer // the first of OffersInAll
 	OffersInAll                    int
+	Collections                    []engine.CollectionRow // the first of CollectionsInAll
+	CollectionsInAll               int
+	Unsettled                      []engine.OpenRow
 }
 
 // Offer is a name that a related file lends, with the way back to it.
@@ -237,7 +301,8 @@ func (r *Review) Inspect(session int, id string) (Evidence, error) {
 			return Evidence{}, err
 		}
 		p := d.Analysis.Proposal
-		out := Evidence{Row: d.Row, Why: d.Analysis.FindingWhy, Check: p.Check, Abstain: p.Abstain, Support: p.Support, Conflicts: p.Conflicts, Unverified: p.Unverified, Alternatives: p.Alternatives, Kins: kins}
+		out := Evidence{Row: d.Row, Why: d.Analysis.FindingWhy, Check: p.Check, Abstain: p.Abstain, Support: p.Support, Conflicts: p.Conflicts, Unverified: p.Unverified, Alternatives: p.Alternatives, Kins: kins,
+			Collections: d.Collections[:min(len(d.Collections), mostOffers)], CollectionsInAll: len(d.Collections), Unsettled: d.Unsettled[:min(len(d.Unsettled), mostOffers)]}
 		if d.Offers == nil {
 			return out, nil
 		}

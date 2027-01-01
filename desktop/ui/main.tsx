@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Details } from './details.tsx'
-import { arrows, Header, Pager, useLoad } from './parts.tsx'
-import { filters, initial, pageSize, place, query, safe, size } from './state.ts'
-import type { Adapter, Page, Place, Summary } from './state.ts'
+import { Collections, Duplicates, Files, Versions } from './lists.tsx'
+import { Overview } from './overview.tsx'
+import { useLoad } from './parts.tsx'
+import { leave, safe, slots, views, visit, zoom } from './state.ts'
+import type { Adapter, Patch, Slots, Summary, Trip, View } from './state.ts'
 import { native } from './native'
 
 const root = createRoot(document.getElementById('root')!)
@@ -12,6 +13,17 @@ native()
   .catch(() => {
     root.render(<p role="alert">Native connection failed. Restart File review.</p>)
   })
+
+// Wails turns the keys of the browser off, and with them those for larger text.
+let zoomed = 1
+document.addEventListener('keydown', (e) => {
+  const to = (e.ctrlKey || e.metaKey) && !e.altKey ? zoom(zoomed, e.key) : undefined
+  if (to === undefined) return
+  e.preventDefault()
+  zoomed = to
+  document.documentElement.style.setProperty('zoom', String(to))
+  document.documentElement.style.setProperty('--zoom', String(to))
+})
 
 function App({ api }: { api: Adapter }) {
   const [summary, show] = useState<Summary | null>(null)
@@ -82,299 +94,91 @@ function App({ api }: { api: Adapter }) {
 }
 
 function Workspace({ api, summary: s }: { api: Adapter; summary: Summary }) {
-  const [view, show] = useState<'files' | 'duplicates'>('files')
-  const [visited, visit] = useState(false)
+  const [trip, go] = useState<Trip>(() => ({ view: 'overview', slots: slots(), steps: [] }))
+  const { view } = trip
+  const seen = useRef(new Set<View>())
+  seen.current.add(view)
+  const main = useRef<HTMLElement>(null)
+  // The control that led to each step, for the way back. Nav buttons keep the focus.
+  const used = useRef<(Element | null)[]>([])
+  const aim = useRef<Element | 'title'>(undefined)
+  const counted = useLoad('overview', () => api.overview(s.Session))
+
+  function jump(to: View, patch?: Patch[keyof Patch]) {
+    used.current = [...used.current, document.activeElement].slice(-trip.steps.length - 1)
+    aim.current = 'title'
+    go(visit(trip, to, patch))
+  }
+  function back() {
+    if (!trip.steps.length) return
+    aim.current = used.current.pop() ?? 'title'
+    go(leave(trip))
+  }
+  useEffect(() => {
+    const to = aim.current
+    aim.current = undefined
+    if (!to) return
+    if (to !== 'title' && to.isConnected) (to as HTMLElement).focus()
+    if (to === 'title' || document.activeElement !== to) main.current!.querySelector<HTMLElement>('.view:not([hidden]) .title')?.focus()
+  }, [trip])
+  const before = trip.steps.at(-1)?.view
+  const shown = <K extends keyof Slots>(k: K) => ({
+    api,
+    session: s.Session,
+    on: view === k,
+    slot: trip.slots[k],
+    change: (slot: Slots[K]) => go((t) => ({ ...t, slots: { ...t.slots, [k]: slot } })),
+    jump,
+  })
+  // Views stay once they were seen, so that each is found again as it was left.
+  const Seen = ({ is, children }: { is: View; children: ReactNode }) =>
+    seen.current.has(is) ? (
+      <div className="view" hidden={view !== is}>
+        {children}
+      </div>
+    ) : null
   return (
-    <main>
+    <main
+      ref={main}
+      onKeyDown={(e) => {
+        if (e.altKey && e.key === 'ArrowLeft') {
+          e.preventDefault()
+          back()
+        }
+      }}
+    >
       <section className="summary" aria-label="Analysis summary">
         <b>Reported source</b>{' '}
         <bdi>{s.Roots?.map(safe).join(' · ') || 'Unavailable in this report'}</bdi>
         <div>
-          Stored job state {safe(s.State || 'unknown')} · Analysis {s.Complete ? 'complete' : 'incomplete'}{' '}
-          {s.Warnings?.map(safe).join(' · ')}
+          Stored job state {safe(s.State || 'unknown')} · Analysis {s.Complete ? 'complete' : 'incomplete'}
         </div>
       </section>
       <nav aria-label="Views">
-        {(['files', 'duplicates'] as const).map((x) => (
+        {(Object.keys(views) as View[]).map((x) => (
           <button
             key={x}
             aria-current={view === x ? 'page' : undefined}
-            onClick={() => {
-              show(x)
-              if (x === 'duplicates') visit(true)
+            onClick={(e) => {
+              if (x === view) return
+              used.current = [...used.current, e.currentTarget].slice(-trip.steps.length - 1)
+              go(visit(trip, x))
             }}
           >
-            {x === 'files' ? 'Files' : 'Exact duplicates'}
+            {views[x]}
           </button>
         ))}
+        {before && (
+          <button className="back" onClick={back} aria-keyshortcuts="Alt+ArrowLeft">
+            Back to {views[before]}
+          </button>
+        )}
       </nav>
-      {/* Both stay, so that each is found again as it was left. */}
-      <div className="view" hidden={view !== 'files'}>
-        <Files api={api} session={s.Session} />
-      </div>
-      {visited && (
-        <div className="view" hidden={view !== 'duplicates'}>
-          <Duplicates api={api} session={s.Session} />
-        </div>
-      )}
+      {Seen({ is: 'overview', children: <Overview summary={s} counts={counted.value} failed={counted.failed} jump={jump} /> })}
+      {Seen({ is: 'files', children: <Files {...shown('files')} overview={counted.value} /> })}
+      {Seen({ is: 'duplicates', children: <Duplicates {...shown('duplicates')} /> })}
+      {Seen({ is: 'versions', children: <Versions {...shown('versions')} overview={counted.value} /> })}
+      {Seen({ is: 'collections', children: <Collections {...shown('collections')} overview={counted.value} /> })}
     </main>
-  )
-}
-
-const range = (p: Page<unknown>) => `${p.offset + 1}–${p.offset + (p.items?.length ?? 0)} of ${p.total}`
-
-// A table of one page and the details of what was chosen in it.
-function Explorer<T extends { id: string }>({
-  api,
-  session,
-  name,
-  headers,
-  page,
-  fresh,
-  failed,
-  row,
-  first,
-  choose,
-  goal,
-}: {
-  api: Adapter
-  session: number
-  name: string
-  headers: ReactNode
-  page?: Page<T>
-  fresh: boolean
-  failed: boolean
-  row: (x: T) => ReactNode[] // the first one is the label of the button
-  first: (x: T) => string
-  choose: (x: T) => Place
-  goal: React.RefObject<number | undefined> // the row that gets the focus next
-}) {
-  const [trail, walk] = useState<Place[]>([])
-  const scroller = useRef<HTMLDivElement>(null)
-  const chosen = trail[0]?.id
-  const buttons = () => scroller.current!.querySelectorAll<HTMLButtonElement>('tbody button')
-  useEffect(() => {
-    if (!page || !fresh) return
-    scroller.current!.scrollTop = 0
-    if (goal.current !== undefined) buttons()[goal.current]?.focus()
-    goal.current = undefined
-  }, [page, fresh, goal])
-  return (
-    <div className="panels">
-      <div className="scroll" tabIndex={0} role="region" aria-label={name + ' list'} ref={scroller}>
-        <table aria-label={name + ' on this page'} aria-busy={!fresh} aria-rowcount={page ? page.total + 1 : undefined}>
-          <thead>
-            <tr aria-rowindex={1}>{headers}</tr>
-          </thead>
-          <tbody>
-            {!failed &&
-              page?.items?.map((x, i) => {
-                const [label, ...cells] = row(x)
-                const on = chosen === x.id
-                const open = () => walk([choose(x)])
-                return (
-                  <tr key={x.id} aria-rowindex={page.offset + i + 2} className={on ? 'selected' : ''} onClick={open}>
-                    <td>
-                      <button
-                        aria-pressed={on}
-                        title={first(x)}
-                        onKeyDown={(e) => {
-                          arrows(e, 'tr')
-                          if (e.key === 'ArrowRight' && on) {
-                            e.preventDefault()
-                            e.currentTarget.closest('.panels')!.querySelector<HTMLElement>('aside')?.focus()
-                          }
-                        }}
-                      >
-                        {label}
-                      </button>
-                    </td>
-                    {cells.map((c, n) => (
-                      <td key={n}>{c}</td>
-                    ))}
-                  </tr>
-                )
-              })}
-          </tbody>
-        </table>
-      </div>
-      {trail.length > 0 && (
-        <Details
-          key={chosen}
-          api={api}
-          session={session}
-          trail={trail}
-          walk={walk}
-          leave={() => {
-            const at = page?.items?.findIndex((x) => x.id === chosen) ?? -1
-            ;(at < 0 ? scroller.current! : buttons()[at]).focus()
-          }}
-        />
-      )}
-    </div>
-  )
-}
-
-const fileColumns = [
-  ['Original path', 'path', 290],
-  ['Proposed filename', 'name', 215],
-  ['Type', 'type', 105],
-  ['Confidence', 'confidence', 130],
-  ['Review & status', '', 175],
-] as const
-
-function Files({ api, session }: { api: Adapter; session: number }) {
-  const [state, set] = useState(initial)
-  const goal = useRef<number>(undefined)
-  const asked = query(state)
-  const { value: page, fresh, failed } = useLoad(
-    JSON.stringify(asked),
-    () => api.files(session, asked),
-    state.text ? 100 : 0,
-  )
-  const change = (patch: Partial<typeof initial>) => set({ ...state, offset: 0, ...patch })
-  return (
-    <>
-      <div className="toolbar">
-        <label>
-          Search{' '}
-          <input
-            autoFocus
-            type="search"
-            aria-label="Search paths and proposed names"
-            placeholder="Path or proposed name"
-            maxLength={512}
-            value={state.text}
-            onChange={(e) => change({ text: e.target.value })}
-          />
-        </label>
-        <label>
-          Filter{' '}
-          <select
-            value={state.filter}
-            onChange={(e) => change({ filter: e.target.value as typeof state.filter })}
-          >
-            {Object.keys(filters).map((x) => (
-              <option key={x}>{x}</option>
-            ))}
-          </select>
-        </label>
-        <span role="status">
-          {failed
-            ? ''
-            : !fresh || !page
-              ? 'Loading files…'
-              : page.total
-                ? range(page)
-                : state.text || state.filter !== 'All files'
-                  ? 'No matches'
-                  : 'Empty analysis'}
-        </span>
-        <Pager
-          offset={state.offset}
-          shown={page?.items?.length ?? 0}
-          total={page?.total ?? 0}
-          size={pageSize}
-          what="files"
-          fresh={fresh && !!page}
-          move={(offset, row) => {
-            goal.current = row
-            set({ ...state, offset })
-          }}
-        />
-      </div>
-      {failed && <p role="alert">Cannot load files. Shorten the search or reopen the review.</p>}
-      <Explorer
-        {...{ api, session, page, fresh, failed, goal }}
-        name="Files"
-        headers={fileColumns.map(([title, sort, width]) => {
-          const active = !!sort && state.sort === sort
-          return (
-            <Header
-              key={title}
-              title={title}
-              width={width}
-              sorted={active ? (state.descending ? 'descending' : 'ascending') : undefined}
-              sort={
-                sort
-                  ? () => change({ sort: sort as typeof initial.sort, descending: active && !state.descending })
-                  : undefined
-              }
-            />
-          )
-        })}
-        first={(f) => safe(f.path)}
-        choose={(f) => place('file', f.id, f.path || '[Missing path]')}
-        row={(f) => [
-          <bdi>{safe(f.path || '[Missing path]')}</bdi>,
-          safe(f.proposed || '—') + (f.borrowed ? ' (borrowed)' : ''),
-          safe(f.format || 'Unknown'),
-          safe(f.confidence || f.level || '—'),
-          [f.review, f.finding, f.damage && 'Damage', f.notRead && 'Incomplete', f.copies && 'Has copies']
-            .filter((x): x is string => !!x)
-            .map(safe)
-            .join(' · '),
-        ]}
-      />
-    </>
-  )
-}
-
-const copyColumns = [
-  ['One of the files', 300],
-  ['Files', 100],
-  ['One file', 110],
-  ['All together', 120],
-  ['All but one', 120],
-  ['With own name', 130],
-] as const
-
-function Duplicates({ api, session }: { api: Adapter; session: number }) {
-  const [offset, turn] = useState(0)
-  const goal = useRef<number>(undefined)
-  const { value: page, fresh, failed } = useLoad(String(offset), () =>
-    api.duplicates(session, { offset, limit: pageSize }),
-  )
-  return (
-    <>
-      <div className="toolbar">
-        <span>
-          Groups with the same bytes, the largest first. Nothing here says that a file is needless.
-        </span>
-        <span role="status">
-          {failed ? '' : !fresh || !page ? 'Loading groups…' : page.total ? range(page) + ' groups' : 'No equal files'}
-        </span>
-        <Pager
-          offset={offset}
-          shown={page?.items?.length ?? 0}
-          total={page?.total ?? 0}
-          size={pageSize}
-          what="groups"
-          fresh={fresh && !!page}
-          move={(to, row) => {
-            goal.current = row
-            turn(to)
-          }}
-        />
-      </div>
-      {failed && <p role="alert">Cannot load the groups. Reopen the review.</p>}
-      <Explorer
-        {...{ api, session, page, fresh, failed, goal }}
-        name="Groups"
-        headers={copyColumns.map(([title, width]) => (
-          <Header key={title} title={title} width={width} />
-        ))}
-        first={(g) => safe(g.path)}
-        choose={(g) => place('copies', g.id, 'the group of equal files')}
-        row={(g) => [
-          <bdi>{safe(g.path)}</bdi>,
-          g.files,
-          size(g.bytes),
-          size(g.total),
-          size(g.extra),
-          `${g.named} of ${g.files}`,
-        ]}
-      />
-    </>
   )
 }
