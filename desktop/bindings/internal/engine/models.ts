@@ -9,6 +9,9 @@ import * as app$0 from "../app/models.js";
 import * as collect$0 from "../collect/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as preview$0 from "../preview/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as relate$0 from "../relate/models.js";
 
 /**
@@ -208,6 +211,26 @@ export interface CollectionRow {
      */
     "look"?: string[] | null;
 }
+
+/**
+ * Compared says how a preview made sure that it shows the analysed file.
+ */
+export enum Compared {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = "",
+
+    /**
+     * every byte is as it was
+     */
+    WholeFile = "content",
+
+    /**
+     * only the size, as the file is large
+     */
+    SizeOnly = "size",
+};
 
 /**
  * CopyGroup is one group of equal files with a page of its members. The member
@@ -516,6 +539,45 @@ export interface Gap {
 }
 
 /**
+ * Image is a picture of a file or of one of its pages.
+ */
+export interface Image {
+    "status": preview$0.Status;
+
+    /**
+     * of a partial or missing picture
+     */
+    "why"?: string;
+    "format"?: string;
+
+    /**
+     * of the preview
+     */
+    "width"?: number;
+    "height"?: number;
+
+    /**
+     * StoredWidth and StoredHeight are those of the picture in the file, before
+     * it is turned upright.
+     */
+    "storedWidth"?: number;
+    "storedHeight"?: number;
+
+    /**
+     * Frames is how many pictures the file says it holds. Only one is shown.
+     */
+    "frames"?: number;
+
+    /**
+     * Page is set for a page of a document, and Pages if their number is known.
+     */
+    "page"?: number;
+    "pages"?: number;
+    "jpeg"?: string | null;
+    "compared": Compared;
+}
+
+/**
  * Kin groups relations the way a person asks about them. It only sorts what
  * relate found. Type, strength and reading stay beside it and say how much it
  * means.
@@ -694,6 +756,37 @@ export interface OpenRow {
 }
 
 /**
+ * Origin says where text comes from.
+ */
+export enum Origin {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = "",
+
+    /**
+     * the file is text, or code such as HTML, and this is it
+     */
+    Stored = "stored",
+
+    /**
+     * stored in a document, without its appearance
+     */
+    Extracted = "extracted",
+
+    /**
+     * TextLayer is the text in a PDF. An earlier recognition can have put it
+     * there, and then it may differ from what the pages show.
+     */
+    TextLayer = "text-layer",
+
+    /**
+     * Fragments were found in a file that could not be read as a whole.
+     */
+    Fragments = "fragments",
+};
+
+/**
  * Overview counts what the reports of a workspace say. It measures nothing
  * itself: Own, Borrowed and Unnamed tell how many files have a proposal, and
  * nobody knows from them how many proposals are right.
@@ -753,6 +846,33 @@ export interface Page<T> {
 }
 
 /**
+ * Piece is text from one surviving part of a damaged file.
+ */
+export interface Piece {
+    "text": string;
+
+    /**
+     * if a surviving page shows it
+     */
+    "page"?: number;
+
+    /**
+     * its part breaks off
+     */
+    "cut"?: boolean;
+
+    /**
+     * replaced later in the file
+     */
+    "old"?: boolean;
+
+    /**
+     * the letters are a guess, as their table is lost
+     */
+    "assumed"?: boolean;
+}
+
+/**
  * Progress counts what a person has decided.
  */
 export interface Progress {
@@ -778,6 +898,14 @@ export interface Progress {
 export interface Reason {
     "why": string;
     "files": number;
+}
+
+/**
+ * Recognised is text that OCR read on one page or picture. Any of it can be wrong.
+ */
+export interface Recognised {
+    "page"?: number;
+    "text": string;
 }
 
 /**
@@ -880,6 +1008,45 @@ export interface StepRow {
     "earlier": FileRow;
     "later": FileRow;
     "because": string[] | null;
+}
+
+/**
+ * Text is the beginning of what can be read in a file. It is untrusted text and
+ * has to be shown as such, never as HTML.
+ */
+export interface Text {
+    /**
+     * text or none
+     */
+    "status": string;
+    "why"?: string;
+    "format"?: string;
+    "origin"?: Origin;
+    "compared": Compared;
+    "text"?: string;
+
+    /**
+     * Partial means that there is or may be more, and Limits say why.
+     */
+    "partial": boolean;
+    "limits"?: string[] | null;
+
+    /**
+     * LeftOut counts characters that show nothing or change the direction of
+     * others.
+     */
+    "leftOut"?: number;
+
+    /**
+     * Pieces are set for Fragments, instead of Text.
+     */
+    "pieces"?: Piece[] | null;
+
+    /**
+     * Recognised is what the scan recognised in pictures of text. It is only
+     * there if the scan kept its evidence, and comes from the report.
+     */
+    "recognised"?: Recognised[] | null;
 }
 
 /**

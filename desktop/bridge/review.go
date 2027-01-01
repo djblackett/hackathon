@@ -29,9 +29,12 @@ type Review struct {
 	generation int
 	dir        string
 	catalog    *engine.Catalog
+	looks      looks
 }
 
-func New(pick func() (string, error)) *Review { return &Review{pick: pick} }
+func New(pick func() (string, error)) *Review {
+	return &Review{pick: pick, looks: looks{turn: make(chan struct{}, 1)}}
+}
 
 type Summary struct {
 	Session  int
@@ -45,6 +48,7 @@ func (r *Review) Close() {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	r.generation++
+	r.looks.end("")
 	if r.catalog != nil {
 		r.catalog = nil
 		release()
@@ -269,6 +273,7 @@ type Evidence struct {
 	Collections                    []engine.CollectionRow // the first of CollectionsInAll
 	CollectionsInAll               int
 	Unsettled                      []engine.OpenRow
+	Previews                       []string // kinds worth asking for
 }
 
 // Offer is a name that a related file lends, with the way back to it.
@@ -305,6 +310,9 @@ func (r *Review) Inspect(session int, id string) (Evidence, error) {
 		p := d.Analysis.Proposal
 		out := Evidence{Row: d.Row, Why: d.Analysis.FindingWhy, Check: p.Check, Abstain: p.Abstain, Support: p.Support, Conflicts: p.Conflicts, Unverified: p.Unverified, Alternatives: p.Alternatives, Kins: kins,
 			Collections: d.Collections[:min(len(d.Collections), mostOffers)], CollectionsInAll: len(d.Collections), Unsettled: d.Unsettled[:min(len(d.Unsettled), mostOffers)]}
+		if out.Previews, err = c.Previews(id); err != nil {
+			return Evidence{}, err
+		}
 		if d.Offers == nil {
 			return out, nil
 		}

@@ -18,17 +18,22 @@ export async function run(reviews, test) {
     const program = join(dir, process.platform === 'win32' ? 'fixture.exe' : 'fixture')
     execFileSync('go', ['build', '-o', program, './fixture'], { stdio: 'inherit' })
     const made = reviews.map((o, i) =>
-      JSON.parse(execFileSync(program, [...Object.entries(o).flatMap(([k, v]) => ['-' + k, v]), '-out', join(dir, String(i))])).made,
+      JSON.parse(execFileSync(program, ['-out', join(dir, String(i)), ...Object.entries(o).flatMap(([k, v]) => ['-' + k, k === 'sources' ? join(dir, v) : v])])).made,
     )
     go = spawn(program, ['-answer', ...reviews.map((_, i) => join(dir, String(i)))], { stdio: ['pipe', 'pipe', 'inherit'] })
-    const waiting = []
-    createInterface({ input: go.stdout }).on('line', (line) => waiting.shift()(line))
+    const waiting = new Map()
+    createInterface({ input: go.stdout }).on('line', (line) => {
+      const { ID } = JSON.parse(line)
+      waiting.get(ID)(line)
+      waiting.delete(ID)
+    })
+    let asked = 0
     const calls = []
-    const t = { made, calls, slow: () => 0 }
+    const t = { dir, made, calls, slow: () => 0 }
     const answer = async (name, args) => {
       const line = await new Promise((done) => {
-        waiting.push(done)
-        go.stdin.write(JSON.stringify({ Name: name, Args: args }) + '\n')
+        waiting.set(++asked, done)
+        go.stdin.write(JSON.stringify({ ID: asked, Name: name, Args: args }) + '\n')
       })
       calls.push({ name, args, bytes: line.length })
       await new Promise((done) => setTimeout(done, t.slow(name, args)))

@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { Collections, Duplicates, Files, Versions } from './lists.tsx'
 import { Overview } from './overview.tsx'
 import { useLoad } from './parts.tsx'
+import { AsIGo } from './preview.tsx'
 import { leave, safe, slots, views, visit, zoom } from './state.ts'
 import type { Adapter, Patch, Slots, Summary, Trip, View } from './state.ts'
 import { native } from './native'
@@ -78,18 +79,26 @@ function App({ api }: { api: Adapter }) {
       </header>
       {error && <p role="alert">{error}</p>}
       {summary ? (
-        <Workspace key={summary.Session} api={api} summary={summary} />
+        <Previewing key={summary.Session} api={api} summary={summary} />
       ) : (
         <main className="empty">
           <h2>Browse an existing analysis</h2>
           <p role="status">
             {busy
               ? 'Opening review…'
-              : 'Choose the review folder containing names.json. Source files stay read-only.'}
+              : 'Choose the review folder containing names.json. Source files are opened only for a preview, and never changed.'}
           </p>
         </main>
       )}
     </>
+  )
+}
+
+function Previewing(props: { api: Adapter; summary: Summary }) {
+  return (
+    <AsIGo value={useState(false)}>
+      <Workspace {...props} />
+    </AsIGo>
   )
 }
 

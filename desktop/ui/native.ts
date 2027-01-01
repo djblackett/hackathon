@@ -18,5 +18,9 @@ export async function native(): Promise<Adapter> {
     steps: service.FamilySteps,
     collections: service.Collections,
     collection: service.Collection,
+    picture: service.Picture,
+    page: service.Page,
+    text: service.Text,
+    stopPreview: service.StopPreview,
   }
 }

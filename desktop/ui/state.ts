@@ -9,6 +9,7 @@ import type {
   FamilyRow,
   FileQuery,
   FileRow,
+  Image,
   Kin,
   LinkDetail,
   LinkMember,
@@ -16,6 +17,7 @@ import type {
   MemberRow,
   OpenRow,
   Overview,
+  Text,
   Page as EnginePage,
   Sort,
   StepRow,
@@ -35,6 +37,7 @@ export type {
   FamilyQuery,
   FamilyRow,
   FileRow,
+  Image,
   Kin,
   LinkDetail,
   LinkMember,
@@ -45,6 +48,7 @@ export type {
   Overview,
   StepRow,
   Summary,
+  Text,
   VersionRow,
   Window,
 }
@@ -65,6 +69,10 @@ export interface Adapter {
   steps(session: number, id: string, w: Window): Promise<Page<StepRow>>
   collections(session: number, q: CollectionQuery, w: Window): Promise<Page<CollectionRow>>
   collection(session: number, id: string, w: Window): Promise<CollectionDetail>
+  picture(session: number, id: string): Promise<Image>
+  page(session: number, id: string, page: number): Promise<Image>
+  text(session: number, id: string): Promise<Text>
+  stopPreview(id: string): Promise<void>
 }
 
 // Each view owns a lane. Invalidate synchronously on input, including during debounce.

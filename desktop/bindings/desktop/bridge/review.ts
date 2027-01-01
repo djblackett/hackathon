@@ -99,8 +99,36 @@ export function Overview(session: number): $CancellablePromise<engine$0.Overview
 }
 
 /**
+ * Page returns a picture of one page of a PDF, counted from 1.
+ */
+export function Page(session: number, id: string, page: number): $CancellablePromise<engine$0.Image> {
+    return $Call.ByName("github.com/djblackett/bootdev-hackathon/desktop/bridge.Review.Page", session, id, page);
+}
+
+/**
+ * Picture opens a picture in a process of its own and returns a small new one.
+ */
+export function Picture(session: number, id: string): $CancellablePromise<engine$0.Image> {
+    return $Call.ByName("github.com/djblackett/bootdev-hackathon/desktop/bridge.Review.Picture", session, id);
+}
+
+/**
  * Related lists relations of a file of one kind.
  */
 export function Related(session: number, id: string, kin: engine$0.Kin, w: engine$0.Window): $CancellablePromise<engine$0.Page<engine$0.LinkRow>> {
     return $Call.ByName("github.com/djblackett/bootdev-hackathon/desktop/bridge.Review.Related", session, id, kin, w);
+}
+
+/**
+ * StopPreview ends the preview of a file that is no longer looked at.
+ */
+export function StopPreview(id: string): $CancellablePromise<void> {
+    return $Call.ByName("github.com/djblackett/bootdev-hackathon/desktop/bridge.Review.StopPreview", id);
+}
+
+/**
+ * Text returns the beginning of the text in a file.
+ */
+export function Text(session: number, id: string): $CancellablePromise<engine$0.Text> {
+    return $Call.ByName("github.com/djblackett/bootdev-hackathon/desktop/bridge.Review.Text", session, id);
 }

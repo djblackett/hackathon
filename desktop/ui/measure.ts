@@ -138,6 +138,7 @@ async function run() {
   if ((await probe('Mode')) === 'memory') return { ...out, memories: await memories() }
   if ((await probe('Mode')) === 'cycles') return { ...out, memories: await cycles(12, 4) }
   if ((await probe('Mode')) === 'many') return { ...out, memories: await cycles(60, 10) }
+  if ((await probe('Mode')) === 'previews') return { ...out, ...(await previews()) }
   const reviews = []
   for (let f = 0; f < folders; f++) {
     reviews.push({ open: await open(), ...(await interactions()) })
@@ -327,6 +328,98 @@ async function memories() {
   await close()
   all.push(await memory('closed'), await memory('closed, settled', true))
   return all
+}
+
+// Previews of the real files that fixture -sources writes.
+async function previews() {
+  const long = (await probe('Word')) === 'long' // shows one picture hundreds of times
+  const r: Record<string, Times[]> = {}
+  const memories: unknown[] = []
+  const opened = await open()
+  await once(() => button('Files').click())
+  await settled()
+  const pane = () => view().querySelector('aside')!
+  const look = async (name: string) => {
+    if (inView<HTMLInputElement>('input[type=search]').value !== name) await once(() => search(name))
+    await settled()
+    row(1).click()
+    await until(() => pane() && /Evidence loaded/.test(pane().textContent!) && pane().querySelector('h2')!.textContent!.includes(name))
+  }
+  // From the press to the frame with the result.
+  const show = async (what: string) => {
+    const begin = now()
+    button('Show ' + what, pane()).click()
+    await until(() => (what === 'text' ? pane().querySelector('pre') : pane().querySelector('canvas[data-drawn=yes]')))
+    return { total: (await painted()) - begin }
+  }
+  memories.push(await memory('before previews'))
+  if (long) {
+    step = 'long'
+    await look('shot-00')
+    for (let i = 1; i <= 480; i++) {
+      await show('picture')
+      button('Hide', pane()).click()
+      await sleep(10)
+      if (i % 80 === 0) memories.push(await memory(`showed ${i} pictures`, i === 480))
+    }
+    await close()
+    memories.push(await memory('closed, settled', true))
+    return { memories }
+  }
+  for (const [key, name, what, n] of [
+    ['picture320', 'picture.txt', 'picture', 15],
+    ['picture12M', 'holiday.jpg', 'picture', 10],
+    ['picture99M', 'poster.jpg', 'picture', 3],
+    ['textShort', 'notes.txt', 'text', 15],
+    ['textLong', 'long.txt', 'text', 10],
+    ['textFragments', 'survey-cut.pdf', 'text', 10],
+  ] as const) {
+    step = key
+    await look(name)
+    r[key] = []
+    for (let i = 0; i < n; i++) {
+      r[key].push(await show(what))
+      button('Hide', pane()).click()
+      await sleep(50)
+    }
+  }
+  memories.push(await memory('after single previews'))
+  // The largest picture is given up for another file.
+  step = 'givenUp'
+  r.givenUp = []
+  for (let i = 0; i < 6; i++) {
+    await look('poster.jpg')
+    button('Show picture', pane()).click()
+    await sleep(150 + 100 * i)
+    button('Hide', pane()).click()
+    button('Show text', pane()).click()
+    const begin = now()
+    await until(() => /No preview|Text shown/.test(pane().querySelector('.preview [role=status]')!.textContent!))
+    r.givenUp.push({ total: now() - begin })
+  }
+  memories.push(await memory('after giving up'))
+  step = 'roll'
+  await look('shot-00')
+  pane().querySelector<HTMLInputElement>('input[type=checkbox]')!.click()
+  await once(() => search('shot-'))
+  await settled()
+  r.roll = []
+  for (let round = 1; round <= 3; round++) {
+    for (let i = 1; i <= 40; i++) {
+      const begin = now()
+      row(i).click()
+      if (i % 2) {
+        await sleep(60)
+        continue
+      }
+      await until(() => pane().querySelector('h2')!.textContent!.includes('shot-' + String(i - 1).padStart(2, '0')) && pane().querySelector('canvas[data-drawn=yes]'))
+      r.roll.push({ total: (await painted()) - begin })
+    }
+    memories.push(await memory(`walked through ${round * 40} pictures`, round === 3))
+  }
+  await close()
+  memories.push(await memory('closed, settled', true))
+  return { reviews: [{ open: opened, ...r }], memories }
 }
 
 async function cycles(n: number, every: number) {

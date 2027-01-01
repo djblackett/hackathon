@@ -151,7 +151,7 @@ func TestMemoryOfACommandHasALimit(t *testing.T) {
 	// Linux counts addresses, of which a Go program reserves a lot at once.
 	limit := uint64(200 << 20)
 	if runtime.GOOS == "linux" {
-		limit = 2 << 30
+		limit = 4 << 30
 	}
 	run := func(memory, wanted uint64) error {
 		_, err := Command{Name: self(t), Args: []string{"greedy", strconv.Itoa(int(wanted >> 20))}, Memory: memory}.Run(t.Context(), 30*time.Second)

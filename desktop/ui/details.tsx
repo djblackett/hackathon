@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Pager, useLoad } from './parts.tsx'
+import { Preview } from './preview.tsx'
 import { back, count, go, kinds, kins, phrase, place, range, reading, safe, short, size } from './state.ts'
 import type {
   Adapter,
@@ -187,6 +188,7 @@ function File(here: Here) {
       <State value={d} failed={failed} what="Evidence" />
       {d && f && (
         <>
+          <Preview api={api} session={session} file={f} kinds={(d.Previews ?? []) as ('picture' | 'text' | 'page')[]} />
           <Fields
             of={{
               'Proposed name': f.proposed,

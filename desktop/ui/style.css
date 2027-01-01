@@ -284,6 +284,56 @@ aside ol {
   color: #455873;
   font-size: 13px;
 }
+.kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: center;
+}
+.preview canvas {
+  display: block;
+  max-width: 100%;
+  max-height: calc(60vh / var(--zoom, 1));
+  width: auto;
+  height: auto;
+  border: 1px solid #b4c2cf;
+  margin: 8px 0;
+}
+.preview pre {
+  max-height: calc(45vh / var(--zoom, 1));
+  overflow: auto;
+  /* Marks that are piled up stay inside. */
+  contain: content;
+  margin: 8px 0;
+  padding: 10px;
+  border: 1px solid #b4c2cf;
+  background: #f5f7fa;
+  font: 13px/1.5 ui-monospace, Consolas, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  unicode-bidi: plaintext;
+}
+.piece {
+  display: block;
+  border-bottom: 1px solid #b4c2cf;
+  padding: 4px 0;
+}
+.tag {
+  display: block;
+  color: #455873;
+  font-family: system-ui, sans-serif;
+  font-size: 12px;
+}
+.warn {
+  border-left: 4px solid #b88a1b;
+  background: #fff8e8;
+  padding: 6px 10px;
+  margin: 8px 0;
+}
+.notes {
+  color: #455873;
+  font-size: 13px;
+}
 .to {
   border: 0;
   background: transparent;

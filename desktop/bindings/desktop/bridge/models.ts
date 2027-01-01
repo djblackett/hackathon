@@ -37,6 +37,11 @@ export interface Evidence {
     "Collections": engine$0.CollectionRow[] | null;
     "CollectionsInAll": number;
     "Unsettled": engine$0.OpenRow[] | null;
+
+    /**
+     * kinds worth asking for
+     */
+    "Previews": string[] | null;
 }
 
 /**

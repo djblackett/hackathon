@@ -5,7 +5,9 @@
 #   -Fixture  full path of fixture.exe, which compares the reviews after each stage
 #   -Reviews  folder with full-10000, and without -Explore also with names-0,
 #             names-32, names-10000, names-100000 and full-100000, see docs/m8b2b.md
-param([string]$Exe, [string]$Fixture, [string]$Reviews, [switch]$Explore, [string]$Only)
+#   -Previews looks into the files of "real", which fixture -sources makes, and ends
+#             the program while it reads one. With -Kill it is ended by force.
+param([string]$Exe, [string]$Fixture, [string]$Reviews, [switch]$Explore, [string]$Only, [switch]$Previews, [switch]$Kill)
 $ErrorActionPreference = "Stop"
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
 Add-Type -TypeDefinition 'using System;using System.Text;using System.Collections.Generic;using System.Runtime.InteropServices;public class K{public delegate bool F(IntPtr h,IntPtr l);
@@ -29,6 +31,7 @@ function Find($root, $type, $name, $most = 15, [switch]$Like) {
 function Press($e) {
   $x = $null
   if ($e.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern, [ref]$x)) { $x.Invoke() }
+  elseif ($e.TryGetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern, [ref]$x)) { if ($x.Current.ExpandCollapseState -eq "Expanded") { $x.Collapse() } else { $x.Expand() } }
   else { $e.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle() } # a button with a pressed state
 }
 function SetText($e, $v) { $e.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($v) }
@@ -77,13 +80,13 @@ $open = Find $w $C::Button "Open review folder*" -Like
 Say "WebView2 shows the page to UI Automation" ($open -ne $null) $open.Current.Name
 $t = Choose $w $null
 Say "native folder dialog opens and cancels" ($t -and $t -ne "no dialog") $t
-if (-not $Explore) {
+if (-not $Explore -and -not $Previews) {
 mkdir "$d\bad" -Force | Out-Null; "{" | Set-Content "$d\bad\names.json"; mkdir "$d\nothing" -Force | Out-Null
 foreach ($x in @(@("$d\nothing", "Choose a readable*", "folder without a review"), @("$d\bad", "Choose a readable*", "broken names.json"))) {
   $null = Choose $w $x[0]; $m = Status $w $x[1]; Say $x[2] ($m -ne $null) $m
 }
 }
-if ($Explore) { $list = @(,@("full-10000", "1*50 of 10*000")) } else { $list = @(@("names-0", "Empty analysis"), @("names-32", "1*32 of 32"), @("full-100000", "1*50 of 100*000"), @("names-10000", "1*50 of 10*000"), @("names-32", "1*32 of 32"), @("names-100000", "1*50 of 100*000")) }
+if ($Previews) { $list = @(,@("real", "1*50 of 74")) } elseif ($Explore) { $list = @(,@("full-10000", "1*50 of 10*000")) } else { $list = @(@("names-0", "Empty analysis"), @("names-32", "1*32 of 32"), @("full-100000", "1*50 of 100*000"), @("names-10000", "1*50 of 10*000"), @("names-32", "1*32 of 32"), @("names-100000", "1*50 of 100*000")) }
 if ($Only) { $list = @($list | ? { $_[0] -eq $Only }) }
 foreach ($x in $list) {
   $null = Choose $w "$Reviews\$($x[0])"; $m = Named $w "What was read" 20; Say "overview of $($x[0])" ($m -ne $null)
@@ -117,6 +120,28 @@ foreach ($x in $list) {
     $row = Find $w $C::Button "No title*" 5 -Like; Press $row; $m = Status $w "The program proposes this group. Nobody has confirmed it*"; Say "a collection is a proposal" ($m -ne $null) $m
     Press (Find $w $C::Button "Overview"); Press (Find $w $C::Button "*without a proposal" 5 -Like); $m = Status $w "1*50 of *"; Say "a number leads to its files" ($m -ne $null) $m
     Unchanged "versions, collections and overview"
+  }
+  if ($x[0] -eq "real") {
+    $edit = $w.FindAll($Scope::Descendants, (Cond $A::ControlTypeProperty $C::Edit)) | select -First 1
+    function Look($name) { SetText $edit $name; $null = Status $w "1*1 of 1"; Press (Find $w $C::Button "*$name" 5 -Like); $null = Status $w "Evidence loaded" }
+    function Workers { @(Get-CimInstance Win32_Process -Filter "ParentProcessId=$($p.Id)" | ? { $_.CommandLine -match "--internal" }) }
+    foreach ($y in @(@("holiday.jpg", "picture", "Picture shown."), @("cut.png", "picture", "Picture shown, incomplete."), @("enormous.png", "picture", "No preview. The picture is too large*"), @("notes.txt", "text", "Text shown."), @("survey-cut.pdf", "text", "Text shown, incomplete."), @("bomb.docx", "text", "Text shown, incomplete."), @("survey.pdf", "page", "*"))) {
+      Look $y[0]; Press (Find $w $C::Button "Show $($y[1])"); $m = if ($y[2] -eq "*") { Status $w "*Page 1 shown.*" 2; Status $w "No preview. Pages are drawn by pdftoppm*" 2 } else { Status $w $y[2] }
+      Say "$($y[1]) of $($y[0])" ($m -ne $null) $m
+      if ($y[0] -eq "holiday.jpg") { $m = Named $w "Preview of holiday.jpg. What it shows is not described."; Say "a picture with a name" ($m -ne $null) $m }
+    }
+    Say "no worker stays after its preview" (@(Workers).Count -eq 0)
+    Unchanged "previews"
+    Look "poster.jpg"; Press (Find $w $C::Button "Show picture"); $end = (Get-Date).AddSeconds(3)
+    do { $at = @(Workers) } while (-not $at -and (Get-Date) -lt $end)
+    Say "a worker reads the largest picture" ($at.Count -eq 1) "$(($at | % { "$($_.Name), $([math]::Round($_.WorkingSetSize / 1MB)) MB" }) -join ', ')"
+    $sw = [Diagnostics.Stopwatch]::StartNew(); if ($Kill) { $p.Kill() } else { $null = $p.CloseMainWindow() }
+    do { Start-Sleep -Milliseconds 5; $left = $at | ? { $q = Get-Process -Id $_.ProcessId -EA SilentlyContinue; $q -and -not $q.HasExited } } while ($left -and $sw.Elapsed.TotalSeconds -lt 10)
+    Say "the worker ends with the program" (-not $left) ("after {0:n0} ms" -f $sw.Elapsed.TotalMilliseconds)
+    $null = $p.WaitForExit(10000); Say "the program ends" $p.HasExited "exit $($p.ExitCode)"
+    Unchanged "ending during a preview"
+    Remove-Item "$d\reviews.json", $d -Recurse -EA SilentlyContinue
+    exit
   }
   Press (Find $w $C::Button "Close review")
 }

@@ -2,7 +2,8 @@
 // tests of the desktop program. With -answer it opens such folders with the
 // bridge of that program and answers the calls of ui/explore.mjs, which come and
 // go as lines of JSON. It opens no port. With -snapshot and -changes it says what
-// happened to folders, for native/check.ps1.
+// happened to folders, for native/check.ps1. With -sources it writes real files
+// instead, good and hostile ones, and scans them.
 package main
 
 import (
@@ -14,20 +15,27 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"maps"
 	"os"
+	"path/filepath"
 	"reflect"
+	"sync"
 	"time"
 
 	"github.com/djblackett/bootdev-hackathon/desktop/bridge"
+	"github.com/djblackett/bootdev-hackathon/internal/engine"
 	"github.com/djblackett/bootdev-hackathon/internal/engine/enginetest"
+	"github.com/djblackett/bootdev-hackathon/internal/engine/enginetest/corpus"
 )
 
 func main() {
+	engine.WorkerMain()
 	out := flag.String("out", "", "a new folder for the review")
 	files := flag.Int("files", 10_000, "files in it")
 	equal := flag.Int("equal", 0, "size of one large group of copies (default a hundredth of the files)")
 	hub := flag.Int("hub", 0, "relations of one file (default a hundredth of the files)")
 	family := flag.Int("family", 0, "size of one large family of versions, and its collection (default a hundredth of the files, and none below 20,000)")
+	sources := flag.String("sources", "", "a new folder for files to scan")
 	answers := flag.Bool("answer", false, "answer calls about the folders that follow")
 	snapshot := flag.String("snapshot", "", "write what the folder that follows holds into this file, once it is at rest")
 	changes := flag.String("changes", "", "compare the folder that follows with this file, and bring the file up to date")
@@ -46,6 +54,13 @@ func main() {
 		}
 		return
 	}
+	if *sources != "" {
+		if err := scan(*sources, *out); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
 	if *equal == 0 {
 		*equal = *files / 100
 	}
@@ -59,6 +74,44 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
+}
+
+// scan writes files and has the engine analyse them, without optional parts.
+func scan(sources, out string) error {
+	sources, err := filepath.Abs(sources)
+	if err != nil {
+		return err
+	}
+	if out, err = filepath.Abs(out); err != nil {
+		return err
+	}
+	if err := os.Mkdir(sources, 0o700); err != nil {
+		return err
+	}
+	all := corpus.Hostile()
+	maps.Copy(all, corpus.Ordinary())
+	all["poster.jpg"] = corpus.JPEG(9900, 10_000) // nearly as large as is decoded at all
+	for i := range 40 { // to walk through quickly
+		all[fmt.Sprintf("roll/shot-%02d.jpg", i)] = corpus.JPEG(1600+i, 1200)
+	}
+	for name, b := range all {
+		path := filepath.Join(sources, filepath.FromSlash(name))
+		if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+			return err
+		}
+		if err := os.WriteFile(path, b, 0o600); err != nil {
+			return err
+		}
+	}
+	job, err := engine.New(engine.Models{}).Scan(context.Background(), engine.Request{Workspace: engine.At(out), Roots: []string{sources}, Config: engine.Defaults()})
+	if err != nil {
+		return err
+	}
+	if _, err := job.Result(); err != nil {
+		return err
+	}
+	fmt.Printf("{\"made\":{\"Files\":%d}}\n", len(all))
+	return nil
 }
 
 // watch prints one line for each difference, and nothing if there is none.
@@ -126,8 +179,12 @@ func answer(dirs []string, in io.Reader, out io.Writer) error {
 	}))
 	lines := bufio.NewScanner(in)
 	lines.Buffer(nil, 1<<20)
+	var turn sync.Mutex // one answer at a time, in any order
+	reply := json.NewEncoder(out)
+	var wrong error
 	for lines.Scan() {
 		var call struct {
+			ID   int
 			Name string
 			Args []json.RawMessage
 		}
@@ -146,17 +203,21 @@ func answer(dirs []string, in io.Reader, out io.Writer) error {
 			}
 			values = append(values, v.Elem())
 		}
-		reply := map[string]any{}
-		for _, v := range f.Call(values) {
-			if err, ok := v.Interface().(error); ok {
-				reply["error"] = err.Error()
-			} else if v.Type() != reflect.TypeFor[error]() {
-				reply["value"] = v.Interface()
+		go func() { // calls overlap in the window too
+			said := map[string]any{"ID": call.ID}
+			for _, v := range f.Call(values) {
+				if err, ok := v.Interface().(error); ok {
+					said["error"] = err.Error()
+				} else if v.Type() != reflect.TypeFor[error]() {
+					said["value"] = v.Interface()
+				}
 			}
-		}
-		if err := json.NewEncoder(out).Encode(reply); err != nil {
-			return err
-		}
+			turn.Lock()
+			defer turn.Unlock()
+			wrong = errors.Join(wrong, reply.Encode(said))
+		}()
 	}
-	return lines.Err()
+	turn.Lock()
+	defer turn.Unlock()
+	return errors.Join(wrong, lines.Err())
 }

@@ -21,12 +21,12 @@ const (
 
 // renderMemory is for the renderer alone. It is a program of its own that this
 // process starts, and it ends with this process. Windows counts memory, and
-// Linux addresses, of which every program has more.
+// Linux addresses, of which a program with threads reserves gigabytes.
 func renderMemory() uint64 {
 	if runtime.GOOS == "windows" {
 		return 768 << 20
 	}
-	return 2 << 30
+	return 4 << 30
 }
 
 // drawPage has one page drawn by pdftoppm of Poppler. That program draws and does
