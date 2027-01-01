@@ -31,6 +31,9 @@ func renderMemory() uint64 {
 // mostDrawn is what the Windows renderer may answer: a number and a PNG.
 const mostDrawn = 20<<20 + 4
 
+// undrawn is told when the renderer of Windows gives up on a page.
+const undrawn = "Windows could not draw this page. Try the text layer."
+
 // redraw makes a new picture from the answer of a renderer, which had the
 // document in its hands and is not trusted either.
 func redraw(j job) Picture {

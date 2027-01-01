@@ -180,6 +180,9 @@ func (r *Reader) make(ctx context.Context, j job) (Picture, error) {
 			capability = contain.PDF
 		}
 		data, e := contain.Read(ctx, contain.Request{Capability: capability, Source: j.Path, SHA256: r.digest, Page: j.Page, Side: j.Side})
+		if errors.Is(e, contain.ErrPage) {
+			return Picture{Status: None, Why: undrawn}, nil
+		}
 		if e != nil {
 			return Picture{}, e
 		}
@@ -199,6 +202,9 @@ func (r *Reader) make(ctx context.Context, j job) (Picture, error) {
 // sound checks an answer before it is passed on. The decoder read an untrusted
 // file, so what it says is not taken for granted.
 func (p Picture) sound(side int) bool {
+	if len(p.Why) > 300 || len(p.Format) > 40 || min(p.Width, p.Height, p.StoredWidth, p.StoredHeight, p.Frames, p.Page, p.Pages) < 0 {
+		return false
+	}
 	if p.Status == None {
 		return len(p.JPEG) == 0
 	}

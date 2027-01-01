@@ -468,6 +468,10 @@ func limited(job windows.Handle) (hungry *atomic.Bool, stop func(), err error) {
 	}, nil
 }
 
+// mostRefusal is the last exit status with which ReviewPdf.exe says that it
+// can't draw something. See render.cpp.
+const mostRefusal = 8
+
 // run starts one worker and returns what it wrote.
 func (b *box) run(ctx context.Context, p policy, args []string, message any, in *input) (_ []byte, err error) {
 	input, err := encode(message)
@@ -534,6 +538,9 @@ func (b *box) run(ctx context.Context, p policy, args []string, message any, in 
 		}
 		if hungry.Load() {
 			return errors.New("the worker needed more memory than it may have")
+		}
+		if p.beside != "" && code >= 2 && code <= mostRefusal {
+			return ErrPage
 		}
 		if code != 0 {
 			return fmt.Errorf("contained worker exited %#x", code)

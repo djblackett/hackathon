@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os"
 
+	"github.com/djblackett/bootdev-hackathon/internal/contain"
 	"github.com/djblackett/bootdev-hackathon/internal/doctext"
 	"github.com/djblackett/bootdev-hackathon/internal/extractors/native"
 	"github.com/djblackett/bootdev-hackathon/internal/imaging"
@@ -33,6 +34,15 @@ func WorkerMain() {
 	picprint.WorkerMain()
 	salvage.WorkerMain()
 	preview.WorkerMain()
+}
+
+// ReaderMain is the main of a program that does nothing but read for contained
+// previews. Started in any other way, it ends.
+func ReaderMain() {
+	if contain.Inside() {
+		WorkerMain()
+	}
+	os.Exit(2)
 }
 
 func nativeWorker() {

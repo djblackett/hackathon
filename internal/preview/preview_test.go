@@ -9,6 +9,7 @@ import (
 	"image/png"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -81,5 +82,20 @@ func TestAPreviewHasLimits(t *testing.T) {
 	cancel()
 	if _, err := r.Picture(ctx, "x", 100); err == nil {
 		t.Error("a cancelled request was answered")
+	}
+}
+
+// What a reader answers is as untrusted as the file, also apart from the picture.
+func TestAnAnswerIsBounded(t *testing.T) {
+	for _, p := range []Picture{
+		{Status: None, Why: strings.Repeat("a", 301)}, {Status: None, Format: strings.Repeat("a", 41)}, {Status: None, Frames: -1}, {Status: None, Pages: -1},
+		{Status: None, JPEG: []byte("x")}, {Status: "other"}, {Status: Whole, JPEG: []byte("no picture"), Width: 1, Height: 1},
+	} {
+		if p.sound(300) {
+			t.Errorf("taken: %.80v", p)
+		}
+	}
+	if !(Picture{Status: None, Why: undrawn}).sound(300) {
+		t.Error("a plain refusal is not taken")
 	}
 }

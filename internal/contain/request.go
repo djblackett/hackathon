@@ -46,6 +46,9 @@ var (
 	// ErrStart means that a worker could not be started with all its
 	// restrictions. No worker has seen the file.
 	ErrStart = errors.New("the restricted reader could not be started")
+	// ErrPage means that the renderer ended by itself and drew nothing, as it
+	// does for a broken, locked or oversized document.
+	ErrPage = errors.New("the renderer could not draw this page")
 )
 
 const (

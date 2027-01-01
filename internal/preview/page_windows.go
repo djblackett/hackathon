@@ -15,7 +15,7 @@ func drawPage(j job) Picture {
 		return Picture{Status: None, Why: "the Windows page reader is unavailable"}
 	}
 	helper := filepath.Join(filepath.Dir(exe), "ReviewPdf.exe")
-	bad := Picture{Status: None, Why: "Windows could not draw this page. Try the text layer."}
+	bad := Picture{Status: None, Why: undrawn}
 	result, err := (tools.Command{Name: helper, Args: []string{j.Path, strconv.Itoa(j.Page), strconv.Itoa(j.Side)}, Limit: mostDrawn, Memory: renderMemory()}).Run(context.Background(), pageTime)
 	if err != nil {
 		return bad

@@ -11,7 +11,6 @@ package engine
 import (
 	"context"
 	"errors"
-	"os"
 	"runtime"
 
 	"github.com/djblackett/bootdev-hackathon/internal/app"
@@ -37,12 +36,7 @@ func ReadWith(program string) { contain.ReadWith(program) }
 
 // ReaderMain is such a program. It does nothing unless it was started as a
 // contained reader.
-func ReaderMain() {
-	if contain.Inside() {
-		app.WorkerMain()
-	}
-	os.Exit(2)
-}
+func ReaderMain() { app.ReaderMain() }
 
 // Engine runs one job at a time. Others wait as pending. Models share memory,
 // so running two scans at once would make both slower or stop them.

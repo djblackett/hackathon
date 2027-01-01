@@ -278,6 +278,9 @@ func (c *Catalog) Text(ctx context.Context, id string) (Text, error) {
 	if err != nil {
 		return Text{}, stopped(ctx, err)
 	}
+	if len(ev.TextPreview) > mostExcerpt+utf8.UTFMax || len(ev.DetectedMIME) > 200 { // no reader of ours answers that
+		return Text{}, stopped(ctx, errors.New("the reader gave no valid answer"))
+	}
 	o := cmp.Or(ev.Observations, &evidence.Observations{})
 	out := Text{Status: ShowText, Format: cmp.Or(ev.DetectedMIME, s.Format), Compared: s.compared, Contained: contain.Enabled(), Origin: Extracted}
 	switch {

@@ -472,6 +472,15 @@ func TestContainedReadersShowTheSame(t *testing.T) {
 		t.Setenv("FILE_REVIEW_CONTAINED", "1")
 		picture2, pictureErr2 := c.Picture(t.Context(), key, 300)
 		text2, textErr2 := c.Text(t.Context(), key)
+		if runtime.GOOS == "windows" {
+			page2, err2 := c.Page(t.Context(), key, 1, 300)
+			t.Setenv("FILE_REVIEW_CONTAINED", "0")
+			page, err := c.Page(t.Context(), key, 1, 300)
+			page2.Contained = false
+			if fmt.Sprint(err) != fmt.Sprint(err2) || !reflect.DeepEqual(page, page2) {
+				t.Errorf("%s: another page: %v, contained %v; %s %q, contained %s %q", name, err, err2, page.Status, page.Why, page2.Status, page2.Why)
+			}
+		}
 		if (pictureErr == nil) != (pictureErr2 == nil) || (textErr == nil) != (textErr2 == nil) {
 			t.Errorf("%s: picture %v, contained %v; text %v, contained %v", name, pictureErr, pictureErr2, textErr, textErr2)
 			continue
