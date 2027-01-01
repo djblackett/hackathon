@@ -38,6 +38,9 @@ type Command struct {
 	Input []byte
 	Env   []string // added to the restricted environment
 	Limit int      // output bytes per stream, 8 MiB when zero
+	// Memory limits what the program may allocate on Windows and Linux, in bytes.
+	// Zero sets no limit.
+	Memory uint64
 }
 
 func (c Command) Run(ctx context.Context, timeout time.Duration) (CommandResult, error) {
@@ -54,7 +57,8 @@ func (c Command) Run(ctx context.Context, timeout time.Duration) (CommandResult,
 	cmd := exec.CommandContext(ctx, name, c.Args...)
 	cmd.WaitDelay = time.Second
 	isolate(cmd)
-	cmd.Cancel = func() error { terminate(cmd); return nil }
+	var l leash
+	cmd.Cancel = func() error { l.end(cmd); return nil }
 	cmd.Env = []string{"PATH=" + os.Getenv("PATH"), "SystemRoot=" + os.Getenv("SystemRoot"), "LANG=C"}
 	cmd.Env = append(cmd.Env, c.Env...)
 	if c.Input != nil {
@@ -63,7 +67,16 @@ func (c Command) Run(ctx context.Context, timeout time.Duration) (CommandResult,
 	stdout, stderr := boundedOutput{limit: c.Limit}, boundedOutput{limit: c.Limit}
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr
-	err := cmd.Run()
+	err := cmd.Start()
+	if err == nil {
+		if err = l.adopt(cmd, c.Memory); err != nil {
+			l.end(cmd)
+			_ = cmd.Wait()
+		} else {
+			err = cmd.Wait()
+		}
+		l.drop()
+	}
 	if ctx.Err() == context.DeadlineExceeded {
 		return CommandResult{Stdout: stdout.buf.Bytes(), Stderr: nil}, fmt.Errorf("%s timed out after %s", name, timeout)
 	}

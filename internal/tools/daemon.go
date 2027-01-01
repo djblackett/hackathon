@@ -9,15 +9,16 @@ import (
 )
 
 // Daemon is a long-running helper program, such as a model server. It never
-// outlives this process on Linux, and Stop always reaps it.
+// outlives this process on Linux and Windows, and Stop always reaps it.
 type Daemon struct {
 	// Offline reports that the program runs in a network namespace without any
 	// device, so that it cannot reach another computer whatever it tries.
 	Offline bool
 
-	cmd  *exec.Cmd
-	log  tail
-	done chan struct{}
+	cmd   *exec.Cmd
+	leash leash
+	log   tail
+	done  chan struct{}
 }
 
 // tail keeps the end of a program's output. It is only used to tell why the
@@ -61,7 +62,13 @@ func StartDaemon(offline bool, env []string, name string, args ...string) (*Daem
 		if err := d.cmd.Start(); err != nil {
 			return nil, err
 		}
-		go func() { _ = d.cmd.Wait(); close(d.done) }()
+		if err := d.leash.adopt(d.cmd, 0); err != nil {
+			d.leash.end(d.cmd)
+			_ = d.cmd.Wait()
+			d.leash.drop()
+			return nil, err
+		}
+		go func() { _ = d.cmd.Wait(); d.leash.drop(); close(d.done) }()
 		return d, nil
 	}
 	if offline {
@@ -83,7 +90,7 @@ func (d *Daemon) Stop() {
 	select {
 	case <-d.done:
 	default:
-		terminate(d.cmd)
+		d.leash.end(d.cmd)
 		<-d.done
 	}
 }

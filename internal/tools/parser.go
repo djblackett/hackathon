@@ -4,11 +4,18 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
+	"math"
 	"os"
 	"os/exec"
 	"runtime/metrics"
 	"time"
 )
+
+// parserMemory is the limit that Windows enforces for a parser of this program.
+// WatchParserMemory stops it much earlier, unless it allocates faster than that
+// can look. Linux has no such limit for a Go program, see leash.
+const parserMemory = 1 << 30
 
 // Parser is a persistent child process that answers one JSON request at a
 // time. By default it is this program, started with Flag. Command names
@@ -17,22 +24,30 @@ type Parser struct {
 	Flag    string
 	Command []string
 	Env     []string // added to the restricted environment
+	// Answer limits the bytes of one answer, as a parser that a file has taken
+	// over could send without end. Zero sets no limit.
+	Answer  int64
 	cmd     *exec.Cmd
+	leash   *leash // a new one for every child, so a late cancel can't end the next
 	send    *json.Encoder
 	receive *json.Decoder
+	output  *io.LimitedReader
 }
 
 func (p *Parser) Close() {
 	if p.cmd != nil {
-		terminate(p.cmd)
+		p.leash.end(p.cmd)
 		_ = p.cmd.Wait()
+		p.leash.drop()
 		p.cmd = nil
 	}
 }
 
 func (p *Parser) start() error {
 	run := p.Command
+	memory := uint64(0) // other programs may hold large models
 	if len(run) == 0 {
+		memory = parserMemory
 		exe, err := os.Executable()
 		if err != nil {
 			return err
@@ -57,9 +72,17 @@ func (p *Parser) start() error {
 		output.Close()
 		return err
 	}
-	p.cmd = cmd
+	l := &leash{}
+	if err := l.adopt(cmd, memory); err != nil {
+		l.end(cmd)
+		_ = cmd.Wait()
+		l.drop()
+		return err
+	}
+	p.cmd, p.leash = cmd, l
+	p.output = &io.LimitedReader{R: output}
 	p.send = json.NewEncoder(input)
-	p.receive = json.NewDecoder(output)
+	p.receive = json.NewDecoder(p.output)
 	return nil
 }
 
@@ -76,8 +99,12 @@ func (p *Parser) Call(ctx context.Context, timeout time.Duration, in, out any) e
 	}
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
-	cmd := p.cmd
-	stop := context.AfterFunc(ctx, func() { terminate(cmd) })
+	p.output.N = math.MaxInt64
+	if p.Answer > 0 {
+		p.output.N = p.Answer
+	}
+	cmd, l := p.cmd, p.leash
+	stop := context.AfterFunc(ctx, func() { l.end(cmd) })
 	err := p.send.Encode(in)
 	if err == nil {
 		err = p.receive.Decode(out)
