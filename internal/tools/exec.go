@@ -24,6 +24,9 @@ func (b *boundedOutput) Write(data []byte) (int, error) {
 type CommandResult struct {
 	Stdout []byte
 	Stderr []byte
+	// Warned means that the program wrote to its error output. What it wrote can
+	// quote the file, so it isn't kept.
+	Warned bool
 }
 
 func Run(ctx context.Context, timeout time.Duration, name string, args ...string) (CommandResult, error) {
@@ -83,5 +86,5 @@ func (c Command) Run(ctx context.Context, timeout time.Duration) (CommandResult,
 	if err != nil {
 		return CommandResult{Stdout: stdout.buf.Bytes(), Stderr: nil}, err
 	}
-	return CommandResult{Stdout: stdout.buf.Bytes(), Stderr: nil}, nil
+	return CommandResult{Stdout: stdout.buf.Bytes(), Stderr: nil, Warned: stderr.buf.Len() > 0}, nil
 }

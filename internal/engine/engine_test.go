@@ -32,6 +32,7 @@ import (
 
 func TestMain(m *testing.M) {
 	WorkerMain()
+	pretend()
 	visiontest.Main()
 	vlmtest.Main()
 	os.Exit(m.Run())
@@ -551,7 +552,7 @@ func TestPreviewsAreHarmless(t *testing.T) {
 	if x, err := c.Picture(t.Context(), id("noise"), 100); err != nil || x.Status != preview.None {
 		t.Errorf("%v %+v", err, x)
 	}
-	if x, err := c.Text(t.Context(), id("report.html")); err != nil || !strings.Contains(x.Text, "The regional survey") || !x.Source {
+	if x, err := c.Text(t.Context(), id("report.html")); err != nil || !strings.Contains(x.Text, "The regional survey") || x.Origin != Stored {
 		t.Errorf("%v %+v", err, x)
 	}
 	if x, err := c.Text(t.Context(), id("noise")); err != nil || x.Status != "none" || x.Why == "" {
@@ -580,8 +581,8 @@ func TestPreviewsAreHarmless(t *testing.T) {
 	if err := os.WriteFile(p.at("noise.bin"), []byte{0, 1, 2, 0xff}, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if got := harmless("a\u202Eb\x1b[31m\x00\tc\n"); got != "ab[31m\tc\n" {
-		t.Errorf("%q", got)
+	if got, n := harmless("a\u202Eb\x1b[31m\x00\tc\r\n"); got != "ab[31m\tc\n" || n != 3 {
+		t.Errorf("%q, %d", got, n)
 	}
 }
 
@@ -676,7 +677,7 @@ func TestOldReportsAreReadOrRefused(t *testing.T) {
 // sources. What it may do to files is listed here by name.
 func TestTheEngineCannotTouchSources(t *testing.T) {
 	allowed := map[string][]string{
-		"os": {"Lstat", "ReadFile", "ReadDir", "OpenFile", "O_RDWR", "O_CREATE", "ErrNotExist", "Remove", "Rename"},
+		"os": {"Lstat", "SameFile", "FileInfo", "ReadFile", "ReadDir", "OpenFile", "O_RDWR", "O_CREATE", "ErrNotExist", "Remove", "Rename"},
 		// Remove and Rename are only for reports, in workspace.go and scan.go.
 		"utils": {"CheckPath", "PrivateJSON", "Lock", "Unlock"},
 	}

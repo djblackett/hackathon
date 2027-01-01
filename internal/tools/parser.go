@@ -12,11 +12,6 @@ import (
 	"time"
 )
 
-// parserMemory is the limit that Windows enforces for a parser of this program.
-// WatchParserMemory stops it much earlier, unless it allocates faster than that
-// can look. Linux has no such limit for a Go program, see leash.
-const parserMemory = 1 << 30
-
 // Parser is a persistent child process that answers one JSON request at a
 // time. By default it is this program, started with Flag. Command names
 // another program instead, such as an optional recognition engine.

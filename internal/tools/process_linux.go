@@ -8,6 +8,10 @@ import (
 	"unsafe"
 )
 
+// Linux limits addresses, and a Go program reserves far more than it uses, so
+// a parser of this program only has WatchParserMemory.
+const parserMemory = 0
+
 func isolate(cmd *exec.Cmd) {
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true, Pdeathsig: syscall.SIGKILL}
 }

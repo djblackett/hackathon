@@ -4,6 +4,8 @@ package tools
 
 import "os/exec"
 
+const parserMemory = 0 // there is no limit here
+
 func isolate(cmd *exec.Cmd) {}
 
 // leash has no means here to find what a child started, or to limit it.

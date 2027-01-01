@@ -32,6 +32,11 @@ const (
 	processSetQuota = 0x100
 )
 
+// parserMemory is the limit that Windows enforces for a parser of this program.
+// WatchParserMemory stops it much earlier, unless it allocates faster than that
+// can look.
+const parserMemory = 1 << 30
+
 // limits is JOBOBJECT_EXTENDED_LIMIT_INFORMATION.
 type limits struct {
 	ProcessTime, JobTime int64

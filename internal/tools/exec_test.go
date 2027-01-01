@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"runtime"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -49,14 +50,11 @@ func TestMain(m *testing.M) {
 			fmt.Println("ready")
 			time.Sleep(time.Minute)
 			return
-		case "greedy":
+		case "greedy": // for as many megabytes
+			n, _ := strconv.Atoi(os.Args[2])
 			var all [][]byte
-			for range 60 {
-				b := make([]byte, 10<<20)
-				for i := 0; i < len(b); i += 4096 {
-					b[i] = 1
-				}
-				all = append(all, b)
+			for range n / 10 {
+				all = append(all, make([]byte, 10<<20))
 			}
 			fmt.Print(len(all))
 			return
@@ -150,18 +148,26 @@ func TestMemoryOfACommandHasALimit(t *testing.T) {
 	if runtime.GOOS != "windows" && runtime.GOOS != "linux" {
 		t.Skip("there is no limit here")
 	}
-	run := func(memory uint64) error {
-		_, err := Command{Name: self(t), Args: []string{"greedy"}, Memory: memory}.Run(t.Context(), 30*time.Second)
+	// Linux counts addresses, of which a Go program reserves a lot at once.
+	limit := uint64(200 << 20)
+	if runtime.GOOS == "linux" {
+		limit = 2 << 30
+	}
+	run := func(memory, wanted uint64) error {
+		_, err := Command{Name: self(t), Args: []string{"greedy", strconv.Itoa(int(wanted >> 20))}, Memory: memory}.Run(t.Context(), 30*time.Second)
 		return err
 	}
 	begin := time.Now()
-	if run(200<<20) == nil {
-		t.Error("600 MB fitted into 200")
+	if run(limit, 2*limit) == nil {
+		t.Error("twice as much fitted into the limit")
 	}
 	if took := time.Since(begin); took > 20*time.Second {
 		t.Errorf("only the time limit ended it, after %s", took)
 	}
-	if err := run(0); err != nil {
+	if err := run(limit, 50<<20); err != nil {
+		t.Error("within the limit:", err)
+	}
+	if err := run(0, 2*limit); err != nil {
 		t.Error("without a limit:", err)
 	}
 }
@@ -183,7 +189,11 @@ func TestShortCommands(t *testing.T) {
 }
 
 func TestParserEndsAndStartsAgain(t *testing.T) {
-	p := Parser{Command: []string{self(t), "repeat"}, Answer: 1000}
+	t.Run("itself", func(t *testing.T) { endAndStart(t, Parser{Flag: "repeat", Answer: 1000}) })
+	t.Run("another", func(t *testing.T) { endAndStart(t, Parser{Command: []string{self(t), "repeat"}, Answer: 1000}) })
+}
+
+func endAndStart(t *testing.T, p Parser) {
 	defer p.Close()
 	for i := range 20 {
 		var got string
