@@ -187,6 +187,14 @@ await run([{ files: 3000, family: 400 }, { files: 300 }], async (t) => {
   }
   await page.setViewportSize({ width: 1280, height: 800 })
 
+  // ---- colours of a contrast theme: what is chosen still stands out
+  await page.emulateMedia({ forcedColors: 'active' })
+  await rows.nth(2).getByRole('button').click()
+  const marked = (s) => page.evaluate((s) => [...document.querySelectorAll(s)].filter((e) => e.checkVisibility() && (getComputedStyle(e).outlineStyle === 'solid' || getComputedStyle(e).borderBottomWidth === '6px')).length, s)
+  assert.equal(await marked('.view:not([hidden]) tbody tr'), 1)
+  assert.equal(await marked('nav button'), 1)
+  await page.emulateMedia({ forcedColors: 'none' })
+
   // ---- the keys for larger text, up to 200 %, with a file open beside the table
   await nav('Files').click()
   await t.settled()

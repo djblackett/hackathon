@@ -24,7 +24,7 @@ imaging  ocr  vision  vlm  parts  doctext  picprint  salvage  extractors
 tools  utils  resources  filetype              processes, safe paths and writing, free memory
 ```
 
-A desktop program calls `internal/engine` and nothing below it. It exists as a module of its own in `desktop/`, read-only so far: `bridge` checks and bounds calls, `ui` displays. See [M8b.2a](m8b2a.md). The older commands `scan`, `suggest`, `apply` and `undo`, and the copying mode of `cmd/client`, still call `internal/app` or their own code directly. They are finished and frozen, and the desktop program doesn't need them.
+A desktop program calls `internal/engine` and nothing below it. It exists as a module of its own in `desktop/`, read-only so far: `bridge` checks and bounds calls, `ui` displays. See [M8b.2b](m8b2b.md) and the [privacy architecture](privacy-architecture.md). The older commands `scan`, `suggest`, `apply` and `undo`, and the copying mode of `cmd/client`, still call `internal/app` or their own code directly. They are finished and frozen, and the desktop program doesn't need them.
 
 ## Where each concern lives
 

@@ -425,7 +425,7 @@ func TestLinksAreRefused(t *testing.T) {
 			w := watch(t, good, parent)
 			for _, dir := range []string{at, through} {
 				r := New(func() (string, error) { return dir, nil })
-				if _, err := r.Open(); err != invalid {
+				if _, err := r.Open(); err != errInvalid {
 					t.Errorf("%s: %v", filepath.Base(dir), err)
 				}
 			}
@@ -462,7 +462,7 @@ func TestAReportExchangedLater(t *testing.T) {
 	if err := os.Mkdir(path, 0o700); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := r.Inspect(s.Session, "1"); err != stale {
+	if _, err := r.Inspect(s.Session, "1"); err != errStale {
 		t.Error(err)
 	}
 }

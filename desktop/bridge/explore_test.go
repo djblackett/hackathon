@@ -138,22 +138,22 @@ func TestExploreRefuses(t *testing.T) {
 		}
 	}
 	r.Close()
-	if _, err := r.Overview(s); err != stale {
+	if _, err := r.Overview(s); err != errStale {
 		t.Error(err)
 	}
 	for name, call := range calls {
-		if err := call(s, m.Borrower, first(1)); err != stale {
+		if err := call(s, m.Borrower, first(1)); err != errStale {
 			t.Errorf("%s after closing: %v", name, err)
 		}
 	}
-	if _, err := r.Duplicates(s, first(1)); err != stale {
+	if _, err := r.Duplicates(s, first(1)); err != errStale {
 		t.Error(err)
 	}
 }
 
 // A report can hold a text of any length. The window must not get it.
 func TestHugeAnswersStayOut(t *testing.T) {
-	r, s, m, dir := full(t, enginetest.Options{Files: 200})
+	r, _, m, dir := full(t, enginetest.Options{Files: 200})
 	r.Close()
 	path := filepath.Join(dir, "relations.json")
 	var all map[string]any
@@ -174,12 +174,12 @@ func TestHugeAnswersStayOut(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	s = summary.Session
+	s := summary.Session
 	p, err := r.Related(s, m.Borrower, engine.KinCopy, first(1))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := r.Link(s, p.Items[0].ID, first(1)); err != tooLarge {
+	if _, err := r.Link(s, p.Items[0].ID, first(1)); err != errTooLarge {
 		t.Error(err)
 	}
 }

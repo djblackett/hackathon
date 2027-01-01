@@ -2,9 +2,10 @@
 # mouse event is sent. Start it with quiet.exe, and nothing appears on the screen.
 # This is no test with a screen reader.
 #   -Exe      full path of FileReview.exe
+#   -Fixture  full path of fixture.exe, which compares the reviews after each stage
 #   -Reviews  folder with full-10000, and without -Explore also with names-0,
-#             names-32, names-10000, names-100000 and full-100000, see docs/m8b2a.md
-param([string]$Exe, [string]$Reviews, [switch]$Explore)
+#             names-32, names-10000, names-100000 and full-100000, see docs/m8b2b.md
+param([string]$Exe, [string]$Fixture, [string]$Reviews, [switch]$Explore, [string]$Only)
 $ErrorActionPreference = "Stop"
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
 Add-Type -TypeDefinition 'using System;using System.Text;using System.Collections.Generic;using System.Runtime.InteropServices;public class K{public delegate bool F(IntPtr h,IntPtr l);
@@ -63,8 +64,11 @@ function Choose($w, $path) {
   $null = [K]::PostMessage(@($hit)[0], 0xF5, [IntPtr]::Zero, [IntPtr]::Zero)
   $title
 }
-function Hashes { Get-ChildItem $Reviews -Recurse | % { "$($_.FullName)|$($_.Length)|$($_.LastWriteTimeUtc.Ticks)|$(if (-not $_.PSIsContainer) { (Get-FileHash $_.FullName).Hash })" } }
-$before = Hashes
+# The listing of a folder can hold old times, so fixture asks each open file.
+mkdir $d -Force | Out-Null
+$unrest = & $Fixture -snapshot "$d\reviews.json" $Reviews
+foreach ($x in $unrest) { "note  before the program started: $x" }
+function Unchanged($stage) { $diff = & $Fixture -changes "$d\reviews.json" $Reviews; Say "reviews unchanged after $stage" ($LASTEXITCODE -eq 0 -and -not $diff) ($diff -join '; ') }
 $p = Start-Process $Exe -PassThru; $null = $p.Handle
 $end = (Get-Date).AddSeconds(15)
 do { Start-Sleep -Milliseconds 100; $w = $A::RootElement.FindFirst($Scope::Children, (Cond $A::ProcessIdProperty $p.Id)) } while (-not $w -and (Get-Date) -lt $end)
@@ -80,8 +84,10 @@ foreach ($x in @(@("$d\nothing", "Choose a readable*", "folder without a review"
 }
 }
 if ($Explore) { $list = @(,@("full-10000", "1*50 of 10*000")) } else { $list = @(@("names-0", "Empty analysis"), @("names-32", "1*32 of 32"), @("full-100000", "1*50 of 100*000"), @("names-10000", "1*50 of 10*000"), @("names-32", "1*32 of 32"), @("names-100000", "1*50 of 100*000")) }
+if ($Only) { $list = @($list | ? { $_[0] -eq $Only }) }
 foreach ($x in $list) {
-  $null = Choose $w "$Reviews\$($x[0])"; $m = Status $w $x[1] 20; Say "open $($x[0])" ($m -ne $null) $m
+  $null = Choose $w "$Reviews\$($x[0])"; $m = Named $w "What was read" 20; Say "overview of $($x[0])" ($m -ne $null)
+  Press (Find $w $C::Button "Files"); $m = Status $w $x[1] 20; Say "open $($x[0])" ($m -ne $null) $m
   if ($x[0] -eq "full-10000") {
     $edit = $w.FindAll($Scope::Descendants, (Cond $A::ControlTypeProperty $C::Edit)) | select -First 1
     SetText $edit "f0000123"; $m = Status $w "1*1 of 1"; Say "search" ($m -ne $null) $m
@@ -89,19 +95,28 @@ foreach ($x in $list) {
     Say "table is a table" ($table -ne $null) "$($table.Current.Name)"
     $row = Find $w $C::Button "*f0000123*" 5 -Like; Press $row
     $m = Status $w "Evidence loaded"; Say "select and read evidence" ($m -ne $null) $m
-    SetText $edit "f0000249"; $null = Status $w "1*1 of 1"; Press (Find $w $C::Button "*f0000249*" 5 -Like)
+    SetText $edit "f0000415"; $null = Status $w "1*1 of 1"; Press (Find $w $C::Button "*f0000415*" 5 -Like)
     $b = Find $w $C::Button "a copy that was cut off" 8 -Like; if (-not $b) { $b = Find $w $C::Button "*cut off*" 3 -Like }; Say "borrowed name offers its relation" ($b -ne $null) "$($b.Current.Name)"
     Press $b; $m = Named $w "What this does not show"; Say "relation shows evidence and limits" ($m -ne $null) $m
-    Press (Find $w $C::Button "Back to */*" 5 -Like); $b = Find $w $C::Button "*f0000248*" 8 -Like; Say "back at the file, with the source" ($b -ne $null) $b.Current.Name
+    Press (Find $w $C::Button "Back to */*" 5 -Like); $b = Find $w $C::Button "*f0000414*" 8 -Like; Say "back at the file, with the source" ($b -ne $null) $b.Current.Name
     Press $b; $m = Named $w "Related files"; Say "source opens" ($m -ne $null) $m
     SetText $edit ""; $m = Status $w "1*50 of 10*000"
     Press (Find $w $C::Button "Next"); $m = Status $w "51*100 of 10*000"; Say "next page" ($m -ne $null) $m
     $go = Find $w $C::Edit "Go to*" 5 -Like; SetText $go "7777"; Press (Find $w $C::Button "Go"); $m = Status $w "7751*7800 of 10*000"; Say "go to a result" ($m -ne $null) $m
     Press (Find $w $C::Button "Type*" -Like); $m = Status $w "1*50 of 10*000"; Say "sort" ($m -ne $null) $m
-    Press (Find $w $C::Button "Exact duplicates"); $m = Status $w "1*50 of 491 groups"; Say "duplicate groups" ($m -ne $null) $m
+    Press (Find $w $C::Button "Exact duplicates"); $m = Status $w "1*50 of 482 groups"; Say "duplicate groups" ($m -ne $null) $m
     $row = Find $w $C::Button "/recovered/*" 5 -Like; Press $row; $m = Status $w "*files have the same bytes*"; Say "members of the largest group" ($m -ne $null) $m
     $m = Status $w "*not space that is safe to free*" 3; Say "storage is not called free" ($m -ne $null) $m
-    Press (Find $w $C::Button "Files")
+    Unchanged "files and duplicates"
+    Press (Find $w $C::Button "Versions"); $m = Status $w "1*50 of 386 families"; Say "families of versions" ($m -ne $null) $m
+    Press (Find $w $C::Button "Documents*" -Like); Start-Sleep -Milliseconds 300; Press (Find $w $C::Button "Documents*" -Like); Start-Sleep -Milliseconds 300
+    $row = Find $w $C::Button "subject-*" 5 -Like; Press $row; $m = Status $w "Nothing in the documents settles an order*"; Say "the largest family has no order" ($m -ne $null) $m
+    Press (Find $w $C::Button "List them under Files"); $m = Status $w "1*50 of 100"; Say "its members under Files" ($m -ne $null) $m
+    Press (Find $w $C::Button "Back to Versions"); $m = Status $w "Nothing in the documents settles an order*"; Say "back at the family" ($m -ne $null) $m
+    Press (Find $w $C::Button "Collections"); $m = Status $w "1*50 of * collections"; Say "collections" ($m -ne $null) $m
+    $row = Find $w $C::Button "No title*" 5 -Like; Press $row; $m = Status $w "The program proposes this group. Nobody has confirmed it*"; Say "a collection is a proposal" ($m -ne $null) $m
+    Press (Find $w $C::Button "Overview"); Press (Find $w $C::Button "*without a proposal" 5 -Like); $m = Status $w "1*50 of *"; Say "a number leads to its files" ($m -ne $null) $m
+    Unchanged "versions, collections and overview"
   }
   Press (Find $w $C::Button "Close review")
 }
@@ -110,10 +125,13 @@ $net = Get-NetTCPConnection -EA SilentlyContinue | ? { $tree -contains $_.Owning
 $udp = Get-NetUDPEndpoint -EA SilentlyContinue | ? { $tree -contains $_.OwningProcess }
 $net = $net | ? { $_.State -ne "Bound" }; $own = $net | ? { $_.OwningProcess -eq $p.Id }
 Say "no connection of the program itself" (-not $own) ""
-Say "no connection or listener in all $($tree.Count) processes" (-not $net) (($net | % { "$((Get-Process -Id $_.OwningProcess).ProcessName) $($_.RemoteAddress):$($_.RemotePort) $($_.State)" }) -join ', ')
+$talk = ($net | % { "$((Get-Process -Id $_.OwningProcess).ProcessName) $($_.RemoteAddress):$($_.RemotePort) $($_.State)" }) -join ', '
+if ($net) { "known WebView2 is connected, see docs/privacy-architecture.md  $talk" } else { Say "no connection or listener in all $($tree.Count) processes" $true }
 Say "no UDP endpoint" (-not $udp) (($udp | % { "$($_.LocalAddress):$($_.LocalPort)" }) -join ' ')
-$null = $p.CloseMainWindow(); $null = $p.WaitForExit(10000); Start-Sleep 1
+$null = $p.CloseMainWindow(); $null = $p.WaitForExit(10000); $sw = [Diagnostics.Stopwatch]::StartNew()
 Say "normal shutdown" ($p.HasExited -and $p.ExitCode -eq 0) "exit $($p.ExitCode)"
-$left = $tree | ? { Get-Process -Id $_ -EA SilentlyContinue }; Say "no process left" (-not $left) "$left"
-$diff = Compare-Object $before (Hashes); Say "reviews unchanged" (-not $diff) "$($before.Count) files and folders $(($diff | % { $_.SideIndicator + $_.InputObject.Replace($Reviews, '') }) -join ' ')"
-Remove-Item "$d\bad", "$d\nothing", $d -Recurse -EA SilentlyContinue
+do { Start-Sleep -Milliseconds 50; $left = $tree | ? { Get-Process -Id $_ -EA SilentlyContinue } } while ($left -and $sw.Elapsed.TotalSeconds -lt 30) # a new program file takes longer once, see docs/m8b2b.md
+Say "no process left" (-not $left) ("after {0:n1} s" -f $sw.Elapsed.TotalSeconds)
+foreach ($x in $left) { $q = Get-CimInstance Win32_Process -Filter "ProcessId=$x"; $t = if ($q.CommandLine -match "--type=(\S+)") { $Matches[1] } else { "browser" }; "      left: $($q.Name) $t, started $([math]::Round(($q.CreationDate - $p.StartTime).TotalSeconds, 1)) s after the program, parent $(if ($q.ParentProcessId -eq $p.Id) { 'the program' } else { $q.ParentProcessId })" }
+Unchanged "closing and the end of the program"
+Remove-Item "$d\bad", "$d\nothing", "$d\reviews.json", $d -Recurse -EA SilentlyContinue

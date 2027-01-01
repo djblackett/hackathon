@@ -382,3 +382,14 @@ main {
     gap: 5px;
   }
 }
+/* Windows replaces all colours in its contrast themes, and drops shadows. */
+@media (forced-colors: active) {
+  tr.selected {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
+  }
+  nav [aria-current] {
+    border: 2px solid Highlight;
+    border-bottom-width: 6px;
+  }
+}

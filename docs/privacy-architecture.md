@@ -1,0 +1,104 @@
+# Privacy architecture of the desktop program
+
+Written for: the owner of the project, and people who work on it or judge whether it fits their files.
+
+File review shows private names, paths and texts. This page says what keeps them on the computer, how each point was checked, and what is only assumed. It describes the desktop program in `desktop/`. For the command line see [M0](m0.md).
+
+**In short:** our own code makes no connection, and everything works without a network. Microsoft's WebView2, which draws the window, does make one, encrypted and with unknown contents. So the program must not be called "offline" or "isolated from the network". That connection is accepted for internal prototypes only, not for a public release.
+
+## Who can do what
+
+| Part | Sees | Network |
+|---|---|---|
+| Go program (engine and bridge) | the chosen review | makes no connection and opens no port |
+| Page (HTML, script) | answers of the bridge: names, paths, evidence, at most 100 rows each | forbidden by its content policy, except for the program itself |
+| WebView2 (Edge, by Microsoft) | everything that the page shows | **has the rights of the user, and uses them** |
+| Source files | are not opened | – |
+
+## What was checked
+
+| Statement | How | Status |
+|---|---|---|
+| All functions work without a network | Linux: bridge, engine and every view in a namespace with no interface up. Windows: the whole program, in a container without network rights, opened and browsed 10,000 files in all views | **established** |
+| Our process makes no connection, and nothing listens | connection tables on Windows during every check | established for those runs |
+| The page reaches nothing else | content policy, and a browser test that fails on any other request | established |
+| A review is not changed | checksums, sizes and times after each stage, also with 2,950 damaged reviews | established for those runs |
+| The page can't name a file to read | no method takes a path; ids are looked up in the open review | established by tests |
+| Paths in a report are not followed | network paths, devices and streams in a report stay text | established by tests |
+| WebView2 gets no camera, microphone, location, notification or clipboard reading | refused when the window is made | set; not tried out |
+| The WebView2 profile holds no report text | searched for paths and proposed names after browsing 150 views | none found in two runs, **no guarantee** |
+| What WebView2 sends | encrypted | **unknown** |
+| WebView2 behaves the same after its next update | – | **unknown**, it updates itself |
+
+## Connections, by cause
+
+Watched on Windows 11 with WebView2 159, twice at rest for 30 seconds and twice while the program browsed 150 views by itself. Both used a new profile.
+
+| When | First start with a new profile | Second start |
+|---|---|---|
+| 2 s after the start | none seen | this computer, port 80 (`::1`), for the program's own address. Nothing answers there |
+| 5 to 6 s after the start | none seen | HTTPS to Microsoft (`52.96.*`) |
+| While browsing | none seen | nothing more |
+
+- **Starting causes it, browsing doesn't,** as far as these short runs show. A longer check also saw `150.171.27.11`, another Microsoft address.
+- It comes from WebView2's browser process, not from the page or from our program. Microsoft's sign-in library `oneauth.dll` is loaded there and may be the reason. That is not proven.
+- **What can't be known from outside:** the contents, as they are encrypted. Addresses and times don't say that nothing of a review is in there. Nothing hints that it is, but the process draws the page and could read it.
+- Connections shorter than 200 ms can have been missed.
+
+## Settings of WebView2
+
+Only documented options that Wails offers are used.
+
+| Setting | Choice | Why |
+|---|---|---|
+| Permissions | all refused | the page needs none |
+| Context menu | off | it offers to save and print. Ctrl+C still copies |
+| Autofill, passwords, sign-in with the Windows account | off (default of Wails) | not needed |
+| Shortcuts of the browser | off (default of Wails) | no printing, no developer tools. The page brings its own keys for larger text |
+| Profile folder | `%LOCALAPPDATA%\File review\WebView2` | the default is in the part that companies copy to a server |
+| SmartScreen | off (Wails does that itself) | it checks addresses with Microsoft, and the page has only one |
+| Private mode, own crash reports | **not offered by Wails** | would need a change of Wails |
+| Feature switches | none | Microsoft [advises against them](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/webview-features-flags), and those tried had no effect |
+
+**What stays on the disk.** WebView2 keeps its profile after the end, 5 to 7 MB at first. It holds caches and settings. The page stores nothing, and its answers are marked as not to be kept. A profile of an earlier test version may still be in `%APPDATA%\FileReview.exe`; it can be deleted while the program is closed.
+
+**A new profile for each start is not used as protection.** No connection was seen on first starts, but Microsoft doesn't promise that, and a longer look may find one.
+
+## How the network could really be closed (design only)
+
+Nothing of this is built. It belongs to M8e, together with the sandbox for the workers that read documents.
+
+| Way | Effect | Problem |
+|---|---|---|
+| **AppContainer without network rights, for the whole program** | Windows refuses every connection, also those of WebView2. **Shown to work** with our test tool: all 7 processes were inside | see below |
+| The same only for the workers | documents from strangers are read without network and without access to other files | the window still connects |
+| Firewall rule for `msedgewebview2.exe` | blocks it | needs an administrator, and hits every other program that uses WebView2 |
+| Another way to draw the window | no Microsoft process | a migration, and not planned |
+
+Open questions for the first way:
+
+1. The container can't read the user's folders. The chosen folder would have to be granted to it, or read by a small helper outside that passes on only what the bridge passes on now.
+2. Before opening a file, the program checks every folder above it for links. In the container even `C:\` can't be looked at, so the check refuses everything. The test gave the review a temporary drive letter; a finished program needs a real answer.
+3. The folder dialog runs in our process and would show the container's view.
+
+**Recommendation:** in M8e, put the workers in a container first, as they face files from strangers and need neither network nor windows. Then decide about the window with the same helper. For a public release, either the window is contained or the user is told about the connection before the first review is opened.
+
+## What the program doesn't protect against
+
+- other programs of the same user, and administrators
+- WebView2 or Windows themselves
+- someone who can change the program or its reports. Changed reports are checked for form, not for truth
+- screenshots, screen sharing and the clipboard
+
+Worker processes and limits of time and memory are **not a sandbox**. A worker has all rights of the user.
+
+## Repeat it
+
+On Windows, from `desktop`, with the programs of [M8b.2b](m8b2b.md#repeat-it). Use made-up reviews only. Nothing appears on the screen.
+
+```powershell
+.\offline.exe $env:TEMP\test\FileReview-measure.exe $env:TEMP\test full-10000       # without network; the folder holds both
+.\quiet.exe powershell -ExecutionPolicy Bypass -File native\network.ps1 -Exe $PWD\FileReview.exe -Profile $env:TEMP\profile -Seconds 30
+```
+
+On Linux: `unshare -rn npm run explore`.

@@ -180,7 +180,7 @@ Limits: 100 entries a page, 200 bytes for an id, 4 MB for an answer, 20 borrowed
 
 - **How it works with a screen reader, a real keyboard and a real screen.**
 - **What WebView2 sends to Microsoft.**
-- **Why "reports unchanged" failed once** in seven runs of the check. The version of the script at that time didn't name the difference. Afterwards all reports were identical to newly generated ones, and no file had been written after the run began. It didn't recur in three more runs.
+- **Why "reports unchanged" failed once** in seven runs of the check. (Explained in [M8b.2b](m8b2b.md#the-failed-reports-unchanged-check): the listing was old, and no report changed.) The version of the script at that time didn't name the difference. Afterwards all reports were identical to newly generated ones, and no file had been written after the run began. It didn't recur in three more runs.
 - Links and reparse points that are exchanged on Windows while a review opens.
 - macOS, which was only compiled, and a Linux desktop with a screen. Linux ran in Xvfb under WSL.
 - Real private reviews. None was used.

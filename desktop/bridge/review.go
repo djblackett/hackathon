@@ -1,6 +1,8 @@
 // Package bridge exposes only the reports chosen by the native picker.
 package bridge
 
+//lint:file-ignore ST1005 a person reads these errors in the window
+
 import (
 	"cmp"
 	"encoding/json"
@@ -17,9 +19,9 @@ import (
 	"github.com/djblackett/bootdev-hackathon/internal/utils"
 )
 
-var invalid = errors.New("Cannot read this review. Check access, report versions and names.json. Links are refused.")
-var tooLarge = errors.New("Too large to show here.")
-var stale = errors.New("Review changed or closed. Reopen the folder.")
+var errInvalid = errors.New("Cannot read this review. Check access, report versions and names.json. Links are refused.")
+var errTooLarge = errors.New("Too large to show here.")
+var errStale = errors.New("Review changed or closed. Reopen the folder.")
 
 type Review struct {
 	pick       func() (string, error)
@@ -58,19 +60,19 @@ func release() { go debug.FreeOSMemory() }
 // Check every report that Catalog can open, including the lazy detail reads.
 func check(dir string) error {
 	if !filepath.IsAbs(dir) {
-		return invalid
+		return errInvalid
 	}
 	for _, name := range []string{"names.json", "combined.json", "relations.json", "collections.json", "decisions.json", "job.json"} {
 		path := filepath.Join(dir, name)
 		if utils.CheckPath(path) != nil {
-			return invalid
+			return errInvalid
 		}
 		info, err := os.Lstat(path)
 		if errors.Is(err, os.ErrNotExist) && name != "names.json" {
 			continue
 		}
 		if err != nil || !info.Mode().IsRegular() {
-			return invalid
+			return errInvalid
 		}
 	}
 	return nil
@@ -90,7 +92,7 @@ func (r *Review) Open() (_ *Summary, err error) {
 		return nil, nil
 	}
 	if check(dir) != nil {
-		return nil, invalid
+		return nil, errInvalid
 	}
 	// Workspace.Record may acquire a writable job lock. Read only the stored state.
 	var job engine.Record
@@ -100,20 +102,20 @@ func (r *Review) Open() (_ *Summary, err error) {
 			return nil, errors.New("Invalid or unsupported job.json.")
 		}
 	} else if !errors.Is(err, os.ErrNotExist) {
-		return nil, invalid
+		return nil, errInvalid
 	}
 	c, err := engine.At(dir).OpenCatalog()
 	if errors.Is(err, engine.ErrNotFound) {
 		return nil, errors.New("Missing analysis. Choose a finished review containing names.json.")
 	}
 	if err != nil || c.Head().Estimate != nil {
-		return nil, invalid
+		return nil, errInvalid
 	}
 	head := c.Head()
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if r.generation != session {
-		return nil, stale
+		return nil, errStale
 	}
 	r.catalog = c
 	r.dir = dir
@@ -136,7 +138,7 @@ const (
 // report gets into the message.
 func caught(err *error) {
 	if why := recover(); why != nil {
-		*err = invalid
+		*err = errInvalid
 		crashed(why)
 	}
 }
@@ -162,7 +164,7 @@ func ask[T any](r *Review, session int, w engine.Window, id string, query func(*
 	defer caught(&err)
 	var none T
 	if r.catalog == nil || session != r.generation {
-		return none, stale
+		return none, errStale
 	}
 	if w.Limit < 1 || w.Limit > mostRows || w.Offset < 0 || w.Offset > 1<<30 || len(id) > mostID {
 		return none, errors.New("Invalid search or page size.")
@@ -172,13 +174,13 @@ func ask[T any](r *Review, session int, w engine.Window, id string, query func(*
 	case errors.Is(err, engine.ErrNotFound):
 		return none, errors.New("Not in this review.")
 	case errors.Is(err, engine.ErrChanged):
-		return none, stale
+		return none, errStale
 	case err != nil:
 		return none, errors.New("Invalid filter or sort.")
 	}
 	var n counter
 	if json.NewEncoder(&n).Encode(out) != nil || n > mostSent {
-		return none, tooLarge
+		return none, errTooLarge
 	}
 	return out, nil
 }

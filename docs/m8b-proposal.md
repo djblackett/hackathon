@@ -122,7 +122,7 @@ The person trusts the program and not the files. Files may come from a stranger 
 | Step | Result | Done when |
 |---|---|---|
 | **M8b.1** Window | opens an existing review folder and shows the file table | 100,000 files scroll smoothly on Windows and Linux; the table works with keyboard and screen reader. **If not, stop and look at the browser variant** |
-| **M8b.2** Looking ([first part done](m8b2a.md): equal and related files) | one file, equal files, versions, pictures, collections, all read-only | hostile sample files show nothing active and load nothing |
+| **M8b.2** Looking (done: [equal and related files](m8b2a.md), [versions, collections, overview](m8b2b.md)) | one file, equal files, versions, pictures, collections, all read-only | hostile sample files show nothing active and load nothing |
 | **M8b.3** Scanning | choose, check, start, watch, cancel, go on | killing the window at any moment loses no finished work |
 | **M8b.4** Deciding | review, own names (missing 1), preferences (5) | the command line and the window can be used in turn on one folder |
 | **M8c** Rescuing and planning | parts with preview (4) and export, plan with editing (2), PDF pages (3) | no source changes in any test; every file written was approved |
