@@ -3,8 +3,8 @@
 // nothing that a file holds besides them can reach a browser: no scripts, no
 // links, no metadata.
 //
-// The process keeps a crash, a hang and the use of memory away from the program.
-// It is no sandbox: it runs with all rights of the person.
+// Catalog callers can require OS containment. Historical readers still use
+// the ordinary self-dispatch process with the user's rights.
 package preview
 
 import (
@@ -18,6 +18,7 @@ import (
 	"path/filepath"
 	"time"
 
+	"github.com/djblackett/bootdev-hackathon/internal/contain"
 	"github.com/djblackett/bootdev-hackathon/internal/evidence"
 	"github.com/djblackett/bootdev-hackathon/internal/imaging"
 	"github.com/djblackett/bootdev-hackathon/internal/imaging/pixel"
@@ -64,9 +65,10 @@ type Picture struct {
 }
 
 type job struct {
-	Path string `json:"path"`
-	Side int    `json:"side"`
-	Page int    `json:"page,omitempty"` // of a PDF, counted from 1
+	Raster []byte `json:"raster,omitempty"`
+	Path   string `json:"path"`
+	Side   int    `json:"side"`
+	Page   int    `json:"page,omitempty"` // of a PDF, counted from 1
 }
 
 // WorkerMain turns the process into a decoder when asked to.
@@ -126,11 +128,18 @@ func (p Picture) encode(m image.Image) Picture {
 }
 
 // Reader keeps one decoder process. One goroutine at a time may use it.
-type Reader struct{ parser tools.Parser }
+type Reader struct {
+	parser    tools.Parser
+	digest    string
+	contained bool
+}
 
 func NewReader() *Reader {
-	return &Reader{tools.Parser{Flag: workerFlag, Answer: 2 * mostBytes}}
+	return &Reader{parser: tools.Parser{Flag: workerFlag, Answer: 2 * mostBytes}}
 }
+
+// RequireContainer binds all requests from this reader to one expected digest.
+func (r *Reader) RequireContainer(digest string) { r.contained = true; r.digest = digest }
 
 func (r *Reader) Close() { r.parser.Close() }
 
@@ -157,7 +166,23 @@ func (r *Reader) make(ctx context.Context, j job) (Picture, error) {
 		return Picture{}, err
 	}
 	var out Picture
-	if err := r.parser.Call(ctx, timeout, j, &out); err != nil {
+	if r.contained {
+		if len(r.digest) != 64 {
+			return Picture{}, contain.ErrUnsupported
+		}
+		capability := contain.Image
+		if j.Page > 0 {
+			capability = contain.PDF
+		}
+		data, e := contain.Read(ctx, contain.Request{Capability: capability, Source: j.Path, SHA256: r.digest, Page: j.Page, Side: j.Side})
+		if e != nil {
+			return Picture{}, e
+		}
+		err = json.Unmarshal(data, &out)
+	} else {
+		err = r.parser.Call(ctx, timeout, j, &out)
+	}
+	if err != nil {
 		return Picture{}, err
 	}
 	if !out.sound(j.Side) {

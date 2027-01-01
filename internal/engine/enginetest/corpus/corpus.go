@@ -31,6 +31,15 @@ func PDF(box, more string, pages int) []byte {
 
 // PDFContent supplies custom drawing instructions for each synthetic page.
 func PDFContent(box, more string, pages int, content string) []byte {
+	return pdfContent(box, more, pages, content, nil)
+}
+
+// EmbeddedFont makes a single-glyph TrueType exercise with a supplied Go Regular font.
+func EmbeddedFont(font []byte) []byte {
+	return pdfContent("0 0 300 200", "", 3, "BT /F1 72 Tf 30 80 Td (AAAA) Tj ET", font)
+}
+
+func pdfContent(box, more string, pages int, content string, font []byte) []byte {
 	b := []byte("%PDF-1.4\n")
 	var at []int
 	add := func(x string) {
@@ -43,7 +52,11 @@ func PDFContent(box, more string, pages int, content string) []byte {
 	}
 	add("<</Type/Catalog/Pages 2 0 R" + more + ">>")
 	add(fmt.Sprintf("<</Type/Pages/Kids[%s]/Count %d>>", strings.TrimSpace(kids.String()), pages))
-	add("<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>")
+	if len(font) == 0 {
+		add("<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>")
+	} else {
+		add(fmt.Sprintf("<</Type/Font/Subtype/TrueType/BaseFont/GoRegular/FirstChar 65/LastChar 65/Widths[667]/Encoding/WinAnsiEncoding/FontDescriptor %d 0 R>>", 4+2*pages))
+	}
 	for i := range pages {
 		page := fmt.Sprintf("BT /F1 18 Tf 20 100 Td (A survey of quiet harbours, part %d) Tj ET", i+1)
 		if content != "" {
@@ -51,6 +64,10 @@ func PDFContent(box, more string, pages int, content string) []byte {
 		}
 		add(fmt.Sprintf("<</Type/Page/Parent 2 0 R/MediaBox[%s]/Contents %d 0 R/Resources<</Font<</F1 3 0 R>>>>>>", box, 5+2*i))
 		add(fmt.Sprintf("<</Length %d>>stream\n%s\nendstream", len(page), page))
+	}
+	if len(font) > 0 {
+		add(fmt.Sprintf("<</Type/FontDescriptor/FontName/GoRegular/Flags 32/FontBBox[-300 -300 1200 1100]/Ascent 945/Descent -212/CapHeight 723/ItalicAngle 0/StemV 80/FontFile2 %d 0 R>>", 5+2*pages))
+		add(fmt.Sprintf("<</Length %d/Length1 %d>>stream\n%s\nendstream", len(font), len(font), font))
 	}
 	index := len(b)
 	b = fmt.Appendf(b, "xref\n0 %d\n0000000000 65535 f \n", len(at)+1)

@@ -3,12 +3,14 @@ package preview
 import (
 	"bytes"
 	"context"
-	"github.com/djblackett/bootdev-hackathon/internal/engine/enginetest/corpus"
 	"image/jpeg"
 	"os"
 	"path/filepath"
 	"testing"
 	"time"
+
+	"github.com/djblackett/bootdev-hackathon/internal/engine/enginetest/corpus"
+	"golang.org/x/image/font/gofont/goregular"
 )
 
 func TestWindowsPDF(t *testing.T) {
@@ -19,6 +21,7 @@ func TestWindowsPDF(t *testing.T) {
 	dir := t.TempDir()
 	ordinary := corpus.PDF("0 0 300 200", "", 3)
 	samples := map[string][]byte{
+		"embedded": corpus.EmbeddedFont(goregular.TTF),
 		"scan":     corpus.PDFContent("0 0 300 200", "", 3, "q 280 0 0 180 10 10 cm BI /W 2 /H 2 /CS /RGB /BPC 8 /F /AHx ID FF000000FF000000FFFFFFFF> EI Q"),
 		"grid":     corpus.PDFContent("0 0 300 200", "", 3, "3 w 10 10 280 180 re 10 90 m 290 90 l 150 10 m 150 190 l S BT /F1 18 Tf 20 100 Td (Test) Tj ET"),
 		"wide":     ordinary,

@@ -2,12 +2,14 @@ package app
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"os"
 	"slices"
 	"sync"
 	"time"
 
+	"github.com/djblackett/bootdev-hackathon/internal/contain"
 	"github.com/djblackett/bootdev-hackathon/internal/evidence"
 	"github.com/djblackett/bootdev-hackathon/internal/imaging"
 	"github.com/djblackett/bootdev-hackathon/internal/ocr"
@@ -134,4 +136,18 @@ func Excerpt(ctx context.Context, path string, limit int) (evidence.FileEvidence
 		return ev, errors.New("the file could not be read")
 	}
 	return evidence.Merge(ev, some), nil
+}
+
+// ContainedExcerpt accepts only a checksum-bound snapshot and never launches
+// an external extractor or a recovery worker.
+func ContainedExcerpt(ctx context.Context, path, checksum string, limit int) (evidence.FileEvidence, error) {
+	data, err := contain.Read(ctx, contain.Request{Capability: contain.Document, Source: path, SHA256: checksum, TextLimit: limit})
+	var part evidence.PartialEvidence
+	if err != nil {
+		return evidence.FileEvidence{}, err
+	}
+	if err = json.Unmarshal(data, &part); err != nil {
+		return evidence.FileEvidence{}, err
+	}
+	return evidence.Merge(evidence.FileEvidence{Path: path, Metadata: map[string]string{}}, part), nil
 }

@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"reflect"
 	"runtime"
 	"slices"
 	"strings"
@@ -17,6 +18,7 @@ import (
 	"time"
 
 	"github.com/djblackett/bootdev-hackathon/internal/app"
+	"github.com/djblackett/bootdev-hackathon/internal/contain"
 	"github.com/djblackett/bootdev-hackathon/internal/engine/enginetest/corpus"
 	"github.com/djblackett/bootdev-hackathon/internal/evidence"
 	"github.com/djblackett/bootdev-hackathon/internal/preview"
@@ -380,5 +382,65 @@ func take(t *testing.T, path string) {
 	t.Helper()
 	if err := os.Remove(path); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestContainedCatalog(t *testing.T) {
+	t.Setenv("FILE_REVIEW_CONTAINED", "0")
+	c, p, id := shown(t, map[string][]byte{"picture.jpg": picture(t), "note.txt": []byte("The harbour was quiet."), "paper.pdf": corpus.PDF("0 0 300 200", "", 2)})
+	before := digests(t, p.files)
+	for _, mode := range []string{"0", "1"} {
+		t.Setenv("FILE_REVIEW_CONTAINED", mode)
+		if runtime.GOOS != "windows" && mode == "1" && os.Getenv("CHECK_LANDLOCK") == "" {
+			if _, e := contain.Inspect(p.at("note.txt")); e == nil {
+				t.Skip("opt in to Landlock integration with CHECK_LANDLOCK=1")
+			}
+			if _, err := c.Picture(t.Context(), id("picture.jpg"), 200); err == nil {
+				t.Fatal("unrestricted image")
+			}
+			if _, err := c.Text(t.Context(), id("note.txt")); err == nil {
+				t.Fatal("unrestricted document")
+			}
+			return
+		}
+		for i := range 3 {
+			start := time.Now()
+			x, err := c.Picture(t.Context(), id("picture.jpg"), 200)
+			if err != nil || len(x.JPEG) == 0 {
+				t.Errorf("picture %v %s", err, x.Why)
+			}
+			pic := time.Since(start)
+			start = time.Now()
+			for _, name := range []string{"note.txt", "paper.pdf"} {
+				a, err := c.Text(t.Context(), id(name))
+				if err != nil || a.Text == "" {
+					t.Errorf("%s: %v %s", name, err, a.Why)
+				}
+			}
+			doc := time.Since(start)
+			if runtime.GOOS != "windows" {
+				t.Log("mode", mode, "picture", pic, "two texts", doc)
+				if mode == "1" {
+					if _, err := c.Page(t.Context(), id("paper.pdf"), 1, 300); err == nil {
+						t.Fatal("uncontained Poppler")
+					}
+				}
+			} else {
+				exe, _ := os.Executable()
+				if _, err := os.Stat(filepath.Join(filepath.Dir(exe), "ReviewPdf.exe")); err != nil {
+					t.Log("PDF helper missing")
+					continue
+				}
+				start = time.Now()
+				x, err = c.Page(t.Context(), id("paper.pdf"), 1+i%2, 300)
+				if err != nil || len(x.JPEG) == 0 {
+					t.Errorf("page %v %s", err, x.Why)
+				}
+				t.Log("mode", mode, "image", pic, "two texts", doc, "page", time.Since(start))
+			}
+		}
+	}
+	if !reflect.DeepEqual(before, digests(t, p.files)) {
+		t.Fatal("source changed")
 	}
 }

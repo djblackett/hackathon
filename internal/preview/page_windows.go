@@ -13,6 +13,9 @@ import (
 )
 
 func drawPage(j job) Picture {
+	if len(j.Raster) > 0 {
+		return rendered(j.Raster, j)
+	}
 	exe, err := os.Executable()
 	if err != nil {
 		return Picture{Status: None, Why: "the Windows page reader is unavailable"}

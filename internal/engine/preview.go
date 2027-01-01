@@ -12,6 +12,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/djblackett/bootdev-hackathon/internal/app"
+	"github.com/djblackett/bootdev-hackathon/internal/contain"
 	"github.com/djblackett/bootdev-hackathon/internal/evidence"
 	"github.com/djblackett/bootdev-hackathon/internal/preview"
 	"github.com/djblackett/bootdev-hackathon/internal/salvage"
@@ -145,6 +146,13 @@ func (c *Catalog) source(ctx context.Context, id string) (source, error) {
 	if !onThisComputer(f.Path, runtime.GOOS == "windows") {
 		return s, Refusal{"The report names a place that is not opened for previews, such as another computer."}
 	}
+	if contain.Enabled() {
+		s.st, err = contain.Inspect(f.Path)
+		if err != nil || s.st.Size() != f.Bytes || len(f.content) != 64 {
+			return source{}, Refusal{"Contained preview needs a small local file with a full checksum."}
+		}
+		return s, nil
+	}
 	if !straight(f.Path) {
 		return s, Refusal{"The way to the file leads through a link, which is not followed."}
 	}
@@ -174,7 +182,13 @@ var errMoving = Refusal{"The file changed while it was read. Try again."}
 // comparison before leave no room for an ordinary change, but a program that
 // wants to deceive and sets the time back can.
 func (s source) still() error {
-	st, err := os.Lstat(s.Path)
+	var st os.FileInfo
+	var err error
+	if contain.Enabled() {
+		st, err = contain.Inspect(s.Path)
+	} else {
+		st, err = os.Lstat(s.Path)
+	}
 	if err != nil || !os.SameFile(s.st, st) || st.Size() != s.st.Size() || !st.ModTime().Equal(s.st.ModTime()) {
 		return errMoving
 	}
@@ -208,6 +222,9 @@ func (c *Catalog) draw(ctx context.Context, id string, by func(*preview.Reader, 
 	// A new process for every file, so that none can leave something behind for
 	// the next.
 	r := preview.NewReader()
+	if contain.Enabled() {
+		r.RequireContainer(s.content)
+	}
 	defer r.Close()
 	p, err := by(r, s.Path)
 	if err != nil {
@@ -234,7 +251,12 @@ func (c *Catalog) Text(ctx context.Context, id string) (Text, error) {
 	if err != nil {
 		return Text{}, err
 	}
-	ev, err := app.Excerpt(ctx, s.Path, mostExcerpt)
+	var ev evidence.FileEvidence
+	if contain.Enabled() {
+		ev, err = app.ContainedExcerpt(ctx, s.Path, s.content, mostExcerpt)
+	} else {
+		ev, err = app.Excerpt(ctx, s.Path, mostExcerpt)
+	}
 	if err != nil {
 		return Text{}, stopped(ctx, err)
 	}
@@ -259,6 +281,8 @@ func (c *Catalog) Text(ctx context.Context, id string) (Text, error) {
 		if broken {
 			out.Limits = append(out.Limits, "The file is damaged, so text may be missing.")
 		}
+	case broken && contain.Enabled():
+		out.Status, out.Origin, out.Why = "none", "", "Recovery of fragments is unavailable in contained mode."
 	case broken:
 		if err := out.survivors(ctx, s.Path); err != nil {
 			return Text{}, err

@@ -58,3 +58,7 @@ The isolated rerun passed every preview and both unchanged-review checks.
 The worker ended 51 ms after closing during a large image. Rotation with a
 cropped 3:2 page passed the portrait check. The deadline covered a new
 request and does not pinpoint cancellation inside the WinRT call.
+
+
+M8e.1 adds a generated embedded-font case, a contained rendering comparison
+and an abrupt-exit storage finding. See [the boundary results](m8e1.md).
