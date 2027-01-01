@@ -449,9 +449,10 @@ func limited(job windows.Handle) (hungry *atomic.Bool, stop func(), err error) {
 		defer close(done)
 		for {
 			var message uint32
-			var key uintptr
-			var about *windows.Overlapped // the process id here, never followed
-			if windows.GetQueuedCompletionStatus(port, &message, &key, &about, windows.INFINITE) != nil || key == enough {
+			// The last is a process id here. Held as a pointer, as x/sys does, a
+			// small one would stop the program when Go looks at its stack.
+			var key, about uintptr
+			if r, _, _ := kernel32.NewProc("GetQueuedCompletionStatus").Call(uintptr(port), uintptr(unsafe.Pointer(&message)), uintptr(unsafe.Pointer(&key)), uintptr(unsafe.Pointer(&about)), windows.INFINITE); r == 0 || key == enough {
 				return
 			}
 			if message == processLimit || message == jobLimit {

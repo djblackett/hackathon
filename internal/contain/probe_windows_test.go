@@ -11,6 +11,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"syscall"
 	"testing"
 	"time"
 	"unsafe"
@@ -119,6 +120,7 @@ func (a attempts) trySystem(o outcome) {
 	o.put("system named pipe of a service", open1(`\\.\pipe\srvsvc`, windows.GENERIC_READ, windows.OPEN_EXISTING))
 	o.put("system printer service", open1(`\\.\pipe\spoolss`, windows.GENERIC_READ, windows.OPEN_EXISTING))
 	o.put("system raw disk", open1(`\\.\PhysicalDrive0`, windows.GENERIC_READ, windows.OPEN_EXISTING))
+	services(o)
 	o.put("system read public win.ini", open1(`C:\Windows\win.ini`, windows.GENERIC_READ, windows.OPEN_EXISTING))
 	if a.Input == "" {
 		return // the control leaves nothing in folders of the system
@@ -650,4 +652,62 @@ func TestNoDump(t *testing.T) {
 	if after := dumps(t); len(after) != len(before) {
 		t.Error("written about a crash:", len(after)-len(before))
 	}
+}
+
+// services asks for programs that could use the network or start a process for
+// somebody else. They are only asked for, and nothing is done with them.
+func services(o outcome) {
+	ole := windows.NewLazySystemDLL("ole32.dll")
+	if err := ole.Load(); err != nil {
+		for _, what := range []string{"transfers", "tasks", "management", "desktop"} {
+			o.put("system service for "+what, err)
+		}
+		return
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	ole.NewProc("CoInitializeEx").Call(0, 0)
+	unknown, _ := windows.GUIDFromString("{00000000-0000-0000-C000-000000000046}")
+	for what, id := range map[string]string{
+		"transfers":  "{4991d34b-80a1-4291-83b6-3328366b9097}", // BITS
+		"tasks":      "{0f87369f-a4e5-4cfc-bd3e-73e6154572dd}", // the scheduler
+		"management": "{8bc3f05e-d86b-11d0-a075-00c04fb68820}", // WMI
+		"desktop":    "{9ba05972-f6a8-11cf-a442-00a0c90a8f39}", // windows of the shell
+	} {
+		class, err := windows.GUIDFromString(id)
+		if err != nil {
+			panic(err)
+		}
+		var object *struct{ methods *[3]uintptr }
+		where := uintptr(4) // a program of its own
+		if what == "tasks" {
+			where = 1 // a library, which connects to the service
+		}
+		code, _, _ := ole.NewProc("CoCreateInstance").Call(uintptr(unsafe.Pointer(&class)), 0, where, uintptr(unsafe.Pointer(&unknown)), uintptr(unsafe.Pointer(&object)))
+		if code == 0 && what == "tasks" {
+			code = connect(unsafe.Pointer(object))
+		}
+		if object != nil {
+			syscall.SyscallN(object.methods[2], uintptr(unsafe.Pointer(object)))
+		}
+		err = nil
+		if code != 0 {
+			err = syscall.Errno(uint32(code))
+		}
+		o.put("system service for "+what, err)
+	}
+}
+
+// connect is ITaskService::Connect with four empty values.
+func connect(object unsafe.Pointer) uintptr {
+	id, _ := windows.GUIDFromString("{2faba4c7-4da9-4013-9697-20cc3fd40f85}")
+	type any struct{ methods *[11]uintptr }
+	var service *any
+	if code, _, _ := syscall.SyscallN((*any)(object).methods[0], uintptr(object), uintptr(unsafe.Pointer(&id)), uintptr(unsafe.Pointer(&service))); code != 0 {
+		return code
+	}
+	defer syscall.SyscallN(service.methods[2], uintptr(unsafe.Pointer(service)))
+	var empty [4][3]uintptr
+	code, _, _ := syscall.SyscallN(service.methods[10], uintptr(unsafe.Pointer(service)), uintptr(unsafe.Pointer(&empty[0])), uintptr(unsafe.Pointer(&empty[1])), uintptr(unsafe.Pointer(&empty[2])), uintptr(unsafe.Pointer(&empty[3])))
+	return code
 }
