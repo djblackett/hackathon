@@ -130,8 +130,13 @@ if ($net) { "known WebView2 is connected, see docs/privacy-architecture.md  $tal
 Say "no UDP endpoint" (-not $udp) (($udp | % { "$($_.LocalAddress):$($_.LocalPort)" }) -join ' ')
 $null = $p.CloseMainWindow(); $null = $p.WaitForExit(10000); $sw = [Diagnostics.Stopwatch]::StartNew()
 Say "normal shutdown" ($p.HasExited -and $p.ExitCode -eq 0) "exit $($p.ExitCode)"
-do { Start-Sleep -Milliseconds 50; $left = $tree | ? { Get-Process -Id $_ -EA SilentlyContinue } } while ($left -and $sw.Elapsed.TotalSeconds -lt 30) # a new program file takes longer once, see docs/m8b2b.md
-Say "no process left" (-not $left) ("after {0:n1} s" -f $sw.Elapsed.TotalSeconds)
+do { Start-Sleep -Milliseconds 50; $left = $tree | ? { Get-Process -Id $_ -EA SilentlyContinue } } while ($left -and $sw.Elapsed.TotalSeconds -lt 15)
+if (-not $left) { Say "no process left" $true ("after {0:n1} s" -f $sw.Elapsed.TotalSeconds) } else { Say "our own process is gone" ($left -notcontains $p.Id); "known helpers of WebView2 are still listed after 15 s, see docs/m8b2b.md" }
 foreach ($x in $left) { $q = Get-CimInstance Win32_Process -Filter "ProcessId=$x"; $t = if ($q.CommandLine -match "--type=(\S+)") { $Matches[1] } else { "browser" }; "      left: $($q.Name) $t, started $([math]::Round(($q.CreationDate - $p.StartTime).TotalSeconds, 1)) s after the program, parent $(if ($q.ParentProcessId -eq $p.Id) { 'the program' } else { $q.ParentProcessId })" }
+  foreach ($x in $left) { # at work, waiting, or already ending
+    $q = Get-Process -Id $x -EA SilentlyContinue; if (-not $q) { continue }
+    $cpu = $q.TotalProcessorTime.TotalMilliseconds; Start-Sleep -Milliseconds 300; $q.Refresh()
+    "      process ${x}: exited $($q.HasExited), $($q.Threads.Count) threads ($(($q.Threads | % { "$($_.ThreadState)/$($_.WaitReason)" } | group | % { "$($_.Count) $($_.Name)" }) -join ', ')), $($q.HandleCount) handles, $([math]::Round($q.TotalProcessorTime.TotalMilliseconds - $cpu)) ms of work in 300 ms"
+  }
 Unchanged "closing and the end of the program"
 Remove-Item "$d\bad", "$d\nothing", "$d\reviews.json", $d -Recurse -EA SilentlyContinue

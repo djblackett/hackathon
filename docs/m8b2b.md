@@ -138,7 +138,11 @@ No command of the command line changed.
 | The same program without network rights | pass, all 7 processes inside |
 | `go mod verify`, govulncheck for root, desktop and desktop on Windows, `npm audit` | pass, nothing known |
 
-**Processes that stay a while.** The check "no process left" failed three times. The cause was narrowed down with `native/ending.ps1`: when a **new copy of the program file** runs for the first time, the helpers of WebView2 can stay after the window is closed. They ended by themselves after 2 to 13 s in three of five such runs, and were still there after 15 s in two. At every later start of the same file all seven were gone after 0.2 to 0.9 s, in over 20 runs. Our own process always ended at once. The virus scanner examines new programs and may be the reason; that is not proven. Tying the helpers to our process would prevent it, but two open windows share them, and closing one would break the other. So nothing was changed.
+**WebView2's helpers can stay listed after the end.** Our own process always ended at once. The six helper processes of WebView2 were mostly gone after 0.2 to 0.9 s, but in about one run of five they stayed for 2 to more than 30 s. Looked at more closely, the main one had already ended and only waited for Windows to clear it away. One helper (graphics or crash handler) was idle and hadn't ended yet.
+
+- It happens more often after the program file was replaced, but not only then. The computer was also busy with other programs and the virus scanner. **The cause is not known for certain.**
+- **Nothing suffers from it, as far as tested:** opening again at once worked in five of five tries (0.6 to 0.8 s), also with a second window beside it (`native/again.ps1`).
+- Tying the helpers to our process would end them at once. But two open windows share them, and closing one would break the other. So nothing was changed.
 
 ## Repeat it
 

@@ -13,5 +13,10 @@ foreach ($wait in $After.Split(" ") | % { [double]$_ }) {
   $sw = [Diagnostics.Stopwatch]::StartNew()
   do { Start-Sleep -Milliseconds 50; $left = @($own.Keys | ? { Get-Process -Id $_ -EA SilentlyContinue }) } while ($left -and $sw.Elapsed.TotalSeconds -lt $Most)
   "closed {0:n1} s after the window: exit {1}, {2} processes, gone after {3:n1} s{4}" -f $wait, $code, $own.Count, $sw.Elapsed.TotalSeconds, $(if ($left) { ", LEFT: " + (($left | % { $own[$_] }) -join ', ') })
+  foreach ($x in $left) { # at work, waiting, or already ending
+    $q = Get-Process -Id $x -EA SilentlyContinue; if (-not $q) { continue }
+    $cpu = $q.TotalProcessorTime.TotalMilliseconds; Start-Sleep -Milliseconds 300; $q.Refresh()
+    "    $($own[$x]): exited $($q.HasExited), $($q.Threads.Count) threads ($(($q.Threads | % { "$($_.ThreadState)/$($_.WaitReason)" } | group | % { "$($_.Count) $($_.Name)" }) -join ', ')), $($q.HandleCount) handles, $([math]::Round($q.TotalProcessorTime.TotalMilliseconds - $cpu)) ms of work in 300 ms"
+  }
   foreach ($x in $left) { Stop-Process -Id $x -Force -EA SilentlyContinue }
 }
