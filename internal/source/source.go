@@ -32,6 +32,9 @@ var only *held
 // says how the file ends and is no path. Call it before any parser runs.
 func Hold(name string, data []byte) { only = &held{name, data} }
 
+// Held says whether Hold was called.
+func Held() bool { return only != nil }
+
 // Open opens a file for reading.
 func Open(path string) (File, error) {
 	if only == nil {

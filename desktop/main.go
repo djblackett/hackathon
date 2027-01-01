@@ -67,6 +67,9 @@ func denied() map[application.CoreWebView2PermissionKind]application.CoreWebView
 
 func main() {
 	engine.WorkerMain()
+	if runtime.GOOS == "windows" {
+		engine.ReadWith("ReviewReader.exe") // see desktop/reader
+	}
 	os.Unsetenv("FRONTEND_DEVSERVER_URL")
 
 	app := application.Options{Name: "File review", Logger: slog.New(slog.DiscardHandler),

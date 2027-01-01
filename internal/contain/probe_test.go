@@ -566,3 +566,28 @@ func broker(how string) {
 	})
 	b.run(context.Background(), p, nil, attempts{Say: "spin"}, in)
 }
+
+// A program with windows names another one as its reader. If that is missing,
+// nothing takes its place.
+func TestTheReaderIsMissing(t *testing.T) {
+	if why := supported(Image); why != "" {
+		t.Skip(why)
+	}
+	t.Setenv("FILE_REVIEW_CONTAINED", "1")
+	defer ReadWith("")
+	ReadWith("ReviewNone.exe")
+	if s := Check(t.Context()); s.Ready || !strings.Contains(s.Why, "ReviewNone.exe is missing") || s.Workers[0].Contained || s.Workers[1].Contained {
+		t.Errorf("%+v", s)
+	}
+	if out, err := Read(t.Context(), Request{Capability: Image, Source: "x", Side: 64}); err == nil || out != nil {
+		t.Errorf("%q %v", out, err)
+	}
+	exe, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	ReadWith(filepath.Base(exe))
+	if s := Check(t.Context()); !s.Ready {
+		t.Errorf("%+v", s)
+	}
+}

@@ -34,20 +34,7 @@ func supported(c Capability) string {
 			return "ReviewPdf.exe is missing beside the program"
 		}
 	}
-	return ""
-}
-
-func beside(name string) (string, error) {
-	exe, err := os.Executable()
-	if err != nil {
-		return "", err
-	}
-	path := filepath.Join(filepath.Dir(exe), name)
-	st, err := os.Lstat(path)
-	if err == nil && !st.Mode().IsRegular() {
-		err = errRefused
-	}
-	return path, err
+	return missing()
 }
 
 // input is a piece of memory without a name. Windows frees it with the last
@@ -487,7 +474,7 @@ func (b *box) run(ctx context.Context, p policy, args []string, message any, in 
 	if err != nil {
 		return nil, err
 	}
-	exe, err := os.Executable()
+	exe, err := program()
 	if p.beside != "" {
 		exe, err = beside(p.beside)
 	}

@@ -11,9 +11,11 @@ package engine
 import (
 	"context"
 	"errors"
+	"os"
 	"runtime"
 
 	"github.com/djblackett/bootdev-hackathon/internal/app"
+	"github.com/djblackett/bootdev-hackathon/internal/contain"
 	"github.com/djblackett/bootdev-hackathon/internal/resources"
 )
 
@@ -28,6 +30,19 @@ var (
 // WorkerMain turns the process into one of the parsers that read untrusted
 // files. Every program that uses this package has to call it first in main.
 func WorkerMain() { app.WorkerMain() }
+
+// ReadWith names a program beside this one that makes contained previews, see
+// contain.ReadWith. Its main is ReaderMain.
+func ReadWith(program string) { contain.ReadWith(program) }
+
+// ReaderMain is such a program. It does nothing unless it was started as a
+// contained reader.
+func ReaderMain() {
+	if contain.Inside() {
+		app.WorkerMain()
+	}
+	os.Exit(2)
+}
 
 // Engine runs one job at a time. Others wait as pending. Models share memory,
 // so running two scans at once would make both slower or stop them.

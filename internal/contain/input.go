@@ -10,6 +10,7 @@ import (
 	"errors"
 	"io"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 
@@ -114,6 +115,35 @@ func receive(where string) error {
 	}
 	source.Hold(part[2], data)
 	return restrict()
+}
+
+// program is what runs as the reader of pictures and text.
+func program() (string, error) {
+	if reader == "" {
+		return os.Executable()
+	}
+	return beside(reader)
+}
+
+// missing says why there is no such program.
+func missing() string {
+	if _, err := program(); err != nil {
+		return reader + " is missing beside the program"
+	}
+	return ""
+}
+
+func beside(name string) (string, error) {
+	exe, err := os.Executable()
+	if err != nil {
+		return "", err
+	}
+	path := filepath.Join(filepath.Dir(exe), name)
+	st, err := os.Lstat(path)
+	if err == nil && !st.Mode().IsRegular() {
+		err = errRefused
+	}
+	return path, err
 }
 
 // encode writes the message for a worker.

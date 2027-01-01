@@ -38,7 +38,7 @@ func supported(c Capability) string {
 	if abi, err := landlock(); err != nil || abi < landlockNeeded {
 		return fmt.Sprintf("this kernel has Landlock version %d, and %d is needed", abi, landlockNeeded)
 	}
-	return ""
+	return missing()
 }
 
 // Absolute, beneath /, with no symlink or mount transitions. O_NONBLOCK
@@ -133,7 +133,7 @@ func (*box) run(ctx context.Context, p policy, args []string, message any, in *i
 	if err != nil {
 		return nil, err
 	}
-	exe, err := os.Executable()
+	exe, err := program()
 	if err != nil {
 		return nil, start(err)
 	}

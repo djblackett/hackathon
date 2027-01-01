@@ -11,6 +11,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/djblackett/bootdev-hackathon/internal/source"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -83,6 +84,19 @@ var policies = map[Capability]policy{
 	PDF: {name: "page", beside: "ReviewPdf.exe", answer: 20<<20 + 4, memory: 768 << 20, time: 20 * time.Second,
 		needs: []string{"lpacCom", "registryRead"}},
 }
+
+// reader is a program in the same folder that reads pictures and text, instead
+// of this one.
+var reader string
+
+// ReadWith names that program. One with windows needs it: its toolkit asks for
+// the window system before any code of ours runs, which a reader may not have.
+// Call it before the first preview. Without the program there are no contained
+// previews, as nothing takes its place.
+func ReadWith(program string) { reader = program }
+
+// Inside says whether this process is a contained reader that holds its input.
+func Inside() bool { return source.Held() }
 
 var slots = make(chan struct{}, atOnce)
 
