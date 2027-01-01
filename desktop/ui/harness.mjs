@@ -6,12 +6,14 @@ import { execFileSync, spawn } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { delimiter, join } from 'node:path'
 import { createInterface } from 'node:readline'
 import assert from 'node:assert/strict'
 
 // run makes the reviews, opens the page and gives both to the test.
-export async function run(reviews, test) {
+// choose lists the folders that the dialogs return, relative to those of the
+// test; an empty one cancels. prepare can make them.
+export async function run(reviews, test, { choose = [], prepare } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'review-explore-'))
   let go, browser
   try {
@@ -20,16 +22,33 @@ export async function run(reviews, test) {
     const made = reviews.map((o, i) =>
       JSON.parse(execFileSync(program, ['-out', join(dir, String(i)), ...Object.entries(o).flatMap(([k, v]) => ['-' + k, k === 'sources' ? join(dir, v) : v])])).made,
     )
-    go = spawn(program, ['-answer', ...reviews.map((_, i) => join(dir, String(i)))], { stdio: ['pipe', 'pipe', 'inherit'] })
+    prepare?.(dir, program)
     const waiting = new Map()
-    createInterface({ input: go.stdout }).on('line', (line) => {
-      const { ID } = JSON.parse(line)
-      waiting.get(ID)(line)
-      waiting.delete(ID)
-    })
+    const begin = (...more) => {
+      const dialogs = choose.map((d) => d && join(dir, d)).join(delimiter)
+      go = spawn(program, ['-answer', '-library', join(dir, 'app'), ...(dialogs ? ['-choose', dialogs] : []), ...more, ...reviews.map((_, i) => join(dir, String(i)))], { stdio: ['pipe', 'pipe', 'inherit'] })
+      createInterface({ input: go.stdout }).on('line', (line) => {
+        const { ID } = JSON.parse(line)
+        waiting.get(ID)(line)
+        waiting.delete(ID)
+      })
+    }
+    begin()
     let asked = 0
     const calls = []
     const t = { dir, made, calls, slow: () => 0 }
+    // The program ends at once, as if the system had killed it, and starts again.
+    t.kill = async () => {
+      const gone = new Promise((done) => go.once('exit', done))
+      go.kill('SIGKILL')
+      await gone
+      waiting.clear()
+    }
+    t.again = async (next = []) => {
+      choose = next
+      begin()
+      await page.reload()
+    }
     const answer = async (name, args) => {
       const line = await new Promise((done) => {
         waiting.set(++asked, done)
@@ -40,6 +59,11 @@ export async function run(reviews, test) {
       return line
     }
     browser = await chromium.launch({ executablePath: process.env.CHROME })
+    t.ask = async (name, ...args) => {
+      const r = JSON.parse(await answer(name, args))
+      if (r.error) throw Error(r.error)
+      return r.value
+    }
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
     page.setDefaultTimeout(4000)
     const wrong = []
@@ -94,9 +118,13 @@ export async function run(reviews, test) {
           return r.violations.map((v) => [v.id, v.help, v.nodes.length, v.nodes[0].html.slice(0, 200)])
         })
         assert.deepEqual(found, [], where)
+        if (process.env.SHOTS) await page.screenshot({ path: join(process.env.SHOTS, where.replaceAll(' ', '-') + '.png') })
       },
     })
-    await test(t)
+    await test(t).catch(async (e) => {
+      console.log('the page when it failed:', wrong, (await page.locator('body').innerText()).slice(0, 1500))
+      throw e
+    })
     assert.equal(await page.locator('iframe,img,script:not([src]),a').count(), 0)
     assert.deepEqual(wrong, [])
     const worst = {}

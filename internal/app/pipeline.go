@@ -23,6 +23,7 @@ import (
 type Stage string
 
 const (
+	StageList     Stage = "list"       // find the files; appears in progress only, without a total
 	StageOpen     Stage = "open"       // format and stored content
 	StageMeasure  Stage = "measure"    // decode a picture, assess damage, compare copies
 	StageLabel    Stage = "label"      // the small picture model
@@ -103,6 +104,15 @@ type pipeline struct {
 	journal *vlm.Journal // keeps finished recognition, may be nil
 	missing map[Stage]string
 	tell    func(stage Stage, done, total int)
+	// A stage may take several rounds, which are told as one.
+	stage  Stage
+	before int // files of earlier rounds
+	expect int // files of all rounds, if that is known
+
+	careful bool // see AnalyzeScan.Careful
+	counts  Counts
+	count   func(Counts) // may be nil
+	counted sync.Mutex
 
 	paths []string
 	files []unit
@@ -120,11 +130,15 @@ const (
 	noOCR    = "text recognition was not enabled for this run"
 )
 
-func newPipeline(roots []string, workers int) (*pipeline, error) {
+func newPipeline(ctx context.Context, roots []string, workers int, tell func(Stage, int, int)) (*pipeline, error) {
 	if workers < 1 || workers > 32 {
 		return nil, errors.New("workers must be 1-32")
 	}
-	paths, err := inputs(roots)
+	var found func(int)
+	if tell != nil {
+		found = func(n int) { tell(StageList, n, 0) }
+	}
+	paths, err := inputs(ctx, roots, found)
 	if err != nil {
 		return nil, err
 	}
@@ -144,6 +158,15 @@ func (p *pipeline) each(ctx context.Context, s Stage, which []int, heavy bool, w
 	}
 	jobs := make(chan int)
 	var finished atomic.Int64
+	before := 0
+	if s != "" { // work within a stage is not told
+		if s != p.stage {
+			p.stage, p.before = s, 0
+		}
+		before = p.before
+		p.before += len(which)
+	}
+	total := max(before+len(which), p.expect)
 	var wg sync.WaitGroup
 	for range min(p.workers, len(which)) {
 		wg.Go(func() {
@@ -151,8 +174,8 @@ func (p *pipeline) each(ctx context.Context, s Stage, which []int, heavy bool, w
 			defer done()
 			for i := range jobs {
 				do(i)
-				if n := finished.Add(1); p.tell != nil {
-					p.tell(s, int(n), len(which))
+				if n := finished.Add(1); p.tell != nil && s != "" {
+					p.tell(s, before+int(n), total)
 				}
 			}
 		})
@@ -202,7 +225,16 @@ func (p *pipeline) open(ctx context.Context) Cause {
 			analyst := imaging.NewAnalyst()
 			return func(i int) {
 					u := &p.files[i]
+					defer p.tally(u)
 					u.began = time.Now()
+					if p.careful {
+						if why := avoid(u.Path); why != "" {
+							u.reached = true
+							u.Metadata, u.Errors = map[string]string{}, []evidence.ToolError{{Source: evidence.SourceNativeMIME, Message: why}}
+							u.runs = []StageRun{{Stage: StageOpen, Did: DidSkip, Why: why}}
+							return
+						}
+					}
 					var t *twin
 					var first *unit
 					if known != nil && known[i].hash != "" {
@@ -243,9 +275,12 @@ func (p *pipeline) open(ctx context.Context) Cause {
 	var c Cause
 	if p.reuse {
 		known = p.twins(ctx)
+		p.expect = len(p.files)
+		defer func() { p.expect = 0 }()
 		isCopy := func(i int) bool { return known[i].first != i }
 		// Copies come last, when what they can take over is complete.
-		if c, _ = pass(slices.DeleteFunc(slices.Clone(all), isCopy)); c == CauseNone {
+		own := slices.DeleteFunc(slices.Clone(all), isCopy)
+		if c, _ = pass(own); c == CauseNone {
 			c, _ = pass(slices.DeleteFunc(all, func(i int) bool { return !isCopy(i) }))
 		}
 	} else {

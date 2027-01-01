@@ -119,7 +119,7 @@ func TestDamagedConfirmsAReportAgainstTheFiles(t *testing.T) {
 	dir := cuts(t)
 	report := filepath.Join(t.TempDir(), "a.json")
 	var files []map[string]any
-	paths, err := inputs([]string{dir})
+	paths, err := inputs(t.Context(), []string{dir}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

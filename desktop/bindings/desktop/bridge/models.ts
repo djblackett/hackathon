@@ -10,6 +10,29 @@ import * as engine$0 from "../../internal/engine/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
 import * as evidence$0 from "../../internal/evidence/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import * as utils$0 from "../../internal/utils/models.js";
+
+/**
+ * Counted is how far counting got.
+ */
+export interface Counted {
+    "ID": number;
+    "Running": boolean;
+
+    /**
+     * names so far
+     */
+    "Seen": number;
+    "Found": engine$0.Survey;
+
+    /**
+     * Found covers everything
+     */
+    "Whole": boolean;
+    "Problem": string;
+}
 
 /**
  * Evidence is what the reports say about one file.
@@ -45,6 +68,59 @@ export interface Evidence {
 }
 
 /**
+ * GoingOn is what going on with an earlier analysis means.
+ */
+export interface GoingOn {
+    "ID": number;
+    "roots": string[] | null;
+    "config": engine$0.Config;
+
+    /**
+     * Problem is why it can't go on. A new scan may still be possible.
+     */
+    "problem"?: string;
+
+    /**
+     * Lost are parts that the scan had when it began and that are gone now.
+     */
+    "lost"?: app$0.Part[] | null;
+
+    /**
+     * Replaces means that reports of an earlier scan are here. They stay until
+     * the new ones are complete.
+     */
+    "replaces": boolean;
+    "Title": string;
+    "State": engine$0.State;
+    "Contained": boolean;
+    "Abilities": engine$0.Ability[] | null;
+    "Readers": engine$0.Reader[] | null;
+}
+
+/**
+ * Home is what the window shows first.
+ */
+export interface Home {
+    "Recent": Recent[] | null;
+
+    /**
+     * of this window, also when it has ended; 0 for none
+     */
+    "Job": number;
+
+    /**
+     * Contained means that contained mode was asked for. It covers previews.
+     */
+    "Contained": boolean;
+
+    /**
+     * where results are kept unless a person chooses otherwise
+     */
+    "Usual": string;
+    "Settings": Settings;
+}
+
+/**
  * Offer is a name that a related file lends, with the way back to it.
  */
 export interface Offer {
@@ -63,10 +139,256 @@ export interface Offer {
     "Limits": string[] | null;
 }
 
+/**
+ * Output is where the results will be kept.
+ */
+export interface Output {
+    "Path": string;
+    "Usual": boolean;
+    "Volume": utils$0.Volume;
+    "Problem": string;
+}
+
+/**
+ * Preflight sums up what would happen.
+ */
+export interface Preflight {
+    "Roots": engine$0.Place[] | null;
+    "Place": Output;
+    "Abilities": engine$0.Ability[] | null;
+    "Readers": engine$0.Reader[] | null;
+
+    /**
+     * contained mode was asked for, which an analysis can't offer
+     */
+    "Contained": boolean;
+    "Counted": Counted | null;
+
+    /**
+     * -1 if unknown
+     */
+    "FreeDiskMB": number;
+
+    /**
+     * for the results, roughly; -1 if the files were not counted
+     */
+    "NeededMB": number;
+    "FreeMemoryMB": number;
+
+    /**
+     * roughly, for all workers together
+     */
+    "WorkersMB": number;
+
+    /**
+     * while there are any, nothing starts
+     */
+    "Problems": string[] | null;
+    "Notes": string[] | null;
+}
+
+/**
+ * Progress is what the engine says about a job at one moment. The page asks for
+ * it, a few times a second at most, so nothing can flood the page, and an
+ * answer always names its job.
+ */
+export interface Progress {
+    "Job": number;
+    "State": engine$0.State;
+    "Over": boolean;
+    "Steps": engine$0.Step[] | null;
+    "Stage": app$0.Stage;
+    "Done": number;
+
+    /**
+     * 0 while it is unknown
+     */
+    "Total": number;
+    "More": boolean;
+    "Counts": app$0.Counts;
+
+    /**
+     * results that an earlier run had finished
+     */
+    "Kept": number;
+
+    /**
+     * a stopped job writes down what it finished
+     */
+    "Saving": boolean;
+
+    /**
+     * since the start
+     */
+    "Seconds": number;
+    "StageSeconds": number;
+
+    /**
+     * of the present stage, at its pace; -1 if unknown
+     */
+    "LeftSeconds": number;
+
+    /**
+     * since stopping was asked for, or how long it took
+     */
+    "StopSeconds": number;
+    "Roots": string[] | null;
+    "Place": string;
+    "Workers": number;
+    "Warnings": string[] | null;
+    "Limits": string[] | null;
+
+    /**
+     * why it failed, without private details
+     */
+    "Problem": string;
+
+    /**
+     * of this job, complete
+     */
+    "Results": boolean;
+
+    /**
+     * its unfinished part can be looked at
+     */
+    "Part": boolean;
+
+    /**
+     * it can go on
+     */
+    "GoOn": boolean;
+
+    /**
+     * its number in the list of earlier ones
+     */
+    "Known": number;
+
+    /**
+     * the person wants to close the window while it runs
+     */
+    "Closing": boolean;
+}
+
+/**
+ * Recent is an earlier analysis.
+ */
+export interface Recent {
+    "ID": number;
+    "Title": string;
+    "Dir": string;
+
+    /**
+     * empty without a record of a scan
+     */
+    "state"?: engine$0.State;
+    "roots"?: string[] | null;
+
+    /**
+     * files, if that was counted
+     */
+    "found"?: number;
+    "began"?: string;
+    "ended"?: string;
+    "error"?: string;
+
+    /**
+     * reports of a finished scan
+     */
+    "result": boolean;
+
+    /**
+     * the analysis of a scan that did not finish
+     */
+    "part": boolean;
+
+    /**
+     * Problem is why the folder can't be used. Then the rest is empty.
+     */
+    "problem"?: string;
+
+    /**
+     * Away means that the folder is on another computer. It is not looked at
+     * before a person opens it.
+     */
+    "Away": boolean;
+    "CanOpen": boolean;
+
+    /**
+     * the unfinished part can be looked at
+     */
+    "CanPart": boolean;
+    "CanGoOn": boolean;
+
+    /**
+     * this window works on it
+     */
+    "Here": boolean;
+}
+
+/**
+ * Selection is what a person chose so far. Nothing of it was read.
+ */
+export interface Selection {
+    "Roots": engine$0.Place[] | null;
+    "Place": Output;
+}
+
+/**
+ * Settings are the choices that the page offers. Everything else keeps the
+ * value of engine.Defaults.
+ */
+export interface Settings {
+    /**
+     * fast, balanced or deep
+     */
+    "Depth": app$0.Profile;
+    "OCR": boolean;
+
+    /**
+     * of text recognition, such as eng+fra
+     */
+    "Languages": string;
+    "Labels": boolean;
+
+    /**
+     * needs more than fast
+     */
+    "Describe": boolean;
+
+    /**
+     * for Describe
+     */
+    "GPU": boolean;
+    "Pictures": boolean;
+    "Recover": boolean;
+    "Workers": number;
+    "MemoryMB": number;
+    "KeepFreeMB": number;
+
+    /**
+     * for the whole analysis, 0 for no limit
+     */
+    "Minutes": number;
+    "PlainNames": boolean;
+    "Transactions": boolean;
+    "Identifying": boolean;
+}
+
 export interface Summary {
     "Session": number;
     "Roots": string[] | null;
     "State": engine$0.State;
     "Complete": boolean;
     "Warnings": string[] | null;
+
+    /**
+     * Partial means that the scan didn't finish. Only the analysis of its files
+     * is there, as far as it got.
+     */
+    "Partial": boolean;
+
+    /**
+     * where the results are kept
+     */
+    "Place": string;
 }

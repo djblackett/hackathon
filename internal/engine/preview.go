@@ -171,7 +171,7 @@ func (c *Catalog) source(ctx context.Context, id string) (source, error) {
 		return s, Refusal{"The way to the file leads through a link, which is not followed."}
 	}
 	// A missing file is told below, by Look.
-	if s.st, err = os.Lstat(f.Path); err == nil && elsewhere(s.st) {
+	if s.st, err = os.Lstat(f.Path); err == nil && utils.InCloud(s.st) {
 		return s, Refusal{"The file is not on this computer, only its name is. Showing it would fetch it from the cloud."}
 	}
 	how := app.VerifyChecksum

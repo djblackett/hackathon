@@ -16,6 +16,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -201,7 +202,7 @@ func TestFromFilesToAPlan(t *testing.T) {
 		t.Error("the working folder is still there")
 	}
 	r, err := p.w.Record()
-	if err != nil || r.Status.State != Completed || !slices.Equal(r.Roots, []string{p.files}) || r.Config.Preferences != Defaults().Preferences {
+	if err != nil || r.Status.State != Completed || !slices.Equal(r.Roots, []string{p.files}) || !reflect.DeepEqual(r.Config.Preferences, Defaults().Preferences) {
 		t.Errorf("%v %+v", err, r)
 	}
 
@@ -677,9 +678,10 @@ func TestOldReportsAreReadOrRefused(t *testing.T) {
 // sources. What it may do to files is listed here by name.
 func TestTheEngineCannotTouchSources(t *testing.T) {
 	allowed := map[string][]string{
-		"os": {"Lstat", "SameFile", "FileInfo", "ModeSymlink", "ModeIrregular", "ReadFile", "ReadDir", "OpenFile", "O_RDWR", "O_CREATE", "ErrNotExist", "Remove", "Rename"},
-		// Remove and Rename are only for reports, in workspace.go and scan.go.
-		"utils": {"CheckPath", "PrivateJSON", "Lock", "Unlock"},
+		"os": {"Lstat", "SameFile", "FileInfo", "ModeSymlink", "ModeIrregular", "ReadFile", "ReadDir", "OpenFile", "O_RDONLY", "O_RDWR", "O_CREATE", "ErrNotExist", "ErrExist", "Remove", "Rename", "Mkdir", "MkdirAll"},
+		// Remove and Rename are only for reports, in workspace.go and scan.go, and
+		// folders are made only for them, in library.go.
+		"utils": {"CheckPath", "PrivateJSON", "Lock", "Unlock", "InCloud", "VolumeOf", "Volume"},
 	}
 	files, err := filepath.Glob("*.go")
 	if err != nil {
@@ -712,6 +714,9 @@ func TestTheEngineCannotTouchSources(t *testing.T) {
 				t.Errorf("%s uses %s.%s", name, p.Name, x.Sel.Name)
 			}
 			if p.Name == "os" && (x.Sel.Name == "Remove" || x.Sel.Name == "Rename") && name != "workspace.go" && name != "scan.go" {
+				t.Errorf("%s uses os.%s", name, x.Sel.Name)
+			}
+			if p.Name == "os" && strings.HasPrefix(x.Sel.Name, "Mkdir") && name != "library.go" {
 				t.Errorf("%s uses os.%s", name, x.Sel.Name)
 			}
 			if p.Name == "fmt" && strings.HasPrefix(x.Sel.Name, "Print") {

@@ -1,6 +1,7 @@
 # Opens the program again at once after it was closed, and while it is open.
 param([string]$Exe, [int]$Rounds = 5)
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+$env:LOCALAPPDATA = "$env:TEMP\file-review-again"; mkdir $env:LOCALAPPDATA -Force | Out-Null
 $A = [System.Windows.Automation.AutomationElement]; $S = [System.Windows.Automation.TreeScope]
 function Ready($p) { # seconds until the page shows its button, or the exit status
   $sw = [Diagnostics.Stopwatch]::StartNew()

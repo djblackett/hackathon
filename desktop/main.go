@@ -14,6 +14,7 @@ import (
 	"github.com/djblackett/bootdev-hackathon/desktop/bridge"
 	"github.com/djblackett/bootdev-hackathon/internal/engine"
 	"github.com/wailsapp/wails/v3/pkg/application"
+	"github.com/wailsapp/wails/v3/pkg/events"
 )
 
 //go:embed out/app.js ui/index.html ui/style.css
@@ -23,10 +24,15 @@ var files embed.FS
 var (
 	script  = func() (fs.FS, string) { return files, "out/app.js" }
 	options = func(*application.Options, *application.WebviewWindowOptions) {}
-	pick    = func() (string, error) {
-		return application.Get().Dialog.OpenFile().CanChooseDirectories(true).CanChooseFiles(false).PromptForSingleSelection()
-	}
+	pick    = func() (string, error) { return folder("Open the folder of an existing analysis", false) }
+	source  = func() (string, error) { return folder("Choose a folder to analyse", false) }
+	place   = func() (string, error) { return folder("Choose where results are kept", true) }
 )
+
+// folder asks with the dialog of the system. Choosing opens no file in it.
+func folder(title string, new bool) (string, error) {
+	return application.Get().Dialog.OpenFile().SetTitle(title).CanChooseDirectories(true).CanChooseFiles(false).CanCreateDirectories(new).PromptForSingleSelection()
+}
 
 func serveAsset(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Security-Policy", "frame-ancestors 'none'")
@@ -56,6 +62,22 @@ func profile() string {
 	return filepath.Join(dir, "File review", "WebView2")
 }
 
+// library is where results are kept that nobody gave another place. On Windows
+// it is beside the profile, in the part that companies don't copy to a server.
+func library() engine.Library {
+	if p := profile(); p != "" {
+		return engine.Library{Dir: filepath.Dir(p)}
+	}
+	if dir := os.Getenv("XDG_DATA_HOME"); runtime.GOOS == "linux" && filepath.IsAbs(dir) {
+		return engine.Library{Dir: filepath.Join(dir, "file-review")}
+	}
+	if home, err := os.UserHomeDir(); runtime.GOOS == "linux" && err == nil {
+		return engine.Library{Dir: filepath.Join(home, ".local", "share", "file-review")}
+	}
+	dir, _ := os.UserConfigDir()
+	return engine.Library{Dir: filepath.Join(dir, "File review")}
+}
+
 // denied refuses every permission that a page can ask for, without a question.
 func denied() map[application.CoreWebView2PermissionKind]application.CoreWebView2PermissionState {
 	all := map[application.CoreWebView2PermissionKind]application.CoreWebView2PermissionState{}
@@ -72,9 +94,13 @@ func main() {
 	}
 	os.Unsetenv("FRONTEND_DEVSERVER_URL")
 
+	review := bridge.New(func() (string, error) { return pick() })
+	desk := bridge.NewDesk(review, engine.New(engine.Models{}), library(), bridge.Dialogs{
+		Source: func() (string, error) { return source() }, Place: func() (string, error) { return place() },
+		Quit: func() { application.Get().Quit() }})
 	app := application.Options{Name: "File review", Logger: slog.New(slog.DiscardHandler),
 		Windows:  application.WindowsOptions{WebviewUserDataPath: profile()},
-		Services: []application.Service{application.NewService(bridge.New(pick))},
+		Services: []application.Service{application.NewService(review), application.NewService(desk)},
 		Assets:   application.AssetOptions{Handler: http.HandlerFunc(serveAsset)}}
 	window := application.WebviewWindowOptions{Title: "File review", Width: 1180, Height: 760, MinWidth: 640, MinHeight: 440, URL: "/",
 		// The page needs none of this. The menu offers to print and to save.
@@ -83,7 +109,12 @@ func main() {
 		Windows:                    application.WindowsWindow{Permissions: denied()}}
 	options(&app, &window)
 	program := application.New(app)
-	program.Window.NewWithOptions(window)
+	// While an analysis runs, the page asks first. See bridge.MayClose.
+	program.Window.NewWithOptions(window).RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) {
+		if !bridge.MayClose(desk) {
+			e.Cancel()
+		}
+	})
 	if program.Run() != nil {
 		os.Exit(1)
 	}

@@ -50,11 +50,21 @@ type Status struct {
 	// Stage is the work of the moment. Done and Total count its files, and are
 	// exact. MoreToCome means that later stages decide only then how much they
 	// have to do, so no share of the whole job can be given.
-	Stage      app.Stage `json:"stage,omitempty"`
-	Done       int       `json:"done"`
-	Total      int       `json:"total"`
+	Stage app.Stage `json:"stage,omitempty"`
+	Done  int       `json:"done"`
+	Total int       `json:"total"`
+	// Total may still grow within a stage that finds its work as it goes.
 	MoreToCome bool      `json:"moreToCome"`
 	StageSince time.Time `json:"stageSince,omitzero"`
+
+	// Counts is about opening the files, the first work of a scan.
+	Counts app.Counts `json:"counts,omitzero"`
+	// Kept is how many results of an earlier run the journal held at the start.
+	// Those of files that are still the same are not made again.
+	Kept int `json:"kept,omitempty"`
+	// Saving means that a cancelled job has no workers any more and writes down
+	// what was finished.
+	Saving bool `json:"saving,omitempty"`
 
 	// Finished names results that can be read, also after a failure.
 	Finished []string `json:"finished,omitempty"`
@@ -238,7 +248,7 @@ func (j *Job) finish(err error) {
 	j.mu.Lock()
 	defer j.mu.Unlock()
 	s := &j.status
-	s.Ended, s.MoreToCome = time.Now(), false
+	s.Ended, s.MoreToCome, s.Saving = time.Now(), false, false
 	switch {
 	case errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded):
 		s.State, j.err = Cancelled, ErrCancelled
@@ -315,6 +325,10 @@ func (j *Job) progress(stage app.Stage, done, total int) {
 		s.Done, s.Total = max(s.Done, done), total
 		s.MoreToCome = stage != j.last || s.Steps[len(s.Steps)-1].State != "running"
 	})
+}
+
+func (j *Job) count(c app.Counts) {
+	j.update(false, func(s *Status) { s.Counts = c })
 }
 
 func (j *Job) warn(why ...string) {

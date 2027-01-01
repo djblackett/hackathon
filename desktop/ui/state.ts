@@ -1,4 +1,5 @@
 import type {
+  Ability,
   CollectionDetail,
   CollectionQuery,
   CollectionRow,
@@ -25,9 +26,20 @@ import type {
   Window,
 } from '../bindings/internal/engine/models'
 import type { Status as Containment } from '../bindings/internal/contain/models'
-import type { Evidence, Offer, Summary } from '../bindings/desktop/bridge/models'
+import type { Counts } from '../bindings/internal/app/models'
+import type { Counted, Evidence, GoingOn, Home, Offer, Preflight, Progress, Recent, Selection, Settings, Summary } from '../bindings/desktop/bridge/models'
 
 export type {
+  Ability,
+  Counted,
+  Counts,
+  GoingOn,
+  Home,
+  Preflight,
+  Progress,
+  Recent,
+  Selection,
+  Settings,
   CollectionDetail,
   CollectionQuery,
   CollectionRow,
@@ -56,9 +68,35 @@ export type {
 }
 export type Page<T = FileRow> = EnginePage<T>
 export type Query = FileQuery
+// Choosing folders, and the analysis of them. No call names a path to open.
+export interface Desk {
+  home(): Promise<Home>
+  openKnown(id: number, part: boolean): Promise<Summary | null>
+  forget(id: number): Promise<void>
+  sameFolders(id: number): Promise<Selection | null>
+  lookAt(id: number): Promise<GoingOn>
+  goOn(id: number, trusted: boolean): Promise<Progress>
+  selection(): Promise<Selection>
+  chooseSource(add: boolean): Promise<Selection | null>
+  remove(place: number, path: string): Promise<Selection>
+  choosePlace(): Promise<Selection | null>
+  usualPlace(): Promise<Selection>
+  abilities(s: Settings): Promise<Ability[] | null>
+  check(s: Settings): Promise<Preflight>
+  count(): Promise<Counted>
+  counting(id: number): Promise<Counted>
+  stopCounting(id: number): Promise<void>
+  begin(s: Settings, trusted: boolean): Promise<Progress>
+  progress(id: number): Promise<Progress>
+  doing(id: number): Promise<Ability[] | null>
+  stop(id: number): Promise<void>
+  results(id: number): Promise<Summary | null>
+  answerClosing(stop: boolean): Promise<void>
+}
 export interface Adapter {
   open(): Promise<Summary | null>
   close(): Promise<void>
+  desk: Desk
   files(session: number, q: Query): Promise<Page>
   inspect(session: number, id: string): Promise<Evidence>
   duplicates(session: number, w: Window): Promise<Page<CopyRow>>
@@ -289,7 +327,7 @@ export function zoom(now: number, key: string): number | undefined {
 export const short = (path: string) => path.split(/[\\/]/).filter(Boolean).at(-1) ?? path
 export const range = (p: Page<unknown>) => `${p.offset + 1}–${p.offset + (p.items?.length ?? 0)} of ${p.total}`
 export const count = (n: number) => n.toLocaleString('en')
-export const files = (n: number, what = 'file') => `${count(n)} ${what}${n === 1 ? '' : 's'}`
+export const files = (n: number, what = 'file', many = what + 's') => `${count(n)} ${n === 1 ? what : many}`
 
 export function safe(s: string) {
   return s.replace(

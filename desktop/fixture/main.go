@@ -8,6 +8,7 @@ package main
 
 import (
 	"bufio"
+	"bytes"
 	"cmp"
 	"context"
 	"encoding/json"
@@ -36,6 +37,10 @@ func main() {
 	hub := flag.Int("hub", 0, "relations of one file (default a hundredth of the files)")
 	family := flag.Int("family", 0, "size of one large family of versions, and its collection (default a hundredth of the files, and none below 20,000)")
 	sources := flag.String("sources", "", "a new folder for files to scan")
+	library := flag.String("library", "", "with -answer: where new analyses are kept")
+	choose := flag.String("choose", "", "with -answer: folders that the dialogs return in turn, separated as in PATH; an empty one cancels")
+	corpusOnly := flag.Bool("files-only", false, "with -sources: write the files and don't scan them")
+	collection := flag.Int("collection", 0, "with -sources: copies of the made-up documents, for a larger folder")
 	answers := flag.Bool("answer", false, "answer calls about the folders that follow")
 	snapshot := flag.String("snapshot", "", "write what the folder that follows holds into this file, once it is at rest")
 	changes := flag.String("changes", "", "compare the folder that follows with this file, and bring the file up to date")
@@ -48,14 +53,14 @@ func main() {
 		return
 	}
 	if *answers {
-		if err := answer(flag.Args(), os.Stdin, os.Stdout); err != nil {
+		if err := answer(flag.Args(), *library, filepath.SplitList(*choose), os.Stdin, os.Stdout); err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(1)
 		}
 		return
 	}
 	if *sources != "" {
-		if err := scan(*sources, *out); err != nil {
+		if err := scan(*sources, *out, *corpusOnly, *collection); err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(1)
 		}
@@ -77,7 +82,7 @@ func main() {
 }
 
 // scan writes files and has the engine analyse them, without optional parts.
-func scan(sources, out string) error {
+func scan(sources, out string, only bool, more int) error {
 	sources, err := filepath.Abs(sources)
 	if err != nil {
 		return err
@@ -90,9 +95,20 @@ func scan(sources, out string) error {
 	}
 	all := corpus.Hostile()
 	maps.Copy(all, corpus.Ordinary())
-	all["poster.jpg"] = corpus.JPEG(9900, 10_000) // nearly as large as is decoded at all
-	for i := range 40 {                           // to walk through quickly
-		all[fmt.Sprintf("roll/shot-%02d.jpg", i)] = corpus.JPEG(1600+i, 1200)
+	if more > 0 { // sets of ordinary files, and the odd ones in a folder of their own
+		odd := all
+		if all, err = corpus.Collection(more); err != nil {
+			return err
+		}
+		for name, b := range odd {
+			all["odd files/"+name] = b
+		}
+		all["large/readings.csv"] = bytes.Repeat([]byte("2024-03-01,harbour,17,2.5,ok\n"), 1<<19)
+	} else {
+		all["poster.jpg"] = corpus.JPEG(9900, 10_000) // nearly as large as is decoded at all
+		for i := range 40 {                           // to walk through quickly
+			all[fmt.Sprintf("roll/shot-%02d.jpg", i)] = corpus.JPEG(1600+i, 1200)
+		}
 	}
 	for name, b := range all {
 		path := filepath.Join(sources, filepath.FromSlash(name))
@@ -102,6 +118,10 @@ func scan(sources, out string) error {
 		if err := os.WriteFile(path, b, 0o600); err != nil {
 			return err
 		}
+	}
+	if only {
+		fmt.Printf("{\"made\":{\"Files\":%d}}\n", len(all))
+		return nil
 	}
 	job, err := engine.New(engine.Models{}).Scan(context.Background(), engine.Request{Workspace: engine.At(out), Roots: []string{sources}, Config: engine.Defaults()})
 	if err != nil {
@@ -166,17 +186,49 @@ func write(dir string, o enginetest.Options) error {
 	return err
 }
 
+// outside does what the system does to a window.
+type outside struct {
+	desk *bridge.Desk
+	quit chan struct{}
+}
+
+// PressClose says whether the window would have closed.
+func (o *outside) PressClose() bool { return bridge.MayClose(o.desk) }
+
+// HasQuit says whether the program would have ended.
+func (o *outside) HasQuit() bool {
+	select {
+	case <-o.quit:
+		return true
+	default:
+		return false
+	}
+}
+
 // answer calls the methods of the bridge by name, as Wails does. Each opening
 // takes the next folder.
-func answer(dirs []string, in io.Reader, out io.Writer) error {
+func answer(dirs []string, library string, choose []string, in io.Reader, out io.Writer) error {
 	n := 0
-	service := reflect.ValueOf(bridge.New(func() (string, error) {
+	review := bridge.New(func() (string, error) {
 		if len(dirs) == 0 {
 			return "", errors.New("no folders")
 		}
 		n++
 		return dirs[(n-1)%len(dirs)], nil
-	}))
+	})
+	next := func() (string, error) {
+		if len(choose) == 0 {
+			return "", nil
+		}
+		dir := choose[0]
+		choose = choose[1:]
+		return dir, nil
+	}
+	quit := make(chan struct{})
+	var once sync.Once
+	desk := bridge.NewDesk(review, engine.New(engine.Models{}), engine.Library{Dir: library}, bridge.Dialogs{Source: next, Place: next, Quit: func() { once.Do(func() { close(quit) }) }})
+	defer desk.ServiceShutdown()
+	services := []reflect.Value{reflect.ValueOf(review), reflect.ValueOf(desk), reflect.ValueOf(&outside{desk, quit})}
 	lines := bufio.NewScanner(in)
 	lines.Buffer(nil, 1<<20)
 	var turn sync.Mutex // one answer at a time, in any order
@@ -191,7 +243,12 @@ func answer(dirs []string, in io.Reader, out io.Writer) error {
 		if err := json.Unmarshal(lines.Bytes(), &call); err != nil {
 			return err
 		}
-		f := service.MethodByName(call.Name)
+		var f reflect.Value
+		for _, s := range services {
+			if f = s.MethodByName(call.Name); f.IsValid() {
+				break
+			}
+		}
 		if !f.IsValid() || f.Type().NumIn() != len(call.Args) {
 			return fmt.Errorf("no method %q with %d values", call.Name, len(call.Args))
 		}

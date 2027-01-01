@@ -94,7 +94,7 @@ func Look(ctx context.Context, roots []string, c VisionScan) (VisionReport, erro
 	if c.Workers < 1 || c.Workers > 32 {
 		return VisionReport{}, errors.New("workers must be 1-32")
 	}
-	paths, err := inputs(roots)
+	paths, err := inputs(ctx, roots, nil)
 	if err != nil {
 		return VisionReport{}, err
 	}

@@ -49,7 +49,7 @@ type SuggestReport struct {
 // step first. It only reads. Analyze does the same with limits and profiles.
 func Suggest(ctx context.Context, roots []string, c SuggestScan) (SuggestReport, error) {
 	start := time.Now()
-	p, err := newPipeline(roots, c.Workers)
+	p, err := newPipeline(ctx, roots, c.Workers, nil)
 	if err != nil {
 		return SuggestReport{}, err
 	}

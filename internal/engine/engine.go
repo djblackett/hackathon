@@ -11,6 +11,8 @@ package engine
 import (
 	"context"
 	"errors"
+	"os"
+	"path/filepath"
 	"runtime"
 
 	"github.com/djblackett/bootdev-hackathon/internal/app"
@@ -24,6 +26,12 @@ var (
 	ErrNotFound = errors.New("not found")
 	ErrBusy     = errors.New("another program is working in this folder")
 	ErrChanged  = errors.New("the reports changed on disk; open them again")
+	// ErrJournal means that finished work can't be read back. The folder can't
+	// be used to go on, and nothing in it was changed.
+	ErrJournal = errors.New("the journal of finished work cannot be used")
+	// ErrSourceGone means that a chosen folder went away while it was read, such
+	// as a drive that was pulled out. Earlier reports stay.
+	ErrSourceGone = errors.New("the files to analyse are no longer there")
 )
 
 // WorkerMain turns the process into one of the parsers that read untrusted
@@ -95,5 +103,16 @@ func Actions() []Action {
 		{"prepare a plan", "plan.json in the workspace", "a request of a person"},
 		{"apply a plan", "nothing: it does not exist", ""},
 		{"rename or change sources", "nothing: it does not exist", ""},
+	}
+}
+
+// Room is the free memory, and the free space on the drive of a folder, which
+// need not exist yet.
+func Room(ctx context.Context, dir string) resources.Free {
+	for {
+		if _, err := os.Lstat(dir); err == nil || filepath.Dir(dir) == dir {
+			return resources.Read(ctx, dir)
+		}
+		dir = filepath.Dir(dir)
 	}
 }

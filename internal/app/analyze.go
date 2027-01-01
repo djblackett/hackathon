@@ -38,6 +38,7 @@ type AnalyzeScan struct {
 	VLM    vlm.Config    // the vision-language model
 
 	Require  []Part // refuse to start without these
+	Without  []Part // do not use these, even if they are installed
 	Journal  *vlm.Journal
 	Plan     bool // stop after opening the files and estimate the rest
 	Evidence bool // put the complete evidence into the report
@@ -48,6 +49,11 @@ type AnalyzeScan struct {
 	// as a whole.
 	Recover bool
 	Tell    func(stage Stage, done, total int)
+	// Careful says for each file that is not opened why, and leaves files alone
+	// that are only in a cloud. Opening those would fetch them.
+	Careful bool
+	Count   func(Counts) // hears how the opening of files goes on
+	Ready   func([]Part) // hears which optional parts will be used
 
 	Free func(context.Context) resources.Free // replaces the measurement, for tests
 }
@@ -61,7 +67,7 @@ func Analyze(ctx context.Context, roots []string, c AnalyzeScan) (Analysis, erro
 	if err := c.valid(); err != nil {
 		return Analysis{}, err
 	}
-	p, err := newPipeline(roots, c.Workers)
+	p, err := newPipeline(ctx, roots, c.Workers, c.Tell)
 	if err != nil {
 		return Analysis{}, err
 	}
@@ -70,7 +76,20 @@ func Analyze(ctx context.Context, roots []string, c AnalyzeScan) (Analysis, erro
 	if err := require(parts, c.Require); err != nil {
 		return Analysis{}, err
 	}
-	p.reuse = c.Reuse
+	if c.Ready != nil {
+		var use []Part
+		for _, x := range parts {
+			if x.State == stateReady {
+				use = append(use, x.Part)
+			}
+		}
+		c.Ready(use)
+	}
+	p.reuse, p.careful, p.count = c.Reuse, c.Careful, c.Count
+	p.counts.Found = len(p.files)
+	if p.count != nil {
+		p.count(p.counts)
+	}
 	p.full, p.perFile, p.journal, p.tell = true, c.Effort.FileTime, c.Journal, c.Tell
 	p.fuse = naming.FuseOptions{Goal: c.Naming.Goal, Limit: c.Limit, ASCII: c.ASCII, Mentions: vision.Mentions}
 	p.missing = map[Stage]string{StageLabel: missing(parts, PartLabels), StageRead: missing(parts, PartOCR), StageDescribe: missing(parts, PartDescribe)}
@@ -164,7 +183,7 @@ func Analyze(ctx context.Context, roots []string, c AnalyzeScan) (Analysis, erro
 		timed(StageReread, func() { err = p.reread(ctx) })
 		broken(StageReread, PartSecond, err, nil)
 	}
-	if c.Naming.Propose != ProposeSupported && c.Effort.Describe != reason.Never && c.Effort.Pictures > 0 {
+	if c.Naming.Propose != ProposeSupported && c.Effort.Describe != reason.Never && c.Effort.Pictures > 0 && !slices.Contains(c.Without, PartDescribe) {
 		timed(StageDescribe, func() { p.describe(ctx, c, &out, broken) })
 	}
 	p.share()

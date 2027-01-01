@@ -30,6 +30,7 @@ type Review struct {
 	dir        string
 	catalog    *engine.Catalog
 	looks      looks
+	opened     func(dir string) // hears of every review that was opened, may be nil
 }
 
 func New(pick func() (string, error)) *Review {
@@ -42,6 +43,10 @@ type Summary struct {
 	State    engine.State
 	Complete bool
 	Warnings []string
+	// Partial means that the scan didn't finish. Only the analysis of its files
+	// is there, as far as it got.
+	Partial bool
+	Place   string // where the results are kept
 }
 
 func (r *Review) Close() {
@@ -95,7 +100,18 @@ func (r *Review) Open() (_ *Summary, err error) {
 	if dir == "" {
 		return nil, nil
 	}
-	if check(dir) != nil {
+	return r.show(session, dir, false)
+}
+
+// show opens the results in a folder, or with part those of a scan that did not
+// finish. Nothing else was opened since the session began.
+func (r *Review) show(session int, dir string, part bool) (_ *Summary, err error) {
+	defer caught(&err)
+	from, open := dir, engine.At(dir).OpenCatalog
+	if part {
+		from, open = filepath.Join(dir, engine.UnfinishedDir), engine.At(dir).OpenUnfinished
+	}
+	if check(from) != nil {
 		return nil, errInvalid
 	}
 	// Workspace.Record may acquire a writable job lock. Read only the stored state.
@@ -108,7 +124,7 @@ func (r *Review) Open() (_ *Summary, err error) {
 	} else if !errors.Is(err, os.ErrNotExist) {
 		return nil, errInvalid
 	}
-	c, err := engine.At(dir).OpenCatalog()
+	c, err := open()
 	if errors.Is(err, engine.ErrNotFound) {
 		return nil, errors.New("Missing analysis. Choose a finished review containing names.json.")
 	}
@@ -122,9 +138,21 @@ func (r *Review) Open() (_ *Summary, err error) {
 		return nil, errStale
 	}
 	r.catalog = c
-	r.dir = dir
+	r.dir = from
 	release()
-	return &Summary{session, job.Roots, job.Status.State, head.Complete, head.Incomplete}, nil
+	if r.opened != nil {
+		r.opened(dir)
+	}
+	return &Summary{Session: session, Roots: job.Roots, State: job.Status.State, Complete: head.Complete && !part, Warnings: head.Incomplete, Partial: part, Place: dir}, nil
+}
+
+// turnTo closes what is open and shows the results in a folder.
+func (r *Review) turnTo(dir string, part bool) (*Summary, error) {
+	r.Close()
+	r.mu.RLock()
+	session := r.generation
+	r.mu.RUnlock()
+	return r.show(session, dir, part)
 }
 
 // Observe is called when a query begins, and what it returns when that ends.

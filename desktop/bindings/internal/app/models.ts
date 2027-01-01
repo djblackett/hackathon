@@ -78,6 +78,28 @@ export interface Component {
 }
 
 /**
+ * Counts is how far the opening of files got.
+ */
+export interface Counts {
+    /**
+     * in all
+     */
+    "found": number;
+
+    /**
+     * whether or not anything could be read
+     */
+    "opened": number;
+
+    /**
+     * LeftOut files were not opened on purpose: links, special files, and files
+     * that are only in a cloud. Failed ones were to be read and could not be.
+     */
+    "leftOut": number;
+    "failed": number;
+}
+
+/**
  * Finding is how far the evidence in the file got, before any model wrote
  * something. It stays the same whatever is proposed.
  */
@@ -156,4 +178,132 @@ export enum Part {
      * the vision-language model
      */
     PartDescribe = "describe",
+};
+
+/**
+ * Profile is how much work a file is worth. It says nothing about which names
+ * are acceptable: that is Naming.
+ */
+export enum Profile {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = "",
+
+    Fast = "fast",
+    Balanced = "balanced",
+    Deep = "deep",
+};
+
+/**
+ * Propose is how much support a name needs.
+ */
+export enum Propose {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = "",
+
+    /**
+     * ProposeGuesses also offers what picture models say, marked as such.
+     */
+    ProposeGuesses = "guesses",
+
+    /**
+     * ProposeSupported offers only names that the file's own words or stored
+     * details support without a known doubt. Everything else keeps its name.
+     */
+    ProposeSupported = "supported",
+};
+
+/**
+ * Stage is one kind of work on a file, in the order in which a run does it.
+ */
+export enum Stage {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = "",
+
+    /**
+     * signatures of the text of documents
+     */
+    StageTexts = "texts",
+
+    /**
+     * StageCompare finds copies before the files are opened. It is no stage of a
+     * file and appears in progress only.
+     */
+    StageCompare = "compare",
+
+    /**
+     * hashes of the first bytes of files
+     */
+    StageBeginnings = "beginnings",
+
+    /**
+     * find the files; appears in progress only, without a total
+     */
+    StageList = "list",
+
+    /**
+     * format and stored content
+     */
+    StageOpen = "open",
+
+    /**
+     * decode a picture, assess damage, compare copies
+     */
+    StageMeasure = "measure",
+
+    /**
+     * the small picture model
+     */
+    StageLabel = "label",
+
+    /**
+     * text recognition
+     */
+    StageRead = "read",
+
+    /**
+     * one more reading, by other means
+     */
+    StageReread = "read-again",
+
+    /**
+     * the vision-language model
+     */
+    StageDescribe = "describe",
+
+    /**
+     * decode every picture and describe it
+     */
+    StagePictures = "pictures",
+
+    /**
+     * compare pictures that may be the same
+     */
+    StageLooks = "looks",
+
+    /**
+     * StageRecover reads single parts of a file that ordinary reading could not
+     * use. It runs on request only.
+     */
+    StageRecover = "recover",
+
+    /**
+     * StageVerify checks that files are still those that the reports describe.
+     */
+    StageVerify = "verify",
+
+    /**
+     * checksums of files
+     */
+    StageHash = "hash",
+
+    /**
+     * checksums of components, and stored statements
+     */
+    StageInspect = "inspect",
 };

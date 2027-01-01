@@ -38,7 +38,8 @@ func ReadText(ctx context.Context, roots []string, c ocr.Config, workers int) ([
 	if workers < 1 || workers > 32 {
 		return nil, errors.New("workers must be 1-32")
 	}
-	paths, err := inputs(roots)
+	// Listing goes on after a cancel, as the report names what was not read.
+	paths, err := inputs(context.WithoutCancel(ctx), roots, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -73,10 +74,14 @@ func ReadText(ctx context.Context, roots []string, c ocr.Config, workers int) ([
 }
 
 // inputs lists every file once, in path order.
-func inputs(roots []string) ([]string, error) {
+func inputs(ctx context.Context, roots []string, tell func(found int)) ([]string, error) {
 	var paths []string
 	for _, root := range roots {
-		found, err := walk.Files(root)
+		found, err := walk.List(ctx, root, func(n int) {
+			if tell != nil {
+				tell(len(paths) + n)
+			}
+		})
 		if err != nil {
 			return nil, err
 		}

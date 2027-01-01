@@ -157,7 +157,7 @@ func Relate(ctx context.Context, roots []string, c RelateScan) (Relations, error
 	if len(c.Reports) > 0 {
 		err = s.fromReports()
 	} else {
-		err = s.fromFiles(roots)
+		err = s.fromFiles(ctx, roots)
 	}
 	if err != nil {
 		return Relations{}, err
@@ -261,8 +261,9 @@ func (s *relater) fromReports() error {
 	return nil
 }
 
-func (s *relater) fromFiles(roots []string) error {
-	paths, err := inputs(roots)
+func (s *relater) fromFiles(ctx context.Context, roots []string) error {
+	// Listing goes on after a cancel, as the report names what was not read.
+	paths, err := inputs(context.WithoutCancel(ctx), roots, nil)
 	if err != nil {
 		return err
 	}

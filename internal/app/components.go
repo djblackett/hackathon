@@ -71,20 +71,32 @@ func (c AnalyzeScan) inspect(ctx context.Context) []Component {
 		out = append(out, x)
 	}
 	unused := func(p Part, why string) { out = append(out, Component{Part: p, State: stateUnused, Detail: why}) }
+	off := func(p Part) bool {
+		if !slices.Contains(c.Without, p) {
+			return false
+		}
+		unused(p, "turned off for this analysis")
+		return true
+	}
 
-	plain := c.OCR
-	plain.Command = nil
-	r, err := plain.Open(ctx)
-	if err == nil {
-		r.Close()
+	if !off(PartOCR) {
+		plain := c.OCR
+		plain.Command = nil
+		r, err := plain.Open(ctx)
+		if err == nil {
+			r.Close()
+		}
+		add(PartOCR, "processor", "Tesseract", "install Tesseract with the languages you need", err)
 	}
-	add(PartOCR, "processor", "Tesseract", "install Tesseract with the languages you need", err)
-	_, err = exec.LookPath("pdftoppm")
-	if err != nil {
-		err = errors.New("pdftoppm was not found, so scanned PDFs cannot be read")
+	if !off(PartPages) {
+		_, err := exec.LookPath("pdftoppm")
+		if err != nil {
+			err = errors.New("pdftoppm was not found, so scanned PDFs cannot be read")
+		}
+		add(PartPages, "processor", "pdftoppm", "install the Poppler tools", err)
 	}
-	add(PartPages, "processor", "pdftoppm", "install the Poppler tools", err)
 	switch {
+	case off(PartSecond):
 	case !c.Effort.Reread:
 		unused(PartSecond, fmt.Sprintf("the profile %s reads every file once", c.Profile))
 	case len(c.OCR.Command) == 0:
@@ -96,12 +108,15 @@ func (c AnalyzeScan) inspect(ctx context.Context) []Component {
 		}
 		add(PartSecond, "", "the named recognition program", "check --ocr-command", err)
 	}
-	name, err := "the given worker", error(nil)
-	if len(c.Vision.Command) == 0 {
-		name, err = vision.Installed(c.Vision.Dir)
+	if !off(PartLabels) {
+		name, err := "the given worker", error(nil)
+		if len(c.Vision.Command) == 0 {
+			name, err = vision.Installed(c.Vision.Dir)
+		}
+		add(PartLabels, "processor", name, "run \"recovername vision --setup\"", err)
 	}
-	add(PartLabels, "processor", name, "run \"recovername vision --setup\"", err)
 	switch {
+	case off(PartDescribe):
 	case c.Effort.Describe == reason.Never || c.Effort.Pictures == 0:
 		unused(PartDescribe, fmt.Sprintf("the profile %s uses no generative model", c.Profile))
 	case c.Naming.Propose == ProposeSupported:

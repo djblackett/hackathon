@@ -107,6 +107,8 @@ type Overview struct {
 	Unreadable  int      `json:"unreadable"`
 	NotExamined int      `json:"notExamined"`
 	Reasons     []Reason `json:"reasons,omitempty"` // of NotRead, the most frequent first
+	// Refusals say why files count as Unreadable, the most frequent first.
+	Refusals []Reason `json:"refusals,omitempty"`
 
 	Equal       EqualCount       `json:"equal"`
 	Related     *RelatedCount    `json:"related,omitempty"`     // nil without a report of relate
@@ -122,11 +124,19 @@ const (
 	mostGaps    = 50 // of one report
 )
 
+func frequent(all map[string]int) (out []Reason) {
+	for text, n := range all {
+		out = append(out, Reason{text, n})
+	}
+	slices.SortFunc(out, func(a, b Reason) int { return cmp.Or(b.Files-a.Files, strings.Compare(a.Why, b.Why)) })
+	return out[:min(len(out), mostReasons)]
+}
+
 // Overview counts everything once. That takes some milliseconds for a hundred
 // thousand files.
 func (c *Catalog) Overview() Overview {
 	o := Overview{Files: len(c.rows), Types: map[string]int{}, Review: map[app.Care]int{}}
-	why := map[string]int{}
+	why, no := map[string]int{}, map[string]int{}
 	related, versions, several, unsettled := 0, 0, 0, 0
 	for i := range c.rows {
 		f := &c.rows[i]
@@ -154,12 +164,11 @@ func (c *Catalog) Overview() Overview {
 		if f.NotRead != "" {
 			why[f.NotRead]++
 		}
+		if f.refusal != "" {
+			no[f.refusal]++
+		}
 	}
-	for text, n := range why {
-		o.Reasons = append(o.Reasons, Reason{text, n})
-	}
-	slices.SortFunc(o.Reasons, func(a, b Reason) int { return cmp.Or(b.Files-a.Files, strings.Compare(a.Why, b.Why)) })
-	o.Reasons = o.Reasons[:min(len(o.Reasons), mostReasons)]
+	o.Reasons, o.Refusals = frequent(why), frequent(no)
 
 	for _, files := range c.copies {
 		if len(files) < 2 {

@@ -56,6 +56,7 @@ type FileRow struct {
 	Copies     int         `json:"copies,omitempty"`  // other files with the same bytes
 
 	content string
+	refusal string // why it is unreadable
 	marks   uint8
 }
 
@@ -132,12 +133,16 @@ func (w Workspace) catalog(review bool) (*Catalog, error) {
 
 func (c *Catalog) add(f *app.Analyzed) {
 	p := &f.Proposal
+	refusal := ""
+	if f.Finding == app.Unreadable {
+		refusal = f.FindingWhy
+	}
 	c.at[f.ID] = len(c.rows)
 	if f.SHA256 != "" {
 		c.copies[f.SHA256] = append(c.copies[f.SHA256], len(c.rows))
 	}
 	c.rows = append(c.rows, FileRow{ID: f.ID, Path: f.Path, Bytes: f.Bytes, Type: app.Area(f.Format, f.Extension), Format: f.Format, Proposed: p.Filename, Level: p.Level, Confidence: p.Confidence,
-		Basis: p.Basis, Review: p.Review, Finding: f.Finding, Damage: f.Damage, NotRead: f.NotRead, content: f.SHA256})
+		Basis: p.Basis, Review: p.Review, Finding: f.Finding, Damage: f.Damage, NotRead: f.NotRead, content: f.SHA256, refusal: refusal})
 }
 
 func (c *Catalog) borrow(f *app.CombinedFile) {
@@ -192,7 +197,7 @@ type FileQuery struct {
 	Collected  *bool         `json:"collected,omitempty"`  // in some collection that was not rejected
 	Collection string        `json:"collection,omitempty"` // a member of this one
 	Family     string        `json:"family,omitempty"`     // a member of this family of versions
-	Reasons    []string      `json:"reasons,omitempty"`    // why a file was not read completely
+	Reasons    []string      `json:"reasons,omitempty"`    // why a file was not read completely, or not at all
 	// A file takes part in these with its content, so copies count as well.
 	Related    *bool `json:"related,omitempty"`   // some relation besides equal bytes
 	Versioned  *bool `json:"versioned,omitempty"` // some family of versions
@@ -274,7 +279,7 @@ func (c *Catalog) Files(q FileQuery) (Page[FileRow], error) {
 		f := &c.rows[i]
 		if in != nil && !in[f.ID] || alone != nil && alone[f.ID] == *q.Collected ||
 			!among(q.Types, f.Type) || !among(q.Formats, f.Format) || !among(q.Levels, f.Level) || !among(q.Confidence, f.Confidence) || !among(q.Review, f.Review) || !among(q.Findings, f.Finding) ||
-			!agrees(q.Named, f.Proposed != "") || !agrees(q.Damaged, f.Damage != "") || !agrees(q.NotRead, f.NotRead != "") || !agrees(q.Copied, f.Copies > 0) || !agrees(q.Borrowed, f.Borrowed) || !among(q.Reasons, f.NotRead) ||
+			!agrees(q.Named, f.Proposed != "") || !agrees(q.Damaged, f.Damage != "") || !agrees(q.NotRead, f.NotRead != "") || !agrees(q.Copied, f.Copies > 0) || !agrees(q.Borrowed, f.Borrowed) || !among(q.Reasons, f.NotRead) && (f.refusal == "" || !among(q.Reasons, f.refusal)) ||
 			!agrees(q.Related, f.marks&markRelated != 0) || !agrees(q.Versioned, f.marks&markVersions != 0) || !agrees(q.Several, f.marks&markSeveral != 0) || !agrees(q.Unsettled, f.marks&markUnsettled != 0) ||
 			text != "" && !f.says(text) {
 			continue

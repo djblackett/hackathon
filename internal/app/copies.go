@@ -37,7 +37,7 @@ func (p *pipeline) twins(ctx context.Context) []twin {
 	sizes := map[int64][]int{}
 	for i, path := range p.paths {
 		out[i].first = i
-		if st, err := os.Lstat(path); err == nil && st.Mode().IsRegular() && st.Size() > 0 && utils.CheckPath(path) == nil {
+		if st, err := os.Lstat(path); err == nil && st.Mode().IsRegular() && st.Size() > 0 && !(p.careful && utils.InCloud(st)) && utils.CheckPath(path) == nil {
 			out[i].stat = st
 			sizes[st.Size()] = append(sizes[st.Size()], i)
 		}
@@ -67,6 +67,71 @@ func (p *pipeline) twins(ctx context.Context) []twin {
 		}
 	}
 	return out
+}
+
+// Counts is how far the opening of files got.
+type Counts struct {
+	Found  int `json:"found"`  // in all
+	Opened int `json:"opened"` // without an error, whether or not they held anything to read
+	// LeftOut files were not opened on purpose: links, special files, and files
+	// that are only in a cloud. Failed ones could not be opened, or a reader gave
+	// up on them. Other readers may still find a name for some of those.
+	LeftOut int `json:"leftOut"`
+	Failed  int `json:"failed"`
+}
+
+// Why a careful run leaves a file alone.
+const (
+	whyLink    = "a link, which is not followed"
+	whyThrough = "the path leads through a link, which is not followed"
+	whySpecial = "a special file, which is not opened"
+	whyCloud   = "only in a cloud; opening it would fetch it"
+	whyFolder  = "a folder that could not be opened"
+	whyClosed  = "the file could not be accessed"
+)
+
+// LeftOut says whether a reason means that a file was not opened on purpose.
+func LeftOut(why string) bool {
+	return slices.Contains([]string{whyLink, whyThrough, whySpecial, whyCloud}, why)
+}
+
+// avoid says why a careful run must not open a file, without opening it or
+// asking where a link leads. It is empty for a file that may be opened.
+func avoid(path string) string {
+	st, err := os.Lstat(path)
+	switch {
+	case err != nil:
+		return whyClosed
+	case st.Mode()&(os.ModeSymlink|os.ModeIrregular) != 0:
+		return whyLink
+	case st.IsDir():
+		return whyFolder // the listing names only those that it can't look into
+	case !st.Mode().IsRegular():
+		return whySpecial
+	case utils.InCloud(st):
+		return whyCloud
+	case utils.CheckPath(path) != nil:
+		return whyThrough
+	}
+	return ""
+}
+
+// tally counts a file that is done, for whoever watches.
+func (p *pipeline) tally(u *unit) {
+	if p.count == nil || !u.reached {
+		return
+	}
+	p.counted.Lock()
+	defer p.counted.Unlock()
+	switch {
+	case len(u.Errors) > 0 && LeftOut(u.Errors[0].Message):
+		p.counts.LeftOut++
+	case !u.open || len(u.Errors) > 0:
+		p.counts.Failed++
+	default:
+		p.counts.Opened++
+	}
+	p.count(p.counts)
 }
 
 // takeOver gives a copy what opening the first file with its content found. It

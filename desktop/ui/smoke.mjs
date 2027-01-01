@@ -19,6 +19,7 @@ try {
    let session=0
    export const Call={async ByName(name,s,q,kin,w){
     switch(name.split('.').at(-1)){
+     case 'Home':return {Recent:[{ID:1,Title:'<b>past</b>\u202e',Dir:'<img src=x>',state:'<i>s</i>',roots:['<u>r</u>'],CanOpen:true}],Job:0,Settings:{}}
      case 'Open':return {Session:++session,Complete:true,Roots:['<iframe src="https://example.com">']}
      case 'Close':return
      case 'Files':
@@ -47,9 +48,10 @@ try {
   for (let i = 0; i < 3; i++) {
     const start = performance.now()
     await page.goto('https://review.invalid')
-    const open = page.locator('header button')
+    const open = page.getByRole('button', { name: 'Open review folder' })
     await open.waitFor()
     const ready = performance.now()
+    await page.getByText('<b>past</b>[U+202e]').waitFor()
     await open.press('Enter')
     await page.getByText('<script>alert(2)</script>').waitFor()
     await page.getByText('<b>why</b>[U+202e]').first().waitFor()
@@ -115,7 +117,7 @@ try {
     assert.match(await first.innerText(), /fast0/)
     await input.fill('slow')
     await page.waitForTimeout(160)
-    await open.click()
+    await page.getByRole('button', { name: 'Close review' }).click()
     await open.click()
     await page.getByRole('navigation').getByRole('button', { name: 'Files' }).click()
     await first.waitFor()

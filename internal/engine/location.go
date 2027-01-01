@@ -40,8 +40,10 @@ func onThisComputer(path string, windows bool) bool {
 // as asking for anything below a link would already follow it, and that can lead
 // to another computer. What is missing is no link.
 func straight(path string) bool {
-	top := filepath.VolumeName(path) + string(filepath.Separator)
-	rest := strings.Trim(filepath.Clean(path)[len(top):], string(filepath.Separator))
+	// The top of a share has nothing after its name, not even a separator.
+	volume := filepath.VolumeName(path)
+	top := volume + string(filepath.Separator)
+	rest := strings.Trim(filepath.Clean(path)[len(volume):], string(filepath.Separator))
 	for part := range strings.SplitSeq(filepath.Dir(rest), string(filepath.Separator)) {
 		if part == "." {
 			break

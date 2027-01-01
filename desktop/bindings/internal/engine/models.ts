@@ -12,10 +12,44 @@ import * as collect$0 from "../collect/models.js";
 import * as contain$0 from "../contain/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as naming$0 from "../naming/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as preview$0 from "../preview/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
 import * as relate$0 from "../relate/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import * as utils$0 from "../utils/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import * as time$0 from "../../../../../time/models.js";
+
+/**
+ * Ability is something a scan can do, and whether it can be done here.
+ */
+export interface Ability {
+    "id": string;
+    "standing": string;
+
+    /**
+     * On means that a scan with this configuration does it.
+     */
+    "on": boolean;
+
+    /**
+     * Depth means that the chosen profile never does it.
+     */
+    "depth"?: boolean;
+    "experimental"?: boolean;
+
+    /**
+     * what was found, or what is missing
+     */
+    "detail"?: string;
+    "device"?: string;
+}
 
 /**
  * CollectionCount is about groups that were proposed or made by a person.
@@ -236,6 +270,18 @@ export enum Compared {
 };
 
 /**
+ * Config is everything a person can choose for a scan. What a computer can do
+ * is in Device and Engine.Parts, where models lie is in Models, and what nobody
+ * can choose is in Limits. No field turns on a network, a service or an action
+ * on files, because none exists here.
+ */
+export interface Config {
+    "preferences": Preferences;
+    "job": JobSettings;
+    "experiments": Experiments;
+}
+
+/**
  * CopyGroup is one group of equal files with a page of its members. The member
  * that is shown first comes first.
  */
@@ -311,6 +357,21 @@ export interface EqualCount {
      * groups without that information
      */
     "unlooked": number;
+}
+
+/**
+ * Experiments are not good enough to be on by default.
+ */
+export interface Experiments {
+    /**
+     * tested on made-up papers only
+     */
+    "transactions": boolean;
+
+    /**
+     * titles that may name a person
+     */
+    "identifying": boolean;
 }
 
 /**
@@ -454,7 +515,7 @@ export interface FileQuery {
     "family"?: string;
 
     /**
-     * why a file was not read completely
+     * why a file was not read completely, or not at all
      */
     "reasons"?: string[] | null;
 
@@ -583,6 +644,46 @@ export interface Image {
      * Contained means that the system kept the reader from everything else.
      */
     "contained": boolean;
+}
+
+/**
+ * JobSettings are about one scan. A nil pointer means the value of the profile.
+ */
+export interface JobSettings {
+    /**
+     * 0 for no limit
+     */
+    "budgetNs"?: time$0.Duration;
+    "fileTimeNs"?: time$0.Duration | null;
+    "pages"?: number | null;
+    "tries"?: number | null;
+
+    /**
+     * to describe at most
+     */
+    "pictures"?: number | null;
+    "require"?: app$0.Part[] | null;
+
+    /**
+     * read single parts of damaged files
+     */
+    "recoverDamaged": boolean;
+
+    /**
+     * ComparePictures decodes every picture, which takes the most time.
+     */
+    "comparePictures": boolean;
+
+    /**
+     * for what is kept of files to compare them
+     */
+    "memoryMb": number;
+
+    /**
+     * Careful leaves files alone that are only in a cloud, as opening them would
+     * fetch them, and says for every file that is not opened why.
+     */
+    "careful"?: boolean;
 }
 
 /**
@@ -825,6 +926,11 @@ export interface Overview {
      * of NotRead, the most frequent first
      */
     "reasons"?: Reason[] | null;
+
+    /**
+     * Refusals say why files count as Unreadable, the most frequent first.
+     */
+    "refusals"?: Reason[] | null;
     "equal": EqualCount;
 
     /**
@@ -881,6 +987,53 @@ export interface Piece {
 }
 
 /**
+ * Place is a folder that a person chose, before anything in it is read.
+ */
+export interface Place {
+    "path": string;
+    "volume": utils$0.Volume;
+
+    /**
+     * Problem is why it can't be analysed. It is empty for a usable folder.
+     */
+    "problem"?: string;
+}
+
+/**
+ * Preferences are lasting wishes, which a program may keep.
+ */
+export interface Preferences {
+    "profile": app$0.Profile;
+    "goal": naming$0.Goal;
+    "propose": app$0.Propose;
+
+    /**
+     * allow broad names such as "castle"
+     */
+    "categories": boolean;
+    "nameBytes": number;
+    "ascii": boolean;
+
+    /**
+     * of text recognition, such as eng+fra
+     */
+    "languages"?: string;
+
+    /**
+     * cpu or gpu, for the vision-language model
+     */
+    "device": string;
+    "workers": number;
+    "keepFreeMb": number;
+    "keepGpuFreeMb"?: number;
+
+    /**
+     * parts to leave alone, even if they are installed
+     */
+    "without"?: app$0.Part[] | null;
+}
+
+/**
  * Progress counts what a person has decided.
  */
 export interface Progress {
@@ -898,6 +1051,19 @@ export interface Progress {
      * decisions that no longer count
      */
     "stale": number;
+}
+
+/**
+ * Reader is a process that opens files of a person during a scan.
+ */
+export interface Reader {
+    "name": string;
+
+    /**
+     * Contained means that the system keeps it from everything but its file.
+     * Limits of time and memory are not that.
+     */
+    "contained": boolean;
 }
 
 /**
@@ -1015,12 +1181,57 @@ export enum State {
 };
 
 /**
+ * Step is one part of a job, in the order of its work.
+ */
+export interface Step {
+    "name": string;
+
+    /**
+     * waiting, running, done or stopped
+     */
+    "state": string;
+    "millis"?: number;
+}
+
+/**
  * StepRow is an order that the documents state.
  */
 export interface StepRow {
     "earlier": FileRow;
     "later": FileRow;
     "because": string[] | null;
+}
+
+/**
+ * Survey is what the names and sizes in some folders say. No file was opened.
+ */
+export interface Survey {
+    /**
+     * that a scan would open
+     */
+    "files": number;
+    "folders": number;
+    "bytes": number;
+    "largest": number;
+
+    /**
+     * What a scan lists and doesn't open.
+     */
+    "links": number;
+    "special": number;
+    "cloud": number;
+    "cloudBytes": number;
+
+    /**
+     * folders and files that can't be accessed
+     */
+    "closed": number;
+
+    /**
+     * Reviews are folders with results of this program. They would be analysed
+     * like any other files.
+     */
+    "reviews": number;
 }
 
 /**

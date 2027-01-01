@@ -38,6 +38,9 @@ type Record struct {
 	Roots  []string `json:"roots"`
 	Config Config   `json:"config"`
 	Status Status   `json:"status"`
+	// Parts were ready when the scan began. Without one of them, going on gives
+	// less than the scan would have given.
+	Parts []app.Part `json:"parts,omitempty"`
 }
 
 // Workspace is one private folder with the reports, the journal, the decisions
@@ -53,16 +56,9 @@ func At(dir string) Workspace { return Workspace{app.Review{Dir: dir}} }
 // Interrupted: run it again with the same settings to go on. ErrNotFound means
 // that there was none, or that it was made before M8a.
 func (w Workspace) Record() (Record, error) {
-	var r Record
-	b, err := os.ReadFile(w.File(JobFile))
-	if errors.Is(err, os.ErrNotExist) {
-		return r, ErrNotFound
-	}
+	r, err := w.stored()
 	if err != nil {
 		return r, err
-	}
-	if err := json.Unmarshal(b, &r); err != nil || r.Schema != JobSchema {
-		return r, fmt.Errorf("%q does not have the form %s", w.File(JobFile), JobSchema)
 	}
 	if !r.Status.State.Final() {
 		release, err := w.hold(jobLock)
@@ -76,6 +72,37 @@ func (w Workspace) Record() (Record, error) {
 		r.Status.State = Interrupted
 	}
 	return r, nil
+}
+
+// stored is the record as it was written last.
+func (w Workspace) stored() (Record, error) {
+	var r Record
+	b, err := os.ReadFile(w.File(JobFile))
+	if errors.Is(err, os.ErrNotExist) {
+		return r, ErrNotFound
+	}
+	if err != nil {
+		return r, err
+	}
+	if err := json.Unmarshal(b, &r); err != nil || r.Schema != JobSchema {
+		return r, fmt.Errorf("%q does not have the form %s", w.File(JobFile), JobSchema)
+	}
+	return r, nil
+}
+
+// held says whether a program works here, without writing anything. A scan
+// makes the lock before its record, so a missing lock means that none does.
+func (w Workspace) held() bool {
+	f, err := os.OpenFile(w.File(jobLock), os.O_RDONLY, 0)
+	if err != nil {
+		return false
+	}
+	defer f.Close()
+	if utils.Lock(f) != nil {
+		return true
+	}
+	utils.Unlock(f)
+	return false
 }
 
 func (w Workspace) keep(r Record) error {
@@ -163,16 +190,38 @@ func (w Workspace) settle() error {
 	return nil
 }
 
-// apart makes sure that a later scan does not analyse the reports.
-func (w Workspace) apart(roots []string) error {
+// Apart makes sure that a later scan does not analyse the reports.
+func (w Workspace) Apart(roots []string) error {
 	d, err := filepath.Abs(w.Dir)
 	if err != nil {
 		return err
 	}
 	for _, r := range roots {
-		if rel, err := filepath.Rel(r, d); err == nil && filepath.IsLocal(rel) {
+		if rel, err := filepath.Rel(r, d); err == nil && filepath.IsLocal(rel) || within(d, r) {
 			return SettingError{"workspace", fmt.Sprintf("%q is inside the files to analyse; choose another folder", w.Dir)}
 		}
 	}
 	return nil
 }
+
+// within also finds a folder that has two paths, such as one on a drive letter
+// that stands for a folder.
+func within(dir, root string) bool {
+	top, err := os.Lstat(root)
+	if err != nil {
+		return false
+	}
+	for {
+		if st, err := os.Lstat(dir); err == nil && os.SameFile(st, top) {
+			return true
+		}
+		up := filepath.Dir(dir)
+		if up == dir {
+			return false
+		}
+		dir = up
+	}
+}
+
+// Abandon removes the folder if nothing is in it.
+func (w Workspace) Abandon() { _ = os.Remove(w.Dir) }

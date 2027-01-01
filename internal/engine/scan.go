@@ -92,7 +92,7 @@ func (e *Engine) Scan(ctx context.Context, q Request) (Task[collect.Report], err
 	if err != nil {
 		return none, err
 	}
-	if err := w.apart(roots); err != nil {
+	if err := w.Apart(roots); err != nil {
 		return none, err
 	}
 	if w.Scanned() && !q.Replace {
@@ -106,6 +106,7 @@ func (e *Engine) Scan(ctx context.Context, q Request) (Task[collect.Report], err
 	if err != nil {
 		return none, err
 	}
+	record := &Record{Roots: roots, Config: q.Config}
 	t := start(ctx, e, "scan", []string{StepAnalyze, StepRelate, StepCombine, StepCollect}, app.StageVerify, func(ctx context.Context, j *Job) (out collect.Report, err error) {
 		if err := next.Make(); err != nil {
 			return out, err
@@ -115,10 +116,12 @@ func (e *Engine) Scan(ctx context.Context, q Request) (Task[collect.Report], err
 		}
 		journal, err := vlm.OpenJournal(w.File(JournalFile))
 		if err != nil {
-			return out, err
+			return out, fmt.Errorf("%w: %w", ErrJournal, err)
 		}
 		defer journal.Close()
-		s.Journal, s.Tell, s.Reuse = journal, j.progress, true
+		j.update(false, func(s *Status) { s.Kept = journal.Kept() + journal.Answers() })
+		s.Journal, s.Tell, s.Count, s.Reuse = journal, j.progress, j.count, true
+		s.Ready = func(parts []app.Part) { j.update(true, func(*Status) { record.Parts = parts }) }
 		r.Journal, r.Tell = journal, j.progress
 		if err := j.analyze(ctx, next, roots, s); err != nil {
 			return out, err
@@ -141,6 +144,9 @@ func (e *Engine) Scan(ctx context.Context, q Request) (Task[collect.Report], err
 			if err := ctx.Err(); err != nil {
 				return err // a cancelled scan replaces nothing
 			}
+			if err := present(roots); err != nil {
+				return err
+			}
 			return w.settle()
 		})
 		if err != nil {
@@ -150,19 +156,80 @@ func (e *Engine) Scan(ctx context.Context, q Request) (Task[collect.Report], err
 		j.warn(out.Incomplete...)
 		return out, nil
 	})
-	t.remember(w, Record{Roots: roots, Config: q.Config})
+	t.remember(w, record)
 	t.holds(release)
 	return t, nil
 }
 
+// Resumption says whether and how the last scan of a workspace can go on. It
+// always goes on with the folders and settings it was started with, as results
+// of other settings do not belong together. It writes nothing.
+func (e *Engine) Resumption(ctx context.Context, w Workspace) (Resumption, error) {
+	r, err := w.stored()
+	if err != nil {
+		return Resumption{}, err
+	}
+	out := Resumption{Roots: r.Roots, Config: r.Config, Replaces: w.Scanned()}
+	if !r.Status.State.Final() && w.held() {
+		out.Problem = "It is still running, perhaps in another window."
+		return out, nil
+	}
+	if r.Status.State == Completed {
+		out.Problem = "It is complete. Start a new analysis to read the files again."
+		return out, nil
+	}
+	s, err := e.Analysis(r.Config)
+	if err != nil {
+		out.Problem = "Its settings do not fit this version of the program."
+		return out, nil
+	}
+	if len(r.Roots) == 0 || r.Status.Kind != "scan" {
+		out.Problem = "It does not say which folders it was about."
+		return out, nil
+	}
+	for _, root := range r.Roots {
+		if _, err := os.Lstat(root); err != nil {
+			out.Problem = "A folder it was about cannot be reached. Connect its drive, or start a new analysis."
+			return out, nil
+		}
+	}
+	ready := readyParts(s.Inspect(ctx))
+	for _, p := range r.Parts {
+		if !slices.Contains(ready, p) {
+			out.Lost = append(out.Lost, p)
+		}
+	}
+	return out, nil
+}
+
+// present makes sure that the files were there to the end. Otherwise a drive
+// that was pulled out would look like a folder of unreadable files.
+func present(roots []string) error {
+	for _, r := range roots {
+		if _, err := os.Lstat(r); err != nil {
+			return ErrSourceGone
+		}
+	}
+	return nil
+}
+
+func readyParts(all []app.Component) (out []app.Part) {
+	for _, c := range all {
+		if c.State == "ready" {
+			out = append(out, c.Part)
+		}
+	}
+	return out
+}
+
 // remember keeps important changes of the job in the workspace.
-func (j *Job) remember(w Workspace, r Record) {
+func (j *Job) remember(w Workspace, r *Record) {
 	j.mu.Lock()
 	defer j.mu.Unlock()
 	j.changed = func(s Status) {
 		r.Status = s
 		// A full disk also fails the reports, which say so.
-		_ = w.keep(r)
+		_ = w.keep(*r)
 	}
 	j.changed(j.status.clone())
 }
@@ -172,6 +239,11 @@ func (j *Job) analyze(ctx context.Context, w Workspace, roots []string, s app.An
 		a, err := app.Analyze(ctx, roots, s)
 		if a.Schema == "" {
 			return err
+		}
+		if err != nil {
+			j.update(true, func(s *Status) { s.Saving = true })
+		} else {
+			err = present(roots)
 		}
 		for _, x := range a.Components {
 			if x.State != "ready" {
@@ -185,8 +257,8 @@ func (j *Job) analyze(ctx context.Context, w Workspace, roots []string, s app.An
 			j.limit(fmt.Sprintf("models waited %.0f s for free memory", float64(a.PausedMS)/1000))
 		}
 		// What a cancelled run has finished can be looked at as well.
-		if err := w.Write(app.NamesFile, a, true); err != nil {
-			return err
+		if werr := w.Write(app.NamesFile, a, true); werr != nil {
+			return errors.Join(err, werr)
 		}
 		j.finished(app.NamesFile)
 		return err

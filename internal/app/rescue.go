@@ -214,7 +214,7 @@ func Recover(ctx context.Context, roots []string, c RecoverScan) (Rescue, error)
 			return out, fmt.Errorf("the kind %q is not one of %s", k, strings.Join(Kinds, ", "))
 		}
 	}
-	p, err := newPipeline(roots, c.Workers)
+	p, err := newPipeline(ctx, roots, c.Workers, nil)
 	if err != nil {
 		return out, err
 	}

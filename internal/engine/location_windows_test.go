@@ -14,7 +14,7 @@ func TestFilesInTheCloudStayThere(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := syscall.SetFileAttributes(name, offline); err != nil {
+	if err := syscall.SetFileAttributes(name, 0x1000); err != nil { // offline
 		t.Fatal(err)
 	}
 	var no Refusal

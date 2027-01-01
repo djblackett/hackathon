@@ -1,11 +1,15 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Collections, Duplicates, Files, Versions } from './lists.tsx'
+import { Home } from './home.tsx'
+import { far, standing, words } from './job.ts'
 import { Overview } from './overview.tsx'
 import { useLoad } from './parts.tsx'
 import { AsIGo } from './preview.tsx'
+import { Before, Setup } from './setup.tsx'
 import { leave, safe, slots, views, visit, zoom } from './state.ts'
-import type { Adapter, Patch, Slots, Summary, Trip, View } from './state.ts'
+import type { Adapter, Desk, Patch, Progress, Selection, Settings, Slots, Summary, Trip, View } from './state.ts'
+import { Closing, Resume, Work, type Start } from './work.tsx'
 import { native } from './native'
 
 const root = createRoot(document.getElementById('root')!)
@@ -26,75 +30,225 @@ document.addEventListener('keydown', (e) => {
   document.documentElement.style.setProperty('--zoom', String(to))
 })
 
+type Screen = { at: 'home' | 'setup' | 'before' | 'work' | 'review' } | { at: 'resume'; id: number }
+
+// Follows an analysis. Only the newest question counts, and only an answer about
+// the job that is followed, so a late one can't change another.
+function useJob(desk: Desk, near: boolean) {
+  const [p, set] = useState<Progress>()
+  const [lost, lose] = useState(false)
+  const id = p?.Job ?? 0
+  const over = p?.Over ?? true
+  useEffect(() => {
+    if (!id || over) return
+    let on = true
+    let failures = 0
+    let timer: ReturnType<typeof setTimeout>
+    const ask = async () => {
+      try {
+        const x = await desk.progress(id)
+        if (!on || x.Job !== id) return
+        failures = 0
+        lose(false)
+        set(x)
+      } catch {
+        if (!on) return
+        lose(++failures > 2)
+      }
+      // The next question waits for this answer, so none pile up.
+      timer = setTimeout(ask, near ? 300 : 1000)
+    }
+    timer = setTimeout(ask, near ? 100 : 1000)
+    return () => {
+      on = false
+      clearTimeout(timer)
+    }
+  }, [id, over, near, desk])
+  return { p, set, lost }
+}
+
 function App({ api }: { api: Adapter }) {
+  const { desk } = api
+  const [screen, go] = useState<Screen>({ at: 'home' })
   const [summary, show] = useState<Summary | null>(null)
+  const [start, startAt] = useState<Start>()
+  const [selection, select] = useState<Selection>()
+  const [settings, set] = useState<Settings>()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const openButton = useRef<HTMLButtonElement>(null)
+  const { p: job, set: follow, lost } = useJob(desk, screen.at === 'work')
+  const first = useRef(true)
   useEffect(() => {
-    if (!summary && !busy) openButton.current?.focus()
-  }, [summary, busy])
-  async function open() {
+    desk
+      .home()
+      .then(async (h) => {
+        set(h.Settings)
+        if (h.Job) follow(await desk.progress(h.Job)) // the page was loaded again
+      })
+      .catch(() => setError('The program does not answer. Restart File review.'))
+  }, [desk, follow])
+  // Each screen begins at its heading. The review moves the focus itself.
+  useEffect(() => {
+    if (!first.current) document.querySelector<HTMLElement>(screen.at === 'review' ? '.review .view:not([hidden]) .title' : 'main .title')?.focus()
+    first.current = false
+  }, [screen.at])
+
+  async function wait<T>(ask: () => Promise<T>, then: (x: T) => void, say = words) {
     setBusy(true)
     setError('')
     try {
-      show(await api.open())
+      then(await ask())
     } catch (reason) {
-      // Only display known error categories. Native exceptions can include private paths.
-      const message = String(reason)
-      if (message.includes('job.json'))
-        setError('Unsupported or corrupt job.json. Choose a compatible review.')
-      else if (message.includes('selection failed'))
-        setError('Cannot access the folder picker. Check permissions.')
-      else
-        setError(
-          'Choose a readable review folder with a supported names.json and valid companion reports. Links and analysis plans are refused.',
-        )
+      setError(say(reason))
     } finally {
       setBusy(false)
     }
   }
-  async function close() {
-    show(null)
-    setBusy(true)
-    try {
-      await api.close()
-    } catch {
-      setError('Could not close the review. Restart File review.')
-    } finally {
-      setBusy(false)
-    }
+  const to = (next: Screen) => {
+    setError('')
+    go(next)
   }
+  const see = (x: Summary | null, at?: Start) => {
+    if (!x) return
+    show(x)
+    startAt(at)
+    to({ at: 'review' })
+  }
+  const choose = (ask: () => Promise<Selection | null>) => wait(ask, (x) => x && select(x))
+  const open = () => wait(api.open, see, refused)
+  const close = () =>
+    wait(
+      async () => {
+        show(null)
+        go({ at: 'home' })
+        await api.close()
+      },
+      () => {},
+      () => 'Could not close the review. Restart File review.',
+    )
+  const began = (x: Progress) => {
+    follow(x)
+    to({ at: 'work' })
+  }
+  const again = (id: number) =>
+    wait(
+      () => desk.sameFolders(id),
+      (x) => {
+        if (!x) return
+        select(x)
+        to({ at: 'setup' })
+      },
+    )
+  // The results of a finished analysis open by themselves, unless a person looks
+  // at others.
+  const offered = useRef(0)
+  useEffect(() => {
+    if (!job?.Results || offered.current === job.Job || summary || busy || screen.at !== 'work') return
+    offered.current = job.Job
+    wait(() => desk.results(job.Job), show)
+  })
+  const leaveTo = { home: () => to({ at: 'home' }), work: () => to({ at: 'work' }) }
   return (
     <>
       <header>
         <h1>File review</h1>
-        {summary ? (
-          <button onClick={close}>Close review</button>
-        ) : (
-          <button className="primary" ref={openButton} disabled={busy} onClick={open}>
-            Open review folder…
-          </button>
-        )}
+        <div className="does">
+          {job && screen.at !== 'work' && (
+            <button onClick={leaveTo.work}>
+              {job.Over ? standing(job) : `${standing(job)}${far(job) ? ': ' + far(job) : ''}`}
+            </button>
+          )}
+          {screen.at !== 'home' && screen.at !== 'review' && <button onClick={leaveTo.home}>Start page</button>}
+          {summary && screen.at !== 'review' && <button onClick={() => to({ at: 'review' })}>Back to the results</button>}
+          {summary && screen.at === 'review' && (
+            <>
+              <button onClick={leaveTo.home}>Start page</button>
+              <button onClick={close}>Close review</button>
+            </>
+          )}
+        </div>
       </header>
       {error && <p role="alert">{error}</p>}
-      {summary ? (
-        <Previewing key={summary.Session} api={api} summary={summary} />
-      ) : (
-        <main className="empty">
-          <h2>Browse an existing analysis</h2>
-          <p role="status">
-            {busy
-              ? 'Opening review…'
-              : 'Choose the review folder containing names.json. Source files are opened only for a preview, and never changed.'}
-          </p>
-        </main>
+      {busy && screen.at === 'home' && <p role="status">Opening…</p>}
+      {screen.at === 'home' && (
+        <Home
+          desk={desk}
+          job={job}
+          busy={busy}
+          act={{
+            choose: () =>
+              wait(
+                () => desk.chooseSource(false),
+                (x) => {
+                  if (!x) return
+                  select(x)
+                  to({ at: 'setup' })
+                },
+              ),
+            open,
+            known: (r, part) => wait(() => desk.openKnown(r.ID, part), see, refused),
+            again: (r) => again(r.ID),
+          }}
+          to={{ job: leaveTo.work, resume: (id) => to({ at: 'resume', id }) }}
+        />
       )}
+      {screen.at === 'setup' && selection && settings && (
+        <Setup desk={desk} selection={selection} choose={choose} settings={settings} set={set} back={leaveTo.home} next={() => to({ at: 'before' })} />
+      )}
+      {screen.at === 'before' && settings && (
+        <Before desk={desk} settings={settings} busy={busy} back={() => to({ at: 'setup' })} begin={(trusted) => wait(() => desk.begin(settings, trusted), began)} />
+      )}
+      {screen.at === 'resume' && (
+        <Resume
+          desk={desk}
+          id={screen.id}
+          busy={busy}
+          back={leaveTo.home}
+          goOn={(trusted) =>
+            wait(async () => {
+              // What is open may be the folder that is worked in.
+              if (summary) {
+                show(null)
+                await api.close()
+              }
+              return desk.goOn(screen.id, trusted)
+            }, began)
+          }
+          again={() => again(screen.id)}
+        />
+      )}
+      {screen.at === 'work' && job && (
+        <Work
+          api={api}
+          p={job}
+          lost={lost}
+          summary={summary}
+          busy={busy}
+          show={(at) => see(summary, at)}
+          results={() => wait(() => desk.results(job.Job), see, refused)}
+          home={leaveTo.home}
+          resume={() => to({ at: 'resume', id: job.Known })}
+        />
+      )}
+      {summary && (
+        <div className="review" hidden={screen.at !== 'review'}>
+          <Previewing key={summary.Session} api={api} summary={summary} start={start} />
+        </div>
+      )}
+      {job && <Closing p={job} answer={(stop) => desk.answerClosing(stop).catch(() => setError('The program does not answer. Close the window again.'))} />}
     </>
   )
 }
 
-function Previewing(props: { api: Adapter; summary: Summary }) {
+// Only known kinds of errors are shown. Others can include private paths.
+function refused(reason: unknown) {
+  const message = String(reason)
+  if (message.includes('job.json')) return 'Unsupported or corrupt job.json. Choose a compatible review.'
+  if (message.includes('selection failed')) return 'Cannot access the folder picker. Check permissions.'
+  return 'Choose a readable review folder with a supported names.json and valid companion reports. Links and analysis plans are refused.'
+}
+
+function Previewing(props: { api: Adapter; summary: Summary; start?: Start }) {
   return (
     <AsIGo value={useState(false)}>
       <Workspace {...props} />
@@ -102,7 +256,7 @@ function Previewing(props: { api: Adapter; summary: Summary }) {
   )
 }
 
-function Workspace({ api, summary: s }: { api: Adapter; summary: Summary }) {
+function Workspace({ api, summary: s, start }: { api: Adapter; summary: Summary; start?: Start }) {
   const [trip, go] = useState<Trip>(() => ({ view: 'overview', slots: slots(), steps: [] }))
   const { view } = trip
   const seen = useRef(new Set<View>())
@@ -130,6 +284,11 @@ function Workspace({ api, summary: s }: { api: Adapter; summary: Summary }) {
     if (to !== 'title' && to.isConnected) (to as HTMLElement).focus()
     if (to === 'title' || document.activeElement !== to) main.current!.querySelector<HTMLElement>('.view:not([hidden]) .title')?.focus()
   }, [trip])
+  // The end of an analysis leads straight to one of its lists.
+  // Before it is drawn, or the last list would show for a moment.
+  useLayoutEffect(() => {
+    if (start) jump(start.view, start.patch)
+  }, [start])
   const before = trip.steps.at(-1)?.view
   const shown = <K extends keyof Slots>(k: K) => ({
     api,
@@ -159,6 +318,11 @@ function Workspace({ api, summary: s }: { api: Adapter; summary: Summary }) {
       <section className="summary" aria-label="Analysis summary">
         <b>Reported source</b>{' '}
         <bdi>{s.Roots?.map(safe).join(' · ') || 'Unavailable in this report'}</bdi>
+        {s.Partial && (
+          <p className="warn">
+            This analysis did not finish. Only what was read before it ended is here, without relations, versions or collections.
+          </p>
+        )}
         <div>
           Stored job state {safe(s.State || 'unknown')} · Analysis {s.Complete ? 'complete' : 'incomplete'}
         </div>

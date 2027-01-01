@@ -41,6 +41,7 @@ type Preferences struct {
 	Workers    int         `json:"workers"`
 	KeepFree   int         `json:"keepFreeMb"`
 	KeepGPU    int         `json:"keepGpuFreeMb,omitempty"`
+	Without    []app.Part  `json:"without,omitempty"` // parts to leave alone, even if they are installed
 }
 
 // JobSettings are about one scan. A nil pointer means the value of the profile.
@@ -56,6 +57,9 @@ type JobSettings struct {
 	// ComparePictures decodes every picture, which takes the most time.
 	ComparePictures bool `json:"comparePictures"`
 	Memory          int  `json:"memoryMb"` // for what is kept of files to compare them
+	// Careful leaves files alone that are only in a cloud, as opening them would
+	// fetch them, and says for every file that is not opened why.
+	Careful bool `json:"careful,omitempty"`
 }
 
 // Experiments are not good enough to be on by default.
@@ -120,7 +124,7 @@ func Limits() []Limit {
 // checks everything that can be checked without files.
 func (e *Engine) Analysis(c Config) (app.AnalyzeScan, error) {
 	p, j := c.Preferences, c.Job
-	s := app.AnalyzeScan{Profile: p.Profile, Limit: p.NameBytes, ASCII: p.ASCII, Workers: p.Workers, Budget: j.Budget, Keep: p.KeepFree, Require: j.Require, Recover: j.RecoverDamaged, Free: e.models.free}
+	s := app.AnalyzeScan{Profile: p.Profile, Limit: p.NameBytes, ASCII: p.ASCII, Workers: p.Workers, Budget: j.Budget, Keep: p.KeepFree, Require: j.Require, Recover: j.RecoverDamaged, Careful: j.Careful, Without: p.Without, Free: e.models.free}
 	var err error
 	if s.Effort, err = p.Profile.Effort(); err != nil {
 		return s, err
@@ -155,6 +159,14 @@ func (e *Engine) Analysis(c Config) (app.AnalyzeScan, error) {
 	for _, part := range j.Require {
 		if !slices.Contains(app.Parts, part) {
 			return s, SettingError{"require", fmt.Sprintf("knows no part %q; there are %v", part, app.Parts)}
+		}
+	}
+	for _, part := range p.Without {
+		if !slices.Contains(app.Parts, part) {
+			return s, SettingError{"without", fmt.Sprintf("knows no part %q; there are %v", part, app.Parts)}
+		}
+		if slices.Contains(j.Require, part) {
+			return s, SettingError{"without", fmt.Sprintf("leaves out the part %s, which is required", part)}
 		}
 	}
 	if j.FileTime != nil {
