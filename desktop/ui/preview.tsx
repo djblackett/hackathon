@@ -186,7 +186,7 @@ function Sight({ x, fresh, name, page, turn }: { x: Image; fresh: boolean; name:
           <Notes
             of={[
               turn
-                ? 'A picture of the page, drawn by Poppler. Without the fonts of the document it can look different.'
+                ? 'A picture of the page, drawn from the PDF. Without the fonts of the document it can look different.'
                 : `A picture made anew for this view. The one in the file has ${count(x.storedWidth ?? 0)} × ${count(x.storedHeight ?? 0)} pixels.`,
               (x.frames ?? 1) > 1 && `The file holds ${count(x.frames!)} pictures. One is shown.`,
               x.status === 'whole' && !turn && 'All of it could be read. That does not prove that it is undamaged.',

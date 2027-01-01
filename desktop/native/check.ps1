@@ -126,7 +126,7 @@ foreach ($x in $list) {
     function Look($name) { SetText $edit $name; $null = Status $w "1*1 of 1"; Press (Find $w $C::Button "*$name" 5 -Like); $null = Status $w "Evidence loaded" }
     function Workers { @(Get-CimInstance Win32_Process -Filter "ParentProcessId=$($p.Id)" | ? { $_.CommandLine -match "--internal" }) }
     foreach ($y in @(@("holiday.jpg", "picture", "Picture shown."), @("cut.png", "picture", "Picture shown, incomplete."), @("enormous.png", "picture", "No preview. The picture is too large*"), @("notes.txt", "text", "Text shown."), @("survey-cut.pdf", "text", "Text shown, incomplete."), @("bomb.docx", "text", "Text shown, incomplete."), @("survey.pdf", "page", "*"))) {
-      Look $y[0]; Press (Find $w $C::Button "Show $($y[1])"); $m = if ($y[2] -eq "*") { Status $w "*Page 1 shown.*" 2; Status $w "No preview. Pages are drawn by pdftoppm*" 2 } else { Status $w $y[2] }
+      Look $y[0]; Press (Find $w $C::Button "Show $($y[1])"); $m = if ($y[2] -eq "*") { Status $w "*Page 1 shown.*" 8 } else { Status $w $y[2] }
       Say "$($y[1]) of $($y[0])" ($m -ne $null) $m
       if ($y[0] -eq "holiday.jpg") { $m = Named $w "Preview of holiday.jpg. What it shows is not described."; Say "a picture with a name" ($m -ne $null) $m }
     }

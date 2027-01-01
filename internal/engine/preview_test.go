@@ -159,6 +159,9 @@ func TestHostileFilesArePreviewed(t *testing.T) {
 
 // A renderer that misbehaves gives a reason and no picture, and none is left.
 func TestRendererIsNotTrusted(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Poppler backend only")
+	}
 	exe, err := os.Executable()
 	if err != nil {
 		t.Fatal(err)

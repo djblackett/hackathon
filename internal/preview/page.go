@@ -29,10 +29,10 @@ func renderMemory() uint64 {
 	return 4 << 30
 }
 
-// drawPage has one page drawn by pdftoppm of Poppler. That program draws and does
+// popplerPage has one page drawn by pdftoppm of Poppler. That program draws and does
 // not run what a PDF can hold, such as scripts, and it gives plain pixels. It
 // reads the file itself, outside the limits of Go, so it has its own.
-func drawPage(j job) Picture {
+func popplerPage(j job) Picture {
 	if !tools.Available("pdftoppm") {
 		return Picture{Status: None, Why: "pages are drawn by pdftoppm of Poppler, which is not installed"}
 	}

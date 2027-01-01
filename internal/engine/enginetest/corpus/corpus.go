@@ -26,6 +26,11 @@ func chunk(kind string, data []byte) []byte {
 // PDF is a whole document with a line of text on each page. Box is the size of
 // its pages, and more goes into its catalog.
 func PDF(box, more string, pages int) []byte {
+	return PDFContent(box, more, pages, "")
+}
+
+// PDFContent supplies custom drawing instructions for each synthetic page.
+func PDFContent(box, more string, pages int, content string) []byte {
 	b := []byte("%PDF-1.4\n")
 	var at []int
 	add := func(x string) {
@@ -41,6 +46,9 @@ func PDF(box, more string, pages int) []byte {
 	add("<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>")
 	for i := range pages {
 		page := fmt.Sprintf("BT /F1 18 Tf 20 100 Td (A survey of quiet harbours, part %d) Tj ET", i+1)
+		if content != "" {
+			page = content
+		}
 		add(fmt.Sprintf("<</Type/Page/Parent 2 0 R/MediaBox[%s]/Contents %d 0 R/Resources<</Font<</F1 3 0 R>>>>>>", box, 5+2*i))
 		add(fmt.Sprintf("<</Length %d>>stream\n%s\nendstream", len(page), page))
 	}
