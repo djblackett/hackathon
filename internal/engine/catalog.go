@@ -26,9 +26,11 @@ type Catalog struct {
 	review   *Review            // nil without collections
 
 	rows   []FileRow
-	at     map[string]int      // rows by id
-	copies map[string][]int    // rows by content
-	links  map[string][]int    // relations by file
+	at     map[string]int    // rows by id
+	copies map[string][]int  // rows by content
+	links  map[string][]link // relations and groups by content, see same
+	named  map[string]link   // groups by their id
+	equal  map[string]*relate.Group
 	groups map[string][]string // collections by file
 }
 
@@ -61,7 +63,7 @@ func (w Workspace) OpenCatalog() (*Catalog, error) { return w.catalog(true) }
 func (w Workspace) OpenUnfinished() (*Catalog, error) { return w.unfinished().catalog(false) }
 
 func (w Workspace) catalog(review bool) (*Catalog, error) {
-	c := &Catalog{w: w, at: map[string]int{}, copies: map[string][]int{}, links: map[string][]int{}, groups: map[string][]string{}}
+	c := &Catalog{w: w, at: map[string]int{}, copies: map[string][]int{}, links: map[string][]link{}, named: map[string]link{}, equal: map[string]*relate.Group{}, groups: map[string][]string{}}
 	missing := func(err error) bool { return errors.Is(err, os.ErrNotExist) }
 	var err error
 	if c.names, err = app.IndexAnalysis(w.File(app.NamesFile), c.add); err != nil {
@@ -82,12 +84,7 @@ func (w Workspace) catalog(review bool) (*Catalog, error) {
 	switch {
 	case err == nil:
 		c.rel = &r
-		for n, x := range r.Relations {
-			c.links[x.From] = append(c.links[x.From], n)
-			if x.To != "" && x.To != x.From {
-				c.links[x.To] = append(c.links[x.To], n)
-			}
-		}
+		c.index()
 	case !missing(err):
 		return nil, err
 	}
@@ -316,9 +313,14 @@ func (c *Catalog) File(id string) (d Detail, err error) {
 			d.Offers = &f
 		}
 	}
-	if d.Related = len(c.links[id]); d.Related > 0 {
-		for _, n := range c.links[id][:min(d.Related, mostTold)] {
-			d.Relations = append(d.Relations, c.rel.Relations[n])
+	for _, l := range c.links[c.same(i)] {
+		if l.in != inRelations {
+			continue
+		}
+		if x := &c.rel.Relations[l.n]; x.From == id || x.To == id {
+			if d.Related++; d.Related <= mostTold {
+				d.Relations = append(d.Relations, *x)
+			}
 		}
 	}
 	if c.review != nil {
@@ -365,35 +367,27 @@ type CopyRow struct {
 	Path    string `json:"path"`
 	LookWhy string `json:"lookWhy,omitempty"` // why this one is shown first
 	Files   int    `json:"files"`
+	Named   int    `json:"named"` // files with a name from their own evidence
 	Bytes   int64  `json:"bytes"` // of one copy
-	Extra   int64  `json:"extra"` // of all copies but one
+	Total   int64  `json:"total"` // of all copies
+	// Extra is the size of all copies but one. It doesn't say that they are
+	// needless, or that deleting them would free that much. Reclaimable leaves
+	// out Linked paths, which share their storage with another one. It is
+	// missing when nobody looked at the storage, and still only an estimate.
+	Extra       int64    `json:"extra"`
+	Reclaimable *int64   `json:"reclaimable,omitempty"`
+	Linked      int      `json:"linked,omitempty"`
+	Notes       []string `json:"notes,omitempty"`
 }
 
 // Duplicates lists groups of equal files, those with the most extra bytes
 // first.
 func (c *Catalog) Duplicates(w Window) (Page[CopyRow], error) {
-	look := map[string]*relate.Group{}
-	if c.rel != nil {
-		for i := range c.rel.Copies {
-			g := &c.rel.Copies[i]
-			for _, id := range g.Files {
-				look[id] = g
-			}
-		}
-	}
 	var out []CopyRow
 	for _, files := range c.copies {
-		if len(files) < 2 {
-			continue
+		if len(files) > 1 {
+			out = append(out, c.copyRow(files))
 		}
-		f := &c.rows[files[0]]
-		x := CopyRow{ID: f.ID, Path: f.Path, Files: len(files), Bytes: f.Bytes, Extra: f.Bytes * int64(len(files)-1)}
-		if g := look[f.ID]; g != nil {
-			if n, ok := c.at[g.Look]; ok {
-				x.ID, x.Path, x.LookWhy = g.Look, c.rows[n].Path, g.LookWhy
-			}
-		}
-		out = append(out, x)
 	}
 	slices.SortFunc(out, func(a, b CopyRow) int { return cmp.Or(cmp.Compare(b.Extra, a.Extra), strings.Compare(a.Path, b.Path)) })
 	return Cut(out, w)

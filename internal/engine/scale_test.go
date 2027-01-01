@@ -33,6 +33,54 @@ func TestMeasureCatalog(t *testing.T) {
 	page := Window{Offset: len(c.rows) / 2, Limit: 200}
 	mid := c.rows[len(c.rows)/2].ID
 	group := c.Review().View().Items[0].ID
+	// The file with the most relations, and the largest group of equal files.
+	hub, most := mid, 0
+	for _, r := range c.rows {
+		n := 0
+		kins, err := c.Kins(r.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for kin, k := range kins {
+			if kin != KinEqual {
+				n += k
+			}
+		}
+		if n > most {
+			hub, most = r.ID, n
+		}
+	}
+	equal, err := c.Duplicates(Window{Limit: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	queries := map[string]func() error{}
+	if most > 0 {
+		out["relations of one file, most"] = most
+		kin, n := Kin(""), 0
+		kins, _ := c.Kins(hub)
+		for k, x := range kins {
+			if k != KinEqual && x > n {
+				kin, n = k, x
+			}
+		}
+		last := Window{Offset: max(0, n-10), Limit: 10}
+		links, err := c.Related(hub, kin, last)
+		if err != nil {
+			t.Fatal(err)
+		}
+		queries["the file with the most relations"] = func() error { _, err := c.File(hub); return err }
+		queries["its relations, last page"] = func() error { _, err := c.Related(hub, kin, last); return err }
+		queries["one relation"] = func() error { _, err := c.Link(links.Items[0].ID, Window{Limit: 25}); return err }
+	}
+	if equal.Total > 0 {
+		g := equal.Items[0]
+		out["files of one group, most"] = g.Files
+		queries["the largest group, last page"] = func() error {
+			_, err := c.CopyGroup(g.ID, Window{Offset: max(0, g.Files-25), Limit: 25})
+			return err
+		}
+	}
 	for name, f := range map[string]func() error{
 		"a page by path":           func() error { _, err := c.Files(FileQuery{Window: page}); return err },
 		"a page by proposed name":  func() error { _, err := c.Files(FileQuery{Sort: ByName, Window: page}); return err },
@@ -47,6 +95,9 @@ func TestMeasureCatalog(t *testing.T) {
 		"collections":              func() error { _, err := c.Collections(CollectionQuery{}, Window{Limit: 200}); return err },
 		"members":                  func() error { _, err := c.Members(group, Window{Limit: 200}); return err },
 	} {
+		queries[name] = f
+	}
+	for name, f := range queries {
 		worst := time.Duration(0)
 		for range 5 {
 			begin := time.Now()
