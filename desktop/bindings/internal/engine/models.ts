@@ -4,6 +4,62 @@
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
 import * as app$0 from "../app/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import * as relate$0 from "../relate/models.js";
+
+/**
+ * CopyGroup is one group of equal files with a page of its members. The member
+ * that is shown first comes first.
+ */
+export interface CopyGroup {
+    "group": CopyRow;
+    "members": Page<FileRow>;
+}
+
+/**
+ * CopyRow is one group of files with equal bytes. It doesn't say which one is
+ * the original or which one to keep.
+ */
+export interface CopyRow {
+    /**
+     * of one of the files; Copies lists the others
+     */
+    "id": string;
+    "path": string;
+
+    /**
+     * why this one is shown first
+     */
+    "lookWhy"?: string;
+    "files": number;
+
+    /**
+     * files with a name from their own evidence
+     */
+    "named": number;
+
+    /**
+     * of one copy
+     */
+    "bytes": number;
+
+    /**
+     * of all copies
+     */
+    "total": number;
+
+    /**
+     * Extra is the size of all copies but one. It doesn't say that they are
+     * needless, or that deleting them would free that much. Reclaimable leaves
+     * out Linked paths, which share their storage with another one. It is
+     * missing when nobody looked at the storage, and still only an estimate.
+     */
+    "extra": number;
+    "reclaimable"?: number | null;
+    "linked"?: number;
+    "notes"?: string[] | null;
+}
 
 /**
  * FileQuery chooses files. A list means any of its values, and an empty field
@@ -83,6 +139,129 @@ export interface FileRow {
 }
 
 /**
+ * Kin groups relations the way a person asks about them. It only sorts what
+ * relate found. Type, strength and reading stay beside it and say how much it
+ * means.
+ */
+export enum Kin {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = "",
+
+    /**
+     * the same bytes
+     */
+    KinEqual = "equal",
+
+    /**
+     * one is probably a copy of the other, whole or not, or both show one thing
+     */
+    KinCopy = "copy",
+
+    /**
+     * much in common, and nothing that says why
+     */
+    KinSimilar = "similar",
+
+    /**
+     * one is in the other
+     */
+    KinPart = "part",
+
+    /**
+     * versions, references and statements about another file
+     */
+    KinRelated = "related",
+};
+
+/**
+ * LinkDetail is everything about one relation or group.
+ */
+export interface LinkDetail {
+    "id": string;
+    "kin": Kin;
+    "type": string;
+    "strength": relate$0.Strength;
+    "reading"?: relate$0.Reading | null;
+    "evidence"?: relate$0.Evidence[] | null;
+    "conflicts"?: string[] | null;
+
+    /**
+     * what it does not mean
+     */
+    "limits"?: string[] | null;
+    "text"?: relate$0.TextOverlap | null;
+    "picture"?: relate$0.PictureOverlap | null;
+    "sharedBytes"?: number;
+
+    /**
+     * of versions: complete, partial or none
+     */
+    "order"?: string;
+
+    /**
+     * the first of StepsInAll
+     */
+    "steps"?: StepRow[] | null;
+    "stepsInAll"?: number;
+    "members": Page<LinkMember>;
+}
+
+/**
+ * LinkMember is a file of a relation or group.
+ */
+export interface LinkMember {
+    "file": FileRow;
+    "role": string;
+
+    /**
+     * Says is the version and date that a document states about itself.
+     */
+    "says"?: string;
+
+    /**
+     * Unlisted files are not in the analysis, so only their id is known.
+     */
+    "unlisted"?: boolean;
+}
+
+/**
+ * LinkRow is one relation or group, seen from one file.
+ */
+export interface LinkRow {
+    /**
+     * the same as in evidence.Borrowed.Link
+     */
+    "id": string;
+    "kin": Kin;
+
+    /**
+     * Type and Reading are the words of relate. Strength is that of what was
+     * compared or stated, and ReadingStrength that of the reading.
+     */
+    "type": string;
+    "strength": relate$0.Strength;
+    "reading"?: string;
+    "readingStrength"?: relate$0.Strength;
+    "role": string;
+
+    /**
+     * Other is the other file, where there is exactly one. Files counts others,
+     * and Missing those that the analysis doesn't list.
+     */
+    "other"?: FileRow | null;
+    "files": number;
+    "missing"?: number;
+    "conflicts"?: number;
+
+    /**
+     * Through is the copy of this file that was compared.
+     */
+    "through"?: string;
+}
+
+/**
  * Page is a part of a list.
  */
 export interface Page<T> {
@@ -155,3 +334,20 @@ export enum State {
      */
     Interrupted = "interrupted",
 };
+
+/**
+ * StepRow is an order that the documents state.
+ */
+export interface StepRow {
+    "earlier": FileRow;
+    "later": FileRow;
+    "because": string[] | null;
+}
+
+/**
+ * Window says which part of a list is wanted.
+ */
+export interface Window {
+    "offset": number;
+    "limit": number;
+}

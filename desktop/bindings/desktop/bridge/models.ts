@@ -3,15 +3,52 @@
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as app$0 from "../../internal/app/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as engine$0 from "../../internal/engine/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import * as evidence$0 from "../../internal/evidence/models.js";
 
+/**
+ * Evidence is what the reports say about one file.
+ */
 export interface Evidence {
+    "Row": engine$0.FileRow;
     "Why": string;
     "Check": string;
     "Abstain": string;
     "Support": string[] | null;
     "Conflicts": string[] | null;
     "Unverified": string[] | null;
+    "Alternatives": app$0.Alternative[] | null;
+    "Kins": { [_ in engine$0.Kin]?: number } | null;
+
+    /**
+     * the first of OffersInAll
+     */
+    "Offers": Offer[] | null;
+    "OffersInAll": number;
+}
+
+/**
+ * Offer is a name that a related file lends, with the way back to it.
+ */
+export interface Offer {
+    "Name": string;
+    "Use": evidence$0.Use;
+    "Source": engine$0.FileRow;
+    "Link": string;
+    "Relation": string;
+    "Reading": string;
+    "Strength": string;
+    "Verified": boolean;
+    "Why": string;
+    "Claims": evidence$0.Claim[] | null;
+    "LeftOut": string[] | null;
+    "Conflicts": string[] | null;
+    "Limits": string[] | null;
 }
 
 export interface Summary {

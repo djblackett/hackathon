@@ -8,5 +8,9 @@ export async function native(): Promise<Adapter> {
     close: service.Close,
     files: service.Files,
     inspect: service.Inspect,
+    duplicates: service.Duplicates,
+    copies: service.Copies,
+    related: service.Related,
+    link: service.Link,
   }
 }

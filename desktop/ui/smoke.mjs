@@ -17,7 +17,7 @@ try {
           contentType: 'text/javascript',
           body: `
    let session=0
-   export const Call={async ByName(name,s,q){
+   export const Call={async ByName(name,s,q,kin,w){
     switch(name.split('.').at(-1)){
      case 'Open':return {Session:++session,Complete:true,Roots:['<iframe src="https://example.com">']}
      case 'Close':return
@@ -26,7 +26,9 @@ try {
       return {total:100000,offset:q.offset,items:Array.from({length:q.limit},(_,i)=>({
        id:String(i+q.offset),path:'<img src=x>写真'+q.text+(i+q.offset),proposed:'invoice',format:'jpeg'
       }))}
-     case 'Inspect':return {Support:['<script>alert(1)</script>']}
+     case 'Inspect':return {Row:{id:s,path:'<img src=x>'+s,bytes:1},Support:['<script>alert(1)</script>'],Kins:{part:1},OffersInAll:1,
+      Offers:[{Name:'<b>name</b>\u202e',Use:'later use',Source:{},Link:'relation-1',Relation:'<i>later</i>',Strength:'<u>s</u>',Why:'<style>*{display:none}</style>'}]}
+     case 'Related':return {total:1,offset:0,items:[{id:'relation-1',type:'<iframe src=x>',strength:'<u>s</u>',role:'from',files:1}]}
      default:throw Error('unbound')
     }
    }}`,
@@ -50,6 +52,8 @@ try {
     await first.press('ArrowDown')
     await page.keyboard.press('Enter')
     await page.getByText('<script>alert(1)</script>').waitFor()
+    await page.getByText('<b>name</b>[U+202e]').waitFor()
+    await page.getByText('has the relation “<iframe src=x>” with').waitFor()
     const metrics = await page.evaluate(async () => {
       const box = document.querySelector('.scroll')
       const frames = []
@@ -70,7 +74,7 @@ try {
     )
     await page.getByText('Next', { exact: true }).click()
     await page.getByText('<img src=x>写真50', { exact: true }).waitFor()
-    const input = page.locator('input')
+    const input = page.getByRole('searchbox')
     await first.press('Enter')
     await page.keyboard.press('ArrowRight')
     assert.equal(await page.evaluate(() => document.activeElement.id), 'evidence')
@@ -100,7 +104,7 @@ try {
     await first.waitFor()
     await page.waitForTimeout(450)
     assert.doesNotMatch(await first.innerText(), /slow/)
-    assert.equal(await page.locator('iframe,img').count(), 0)
+    assert.equal(await page.locator('iframe,img,style,b:has-text("name")').count(), 0)
     assert.deepEqual(requests, [])
     assert.deepEqual(errors, [])
   }

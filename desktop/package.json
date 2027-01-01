@@ -3,8 +3,10 @@
   "type": "module",
   "scripts": {
     "build": "tsc --noEmit && esbuild ui/main.tsx --bundle --format=esm --external:/wails/runtime.js --minify --outfile=out/app.js",
+    "build:measure": "npm run build && esbuild ui/measure.ts --bundle --format=esm --external:/wails/runtime.js --minify --outfile=out/measure.js",
     "test": "node --test ui/*.test.ts",
-    "smoke": "node ui/smoke.mjs"
+    "smoke": "node ui/smoke.mjs",
+    "explore": "node ui/explore.mjs"
   },
   "dependencies": {
     "react": "19.2.3",

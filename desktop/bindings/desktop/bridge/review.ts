@@ -17,14 +17,48 @@ export function Close(): $CancellablePromise<void> {
     return $Call.ByName("github.com/djblackett/bootdev-hackathon/desktop/bridge.Review.Close");
 }
 
+/**
+ * Copies returns the group of a file with a page of its members.
+ */
+export function Copies(session: number, id: string, w: engine$0.Window): $CancellablePromise<engine$0.CopyGroup> {
+    return $Call.ByName("github.com/djblackett/bootdev-hackathon/desktop/bridge.Review.Copies", session, id, w);
+}
+
+/**
+ * Duplicates lists groups of equal files.
+ */
+export function Duplicates(session: number, w: engine$0.Window): $CancellablePromise<engine$0.Page<engine$0.CopyRow>> {
+    return $Call.ByName("github.com/djblackett/bootdev-hackathon/desktop/bridge.Review.Duplicates", session, w);
+}
+
+/**
+ * Files lists one page of files.
+ */
 export function Files(session: number, q: engine$0.FileQuery): $CancellablePromise<engine$0.Page<engine$0.FileRow>> {
     return $Call.ByName("github.com/djblackett/bootdev-hackathon/desktop/bridge.Review.Files", session, q);
 }
 
+/**
+ * Inspect reads the evidence of one file.
+ */
 export function Inspect(session: number, id: string): $CancellablePromise<$models.Evidence> {
     return $Call.ByName("github.com/djblackett/bootdev-hackathon/desktop/bridge.Review.Inspect", session, id);
 }
 
+/**
+ * Link returns the evidence of one relation with a page of its files.
+ */
+export function Link(session: number, id: string, w: engine$0.Window): $CancellablePromise<engine$0.LinkDetail> {
+    return $Call.ByName("github.com/djblackett/bootdev-hackathon/desktop/bridge.Review.Link", session, id, w);
+}
+
 export function Open(): $CancellablePromise<$models.Summary | null> {
     return $Call.ByName("github.com/djblackett/bootdev-hackathon/desktop/bridge.Review.Open");
+}
+
+/**
+ * Related lists relations of a file of one kind.
+ */
+export function Related(session: number, id: string, kin: engine$0.Kin, w: engine$0.Window): $CancellablePromise<engine$0.Page<engine$0.LinkRow>> {
+    return $Call.ByName("github.com/djblackett/bootdev-hackathon/desktop/bridge.Review.Related", session, id, kin, w);
 }
