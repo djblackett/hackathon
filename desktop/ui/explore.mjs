@@ -68,9 +68,12 @@ await run([{ files: 6000, equal: 2000, hub: 1500 }, { files: 300, equal: 3, hub:
   await find(made.Hub)
   await aside.getByRole('heading', { name: 'Similar · 1499' }).waitFor()
   assert.equal(await aside.locator('.links li').count(), 10)
+  const first = await aside.locator('.links li .to').first().innerText()
   await aside.getByLabel('Go to').fill('1234')
   await aside.getByLabel('Go to').press('Enter')
   const line = aside.locator('.links li').nth(3)
+  // "Not busy" is also true before the page has asked. So wait for other rows.
+  await page.waitForFunction((t) => document.querySelector('.view:not([hidden]) aside .links li .to')?.innerText !== t, first)
   await page.waitForFunction(() => document.querySelector('.view:not([hidden]) aside section')?.getAttribute('aria-busy') === 'false')
   assert.deepEqual(calls.at(-1).args.at(-1), { offset: 1230, limit: 10 })
   const other = await line.locator('.to').innerText()
