@@ -4,6 +4,7 @@
 #include <winrt/Windows.Storage.Streams.h>
 #include <winrt/Windows.Foundation.h>
 #include <shcore.h>
+#include <shlwapi.h>
 #include <cmath>
 #include <cstdio>
 
@@ -12,15 +13,29 @@ using namespace Windows::Data::Pdf;
 using namespace Windows::Storage::Streams;
 
 int wmain(int argc, wchar_t** argv) try {
-    if (argc != 4) return 1;
-    auto number = _wtoi(argv[2]);
-    auto side = _wtoi(argv[3]);
+    if (argc != 4 && argc != 5) return 1;
+    auto number = _wtoi(argv[argc - 2]);
+    auto side = _wtoi(argv[argc - 1]);
     if (number < 1 || number > 100000 || side < 16 || side > 2048) return 1;
 
     init_apartment(apartment_type::multi_threaded);
     IRandomAccessStream input{nullptr};
-    check_hresult(CreateRandomAccessStreamOnFile(argv[1], STGM_READ,
-        guid_of<IRandomAccessStream>(), put_abi(input)));
+    if (argc == 5) {
+        // A read-only section with the verified bytes. No file is opened.
+        auto section = reinterpret_cast<HANDLE>(_wcstoui64(argv[1], nullptr, 10));
+        auto size = wcstoul(argv[2], nullptr, 10);
+        if (!size || size > 64u << 20) return 1;
+        auto view = static_cast<const BYTE*>(MapViewOfFile(section, FILE_MAP_READ, 0, 0, size));
+        if (!view) return 9;
+        com_ptr<IStream> memory;
+        memory.attach(SHCreateMemStream(view, size));
+        if (!memory) return 9;
+        check_hresult(CreateRandomAccessStreamOverStream(memory.get(), BSOS_DEFAULT,
+            guid_of<IRandomAccessStream>(), put_abi(input)));
+    } else {
+        check_hresult(CreateRandomAccessStreamOnFile(argv[1], STGM_READ,
+            guid_of<IRandomAccessStream>(), put_abi(input)));
+    }
     auto pdf = PdfDocument::LoadFromStreamAsync(input).get();
     auto count = pdf.PageCount();
     if (number > count) return 2;

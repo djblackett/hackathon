@@ -11,7 +11,6 @@ import (
 	_ "image/png"
 	"io"
 	"net/http"
-	"os"
 	"regexp"
 	"sort"
 	"strings"
@@ -19,6 +18,7 @@ import (
 	"github.com/djblackett/bootdev-hackathon/internal/evidence"
 	"github.com/djblackett/bootdev-hackathon/internal/extractors"
 	"github.com/djblackett/bootdev-hackathon/internal/filetype"
+	"github.com/djblackett/bootdev-hackathon/internal/source"
 )
 
 const textPreviewLimit = 2000
@@ -379,7 +379,7 @@ func nativeConfidence(d filetype.Detection) float64 {
 }
 
 func imageEvidence(path string) *evidence.ImageEvidence {
-	f, err := os.Open(path)
+	f, err := source.Open(path)
 	if err != nil {
 		return nil
 	}

@@ -2,11 +2,11 @@ package extractors
 
 import (
 	"errors"
-	"os"
 	"strings"
 	"time"
 
 	"github.com/djblackett/bootdev-hackathon/internal/evidence"
+	"github.com/djblackett/bootdev-hackathon/internal/source"
 	"github.com/ledongthuc/pdf"
 )
 
@@ -37,7 +37,7 @@ func SurveyPDF(path string, enough func(text string) bool) (s PDFSurvey, err err
 			err = errors.New("invalid PDF")
 		}
 	}()
-	f, err := os.Open(path)
+	f, err := source.Open(path)
 	if err != nil {
 		return s, err
 	}

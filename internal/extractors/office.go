@@ -1,7 +1,6 @@
 package extractors
 
 import (
-	"archive/zip"
 	"encoding/xml"
 	"fmt"
 	"io"
@@ -10,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/djblackett/bootdev-hackathon/internal/evidence"
+	"github.com/djblackett/bootdev-hackathon/internal/source"
 )
 
 type officeExtractor struct{}
@@ -32,7 +32,7 @@ func (officeExtractor) Extract(path string) (string, error) {
 }
 
 func (officeExtractor) ExtractInfo(path string) (info ExtractedFileInfo, err error) {
-	zr, err := zip.OpenReader(path)
+	zr, err := source.OpenZip(path)
 	if err != nil {
 		return ExtractedFileInfo{}, err
 	}

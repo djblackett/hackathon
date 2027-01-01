@@ -9,10 +9,10 @@ import (
 	"errors"
 	"image"
 	"io"
-	"os"
 	"slices"
 
 	"github.com/djblackett/bootdev-hackathon/internal/evidence"
+	"github.com/djblackett/bootdev-hackathon/internal/source"
 )
 
 // Opened is a decoded picture with what is needed to compare it.
@@ -42,7 +42,7 @@ func Open(ctx context.Context, path string, lim Limits) (Opened, error) {
 
 // read returns at most one byte more than limit.
 func read(path string, limit int64) ([]byte, error) {
-	f, err := os.Open(path)
+	f, err := source.Open(path)
 	if err != nil {
 		return nil, err
 	}
@@ -64,7 +64,7 @@ func read(path string, limit int64) ([]byte, error) {
 // the coefficients of a progressive JPEG, and two more decodes, because repairs
 // compare two and leave a third to be collected. It is 0 for files that will not be decoded.
 func Need(path string, lim Limits) int64 {
-	st, err := os.Stat(path)
+	st, err := source.Stat(path)
 	if err != nil || st.Size() > lim.FileBytes {
 		return 0
 	}

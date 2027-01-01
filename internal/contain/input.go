@@ -5,22 +5,27 @@ package contain
 import (
 	"context"
 	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"io"
 	"os"
-	"path/filepath"
 	"strconv"
 	"strings"
+
+	"github.com/djblackett/bootdev-hackathon/internal/source"
 )
 
-const maxInput = 64 << 20
+const (
+	maxInput = 64 << 20
+	// badStart is the exit status of a worker that could not restrict itself.
+	badStart = 125
+)
 
 var errRefused = errors.New("a verified single local input is required")
 
 // Inspect rejects unsupported paths before catalog comparison. The broker
-// repeats the check on the handle used to deliver the input.
+// repeats the check on the handle that it reads the input from.
 func Inspect(path string) (os.FileInfo, error) {
 	f, err := openSource(path)
 	if err != nil {
@@ -30,97 +35,91 @@ func Inspect(path string) (os.FileInfo, error) {
 	return f.Stat()
 }
 
-// A private, read-only snapshot accommodates parsers which reopen by path.
-// Check the bytes actually delivered, including after any earlier catalog check.
-func snapshot(ctx context.Context, r Request, to string) error {
-	if len(r.SHA256) != 64 {
-		return errRefused
+// load copies a source into memory that only this process can write to, and
+// compares it there. Nothing that happens to the file afterwards matters.
+func load(ctx context.Context, r Request, name string) (*input, error) {
+	want, err := hex.DecodeString(r.SHA256)
+	if err != nil || len(want) != sha256.Size {
+		return nil, errRefused
 	}
 	f, err := openSource(r.Source)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	defer f.Close()
-	out, err := os.OpenFile(to, os.O_CREATE|os.O_WRONLY|os.O_EXCL, 0600)
+	st, err := f.Stat()
+	if err != nil || st.Size() > maxInput {
+		return nil, errRefused
+	}
+	return fill(st.Size(), name, func(b []byte) error {
+		for done := 0; done < len(b); {
+			if err := ctx.Err(); err != nil {
+				return err
+			}
+			n, err := io.ReadFull(f, b[done:min(done+1<<20, len(b))])
+			if done += n; err != nil {
+				return errRefused // shorter than it was
+			}
+		}
+		var more [1]byte
+		if n, err := f.Read(more[:]); n != 0 || err != io.EOF {
+			return errRefused
+		}
+		if sha256.Sum256(b) != [sha256.Size]byte(want) {
+			return errRefused
+		}
+		return nil
+	})
+}
+
+func seal(data []byte, name string) (*input, error) {
+	return fill(int64(len(data)), name, func(b []byte) error { copy(b, data); return nil })
+}
+
+// The restrictions come before everything that this program does by itself.
+func init() {
+	where := os.Getenv(inputEnv)
+	if where == "" || len(os.Args) < 2 || !strings.HasPrefix(os.Args[1], workerPrefix) {
+		return
+	}
+	os.Unsetenv(inputEnv)
+	if err := receive(where); err != nil {
+		os.Exit(badStart)
+	}
+	if os.Args[1] == checkFlag {
+		f, err := source.Open("check")
+		if err != nil {
+			os.Exit(badStart)
+		}
+		if _, err = io.Copy(os.Stdout, f); err != nil {
+			os.Exit(badStart)
+		}
+		os.Exit(0)
+	}
+}
+
+func receive(where string) error {
+	part := strings.SplitN(where, ":", 3)
+	if len(part) != 3 {
+		return errors.New("no input")
+	}
+	at, err := strconv.ParseUint(part[0], 10, 64)
+	size, err2 := strconv.ParseInt(part[1], 10, 64)
+	if err != nil || err2 != nil || size < 0 || size > maxInput {
+		return errors.New("no input")
+	}
+	data, err := view(uintptr(at), int(size))
 	if err != nil {
 		return err
 	}
-	defer out.Close()
-	sum := sha256.New()
-	buf := make([]byte, 64<<10)
-	for copied := int64(0); ; {
-		if err := ctx.Err(); err != nil {
-			return err
-		}
-		n, err := f.Read(buf)
-		copied += int64(n)
-		if copied > maxInput {
-			return errRefused
-		}
-		if n > 0 {
-			if _, e := out.Write(buf[:n]); e != nil {
-				return e
-			}
-			sum.Write(buf[:n])
-		}
-		if err == io.EOF {
-			break
-		}
-		if err != nil || n == 0 {
-			return errRefused
-		}
-	}
-	if err := out.Close(); err != nil {
-		return err
-	}
-	if fmt.Sprintf("%x", sum.Sum(nil)) != r.SHA256 {
-		return errRefused
-	}
-	return nil
+	source.Hold(part[2], data)
+	return restrict()
 }
 
-func plan(r Request, dir string) (path string, args []string, input []byte, limit int64, memory uintptr, err error) {
-	ext := strings.ToLower(filepath.Ext(r.Source))
-	if len(ext) > 12 || strings.Trim(ext, ".abcdefghijklmnopqrstuvwxyz0123456789") != "" {
-		ext = ".bin"
+// encode writes the message for a worker.
+func encode(message any) ([]byte, error) {
+	if message == nil {
+		return nil, nil
 	}
-	path = filepath.Join(dir, "input"+ext)
-	var message any
-	limit = 16 << 20
-	memory = uintptr(1 << 30)
-	switch r.Capability {
-	case Image:
-		if r.Side < 16 || r.Side > 2048 {
-			return "", nil, nil, 0, 0, ErrUnsupported
-		}
-		args = []string{"--internal-preview"}
-		message = struct {
-			Path string
-			Side int
-		}{path, r.Side}
-	case Document:
-		if r.TextLimit < 1 || r.TextLimit > 1<<20 {
-			return "", nil, nil, 0, 0, ErrUnsupported
-		}
-		args = []string{"--internal-native"}
-		message = struct {
-			Path  string
-			Limit int
-		}{path, r.TextLimit}
-		limit = 4 << 20
-	case PDF:
-		if r.Page < 1 || r.Page > 100000 || r.Side < 16 || r.Side > 2048 {
-			return "", nil, nil, 0, 0, ErrUnsupported
-		}
-		args = []string{path, strconv.Itoa(r.Page), strconv.Itoa(r.Side)}
-		limit = 20<<20 + 4
-		memory = 768 << 20
-	default:
-		return "", nil, nil, 0, 0, ErrUnsupported
-	}
-
-	if message != nil {
-		input, err = json.Marshal(message)
-	}
-	return
+	return json.Marshal(message)
 }

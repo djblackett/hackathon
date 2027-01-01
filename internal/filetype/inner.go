@@ -4,7 +4,8 @@ import (
 	"bytes"
 	"encoding/binary"
 	"io"
-	"os"
+
+	"github.com/djblackett/bootdev-hackathon/internal/source"
 )
 
 // InnerDirectory warns that a file only seems to be readable: what ordinary
@@ -15,7 +16,7 @@ const InnerDirectory = "the directory at its end belongs to a file inside it"
 // behind an embedded archive. Ordinary parsers look for a directory from the
 // end, so they take the embedded file for the whole. It reads the last bytes
 // only, and no number in them decides how much.
-func borrowedDirectory(f *os.File) bool {
+func borrowedDirectory(f source.File) bool {
 	st, err := f.Stat()
 	if err != nil || !st.Mode().IsRegular() || st.Size() < 30+22 {
 		return false

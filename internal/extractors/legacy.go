@@ -4,10 +4,10 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"os"
 	"strings"
 
 	"github.com/djblackett/bootdev-hackathon/internal/evidence"
+	"github.com/djblackett/bootdev-hackathon/internal/source"
 	"github.com/richardlehane/mscfb"
 	"github.com/richardlehane/msoleps"
 )
@@ -22,7 +22,7 @@ func legacyInfo(path string) (info ExtractedFileInfo, err error) {
 			err = errors.New("invalid compound properties")
 		}
 	}()
-	f, err := os.Open(path)
+	f, err := source.Open(path)
 	if err != nil {
 		return info, err
 	}

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { back, collectionQuery, go, Latest, initial, initialCollections, leave, own, pageOf, phrase, place, query, reading, safe, short, size, slots, visit, type Trip, zoom } from './state.ts'
+import { back, collectionQuery, go, Latest, initial, initialCollections, leave, own, pageOf, phrase, restricted, place, query, reading, safe, short, size, slots, visit, type Trip, zoom } from './state.ts'
 
 test('rapid changes discard late successes, errors and closed workspace results', async () => {
   const lane = new Latest()
@@ -103,4 +103,19 @@ test('larger and smaller text', () => {
   assert.equal(zoom(2, '-'), 1.75)
   assert.equal(zoom(2, '0'), 1)
   assert.equal(zoom(2, 'a'), undefined)
+})
+
+test('a restriction is never claimed when it is off, broken or incomplete', () => {
+  const workers = [
+    { name: 'picture', contained: true },
+    { name: 'page', contained: false, why: 'no renderer' },
+  ]
+  const off = restricted({ requested: false, ready: false, workers, failed: 0, left: 0 })
+  assert.match(off.text, /has your rights/)
+  assert.equal(off.warn, false)
+  const broken = restricted({ requested: true, ready: false, why: 'no kernel support', workers, failed: 0, left: 0 })
+  assert.match(broken.text, /no previews: no kernel support/)
+  assert.equal(broken.warn, true)
+  const on = restricted({ requested: true, ready: true, workers, failed: 0, left: 0 })
+  assert.match(on.text, /restricted processes\. Not available in it: page \(no renderer\)/)
 })

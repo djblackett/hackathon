@@ -54,7 +54,16 @@ const (
 type Image struct {
 	preview.Picture
 	Compared Compared `json:"compared"`
+	// Contained means that the system kept the reader from everything else.
+	Contained bool `json:"contained"`
 }
+
+// Restrictions is what the system keeps readers of previews from.
+type Restrictions = contain.Status
+
+// Containment says whether previews are made by restricted processes here, and
+// which kinds can't be. It reads no file.
+func Containment(ctx context.Context) Restrictions { return contain.Check(ctx) }
 
 // Origin says where text comes from.
 type Origin string
@@ -77,7 +86,9 @@ type Text struct {
 	Format   string   `json:"format,omitempty"`
 	Origin   Origin   `json:"origin,omitempty"`
 	Compared Compared `json:"compared"`
-	Text     string   `json:"text,omitempty"`
+	// Contained means that the system kept the reader from everything else.
+	Contained bool   `json:"contained"`
+	Text      string `json:"text,omitempty"`
 	// Partial means that there is or may be more, and Limits say why.
 	Partial bool     `json:"partial"`
 	Limits  []string `json:"limits,omitempty"`
@@ -148,6 +159,9 @@ func (c *Catalog) source(ctx context.Context, id string) (source, error) {
 	}
 	if contain.Enabled() {
 		s.st, err = contain.Inspect(f.Path)
+		if errors.Is(err, contain.ErrUnsupported) {
+			return source{}, stopped(ctx, err)
+		}
 		if err != nil || s.st.Size() != f.Bytes || len(f.content) != 64 {
 			return source{}, Refusal{"Contained preview needs a small local file with a full checksum."}
 		}
@@ -230,7 +244,7 @@ func (c *Catalog) draw(ctx context.Context, id string, by func(*preview.Reader, 
 	if err != nil {
 		return Image{}, stopped(ctx, err)
 	}
-	return Image{p, s.compared}, s.still()
+	return Image{p, s.compared, contain.Enabled()}, s.still()
 }
 
 // stopped tells of a reader that gave no answer.
@@ -238,6 +252,10 @@ func stopped(ctx context.Context, err error) error {
 	switch {
 	case ctx.Err() != nil:
 		return ctx.Err()
+	case errors.Is(err, contain.ErrUnsupported):
+		return Refusal{"Contained mode is on, and there is no restricted reader for this here. The file is not read in another way."}
+	case errors.Is(err, contain.ErrStart):
+		return Refusal{"The restricted reader could not be started. The file is not read in another way."}
 	case errors.Is(err, context.DeadlineExceeded):
 		return Refusal{"Reading the file took too long and was stopped."}
 	}
@@ -261,7 +279,7 @@ func (c *Catalog) Text(ctx context.Context, id string) (Text, error) {
 		return Text{}, stopped(ctx, err)
 	}
 	o := cmp.Or(ev.Observations, &evidence.Observations{})
-	out := Text{Status: ShowText, Format: cmp.Or(ev.DetectedMIME, s.Format), Compared: s.compared, Origin: Extracted}
+	out := Text{Status: ShowText, Format: cmp.Or(ev.DetectedMIME, s.Format), Compared: s.compared, Contained: contain.Enabled(), Origin: Extracted}
 	switch {
 	case o.Format == "pdf":
 		out.Origin = TextLayer

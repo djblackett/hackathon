@@ -6,7 +6,7 @@
     "build:measure": "npm run build && esbuild ui/measure.ts --bundle --format=esm --external:/wails/runtime.js --minify --outfile=out/measure.js",
     "test": "node --test ui/*.test.ts",
     "smoke": "node ui/smoke.mjs",
-    "explore": "node ui/explore.mjs && node ui/views.mjs && node ui/previews.mjs"
+    "explore": "node ui/explore.mjs && node ui/views.mjs && node ui/previews.mjs && node ui/contained.mjs"
   },
   "dependencies": {
     "react": "19.2.3",

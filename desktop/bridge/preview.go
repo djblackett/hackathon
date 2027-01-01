@@ -142,6 +142,14 @@ func (r *Review) Text(session, number int, id string) (engine.Text, error) {
 		func(why string) engine.Text { return engine.Text{Status: string(preview.None), Why: why} })
 }
 
+// Containment says whether the system restricts the process that a preview is
+// made in. It starts one without a file, so a fault shows before any is opened.
+func (r *Review) Containment() engine.Restrictions {
+	ctx, stop := context.WithTimeout(context.Background(), 10*time.Second)
+	defer stop()
+	return engine.Containment(ctx)
+}
+
 // StopPreview ends the preview with this number, as nobody looks at it any more.
 func (r *Review) StopPreview(number int) { r.looks.end(number) }
 

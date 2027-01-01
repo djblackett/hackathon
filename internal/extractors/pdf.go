@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"io"
 	"math"
-	"os"
 	"strings"
 	"time"
 	"unicode"
@@ -14,6 +13,7 @@ import (
 
 	"github.com/djblackett/bootdev-hackathon/internal/evidence"
 	"github.com/djblackett/bootdev-hackathon/internal/salvage"
+	"github.com/djblackett/bootdev-hackathon/internal/source"
 	"github.com/ledongthuc/pdf"
 )
 
@@ -37,7 +37,7 @@ func (pdfExtractor) ExtractInfo(path string) (info ExtractedFileInfo, err error)
 			err = errors.New("invalid PDF")
 		}
 	}()
-	f, err := os.Open(path)
+	f, err := source.Open(path)
 	if err != nil {
 		return info, err
 	}
@@ -191,7 +191,7 @@ func hasForm(page pdf.Page) bool {
 // otherReading reads the leading pages with the code made for damaged files,
 // which follows the letter tables and widths of every font. The result is
 // empty, and never nil, if it can't do that reliably.
-func otherReading(f *os.File, size int64) map[int][]evidence.Block {
+func otherReading(f source.File, size int64) map[int][]evidence.Block {
 	out := map[int][]evidence.Block{}
 	b := make([]byte, size)
 	if n, err := f.ReadAt(b, 0); err != nil && err != io.EOF || int64(n) != size {

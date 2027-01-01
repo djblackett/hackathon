@@ -7,10 +7,11 @@ import (
 	"encoding/csv"
 	"encoding/json"
 	"io"
-	"os"
 	"path/filepath"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/djblackett/bootdev-hackathon/internal/source"
 )
 
 const sampleSize = 8192
@@ -41,7 +42,7 @@ func detect(path string, recovery bool) Detection {
 		Extension: ext,
 	}
 
-	f, err := os.Open(path)
+	f, err := source.Open(path)
 	if err != nil {
 		detection.Warning = err.Error()
 		return detection
@@ -143,7 +144,7 @@ func detect(path string, recovery bool) Detection {
 }
 
 func detectZipContainer(path string) (string, string) {
-	zr, err := zip.OpenReader(path)
+	zr, err := source.OpenZip(path)
 	if err != nil {
 		return "unknown", ""
 	}
@@ -196,7 +197,7 @@ func detectZipContainer(path string) (string, string) {
 }
 
 func detectGzipContainer(path string) (string, string) {
-	f, err := os.Open(path)
+	f, err := source.Open(path)
 	if err != nil {
 		return "unknown", ""
 	}

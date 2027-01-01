@@ -22,5 +22,6 @@ export async function native(): Promise<Adapter> {
     page: service.Page,
     text: service.Text,
     stopPreview: service.StopPreview,
+    containment: service.Containment,
   }
 }

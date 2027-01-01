@@ -9,6 +9,9 @@ import * as app$0 from "../app/models.js";
 import * as collect$0 from "../collect/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as contain$0 from "../contain/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as preview$0 from "../preview/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
@@ -575,6 +578,11 @@ export interface Image {
     "pages"?: number;
     "jpeg"?: string | null;
     "compared": Compared;
+
+    /**
+     * Contained means that the system kept the reader from everything else.
+     */
+    "contained": boolean;
 }
 
 /**
@@ -932,6 +940,11 @@ export interface RelatedCount {
 }
 
 /**
+ * Restrictions is what the system keeps readers of previews from.
+ */
+export type Restrictions = contain$0.Status;
+
+/**
  * Sort orders files.
  */
 export enum Sort {
@@ -1023,6 +1036,11 @@ export interface Text {
     "format"?: string;
     "origin"?: Origin;
     "compared": Compared;
+
+    /**
+     * Contained means that the system kept the reader from everything else.
+     */
+    "contained": boolean;
     "text"?: string;
 
     /**

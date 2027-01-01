@@ -17,9 +17,6 @@ const countTime = 5 * time.Second
 // drawPage is the worker's platform boundary. Both backends consume the same
 // bounded request and return a newly encoded Picture.
 func drawPage(j job) Picture {
-	if len(j.Raster) > 0 {
-		return Picture{Status: None, Why: "Contained rendering unavailable"}
-	}
 	return popplerPage(j)
 }
 

@@ -1,7 +1,6 @@
 package extractors
 
 import (
-	"archive/zip"
 	"context"
 	"encoding/xml"
 	"io"
@@ -10,6 +9,7 @@ import (
 
 	"github.com/djblackett/bootdev-hackathon/internal/evidence"
 	"github.com/djblackett/bootdev-hackathon/internal/salvage"
+	"github.com/djblackett/bootdev-hackathon/internal/source"
 )
 
 type openDocumentExtractor struct{}
@@ -38,7 +38,7 @@ func (openDocumentExtractor) Extract(path string) (string, error) {
 // ExtractInfo reads a document with the rules that also read what is left of a
 // damaged one.
 func (openDocumentExtractor) ExtractInfo(path string) (ExtractedFileInfo, error) {
-	zr, err := zip.OpenReader(path)
+	zr, err := source.OpenZip(path)
 	if err != nil {
 		return ExtractedFileInfo{}, err
 	}

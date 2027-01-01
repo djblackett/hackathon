@@ -32,6 +32,14 @@ export function Collections(session: number, q: engine$0.CollectionQuery, w: eng
 }
 
 /**
+ * Containment says whether the system restricts the process that a preview is
+ * made in. It starts one without a file, so a fault shows before any is opened.
+ */
+export function Containment(): $CancellablePromise<engine$0.Restrictions> {
+    return $Call.ByName("github.com/djblackett/bootdev-hackathon/desktop/bridge.Review.Containment");
+}
+
+/**
  * Copies returns the group of a file with a page of its members.
  */
 export function Copies(session: number, id: string, w: engine$0.Window): $CancellablePromise<engine$0.CopyGroup> {

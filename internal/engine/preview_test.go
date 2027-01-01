@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"image/jpeg"
+	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -21,6 +22,7 @@ import (
 	"github.com/djblackett/bootdev-hackathon/internal/contain"
 	"github.com/djblackett/bootdev-hackathon/internal/engine/enginetest/corpus"
 	"github.com/djblackett/bootdev-hackathon/internal/evidence"
+	"github.com/djblackett/bootdev-hackathon/internal/parts/partstest"
 	"github.com/djblackett/bootdev-hackathon/internal/preview"
 	"github.com/djblackett/bootdev-hackathon/internal/utils"
 )
@@ -442,5 +444,59 @@ func TestContainedCatalog(t *testing.T) {
 	}
 	if !reflect.DeepEqual(before, digests(t, p.files)) {
 		t.Fatal("source changed")
+	}
+}
+
+// The restricted readers hold the file in memory and open no path. What they
+// show has to be what the ordinary ones show, for broken files too.
+func TestContainedReadersShowTheSame(t *testing.T) {
+	t.Setenv("FILE_REVIEW_CONTAINED", "1")
+	if r := Containment(t.Context()); !r.Ready {
+		t.Skip("no restricted readers here: ", r.Why)
+	}
+	t.Setenv("FILE_REVIEW_CONTAINED", "0")
+	files := corpus.Ordinary()
+	maps.Copy(files, corpus.Hostile())
+	files["letter.docx"] = partstest.Docx("The harbour office writes again.")
+	files["archive.zip"] = partstest.Zip(partstest.E("a.txt", []byte("one")))
+	files["table.csv"] = []byte("harbour,ships\nnorth,3\n")
+	files["old.rtf"] = []byte(`{\rtf1\ansi The harbour master.}`)
+	c, p, id := shown(t, files)
+	before := digests(t, p.files)
+	same, refused := 0, 0
+	for name := range files {
+		key := id(name)
+		t.Setenv("FILE_REVIEW_CONTAINED", "0")
+		picture, pictureErr := c.Picture(t.Context(), key, 300)
+		text, textErr := c.Text(t.Context(), key)
+		t.Setenv("FILE_REVIEW_CONTAINED", "1")
+		picture2, pictureErr2 := c.Picture(t.Context(), key, 300)
+		text2, textErr2 := c.Text(t.Context(), key)
+		if (pictureErr == nil) != (pictureErr2 == nil) || (textErr == nil) != (textErr2 == nil) {
+			t.Errorf("%s: picture %v, contained %v; text %v, contained %v", name, pictureErr, pictureErr2, textErr, textErr2)
+			continue
+		}
+		if picture.Contained || text.Contained || pictureErr2 == nil && !picture2.Contained || textErr2 == nil && !text2.Contained {
+			t.Errorf("%s: a preview does not say how it was made", name)
+		}
+		picture2.Contained, text2.Contained = false, false
+		if !reflect.DeepEqual(picture, picture2) {
+			t.Errorf("%s: another picture: %d and %d bytes, %q %q", name, len(picture.JPEG), len(picture2.JPEG), picture.Why, picture2.Why)
+		}
+		if text.Origin == Fragments || strings.HasPrefix(text2.Why, "Recovery of fragments") {
+			refused++ // documented: contained mode has no reader for fragments
+			if text2.Text != "" || len(text2.Pieces) > 0 || text2.Why == "" {
+				t.Errorf("%s: fragments without a restricted reader: %+v", name, text2)
+			}
+			continue
+		}
+		if !reflect.DeepEqual(text, text2) {
+			t.Errorf("%s: another text:\n%.300q\n%.300q", name, fmt.Sprint(text), fmt.Sprint(text2))
+		}
+		same++
+	}
+	t.Log("same", same, "without fragments", refused)
+	if same < 20 || !reflect.DeepEqual(before, digests(t, p.files)) {
+		t.Errorf("%d files compared, or a source changed", same)
 	}
 }

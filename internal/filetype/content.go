@@ -5,13 +5,14 @@ import (
 	"encoding/binary"
 	"errors"
 	"io"
-	"os"
 	"strings"
 	"unicode/utf8"
 
 	"github.com/richardlehane/mscfb"
 	"golang.org/x/text/encoding/charmap"
 	"golang.org/x/text/encoding/unicode"
+
+	"github.com/djblackett/bootdev-hackathon/internal/source"
 )
 
 func validPDFHeader(b []byte) bool {
@@ -74,7 +75,7 @@ func signature(b []byte) (string, string) {
 	return "", ""
 }
 
-func legacySubtype(f *os.File) (sub string, damaged bool) {
+func legacySubtype(f source.File) (sub string, damaged bool) {
 	defer func() {
 		if recover() != nil {
 			sub = ""
@@ -107,7 +108,7 @@ func legacySubtype(f *os.File) (sub string, damaged bool) {
 
 // An unreadable FAT can leave the first directory sector intact. Only
 // recognize an exact root child stream. Never follow chains or read bodies.
-func partialDirectory(f *os.File) string {
+func partialDirectory(f source.File) string {
 	var header [512]byte
 	if _, err := f.ReadAt(header[:], 0); err != nil {
 		return ""
@@ -199,7 +200,7 @@ func Decode(b []byte, partial bool) ([]byte, string) {
 }
 
 func ReadText(path string, limit int) (string, string, bool, error) {
-	f, err := os.Open(path)
+	f, err := source.Open(path)
 	if err != nil {
 		return "", "", false, err
 	}

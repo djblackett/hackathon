@@ -1,10 +1,13 @@
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { Latest, count, safe, short } from './state.ts'
-import type { Adapter, FileRow, Image, Text } from './state.ts'
+import { Latest, count, restricted, safe, short } from './state.ts'
+import type { Adapter, Containment, FileRow, Image, Text } from './state.ts'
 
 // Whether each file that is opened shows its preview at once. Kept for this
 // review only, and off at first: a preview opens the file.
 export const AsIGo = createContext<[boolean, (on: boolean) => void]>([false, () => {}])
+
+// Asked once, as the answer starts a process.
+let limits: Promise<Containment> | undefined
 
 // Numbers of all previews, for the bridge: only the newest counts.
 let asked = 0
@@ -23,6 +26,18 @@ export function Preview({ api, session, file, kinds }: { api: Adapter; session: 
   const [shown, show] = useState<{ of?: typeof wanted; what?: Shown }>({})
   const lane = useRef(new Latest()).current
   const title = useId()
+  const [about, tell] = useState<ReturnType<typeof restricted>>()
+  useEffect(() => {
+    let over = false
+    limits ??= api.containment()
+    limits.then(
+      (c) => over || tell(restricted(c)),
+      () => (limits = undefined), // the next file asks again
+    )
+    return () => {
+      over = true
+    }
+  }, [])
   useEffect(() => {
     if (!wanted) return
     let pending = 0
@@ -84,6 +99,7 @@ export function Preview({ api, session, file, kinds }: { api: Adapter; session: 
         </label>
       </div>
       <p role="status">{!wanted ? 'The file is opened only if you ask for a preview.' : !ready ? 'Opening the file…' : says(what)}</p>
+      {about && <p className={about.warn ? 'warn' : undefined}>{safe(about.text)}</p>}
       {what?.kind === 'text' && <Words t={what.text} />}
       {wanted && seen && (
         <Sight
@@ -111,6 +127,11 @@ const sentence = (s = '') => {
   const t = safe(s)
   return t && t[0].toUpperCase() + t.slice(1) + (/[.!?]$/.test(t) ? '' : '.')
 }
+
+const made = (contained: boolean) =>
+  contained
+    ? 'Made in a restricted process, which got a checked copy of this file in memory and no network.'
+    : 'Made in an ordinary process, which has your rights.'
 
 const compared = (how: string) =>
   how === 'content'
@@ -191,6 +212,7 @@ function Sight({ x, fresh, name, page, turn }: { x: Image; fresh: boolean; name:
               (x.frames ?? 1) > 1 && `The file holds ${count(x.frames!)} pictures. One is shown.`,
               x.status === 'whole' && !turn && 'All of it could be read. That does not prove that it is undamaged.',
               compared(x.compared),
+              made(x.contained),
             ]}
           />
         </>
@@ -244,6 +266,7 @@ function Words({ t }: { t: Text }) {
               !!t.leftOut &&
                 `${count(t.leftOut)} ${t.leftOut === 1 ? 'character was' : 'characters were'} left out that show nothing or change the direction of text.`,
               compared(t.compared),
+              made(t.contained),
             ]}
           />
         </>

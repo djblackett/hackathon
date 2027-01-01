@@ -24,12 +24,14 @@ import type {
   VersionRow,
   Window,
 } from '../bindings/internal/engine/models'
+import type { Status as Containment } from '../bindings/internal/contain/models'
 import type { Evidence, Offer, Summary } from '../bindings/desktop/bridge/models'
 
 export type {
   CollectionDetail,
   CollectionQuery,
   CollectionRow,
+  Containment,
   CopyGroup,
   CopyRow,
   Evidence,
@@ -73,6 +75,22 @@ export interface Adapter {
   page(session: number, number: number, id: string, page: number): Promise<Image>
   text(session: number, number: number, id: string): Promise<Text>
   stopPreview(number: number): Promise<void>
+  containment(): Promise<Containment>
+}
+
+// What a person is told about the process that a preview is made in. Nothing here
+// may promise more than was tested, see docs/m8e2.md.
+export function restricted(c: Containment): { warn: boolean; text: string } {
+  if (!c.requested) return { warn: false, text: 'Previews are made in a separate process, which has your rights.' }
+  if (!c.ready)
+    return { warn: true, text: 'Contained mode is on, but the restricted reader can’t start, so there are no previews: ' + (c.why || 'unknown reason') + '.' }
+  const open = (c.workers ?? []).filter((w) => !w.contained)
+  return {
+    warn: false,
+    text:
+      'Contained mode is on: previews are made in restricted processes.' +
+      (open.length ? ' Not available in it: ' + open.map((w) => `${w.name} (${w.why})`).join('; ') + '.' : ''),
+  }
 }
 
 // Each view owns a lane. Invalidate synchronously on input, including during debounce.

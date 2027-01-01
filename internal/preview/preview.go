@@ -65,10 +65,12 @@ type Picture struct {
 }
 
 type job struct {
-	Raster []byte `json:"raster,omitempty"`
-	Path   string `json:"path"`
-	Side   int    `json:"side"`
-	Page   int    `json:"page,omitempty"` // of a PDF, counted from 1
+	Path string `json:"path"`
+	Side int    `json:"side"`
+	Page int    `json:"page,omitempty"` // of a PDF, counted from 1
+	// Drawn means that the path holds what the contained renderer answered, and
+	// not the document.
+	Drawn bool `json:"drawn,omitempty"`
 }
 
 // WorkerMain turns the process into a decoder when asked to.
@@ -84,7 +86,10 @@ func WorkerMain() {
 			os.Exit(0)
 		}
 		made := draw
-		if j.Page > 0 {
+		switch {
+		case j.Drawn:
+			made = redraw
+		case j.Page > 0:
 			made = drawPage
 		}
 		if out.Encode(made(j)) != nil {

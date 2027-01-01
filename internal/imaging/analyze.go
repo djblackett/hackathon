@@ -13,10 +13,10 @@ import (
 	"fmt"
 	"image"
 	"io"
-	"os"
 
 	"github.com/djblackett/bootdev-hackathon/internal/evidence"
 	"github.com/djblackett/bootdev-hackathon/internal/imaging/pixel"
+	"github.com/djblackett/bootdev-hackathon/internal/source"
 )
 
 // Version changes whenever a measurement or rule changes meaning.
@@ -44,7 +44,7 @@ func AnalyzeFile(ctx context.Context, path string, lim Limits) (evidence.ImageAn
 // InspectFile also returns the decoded picture, or the readable part of a
 // damaged one. The picture is nil when nothing could be decoded.
 func InspectFile(ctx context.Context, path string, lim Limits) (evidence.ImageAnalysis, image.Image, error) {
-	f, err := os.Open(path)
+	f, err := source.Open(path)
 	if err != nil {
 		return evidence.ImageAnalysis{}, nil, err
 	}
