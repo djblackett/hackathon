@@ -199,6 +199,10 @@ func (w Workspace) Glance() Glance {
 		return Glance{Problem: "The record of this analysis is damaged, or a later version wrote it."}
 	}
 	g.State, g.Roots, g.Found, g.Began, g.Ended, g.Error = r.Status.State, r.Roots, r.Status.Counts.Found, r.Status.Began, r.Status.Ended, r.Status.Error
+	// A scan publishes several files. Only the last marks a complete set.
+	if r.Status.Kind == "scan" && g.Result {
+		g.Result = there(w.File(app.CollectionsFile))
+	}
 	if !g.State.Final() && !w.held() {
 		g.State = Interrupted
 	}

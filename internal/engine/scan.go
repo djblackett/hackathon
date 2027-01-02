@@ -188,7 +188,7 @@ func (e *Engine) Resumption(ctx context.Context, w Workspace) (Resumption, error
 		return out, nil
 	}
 	for _, root := range r.Roots {
-		if utils.VolumeOf(root) == utils.VolumeNetwork {
+		if !RecordedLocal(root) {
 			out.Far = append(out.Far, root)
 			continue
 		}

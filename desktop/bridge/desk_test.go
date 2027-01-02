@@ -398,11 +398,25 @@ func TestAForgedRecord(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	rewrite(func(*engine.Record) {})
+	if _, err := x.GoOn(id, false); err == nil {
+		t.Fatal("resumed without showing the folders")
+	}
+	if _, err := x.LookAtKnown(id); err != nil {
+		t.Fatal(err)
+	}
 	rewrite(func(r *engine.Record) { r.Config.Preferences.Languages = "../../x" })
 	if _, err := x.GoOn(id, false); !errors.Is(err, errSettings) {
 		t.Error(err)
 	}
+	rewrite(func(r *engine.Record) { r.Roots = []string{t.TempDir()} })
+	if _, err := x.GoOn(id, false); err == nil {
+		t.Fatal("resumed with different folders")
+	}
 	rewrite(func(*engine.Record) {})
+	if _, err := x.LookAtKnown(id); err != nil {
+		t.Fatal(err)
+	}
 	p, err := x.GoOn(id, false)
 	if err != nil || !x.job.conf.Job.Careful {
 		t.Fatal(p, err)

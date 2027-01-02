@@ -1,0 +1,44 @@
+FILE REVIEW | M8b.3v | PRIVATE WINDOWS DEVELOPMENT BUILD
+Use only the supplied made-up files. Windows 11 x64 with WebView2.
+The app reads files with your permissions. Never open a review someone sent
+you. Reports can contain text and paths. WebView2 can contact Microsoft.
+
+1. Open %USERPROFILE%\FileReview-M8b3v in File Explorer. Keep FileReview.exe,
+   ReviewReader.exe, ReviewPdf.exe and Demo together. Run FileReview.exe.
+2. Click Choose a folder to analyse and select Demo, not its parent.
+   Leave Fast and Compare pictures on. Leave the optional readers off.
+   Scroll down. Save results in the usual place outside Demo.
+3. Choose Check before starting. Expect 354 files. Read the access notice.
+   Select Start analysis. No changes to the sources are proposed for execution.
+4. Expect gaps. Some examples are deliberately damaged. On our Windows run
+   there were 206 proposed names, 123 needing a close look, 44 duplicate
+   groups, 20 version families, 92 collections and 25 damaged files.
+   Three files could not be processed. Counts can vary with settings.
+5. Click a count. Inspect the evidence on a file. To find an example, select
+   Files, search for holiday.jpg, select it and click Show picture. Clear
+   the search and try survey.pdf and Show page. Compare survey-cut.pdf.
+6. Close and reopen FileReview.exe. Open results from Recent analyses.
+   The default results folder is %LOCALAPPDATA%\File review\Analyses.
+   Removing an entry only hides it. Reports and the journal persist.
+
+15 MINUTES | Note where you needed this guide
+[ ] 0-3   Find Demo and the main action with just Tab, Shift+Tab and Enter.
+[ ] 3-5   Explain what runs, what can be skipped and where results go.
+[ ] 5-8   Stop while running, reopen, then select Go on. On a fast machine
+          repeat using a new analysis of Demo. Resuming rechecks the files.
+[ ] 8-12  Inspect a name, an exact copy group, a collection and both previews.
+          Which suggestions need checking? Can you get back to the list?
+[ ] 12-15 Try reopening with Narrator or NVDA, narrow the window and use
+          200% zoom. Note missing focus, clipped text and repeated speech.
+
+OPTIONAL SECOND RUN
+Choose Demo again. Turn on Look for readable parts of damaged files.
+Fragments can be incomplete or out of order. OCR, picture labels and large
+picture descriptions require other programs or models. None is bundled.
+The program cannot rename files or apply a proposal. One scan per window.
+Keep it open while it runs. Try only trusted, local, synthetic material.
+
+REPORT A PROBLEM
+Note Windows build, time, settings, screen, last click, expected and actual
+result, and exact warning. Send the owner these notes and a cropped Demo
+screenshot. Omit account names, personal paths, reports and journals.

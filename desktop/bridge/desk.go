@@ -39,6 +39,8 @@ type Desk struct {
 	starting bool
 	now      func() time.Time
 	glance   func(dir string) engine.Glance
+
+	shownRoots map[int][]string
 }
 
 // Dialogs ask a person for a folder. An empty answer means that they cancelled.
@@ -132,19 +134,19 @@ func (d *Desk) Home() Home {
 	// All are asked at once, so that a drive that sleeps keeps no other waiting.
 	seen := make([]chan engine.Glance, len(out.Recent))
 	for i, x := range out.Recent {
-		if utils.VolumeOf(x.Dir) != utils.VolumeNetwork {
-			seen[i] = make(chan engine.Glance, 1)
-			go func() { seen[i] <- d.glance(x.Dir) }()
-		}
+		seen[i] = make(chan engine.Glance, 1)
+		go func() {
+			if !engine.At(x.Dir).LocalRecord() {
+				seen[i] <- engine.Glance{Problem: "Choose the results folder directly. Its location could not be verified as local and free of links."}
+				return
+			}
+			seen[i] <- d.glance(x.Dir)
+		}()
 	}
 	late, stop := context.WithTimeout(context.Background(), glanceTime)
 	defer stop()
 	for i := range out.Recent {
 		x := &out.Recent[i]
-		if seen[i] == nil {
-			x.Away, x.CanOpen = true, true
-			continue
-		}
 		select {
 		case x.Glance = <-seen[i]:
 		case <-late.Done():
@@ -173,13 +175,24 @@ func (d *Desk) number(dir string) int {
 	return i + 1
 }
 
-func (d *Desk) folder(id int) (string, error) {
+func (d *Desk) knownFolder(id int) (string, error) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	if id < 1 || id > len(d.known) {
 		return "", errGone
 	}
 	return d.known[id-1], nil
+}
+
+func (d *Desk) folder(id int) (string, error) {
+	dir, err := d.knownFolder(id)
+	if err != nil {
+		return "", err
+	}
+	if !engine.At(dir).LocalRecord() {
+		return "", errors.New("Choose the results folder directly. Its location could not be verified as local and free of links.")
+	}
+	return dir, nil
 }
 
 // OpenKnown shows an earlier analysis, or the finished part of one that was
@@ -194,7 +207,7 @@ func (d *Desk) OpenKnown(id int, part bool) (*Summary, error) {
 
 // Forget takes an entry off the list. Its folder and all results stay.
 func (d *Desk) Forget(id int) error {
-	dir, err := d.folder(id)
+	dir, err := d.knownFolder(id)
 	if err != nil {
 		return err
 	}
@@ -650,9 +663,18 @@ func (d *Desk) LookAtKnown(id int) (GoingOn, error) {
 		return GoingOn{}, errors.New("The record of this analysis can't be read. Start a new one.")
 	}
 	out := GoingOn{ID: id, Resumption: r, Title: filepath.Base(dir), Dir: dir, State: w.Glance().State, Contained: engine.Containing(), Readers: engine.Readers(r.Config)}
-	if r.Problem == "" {
+	if len(r.Far) > 0 {
+		out.Problem = "A recorded folder may be remote or linked. Select the source folders yourself for a new analysis."
+	}
+	if out.Problem == "" {
 		out.Abilities, _ = d.engine.Abilities(ctx, r.Config)
 	}
+	d.mu.Lock()
+	if d.shownRoots == nil {
+		d.shownRoots = make(map[int][]string)
+	}
+	d.shownRoots[id] = slices.Clone(r.Roots)
+	d.mu.Unlock()
 	return out, nil
 }
 
@@ -668,9 +690,9 @@ func (d *Desk) SameFolders(id int) (*Selection, error) {
 	}
 	// The record may come from somebody else. A folder on another computer is
 	// asked for only if a person chooses it, see engine.Resumption.
-	roots := slices.DeleteFunc(slices.Clone(g.Roots), func(r string) bool { return utils.VolumeOf(r) == utils.VolumeNetwork })
-	if len(roots) == 0 {
-		return nil, errors.New("The folders of this analysis are on another computer. Choose them yourself for a new one.")
+	roots := slices.Clone(g.Roots)
+	if slices.ContainsFunc(roots, func(root string) bool { return !engine.RecordedLocal(root) }) {
+		return nil, errors.New("Choose the source folders yourself. A recorded location may be remote or linked.")
 	}
 	d.mu.Lock()
 	d.roots = roots[:min(len(roots), mostRoots)]
@@ -699,7 +721,13 @@ func (d *Desk) GoOn(id int, trusted bool) (Progress, error) {
 		if r.Problem != "" {
 			return engine.Request{}, errors.New(r.Problem)
 		}
-		for _, root := range r.Roots { // the record is a file that anyone could have written
+		d.mu.Lock()
+		shown := d.shownRoots[id]
+		d.mu.Unlock()
+		if !slices.Equal(shown, r.Roots) || len(r.Far) > 0 {
+			return engine.Request{}, errors.New("The folders changed or could be remote or linked. Choose the folders yourself for a new analysis.")
+		}
+		for _, root := range r.Roots {
 			if p := engine.Look(root); p.Problem != "" {
 				return engine.Request{}, errors.New(p.Problem)
 			}

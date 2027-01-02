@@ -1,10 +1,14 @@
 package engine
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strings"
+
+	"github.com/djblackett/bootdev-hackathon/internal/utils"
 )
 
 // A report is a file that anyone could have written. Before a preview opens what
@@ -54,6 +58,49 @@ func straight(path string) bool {
 			return true // the next check says why
 		}
 		if !st.IsDir() || st.Mode()&(os.ModeSymlink|os.ModeIrregular) != 0 {
+			return false
+		}
+	}
+	return true
+}
+
+// RecordedLocal checks a path from a report before probing its destination.
+// Check drive letters before even looking for links on a mapped drive.
+func RecordedLocal(path string) bool {
+	if !onThisComputer(path, runtime.GOOS == "windows") {
+		return false
+	}
+	if runtime.GOOS == "windows" {
+		volume := utils.VolumeOf(path)
+		if volume != utils.VolumeLocal && volume != utils.VolumeRemovable {
+			return false
+		}
+	}
+	if !straight(path) {
+		return false
+	}
+	// Statfs follows the last component. Reject a link before asking about its volume.
+	st, err := os.Lstat(path)
+	if err != nil {
+		return errors.Is(err, os.ErrNotExist)
+	}
+	if st.Mode()&(os.ModeSymlink|os.ModeIrregular) != 0 || utils.InCloud(st) {
+		return false
+	}
+	return runtime.GOOS == "windows" || utils.VolumeOf(path) != utils.VolumeNetwork
+}
+
+// LocalRecord also guards the files read when inspecting a recent job.
+func (w Workspace) LocalRecord() bool {
+	if !RecordedLocal(w.Dir) {
+		return false
+	}
+	for _, name := range []string{JobFile, jobLock, UnfinishedDir, JournalFile} {
+		st, err := os.Lstat(w.File(name))
+		if errors.Is(err, os.ErrNotExist) {
+			continue
+		}
+		if err != nil || st.Mode()&(os.ModeSymlink|os.ModeIrregular) != 0 || utils.InCloud(st) {
 			return false
 		}
 	}

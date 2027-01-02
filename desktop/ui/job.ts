@@ -123,12 +123,12 @@ const slow = ['ocr', 'labels', 'describe']
 export function spares(all: Ability[]): string {
   const some = all.filter((a) => a.on && slow.includes(a.id)).map((a) => abilities[a.id].title.toLowerCase())
   return some.length
-    ? `All files are opened again, to see whether they changed. For those that didn’t, this isn’t done again where it was finished: ${some.join(', ')}.`
+    ? `Every file is checked again. Matching saved results can skip these steps: ${some.join(', ')}.`
     : 'All files are opened again, to see whether they changed. With these settings little of the work can be kept, so it takes about as long as a new analysis.'
 }
 
 export function past(r: Recent): string {
-  if (r.Away) return 'In a folder on another computer. It is looked at when you open it.'
+  if (r.Away) return 'In a folder on another computer. Choose the results folder directly to open it.'
   if (r.Here) return 'This window is working on it.'
   if (r.problem) return r.problem
   switch (r.state) {

@@ -734,3 +734,37 @@ func TestASourceThatGoesAway(t *testing.T) {
 		t.Errorf("%+v %v", r, err)
 	}
 }
+
+func TestRecordedLocations(t *testing.T) {
+	dir := t.TempDir()
+	link := filepath.Join(t.TempDir(), "alias")
+	join(t, dir, link)
+	if RecordedLocal(link) || RecordedLocal(filepath.Join(link, "missing")) || At(link).LocalRecord() {
+		t.Fatal("accepted a linked parent or workspace")
+	}
+	if !At(dir).LocalRecord() {
+		t.Fatal("ordinary local folder refused")
+	}
+	join(t, t.TempDir(), filepath.Join(dir, UnfinishedDir))
+	if At(dir).LocalRecord() {
+		t.Fatal("accepted linked unfinished results")
+	}
+}
+
+// A blocked output path must not turn partial reports into a complete review.
+func TestBlockedReportPublication(t *testing.T) {
+	p := spare(t)
+	if err := p.w.Make(); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(p.w.File(app.RelationsFile), 0700); err != nil {
+		t.Fatal(err)
+	}
+	task, err := without(t).Scan(t.Context(), Request{Workspace: p.w, Roots: []string{p.files}, Config: Defaults()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := task.Result(); err == nil || task.Status().State != Failed || p.w.Scanned() || p.w.Glance().Result {
+		t.Fatalf("blocked publication: %v, %+v", err, p.w.Glance())
+	}
+}

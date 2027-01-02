@@ -5,7 +5,6 @@ import (
 	"context"
 	"errors"
 	"os"
-	"runtime"
 	"slices"
 	"strings"
 	"unicode"
@@ -154,8 +153,8 @@ func (c *Catalog) source(ctx context.Context, id string) (source, error) {
 	if f.content == "" {
 		return s, Refusal{"The file could not be read when it was analysed."}
 	}
-	if !onThisComputer(f.Path, runtime.GOOS == "windows") {
-		return s, Refusal{"The report names a place that is not opened for previews, such as another computer."}
+	if !RecordedLocal(f.Path) {
+		return s, Refusal{"The report names a place that is not opened for previews, such as a link or another computer."}
 	}
 	if contain.Enabled() {
 		s.st, err = contain.Inspect(f.Path)
@@ -166,9 +165,6 @@ func (c *Catalog) source(ctx context.Context, id string) (source, error) {
 			return source{}, Refusal{"Contained preview needs a small local file with a full checksum."}
 		}
 		return s, nil
-	}
-	if !straight(f.Path) {
-		return s, Refusal{"The way to the file leads through a link, which is not followed."}
 	}
 	// A missing file is told below, by Look.
 	if s.st, err = os.Lstat(f.Path); err == nil && utils.InCloud(s.st) {

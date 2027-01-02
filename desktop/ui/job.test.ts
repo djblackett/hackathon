@@ -31,7 +31,7 @@ test('partial work is never called complete', () => {
 test('going on promises only what was measured', () => {
   const on = (id: string) => ({ id, on: true, standing: 'ready' }) as Ability
   assert.match(spares([on('names'), on('pictures')]), /as long as a new analysis/)
-  assert.match(spares([on('ocr')]), /isn’t done again/)
+  assert.match(spares([on('ocr')]), /Matching saved results/)
 })
 test('unknown errors stay hidden, as they can hold paths', () => {
   assert.equal(words(Error('An analysis is running.')), 'An analysis is running.')

@@ -60,7 +60,7 @@ export function Setup({
         <p>
           Always: {['names', 'text', 'copies', 'related', 'versions', 'collections'].map((id) => abilities[id].title.toLowerCase()).join(', ')}.
         </p>
-        <p>These can be added. An analysis works without any of them, and more is not always better.</p>
+        <p>For a first analysis, keep the defaults. Scroll down to choose where to save results, then select “Check before starting”.</p>
         <ul className="options">
           {chosen.map((id) => (
             <Option key={id} a={find(id)} id={id} on={!!settings[on[id]]} set={(x) => change({ [on[id]]: x })} />
@@ -73,7 +73,7 @@ export function Setup({
           <legend>Thoroughness</legend>
           {(
             [
-              ['fast', 'Fast', 'Every file is read once.'],
+              ['fast', 'Fast', 'Checks files for names and stored text.'],
               ['balanced', 'Balanced', 'Reads unclear text again, and describes a few pictures that have no name.'],
               ['deep', 'Deep', 'Tries more on each file. Takes much longer, and can’t name what holds no evidence.'],
             ] as const

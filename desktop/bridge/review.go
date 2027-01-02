@@ -124,6 +124,9 @@ func (r *Review) show(session int, dir string, part bool) (_ *Summary, err error
 	} else if !errors.Is(err, os.ErrNotExist) {
 		return nil, errInvalid
 	}
+	if !part && job.Status.Kind == "scan" && !engine.At(dir).Scanned() {
+		return nil, errors.New("These results were not fully saved. Return to the start page and resume the analysis or start a new one.")
+	}
 	c, err := open()
 	if errors.Is(err, engine.ErrNotFound) {
 		return nil, errors.New("Missing analysis. Choose a finished review containing names.json.")
