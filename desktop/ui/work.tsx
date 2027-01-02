@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { abilities, about, far, read, ready, stage, standing, steps, time, words } from './job.ts'
+import { abilities, about, far, read, ready, spares, stage, standing, steps, time, words } from './job.ts'
 import { useLoad } from './parts.tsx'
 import { count, files, safe, short } from './state.ts'
 import type { Adapter, Desk, Filter, GoingOn, Patch, Progress, Summary, View } from './state.ts'
@@ -103,7 +103,7 @@ export function Work({
               {p.Kept > 0 && (
                 <>
                   <dt>Kept from before</dt>
-                  <dd>{files(p.Kept, 'result')}. Files are opened again to see that they are the same; what is the same isn’t worked out again.</dd>
+                  <dd>{files(p.Kept, 'partial result')}, used for files that are still the same. All files are opened again.</dd>
                 </>
               )}
               {!!p.Warnings?.length && (
@@ -124,8 +124,8 @@ export function Work({
             </div>
           )}
           <p className="sure">
-            What is finished is kept when you stop, and you can go on later. You can look at other results meanwhile. The analysis
-            ends when this window is closed.
+            When you stop, you can look at what was read so far, and go on later. You can look at other results meanwhile. The
+            analysis ends when this window is closed.
           </p>
         </>
       )}
@@ -304,8 +304,7 @@ export function Resume({
           ) : (
             <>
               <p>
-                It goes on with the same folders and settings. All files are opened again to see whether they changed. Results that
-                were finished for files that are still the same are used again; the rest is worked out now.
+                It goes on with the same folders and settings, in the same place. {spares(g.Abilities ?? [])}
               </p>
               {g.replaces && <p>The results of an earlier, finished analysis are in the same folder. They stay until the new ones are complete.</p>}
               {on.length > 0 && <p>It looks for: {on.map((a) => (abilities[a.id]?.title ?? safe(a.id)).toLowerCase()).join(', ')}.</p>}
@@ -372,7 +371,7 @@ export function Closing({ p, answer }: { p: Progress; answer: (stop: boolean) =>
         <p role="status">{p.Over ? 'Everything is saved. The window closes.' : 'What is finished is being saved. The window closes by itself.'}</p>
       ) : (
         <>
-          <p>It can’t go on without this window. You can stop it now and go on later from what is finished, or keep the window open. It can be minimised.</p>
+          <p>It can’t go on without this window. You can stop it now and go on later, or keep the window open. It can be minimised.</p>
           <div className="does">
             <button autoFocus onClick={() => answer(false)}>
               Keep the window open

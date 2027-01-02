@@ -463,11 +463,11 @@ type Preflight struct {
 	Notes    []string
 }
 
-// Measured with made-up files, see docs/m8b3.md: what a scan writes for each
-// file, and the memory of a worker.
+// Measured with made-up files, see docs/m8b3.md: twice what a scan wrote for
+// each file, and the memory of the readers for each file that is open at once.
 const (
 	resultKB = 12
-	workerMB = 150
+	workerMB = 200
 )
 
 // Check looks at everything that can be known before the start. It opens no

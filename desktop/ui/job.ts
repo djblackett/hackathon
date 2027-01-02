@@ -117,6 +117,16 @@ export function ready(a: Ability): string {
   return a.on ? 'On' : 'Available, off'
 }
 
+// What going on spares. Measured: without the slow parts it takes about as long
+// as a new analysis, as every file is opened again.
+const slow = ['ocr', 'labels', 'describe']
+export function spares(all: Ability[]): string {
+  const some = all.filter((a) => a.on && slow.includes(a.id)).map((a) => abilities[a.id].title.toLowerCase())
+  return some.length
+    ? `All files are opened again, to see whether they changed. For those that didn’t, this isn’t done again where it was finished: ${some.join(', ')}.`
+    : 'All files are opened again, to see whether they changed. With these settings little of the work can be kept, so it takes about as long as a new analysis.'
+}
+
 export function past(r: Recent): string {
   if (r.Away) return 'In a folder on another computer. It is looked at when you open it.'
   if (r.Here) return 'This window is working on it.'

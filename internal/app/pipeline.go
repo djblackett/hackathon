@@ -356,17 +356,34 @@ func (p *pipeline) measure(ctx context.Context, u *unit, analyst *imaging.Analys
 // want lists the files whose evidence calls for a step. Copies wait for the
 // first file with their content.
 func (p *pipeline) want(s naming.Step) (which []int) {
-	for i := range p.files {
-		u := &p.files[i]
-		if !u.reached || !u.open || u.same != i {
-			continue
+	next := make([]naming.Request, len(p.files))
+	p.every(func(i int) {
+		if u := &p.files[i]; u.reached && u.open && u.same == i {
+			next[i] = p.next(u)
 		}
-		if next := p.next(u); next.Step == s {
-			u.asked = next.Reason
+	})
+	for i, n := range next {
+		if n.Step == s {
+			p.files[i].asked = n.Reason
 			which = append(which, i)
 		}
 	}
 	return which
+}
+
+// every calculates something for each file, several at a time. Nothing in it may
+// look at another file, open one or wait.
+func (p *pipeline) every(do func(i int)) {
+	var next atomic.Int64
+	var wg sync.WaitGroup
+	for range min(max(p.workers, 1), len(p.files)) {
+		wg.Go(func() {
+			for i := int(next.Add(1)) - 1; i < len(p.files); i = int(next.Add(1)) - 1 {
+				do(i)
+			}
+		})
+	}
+	wg.Wait()
 }
 
 // next is the step the current evidence calls for.

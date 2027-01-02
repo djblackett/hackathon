@@ -41,6 +41,8 @@ func main() {
 	choose := flag.String("choose", "", "with -answer: folders that the dialogs return in turn, separated as in PATH; an empty one cancels")
 	corpusOnly := flag.Bool("files-only", false, "with -sources: write the files and don't scan them")
 	collection := flag.Int("collection", 0, "with -sources: copies of the made-up documents, for a larger folder")
+	measure := flag.String("time", "", "analyse this folder without a window into -out, and print the times")
+	poll := flag.Duration("poll", 0, "with -time: ask for the progress this often, and stop nothing")
 	answers := flag.Bool("answer", false, "answer calls about the folders that follow")
 	snapshot := flag.String("snapshot", "", "write what the folder that follows holds into this file, once it is at rest")
 	changes := flag.String("changes", "", "compare the folder that follows with this file, and bring the file up to date")
@@ -54,6 +56,13 @@ func main() {
 	}
 	if *answers {
 		if err := answer(flag.Args(), *library, filepath.SplitList(*choose), os.Stdin, os.Stdout); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
+	if *measure != "" {
+		if err := timed(*measure, *out, *poll); err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(1)
 		}

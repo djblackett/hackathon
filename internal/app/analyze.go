@@ -176,9 +176,13 @@ func Analyze(ctx context.Context, roots []string, c AnalyzeScan) (Analysis, erro
 	}
 	// A part that stops working costs its own evidence and nothing else.
 	timed(StageLabel, func() { err = p.label(ctx) })
-	broken(StageLabel, PartLabels, err, p.want(naming.StepLook))
+	if err != nil { // what is wanted takes long to find out
+		broken(StageLabel, PartLabels, err, p.want(naming.StepLook))
+	}
 	timed(StageRead, func() { err = p.read(ctx) })
-	broken(StageRead, PartOCR, err, p.want(naming.StepRead))
+	if err != nil {
+		broken(StageRead, PartOCR, err, p.want(naming.StepRead))
+	}
 	if c.Effort.Reread {
 		timed(StageReread, func() { err = p.reread(ctx) })
 		broken(StageReread, PartSecond, err, nil)
@@ -187,7 +191,7 @@ func Analyze(ctx context.Context, roots []string, c AnalyzeScan) (Analysis, erro
 		timed(StageDescribe, func() { p.describe(ctx, c, &out, broken) })
 	}
 	p.share()
-	for i := range p.files {
+	p.every(func(i int) {
 		u := &p.files[i]
 		if !u.reached {
 			cause := CauseTime
@@ -200,7 +204,7 @@ func Analyze(ctx context.Context, roots []string, c AnalyzeScan) (Analysis, erro
 			p.explain(u, c)
 		}
 		p.name(u)
-	}
+	})
 	for name, id := range map[string]string{"labels": p.labels, "read": p.reader, "readAgain": strings.Join(p.rereaders, " and ")} {
 		if id != "" {
 			out.Settings[name] = id

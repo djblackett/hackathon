@@ -140,7 +140,7 @@ await run(
     await accessible('the start with an unfinished analysis')
     await button(/^Go on…: /).press('Enter')
     await title('Go on with an analysis')
-    await page.getByText('It goes on with the same folders and settings.').waitFor()
+    await page.getByText('It goes on with the same folders and settings, in the same place.').waitFor()
     await accessible('going on')
     await narrow('going on')
     await button('Go on').and(page.locator('.primary')).click()
@@ -194,6 +194,7 @@ await run(
     await button('Check before starting').click()
     await button('Start analysis').click()
     await title('Analysis is running')
+    t.slow = (name) => (name === 'Progress' ? 700 : 0) // answers that come late
     assert.equal(await t.ask('PressClose'), false)
     await box.waitFor()
     await button('Stop, save and close').press('Enter')

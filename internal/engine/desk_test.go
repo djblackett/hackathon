@@ -5,13 +5,16 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"reflect"
 	"runtime"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/djblackett/bootdev-hackathon/internal/app"
+	"github.com/djblackett/bootdev-hackathon/internal/engine/enginetest/corpus"
 	"github.com/djblackett/bootdev-hackathon/internal/utils"
 )
 
@@ -437,6 +440,138 @@ func TestStoppingInEveryStep(t *testing.T) {
 	if !mapsEqual(before, digests(t, p.files)) {
 		t.Error("a source changed")
 	}
+}
+
+// collected writes the made-up collection, which reaches more stages than the
+// few recovered files.
+func collected(t *testing.T, sets int) place {
+	t.Helper()
+	dir := t.TempDir()
+	p := place{files: filepath.Join(dir, "files"), w: At(filepath.Join(dir, "review"))}
+	for name, b := range must2(corpus.Collection(sets)) {
+		path := filepath.Join(p.files, filepath.FromSlash(name))
+		if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, b, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return p
+}
+
+// readers lists the processes that this one started, on Linux.
+func readers(t *testing.T) (out []int) {
+	t.Helper()
+	if runtime.GOOS != "linux" {
+		return nil
+	}
+	for _, e := range must2(os.ReadDir("/proc")) {
+		id, err := strconv.Atoi(e.Name())
+		if err != nil {
+			continue
+		}
+		b, _ := os.ReadFile("/proc/" + e.Name() + "/stat")
+		_, rest, _ := strings.Cut(string(b), ") ")
+		if f := strings.Fields(rest); len(f) > 1 && f[1] == strconv.Itoa(os.Getpid()) {
+			out = append(out, id)
+		}
+	}
+	return out
+}
+
+// The same for each stage, as every one has its own workers.
+func TestStoppingInEveryStage(t *testing.T) {
+	e, p := without(t), collected(t, 2)
+	before := digests(t, p.files)
+	c := Defaults()
+	c.Job.RecoverDamaged, c.Job.Careful = true, true
+	c.Preferences.Workers = 2
+	scan := func(w Workspace) *Job {
+		x, err := e.Scan(t.Context(), Request{Workspace: w, Roots: []string{p.files}, Config: c})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return x.Job
+	}
+	stages := []app.Stage{}
+	whole := scan(p.w)
+	changes, stop := whole.Watch()
+	for s := range changes {
+		if s.Stage != "" && !slices.Contains(stages, s.Stage) {
+			stages = append(stages, s.Stage)
+		}
+	}
+	stop()
+	if s := whole.Wait(); !s.State.Final() || whole.Err() != nil {
+		t.Fatal(whole.Err())
+	}
+	if len(stages) < 8 {
+		t.Errorf("only %v", stages)
+	}
+	want := must2(p.w.OpenCatalog()).Overview()
+	stopped := 0
+	for _, stage := range stages {
+		w := At(filepath.Join(t.TempDir(), "w"))
+		x := scan(w)
+		s := until(t, x, func(s Status) bool { return s.Stage == stage })
+		if left := readers(t); len(left) > 0 {
+			t.Errorf("%s: processes are left: %v", stage, left)
+		}
+		if s.State != Cancelled {
+			t.Logf("%s was over before it could be stopped: %s", stage, s.State)
+			continue
+		}
+		stopped++
+		if took := s.Ended.Sub(s.CancelRequested); took > 10*time.Second {
+			t.Errorf("%s: stopping took %s", stage, took)
+		}
+		if w.Scanned() {
+			t.Errorf("%s: a stopped scan left results", stage)
+		}
+		x = scan(w)
+		if x.Wait(); x.Err() != nil {
+			t.Fatalf("%s: %v", stage, x.Err())
+		}
+		if got := must2(w.OpenCatalog()).Overview(); !reflect.DeepEqual(got, want) {
+			t.Errorf("%s: going on gave\n%+v, not\n%+v", stage, got, want)
+		}
+	}
+	if stopped < len(stages)/2 {
+		t.Errorf("only %d of %v could be stopped", stopped, stages)
+	}
+	if !mapsEqual(before, digests(t, p.files)) {
+		t.Error("a source changed")
+	}
+}
+
+// A reader that dies costs its file at most, and is said.
+func TestReadersThatDie(t *testing.T) {
+	if runtime.GOOS != "linux" {
+		t.Skip("finds processes in /proc")
+	}
+	e, p := without(t), collected(t, 8)
+	x, err := e.Scan(t.Context(), Request{Workspace: p.w, Roots: []string{p.files}, Config: Defaults()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	killed := 0
+	for s := x.Status(); !s.State.Final() && killed < 6; s = x.Status() {
+		for _, id := range readers(t) {
+			if r, err := os.FindProcess(id); err == nil && r.Kill() == nil {
+				killed++
+			}
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	if _, err := x.Result(); err != nil {
+		t.Fatal(err)
+	}
+	s, o := x.Status(), must2(p.w.OpenCatalog()).Overview()
+	if killed == 0 || o.Files != 128 || s.Counts.Opened+s.Counts.Failed != 128 || len(readers(t)) > 0 {
+		t.Errorf("%d killed: %+v %+v", killed, s, o)
+	}
+	t.Logf("%d readers killed: %d files with errors, %d unreadable", killed, s.Counts.Failed, o.Unreadable)
 }
 
 func TestResumption(t *testing.T) {

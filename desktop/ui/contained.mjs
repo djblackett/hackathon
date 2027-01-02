@@ -40,6 +40,19 @@ for (const [cgo, works] of [
       await aside.getByText('can’t start, so there are no previews').waitFor()
       assert.match(await show('notes.txt', 'text'), /no restricted reader for this here/)
     }
-  })
+    // An analysis is never contained. It says so, and starts only after a word.
+    await button('Close review').click()
+    await button('Choose a folder to analyse').click()
+    await button('Check before starting').click()
+    await page.getByText('It covers previews only, and can’t be had for an analysis.').waitFor()
+    await page.getByText(/^74 files/).waitFor()
+    assert.equal(await button('Start analysis').isDisabled(), true)
+    await accessible('the question of trust')
+    await page.getByRole('checkbox', { name: 'I trust these files' }).check()
+    await button('Start analysis').click()
+    await page.getByRole('heading', { level: 2, name: 'Analysis is running' }).waitFor()
+    await button('Stop analysis').click()
+    await page.getByRole('heading', { level: 2, name: 'Analysis stopped before its end' }).waitFor({ timeout: 15_000 })
+  }, { choose: ['sources'] })
   console.log(works ? 'contained previews work and say so' : 'a build without restrictions refuses')
 }
