@@ -87,13 +87,14 @@ export interface Counts {
     "found": number;
 
     /**
-     * whether or not anything could be read
+     * without an error, whether or not they held anything to read
      */
     "opened": number;
 
     /**
      * LeftOut files were not opened on purpose: links, special files, and files
-     * that are only in a cloud. Failed ones were to be read and could not be.
+     * that are only in a cloud. Failed ones could not be opened, or a reader gave
+     * up on them. Other readers may still find a name for some of those.
      */
     "leftOut": number;
     "failed": number;
@@ -226,11 +227,6 @@ export enum Stage {
     $zero = "",
 
     /**
-     * signatures of the text of documents
-     */
-    StageTexts = "texts",
-
-    /**
      * StageCompare finds copies before the files are opened. It is no stage of a
      * file and appears in progress only.
      */
@@ -240,6 +236,31 @@ export enum Stage {
      * hashes of the first bytes of files
      */
     StageBeginnings = "beginnings",
+
+    /**
+     * checksums of files
+     */
+    StageHash = "hash",
+
+    /**
+     * checksums of components, and stored statements
+     */
+    StageInspect = "inspect",
+
+    /**
+     * decode every picture and describe it
+     */
+    StagePictures = "pictures",
+
+    /**
+     * compare pictures that may be the same
+     */
+    StageLooks = "looks",
+
+    /**
+     * signatures of the text of documents
+     */
+    StageTexts = "texts",
 
     /**
      * find the files; appears in progress only, without a total
@@ -277,16 +298,6 @@ export enum Stage {
     StageDescribe = "describe",
 
     /**
-     * decode every picture and describe it
-     */
-    StagePictures = "pictures",
-
-    /**
-     * compare pictures that may be the same
-     */
-    StageLooks = "looks",
-
-    /**
      * StageRecover reads single parts of a file that ordinary reading could not
      * use. It runs on request only.
      */
@@ -296,14 +307,4 @@ export enum Stage {
      * StageVerify checks that files are still those that the reports describe.
      */
     StageVerify = "verify",
-
-    /**
-     * checksums of files
-     */
-    StageHash = "hash",
-
-    /**
-     * checksums of components, and stored statements
-     */
-    StageInspect = "inspect",
 };

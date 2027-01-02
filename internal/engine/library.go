@@ -213,6 +213,10 @@ type Resumption struct {
 	Problem string `json:"problem,omitempty"`
 	// Lost are parts that the scan had when it began and that are gone now.
 	Lost []app.Part `json:"lost,omitempty"`
+	// Far are folders on other computers. They were not looked at, as a record
+	// that somebody else wrote could name any computer, and asking for a folder
+	// there tells it who asks.
+	Far []string `json:"far,omitempty"`
 	// Replaces means that reports of an earlier scan are here. They stay until
 	// the new ones are complete.
 	Replaces bool `json:"replaces"`

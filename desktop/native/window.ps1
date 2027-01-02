@@ -60,8 +60,10 @@ function Choose($w, $path, $button = "Open review folder*") {
 # A profile and a list of analyses of its own, so that nothing of the person who
 # uses this computer is read or changed.
 function OwnProfile($dir) { mkdir $dir -Force | Out-Null; $env:LOCALAPPDATA = $dir }
+# Windows itself sometimes adds small windows to the process, so the class counts.
 function Window($p, $most = 15) {
+  $own = New-Object System.Windows.Automation.AndCondition((Cond $A::ProcessIdProperty $p.Id), (Cond $A::ClassNameProperty "WailsWebviewWindow"))
   $end = (Get-Date).AddSeconds($most)
-  do { Start-Sleep -Milliseconds 100; $w = $A::RootElement.FindFirst($Scope::Children, (Cond $A::ProcessIdProperty $p.Id)) } while (-not $w -and (Get-Date) -lt $end)
+  do { Start-Sleep -Milliseconds 100; $w = $A::RootElement.FindFirst($Scope::Children, $own) } while (-not $w -and (Get-Date) -lt $end)
   $w
 }

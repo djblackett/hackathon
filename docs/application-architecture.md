@@ -24,7 +24,7 @@ imaging  ocr  vision  vlm  parts  doctext  picprint  salvage  extractors
 tools  utils  resources  filetype              processes, safe paths and writing, free memory
 ```
 
-A desktop program calls `internal/engine` and nothing below it. It exists as a module of its own in `desktop/`, read-only so far: `bridge` checks and bounds calls, `ui` displays. See [M8b.2b](m8b2b.md), [M8b.2c](m8b2c.md) and the [privacy architecture](privacy-architecture.md). The older commands `scan`, `suggest`, `apply` and `undo`, and the copying mode of `cmd/client`, still call `internal/app` or their own code directly. They are finished and frozen, and the desktop program doesn't need them.
+A desktop program calls `internal/engine` and nothing below it. It exists as a module of its own in `desktop/`: `bridge` checks and bounds calls, `ui` displays. It can analyse folders and show the results, and stores no decisions yet. See [M8b.3](m8b3.md) for an analysis, [M8b.2b](m8b2b.md) and [M8b.2c](m8b2c.md) for the results, and the [privacy architecture](privacy-architecture.md). The older commands `scan`, `suggest`, `apply` and `undo`, and the copying mode of `cmd/client`, still call `internal/app` or their own code directly. They are finished and frozen, and the desktop program doesn't need them.
 
 ## Where each concern lives
 
@@ -44,6 +44,8 @@ A desktop program calls `internal/engine` and nothing below it. It exists as a m
 | Contained previews | `internal/contain`, `internal/source` | the broker checks the file in memory and hands a restricted worker that memory. Off unless `FILE_REVIEW_CONTAINED=1`, and never replaced by an ordinary reader, see [M8e.2](m8e2.md) |
 | Damaged files | `internal/salvage` | worker process, limits for work and for size |
 | Export | `internal/app/rescue.go`, `utils.Publish` | new folder only, manifest last |
+| An analysis in the window | `desktop/bridge/desk.go`, `progress.go` | takes ids, and paths only from dialogs of the system. One job at a time. Calls `Engine.Scan` like the command line |
+| Analyses made before | `internal/engine/library.go` | a list of at most 30 folders, and a look at each that writes nothing. Folders on other computers aren't touched |
 | Private journal | `internal/vlm/journal.go` | one user at a time, checksummed lines |
 | Copy, apply, undo of the older mode | `cmd/client/batch.go`, `internal/report`, `internal/plan` | M0 guarantees |
 
@@ -75,6 +77,8 @@ A desktop program calls `internal/engine` and nothing below it. It exists as a m
 | `Config` | preferences, job settings, places of models, all typed; `Limits` lists what can't be changed |
 | `Engine.Check` | which optional parts work here, and at most how much work there is |
 | `Workspace` | one private folder with reports, journal, decisions, plan and `job.json` |
+| `Engine.Survey`, `Look`, `Abilities`, `Readers` | before the start: number and size of files, what a folder is, what is possible here, and which processes open files. No file is opened |
+| `Library`, `Workspace.Glance`, `Engine.Resumption` | earlier analyses, and what going on would mean |
 | `Engine.Scan`, `Job` | analysis, relations, names from related files and collections, as one job with states, progress and cancellation |
 | `Catalog` | files, copies, versions, collections, members, evidence: filtered, sorted, searched, in pages |
 | `Catalog.Kins`, `Related`, `Link`, `CopyGroup` | relations of one file by kind, one relation with evidence and limits, one group of equal files, all in pages. They sort what `relate` found and judge nothing |
@@ -86,9 +90,11 @@ A desktop program calls `internal/engine` and nothing below it. It exists as a m
 
 ### States of a job
 
-`pending → preparing → running → completed | completed-with-warnings | failed | cancelled`, with `cancelling` in between. A job whose process died is `interrupted` when its workspace is opened again.
+`pending → preparing → running → completed | completed-with-warnings | failed | cancelled`, with `cancelling` in between. A job whose process died is `interrupted` when its workspace is opened again: its record says that it runs, and nobody holds its lock. A look only shares the lock, so that two looks don't take each other for a job.
 
-**There is no pause.** A cancelled or interrupted scan is resumed by starting it again: recognition, labels, descriptions, looks inside files and signatures come from the journal. Opening and hashing files is done again, because files may have changed.
+Reports of a scan that runs are in `unfinished/`. They are put in place together at its end.
+
+**There is no pause.** A cancelled or interrupted scan is resumed by starting it again: recognition, labels, descriptions, looks inside files and signatures come from the journal. Opening and hashing files is done again, because files may have changed. Without recognition, labels and descriptions that is nearly all the work, so going on then takes as long as a new scan.
 
 ### Eight kinds of actions
 

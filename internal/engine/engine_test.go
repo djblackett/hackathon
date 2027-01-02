@@ -681,7 +681,7 @@ func TestTheEngineCannotTouchSources(t *testing.T) {
 		"os": {"Lstat", "SameFile", "FileInfo", "ModeSymlink", "ModeIrregular", "ReadFile", "ReadDir", "OpenFile", "O_RDONLY", "O_RDWR", "O_CREATE", "ErrNotExist", "ErrExist", "Remove", "Rename", "Mkdir", "MkdirAll"},
 		// Remove and Rename are only for reports, in workspace.go and scan.go, and
 		// folders are made only for them, in library.go.
-		"utils": {"CheckPath", "PrivateJSON", "Lock", "Unlock", "InCloud", "VolumeOf", "Volume"},
+		"utils": {"CheckPath", "PrivateJSON", "Lock", "LockShared", "Unlock", "InCloud", "VolumeOf", "Volume", "VolumeNetwork"},
 	}
 	files, err := filepath.Glob("*.go")
 	if err != nil {

@@ -7,7 +7,7 @@ function Ready($p) { # seconds until the page shows its button, or the exit stat
   $sw = [Diagnostics.Stopwatch]::StartNew()
   while ($sw.Elapsed.TotalSeconds -lt 15) {
     if ($p.HasExited) { return "ended with $($p.ExitCode)" }
-    $w = $A::RootElement.FindFirst($S::Children, (New-Object System.Windows.Automation.PropertyCondition($A::ProcessIdProperty, $p.Id)))
+    $w = $A::RootElement.FindFirst($S::Children, (New-Object System.Windows.Automation.AndCondition((New-Object System.Windows.Automation.PropertyCondition($A::ProcessIdProperty, $p.Id)), (New-Object System.Windows.Automation.PropertyCondition($A::ClassNameProperty, "WailsWebviewWindow")))))
     if ($w) { foreach ($b in $w.FindAll($S::Descendants, (New-Object System.Windows.Automation.PropertyCondition($A::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button)))) { try { if ($b.Current.Name -like "Open review*") { return "ready after {0:n1} s" -f $sw.Elapsed.TotalSeconds } } catch {} } }
     Start-Sleep -Milliseconds 50
   }

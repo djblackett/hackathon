@@ -60,15 +60,7 @@ func (w Workspace) Record() (Record, error) {
 	if err != nil {
 		return r, err
 	}
-	if !r.Status.State.Final() {
-		release, err := w.hold(jobLock)
-		if errors.Is(err, ErrBusy) {
-			return r, nil // it goes on, here or in another program
-		}
-		if err != nil {
-			return r, err
-		}
-		release()
+	if !r.Status.State.Final() && !w.held() {
 		r.Status.State = Interrupted
 	}
 	return r, nil
@@ -92,13 +84,15 @@ func (w Workspace) stored() (Record, error) {
 
 // held says whether a program works here, without writing anything. A scan
 // makes the lock before its record, so a missing lock means that none does.
+// Looks share the lock, or two at once would take each other for a scan. A scan
+// that starts meanwhile waits for them, see patiently.
 func (w Workspace) held() bool {
 	f, err := os.OpenFile(w.File(jobLock), os.O_RDONLY, 0)
 	if err != nil {
 		return false
 	}
 	defer f.Close()
-	if utils.Lock(f) != nil {
+	if utils.LockShared(f) != nil {
 		return true
 	}
 	utils.Unlock(f)

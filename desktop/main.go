@@ -74,7 +74,10 @@ func library() engine.Library {
 	if home, err := os.UserHomeDir(); runtime.GOOS == "linux" && err == nil {
 		return engine.Library{Dir: filepath.Join(home, ".local", "share", "file-review")}
 	}
-	dir, _ := os.UserConfigDir()
+	dir, err := os.UserConfigDir()
+	if err != nil {
+		dir = os.TempDir() // never a path that depends on where the program was started
+	}
 	return engine.Library{Dir: filepath.Join(dir, "File review")}
 }
 

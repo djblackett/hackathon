@@ -86,11 +86,23 @@ export interface GoingOn {
     "lost"?: app$0.Part[] | null;
 
     /**
+     * Far are folders on other computers. They were not looked at, as a record
+     * that somebody else wrote could name any computer, and asking for a folder
+     * there tells it who asks.
+     */
+    "far"?: string[] | null;
+
+    /**
      * Replaces means that reports of an earlier scan are here. They stay until
      * the new ones are complete.
      */
     "replaces": boolean;
     "Title": string;
+
+    /**
+     * where its results are, and will be
+     */
+    "Dir": string;
     "State": engine$0.State;
     "Contained": boolean;
     "Abilities": engine$0.Ability[] | null;

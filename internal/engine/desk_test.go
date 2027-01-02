@@ -10,6 +10,8 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -375,6 +377,38 @@ func TestGlanceWritesNothing(t *testing.T) {
 	}
 }
 
+// Two windows, or two questions of one, may look at the same moment. None may
+// take another look for a scan that runs.
+func TestLooksDoNotDisturbEachOther(t *testing.T) {
+	w := At(filepath.Join(t.TempDir(), "w"))
+	if err := w.Make(); err != nil {
+		t.Fatal(err)
+	}
+	if err := w.keep(Record{Roots: []string{"/x"}, Status: Status{State: Running}}); err != nil {
+		t.Fatal(err)
+	}
+	release, err := w.hold(jobLock) // leaves the lock behind, as a scan does
+	if err != nil {
+		t.Fatal(err)
+	}
+	release()
+	var wrong atomic.Int32
+	var wait sync.WaitGroup
+	for range 8 {
+		wait.Go(func() {
+			for range 200 {
+				if r, err := w.Record(); w.Glance().State != Interrupted || err != nil || r.Status.State != Interrupted {
+					wrong.Add(1)
+				}
+			}
+		})
+	}
+	wait.Wait()
+	if n := wrong.Load(); n > 0 {
+		t.Errorf("%d of 1600 looks found a scan that isn't there", n)
+	}
+}
+
 // until cancels a scan when it gets somewhere, and returns how it ended.
 func until(t *testing.T, x *Job, there func(Status) bool) Status {
 	t.Helper()
@@ -608,6 +642,12 @@ func TestResumption(t *testing.T) {
 	} {
 		if look(change).Problem == "" {
 			t.Errorf("%s: it would go on", name)
+		}
+	}
+	if runtime.GOOS == "windows" { // named, and not asked for
+		far := `\\nobody.invalid\x`
+		if x := look(func(r *Record) { r.Roots = []string{far} }); x.Problem != "" || !slices.Equal(x.Far, []string{far}) {
+			t.Errorf("%+v", x)
 		}
 	}
 	release, err := p.w.hold(jobLock)

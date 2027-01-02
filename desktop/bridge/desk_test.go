@@ -382,8 +382,59 @@ func TestAForgedRecord(t *testing.T) {
 	if err := x.library.Remember(engine.At(dir), time.Now()); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := x.GoOn(x.Home().Recent[0].ID, false); err == nil {
+	id := x.Home().Recent[0].ID
+	if _, err := x.GoOn(id, false); err == nil {
 		t.Error("it followed a link")
+	}
+	// Settings that the page could not have sent, and less care than it takes.
+	rewrite := func(change func(*engine.Record)) {
+		c := engine.Record{Schema: engine.JobSchema, Roots: []string{x.source}, Config: engine.Defaults(), Status: engine.Status{Kind: "scan", State: engine.Cancelled}}
+		change(&c)
+		b, err := json.Marshal(c)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, engine.JobFile), b, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	rewrite(func(r *engine.Record) { r.Config.Preferences.Languages = "../../x" })
+	if _, err := x.GoOn(id, false); !errors.Is(err, errSettings) {
+		t.Error(err)
+	}
+	rewrite(func(*engine.Record) {})
+	p, err := x.GoOn(id, false)
+	if err != nil || !x.job.conf.Job.Careful {
+		t.Fatal(p, err)
+	}
+	x.wait(t, p.Job, over)
+}
+
+// One drive that does not answer says nothing about the others.
+func TestASlowDrive(t *testing.T) {
+	x := desk(t, 1)
+	look := x.glance
+	release := make(chan struct{})
+	defer close(release)
+	x.glance = func(dir string) engine.Glance {
+		if strings.HasSuffix(dir, "slow") {
+			<-release
+		}
+		return look(dir)
+	}
+	for _, name := range []string{"a", "b", "slow"} { // the last is asked first
+		if err := x.library.Remember(engine.At(filepath.Join(x.base, name)), time.Now()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	begin := time.Now()
+	for _, r := range x.Home().Recent {
+		if slow := r.Problem == "Its drive does not answer."; slow != (r.Title == "slow") {
+			t.Errorf("%+v", r)
+		}
+	}
+	if took := time.Since(begin); took > 2*glanceTime {
+		t.Error(took)
 	}
 }
 

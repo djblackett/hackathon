@@ -188,6 +188,10 @@ func (e *Engine) Resumption(ctx context.Context, w Workspace) (Resumption, error
 		return out, nil
 	}
 	for _, root := range r.Roots {
+		if utils.VolumeOf(root) == utils.VolumeNetwork {
+			out.Far = append(out.Far, root)
+			continue
+		}
 		if _, err := os.Lstat(root); err != nil {
 			out.Problem = "A folder it was about cannot be reached. Connect its drive, or start a new analysis."
 			return out, nil
@@ -341,7 +345,7 @@ func (e *Engine) Group(ctx context.Context, b Rebuild) (Task[collect.Report], er
 			if err := w.Make(); err != nil {
 				return err
 			}
-			release, err := w.hold(jobLock)
+			release, err := w.patiently(jobLock)
 			if err != nil {
 				return err
 			}
@@ -360,7 +364,7 @@ func (e *Engine) Group(ctx context.Context, b Rebuild) (Task[collect.Report], er
 // Discard removes the reports of a scan that did not finish. The journal and
 // everything else stay.
 func (w Workspace) Discard() error {
-	release, err := w.hold(jobLock)
+	release, err := w.patiently(jobLock)
 	if err != nil {
 		return err
 	}

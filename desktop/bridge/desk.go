@@ -38,6 +38,7 @@ type Desk struct {
 	polled   time.Time
 	starting bool
 	now      func() time.Time
+	glance   func(dir string) engine.Glance
 }
 
 // Dialogs ask a person for a folder. An empty answer means that they cancelled.
@@ -64,7 +65,7 @@ type counting struct {
 }
 
 func NewDesk(r *Review, e *engine.Engine, l engine.Library, ask Dialogs) *Desk {
-	d := &Desk{review: r, engine: e, library: l, ask: ask, now: time.Now}
+	d := &Desk{review: r, engine: e, library: l, ask: ask, now: time.Now, glance: func(dir string) engine.Glance { return engine.At(dir).Glance() }}
 	// A list that can't be written costs a shortcut, and no result.
 	r.opened = func(dir string) { _ = l.Remember(engine.At(dir), d.now()) }
 	return d
@@ -128,21 +129,31 @@ func (d *Desk) Home() Home {
 		}
 	}
 	d.mu.Unlock()
-	late := time.After(glanceTime)
+	// All are asked at once, so that a drive that sleeps keeps no other waiting.
+	seen := make([]chan engine.Glance, len(out.Recent))
+	for i, x := range out.Recent {
+		if utils.VolumeOf(x.Dir) != utils.VolumeNetwork {
+			seen[i] = make(chan engine.Glance, 1)
+			go func() { seen[i] <- d.glance(x.Dir) }()
+		}
+	}
+	late, stop := context.WithTimeout(context.Background(), glanceTime)
+	defer stop()
 	for i := range out.Recent {
 		x := &out.Recent[i]
-		if utils.VolumeOf(x.Dir) == utils.VolumeNetwork {
+		if seen[i] == nil {
 			x.Away, x.CanOpen = true, true
 			continue
 		}
-		seen := make(chan engine.Glance, 1)
-		go func() { seen <- engine.At(x.Dir).Glance() }()
 		select {
-		case x.Glance = <-seen:
-		case <-late: // a drive that sleeps or is gone; the others get no time either
-			x.Problem = "Its drive does not answer."
-			late = time.After(0)
-			continue
+		case x.Glance = <-seen[i]:
+		case <-late.Done():
+			select { // in time, and only looked at too late
+			case x.Glance = <-seen[i]:
+			default:
+				x.Problem = "Its drive does not answer."
+				continue
+			}
 		}
 		x.Here = x.Dir == busy
 		ended := x.State.Final() || x.State == ""
@@ -618,6 +629,7 @@ type GoingOn struct {
 	ID int
 	engine.Resumption
 	Title     string
+	Dir       string // where its results are, and will be
 	State     engine.State
 	Contained bool
 	Abilities []engine.Ability
@@ -637,7 +649,7 @@ func (d *Desk) LookAtKnown(id int) (GoingOn, error) {
 	if err != nil {
 		return GoingOn{}, errors.New("The record of this analysis can't be read. Start a new one.")
 	}
-	out := GoingOn{ID: id, Resumption: r, Title: filepath.Base(dir), State: w.Glance().State, Contained: engine.Containing(), Readers: engine.Readers(r.Config)}
+	out := GoingOn{ID: id, Resumption: r, Title: filepath.Base(dir), Dir: dir, State: w.Glance().State, Contained: engine.Containing(), Readers: engine.Readers(r.Config)}
 	if r.Problem == "" {
 		out.Abilities, _ = d.engine.Abilities(ctx, r.Config)
 	}
@@ -654,8 +666,14 @@ func (d *Desk) SameFolders(id int) (*Selection, error) {
 	if len(g.Roots) == 0 {
 		return nil, errors.New("The record of this analysis names no folders. Choose them yourself.")
 	}
+	// The record may come from somebody else. A folder on another computer is
+	// asked for only if a person chooses it, see engine.Resumption.
+	roots := slices.DeleteFunc(slices.Clone(g.Roots), func(r string) bool { return utils.VolumeOf(r) == utils.VolumeNetwork })
+	if len(roots) == 0 {
+		return nil, errors.New("The folders of this analysis are on another computer. Choose them yourself for a new one.")
+	}
 	d.mu.Lock()
-	d.roots = slices.Clone(g.Roots[:min(len(g.Roots), mostRoots)])
+	d.roots = roots[:min(len(roots), mostRoots)]
 	d.mu.Unlock()
 	d.stopCounting(0)
 	s := d.selection()
@@ -686,6 +704,10 @@ func (d *Desk) GoOn(id int, trusted bool) (Progress, error) {
 				return engine.Request{}, errors.New(p.Problem)
 			}
 		}
+		if l := r.Config.Preferences.Languages; l != "" && !languages.MatchString(l) {
+			return engine.Request{}, errSettings
+		}
+		r.Config.Job.Careful = true // also for what the command line began
 		return engine.Request{Workspace: engine.At(dir), Roots: r.Roots, Config: r.Config, Replace: r.Replaces}, nil
 	})
 }

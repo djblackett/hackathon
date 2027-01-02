@@ -10,10 +10,11 @@ File review shows private names, paths, texts and, if asked to, what is in files
 
 | Part | Sees | Network |
 |---|---|---|
-| Go program (engine and bridge) | the chosen review | makes no connection and opens no port |
+| Go program (engine and bridge) | the chosen review; during an analysis the chosen folders | makes no connection and opens no port. A folder on another computer is read over the network if a person chooses it |
 | Page (HTML, script) | answers of the bridge: names, paths, evidence, at most 100 rows each | forbidden by its content policy, except for the program itself |
 | WebView2 (Edge, by Microsoft) | everything that the page shows | **has the rights of the user, and uses them** |
-| Workers: our program, started again for one preview, and `pdftoppm` if installed | one source file, which a person asked to see | use none, but **are not kept from it**: they have the rights of the user |
+| Workers of an analysis: our program, started again, and optional programs such as Tesseract if chosen | the files of the chosen folders | use none, but **are not kept from it**, in any mode: they have the rights of the user |
+| Workers of a preview: our program, started again, and `pdftoppm` if installed | one source file, which a person asked to see | use none, but **are not kept from it**: they have the rights of the user |
 
 ## What was checked
 
@@ -31,6 +32,19 @@ File review shows private names, paths, texts and, if asked to, what is in files
 | The WebView2 profile holds no report text | searched for paths and proposed names after browsing 150 views, and for words and names of previewed files after about 1,500 previews | none found, **no guarantee** |
 | What WebView2 sends | encrypted | **unknown** |
 | WebView2 behaves the same after its next update | – | **unknown**, it updates itself |
+
+## What an analysis leaves on the disk
+
+| What | Where | How long |
+|---|---|---|
+| Reports: names, paths, titles, evidence | a new folder in `%LOCALAPPDATA%\File review\Analyses`, or where the person chose | until somebody deletes it. The program never does |
+| Journal: **texts**, signatures, answers of models | `journal` in the same folder | the same |
+| Settings and folders of the last run | `job.json` in the same folder | the same |
+| The last 30 analyses: folder and time | `recent.json` beside `Analyses` | until removed from the list |
+
+All are readable by their owner only, and none is encrypted. The window says before the start that results are confidential and stay.
+
+**Folders on other computers.** Asking for such a folder tells that computer who asks. So the list of earlier analyses never touches one by itself, and a record that somebody else wrote can't make the program do so: the window names the folder, and a person decides.
 
 ## Connections, by cause
 
@@ -94,7 +108,7 @@ Open questions for the first way:
 
 Worker processes and limits of time and memory are **not a sandbox**. An ordinary worker has all rights of the user. A file that takes over such a reader through a fault in it could read other files and use the network. See [M8b.2c](m8b2c.md#is-it-safe).
 
-**Contained mode** (`FILE_REVIEW_CONTAINED=1`) changes that for previews only: their readers can open no file, make no connection and start no program, and no copy of a document is written. The PDF renderer can still read the registry of the user. The window says for each preview how it was made. This says nothing about the window itself, WebView2, or a scan. See the [verdicts](m8e2.md#five-verdicts).
+**Contained mode** (`FILE_REVIEW_CONTAINED=1`) changes that for previews only: their readers can open no file, make no connection and start no program, and no copy of a document is written. The PDF renderer can still read the registry of the user. The window says for each preview how it was made. This says nothing about the window itself, WebView2, or an analysis. Before an analysis in contained mode the window asks the person to confirm that they trust the files. See the [verdicts](m8e2.md#five-verdicts).
 
 Small pictures and texts of previews are handed to WebView2, as everything else that is shown. They are not stored on purpose; what WebView2 or Windows write to the disk under pressure, such as the page file, is not known.
 

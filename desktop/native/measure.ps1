@@ -4,6 +4,7 @@
 # Modes: times, memory, cycles (12), many (60 cycles), previews (of fixture -sources). Word is the name of the
 # file with the most relations: f and the number of files in the large group.
 param($Exe, $Mode, $Out, $Reviews, [string]$Word = "")
+$env:LOCALAPPDATA = "$env:TEMP\file-review-measure"; mkdir $env:LOCALAPPDATA -Force | Out-Null
 $env:REVIEW_MEASURE_DIRS = $Reviews
 $env:REVIEW_MEASURE_OUT = $Out
 $env:REVIEW_MEASURE_MODE = $Mode

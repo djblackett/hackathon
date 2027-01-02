@@ -306,6 +306,15 @@ export function Resume({
               <p>
                 It goes on with the same folders and settings, in the same place. {spares(g.Abilities ?? [])}
               </p>
+              <p>
+                Results in: <bdi>{safe(g.Dir)}</bdi>
+              </p>
+              {!!g.far?.length && (
+                <p className="warn">
+                  These folders are on another computer: <bdi>{g.far.map(safe).join(' · ')}</bdi>. Going on connects to it. Go on only
+                  if you know it.
+                </p>
+              )}
               {g.replaces && <p>The results of an earlier, finished analysis are in the same folder. They stay until the new ones are complete.</p>}
               {on.length > 0 && <p>It looks for: {on.map((a) => (abilities[a.id]?.title ?? safe(a.id)).toLowerCase()).join(', ')}.</p>}
               {!!g.lost?.length && (
