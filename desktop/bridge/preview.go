@@ -13,8 +13,11 @@ import (
 	"github.com/djblackett/bootdev-hackathon/internal/preview"
 )
 
-// previewSide is the longest side of a picture for the window.
-const previewSide = 1024
+// The longest sides of a picture for the window, and of one among many.
+const (
+	previewSide   = 1024
+	thumbnailSide = 192
+)
 
 // looks makes one preview at a time. A new one ends the one before, as the
 // person has moved on. The page numbers its questions, because calls can
@@ -126,6 +129,15 @@ func noImage(why string) engine.Image {
 func (r *Review) Picture(session, number int, id string) (engine.Image, error) {
 	return look(r, session, number, id, func(ctx context.Context, c *engine.Catalog) (engine.Image, error) {
 		return c.Picture(ctx, id, previewSide)
+	}, noImage)
+}
+
+// Thumbnail is Picture for a list of pictures. It takes the same way with the
+// same refusals, and only one is made at a time. The page asks for the next one
+// when it has an answer, and only after a person asked to see them.
+func (r *Review) Thumbnail(session, number int, id string) (engine.Image, error) {
+	return look(r, session, number, id, func(ctx context.Context, c *engine.Catalog) (engine.Image, error) {
+		return c.Picture(ctx, id, thumbnailSide)
 	}, noImage)
 }
 

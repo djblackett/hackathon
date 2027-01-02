@@ -39,6 +39,7 @@ func main() {
 	sources := flag.String("sources", "", "a new folder for files to scan")
 	library := flag.String("library", "", "with -answer: where new analyses are kept")
 	choose := flag.String("choose", "", "with -answer: folders that the dialogs return in turn, separated as in PATH; an empty one cancels")
+	demo := flag.String("demo", "", "with -answer: the folder with made-up files beside the program")
 	corpusOnly := flag.Bool("files-only", false, "with -sources: write the files and don't scan them")
 	collection := flag.Int("collection", 0, "with -sources: copies of the made-up documents, for a larger folder")
 	measure := flag.String("time", "", "analyse this folder without a window into -out, and print the times")
@@ -55,7 +56,7 @@ func main() {
 		return
 	}
 	if *answers {
-		if err := answer(flag.Args(), *library, filepath.SplitList(*choose), os.Stdin, os.Stdout); err != nil {
+		if err := answer(flag.Args(), *library, *demo, filepath.SplitList(*choose), os.Stdin, os.Stdout); err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(1)
 		}
@@ -216,7 +217,7 @@ func (o *outside) HasQuit() bool {
 
 // answer calls the methods of the bridge by name, as Wails does. Each opening
 // takes the next folder.
-func answer(dirs []string, library string, choose []string, in io.Reader, out io.Writer) error {
+func answer(dirs []string, library, demo string, choose []string, in io.Reader, out io.Writer) error {
 	n := 0
 	review := bridge.New(func() (string, error) {
 		if len(dirs) == 0 {
@@ -235,7 +236,7 @@ func answer(dirs []string, library string, choose []string, in io.Reader, out io
 	}
 	quit := make(chan struct{})
 	var once sync.Once
-	desk := bridge.NewDesk(review, engine.New(engine.Models{}), engine.Library{Dir: library}, bridge.Dialogs{Source: next, Place: next, Quit: func() { once.Do(func() { close(quit) }) }})
+	desk := bridge.NewDesk(review, engine.New(engine.Models{}), engine.Library{Dir: library}, bridge.Dialogs{Source: next, Place: next, Demo: demo, Quit: func() { once.Do(func() { close(quit) }) }})
 	defer desk.ServiceShutdown()
 	services := []reflect.Value{reflect.ValueOf(review), reflect.ValueOf(desk), reflect.ValueOf(&outside{desk, quit})}
 	lines := bufio.NewScanner(in)

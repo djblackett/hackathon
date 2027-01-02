@@ -225,6 +225,7 @@ var orders = map[Sort]func(a, b *FileRow) int{
 	},
 	ByCopies:   func(a, b *FileRow) int { return cmp.Compare(a.Copies, b.Copies) },
 	ByStrength: func(a, b *FileRow) int { return slices.Index(sure, a.Confidence) - slices.Index(sure, b.Confidence) },
+	ByCare:     func(a, b *FileRow) int { return slices.Index(cares, a.Review) - slices.Index(cares, b.Review) },
 }
 
 // Files returns one page of files.
@@ -437,17 +438,52 @@ type CopyRow struct {
 	Notes       []string `json:"notes,omitempty"`
 }
 
-// Duplicates lists groups of equal files, those with the most extra bytes
-// first.
-func (c *Catalog) Duplicates(w Window) (Page[CopyRow], error) {
+// CopyQuery chooses groups of equal files. The zero value means all, those with
+// the most extra bytes first.
+type CopyQuery struct {
+	Text       string `json:"text,omitempty"` // in a path or proposed name of one of the files
+	Sort       Sort   `json:"sort,omitempty"`
+	Descending bool   `json:"descending,omitempty"`
+	Window
+}
+
+var copyOrders = map[Sort]func(*CopyRow, *standing[CopyRow]){
+	ByPath:  func(x *CopyRow, s *standing[CopyRow]) { s.text = x.Path },
+	ByFiles: func(x *CopyRow, s *standing[CopyRow]) { s.number = int64(x.Files) },
+	BySize:  func(x *CopyRow, s *standing[CopyRow]) { s.number = x.Bytes },
+	ByTotal: func(x *CopyRow, s *standing[CopyRow]) { s.number = x.Total },
+	ByExtra: func(x *CopyRow, s *standing[CopyRow]) { s.number = x.Extra },
+	ByNamed: func(x *CopyRow, s *standing[CopyRow]) { s.number = int64(x.Named) },
+}
+
+// Duplicates lists groups of equal files.
+func (c *Catalog) Duplicates(q CopyQuery) (Page[CopyRow], error) {
+	order, ok := copyOrders[q.Sort]
+	if q.Sort != "" && !ok {
+		return Page[CopyRow]{}, wrongSort(q.Sort, copyOrders)
+	}
+	if err := q.valid(); err != nil {
+		return Page[CopyRow]{}, err
+	}
+	text := wanted(q.Text)
 	var out []CopyRow
 	for _, files := range c.copies {
-		if len(files) > 1 {
+		if len(files) > 1 && (text == "" || slices.ContainsFunc(files, func(i int) bool { return c.rows[i].says(text) })) {
 			out = append(out, c.copyRow(files))
 		}
 	}
-	slices.SortFunc(out, func(a, b CopyRow) int { return cmp.Or(cmp.Compare(b.Extra, a.Extra), strings.Compare(a.Path, b.Path)) })
-	return Cut(out, w)
+	if order == nil {
+		slices.SortFunc(out, func(a, b CopyRow) int { return cmp.Or(cmp.Compare(b.Extra, a.Extra), strings.Compare(a.Path, b.Path)) })
+		if q.Descending {
+			slices.Reverse(out)
+		}
+		return Cut(out, q.Window)
+	}
+	return Cut(stand(out, q.Descending, func(x CopyRow) standing[CopyRow] {
+		s := standing[CopyRow]{files: x.Files, title: x.Path, id: x.ID}
+		order(&x, &s)
+		return s
+	}), q.Window)
 }
 
 // CollectionRow is one line of a list of collections.
@@ -459,6 +495,7 @@ type CollectionRow struct {
 	Why      string          `json:"why"`
 	Limit    string          `json:"limit,omitempty"` // what the reason does not prove
 	Strength relate.Strength `json:"strength"`
+	Label    string          `json:"label,omitempty"` // of one without a title, see shared
 	Members  int             `json:"members"`
 	Files    int             `json:"files"` // with all copies
 	State    collect.State   `json:"state,omitempty"`
@@ -473,6 +510,8 @@ func (c *Catalog) collectionRow(i *collect.Item) CollectionRow {
 	x := CollectionRow{ID: i.ID, Kind: i.Kind, Why: i.Kind.Why(), Limit: i.Kind.Limit(), Strength: i.Strength, Members: len(i.Members), Files: i.Files, State: i.State, Reviewed: i.Reviewed, Edited: i.Edited, Into: i.Into, Doubtful: doubtful(i), Look: i.Collection.Review}
 	if !i.Neutral {
 		x.Name = i.Name
+	} else {
+		x.Label = c.shared(membersOf(i))
 	}
 	if r, ok := c.Row(cmp.Or(i.Prefer, i.Collection.Look)); ok {
 		x.First = r.Path

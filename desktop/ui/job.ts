@@ -124,18 +124,18 @@ export function spares(all: Ability[]): string {
   const some = all.filter((a) => a.on && slow.includes(a.id)).map((a) => abilities[a.id].title.toLowerCase())
   return some.length
     ? `Every file is checked again. Matching saved results can skip these steps: ${some.join(', ')}.`
-    : 'All files are opened again, to see whether they changed. With these settings little of the work can be kept, so it takes about as long as a new analysis.'
+    : 'All files are opened again. With these settings little can be reused, so it takes about as long as a new analysis.'
 }
 
 export function past(r: Recent): string {
-  if (r.Away) return 'In a folder on another computer. Choose the results folder directly to open it.'
+  if (r.Away) return 'On another computer. Open the results folder directly.'
   if (r.Here) return 'This window is working on it.'
   if (r.problem) return r.problem
   switch (r.state) {
     case 'completed':
       return 'Complete'
     case 'completed-with-warnings':
-      return 'Finished, with gaps that its overview lists'
+      return 'Finished, with gaps'
     case 'cancelled':
       return 'Stopped before its end'
     case 'interrupted':

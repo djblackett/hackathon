@@ -13,7 +13,7 @@ import assert from 'node:assert/strict'
 // run makes the reviews, opens the page and gives both to the test.
 // choose lists the folders that the dialogs return, relative to those of the
 // test; an empty one cancels. prepare can make them.
-export async function run(reviews, test, { choose = [], prepare } = {}) {
+export async function run(reviews, test, { choose = [], demo, prepare } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'review-explore-'))
   let go, browser
   try {
@@ -26,7 +26,7 @@ export async function run(reviews, test, { choose = [], prepare } = {}) {
     const waiting = new Map()
     const begin = (...more) => {
       const dialogs = choose.map((d) => d && join(dir, d)).join(delimiter)
-      go = spawn(program, ['-answer', '-library', join(dir, 'app'), ...(dialogs ? ['-choose', dialogs] : []), ...more, ...reviews.map((_, i) => join(dir, String(i)))], { stdio: ['pipe', 'pipe', 'inherit'] })
+      go = spawn(program, ['-answer', '-library', join(dir, 'app'), ...(dialogs ? ['-choose', dialogs] : []), ...(demo ? ['-demo', join(dir, demo)] : []), ...more, ...reviews.map((_, i) => join(dir, String(i)))], { stdio: ['pipe', 'pipe', 'inherit'] })
       createInterface({ input: go.stdout }).on('line', (line) => {
         const { ID } = JSON.parse(line)
         waiting.get(ID)(line)
@@ -97,16 +97,20 @@ export async function run(reviews, test, { choose = [], prepare } = {}) {
       view,
       aside: view.locator('aside'),
       rows: view.locator('tbody tr'),
+      // The details of what was chosen are there.
+      shown: () => view.locator('aside [role=status]', { hasText: /^Details of .* shown$/ }).waitFor({ state: 'attached' }),
       search: view.getByRole('searchbox'),
       button: (name) => page.getByRole('button', { name }),
       nav: (name) => page.getByRole('navigation').getByRole('button', { name, exact: true }),
       text: (s) => view.getByText(s).first().waitFor(),
+      // The name of what has the focus, as far as it is given.
+      named: () => page.evaluate(() => document.activeElement.getAttribute('aria-label') ?? document.activeElement.textContent),
       focused: () => page.evaluate(() => document.activeElement.textContent),
       settled: () => page.waitForFunction(() => document.querySelector('.view:not([hidden]) table')?.getAttribute('aria-busy') === 'false'),
       // The number of results above the table, once it is there.
       total: async () => {
         await t.settled()
-        const s = await view.locator('.toolbar [role=status]').innerText()
+        const s = await view.locator('.toolbar > [role=status]').innerText()
         return s.startsWith('No ') ? 0 : Number(/ of (\d+)/.exec(s)[1])
       },
       // Rules for WCAG 2.2 A and AA that a program can check. They find some

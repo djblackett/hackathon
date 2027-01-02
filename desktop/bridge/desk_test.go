@@ -23,6 +23,8 @@ type table struct {
 	base   string // of this program
 	next   []string
 	quits  int
+	demo   string
+	looks  []string
 }
 
 func desk(t *testing.T, sets int) *table {
@@ -62,7 +64,7 @@ func (x *table) open(t *testing.T) {
 		return dir, nil
 	}
 	x.r = New(ask)
-	d := NewDesk(x.r, engine.New(engine.Models{}), engine.Library{Dir: x.base}, Dialogs{ask, ask, func() { x.quits++ }})
+	d := NewDesk(x.r, engine.New(engine.Models{}), engine.Library{Dir: x.base}, Dialogs{Source: ask, Place: ask, Quit: func() { x.quits++ }, Demo: x.demo, Appearance: func(s string) { x.looks = append(x.looks, s) }})
 	x.Desk = d
 	t.Cleanup(func() { d.ServiceShutdown() })
 }

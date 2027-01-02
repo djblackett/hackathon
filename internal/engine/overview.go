@@ -253,7 +253,7 @@ type FamilyQuery struct {
 	// Orders are complete, partial and none.
 	Orders        []string `json:"orders,omitempty"`
 	Contradictory *bool    `json:"contradictory,omitempty"`
-	Sort          Sort     `json:"sort,omitempty"` // path or name of the first one, or files
+	Sort          Sort     `json:"sort,omitempty"` // see familyOrders
 	Descending    bool     `json:"descending,omitempty"`
 	Window
 }
@@ -265,6 +265,7 @@ const ByFiles Sort = "files"
 type FamilyRow struct {
 	ID        string         `json:"id"`
 	Title     string         `json:"title,omitempty"` // that its collection found in the text of members
+	Label     string         `json:"label,omitempty"` // of one without a title, see shared
 	First     string         `json:"first"`           // path of the one that the others were compared with
 	Proposed  string         `json:"proposed,omitempty"`
 	Files     int            `json:"files"` // different contents
@@ -279,8 +280,8 @@ func (c *Catalog) familyRow(f *relate.Family) FamilyRow {
 		r, _ := c.Row(f.Files[0])
 		x.First, x.Proposed = r.Path, r.Proposed
 	}
-	if i := c.from[f.ID]; i != nil && !i.Neutral {
-		x.Title = i.Name
+	if x.Title = c.titleOf(f); x.Title == "" {
+		x.Label = c.shared(f.Files)
 	}
 	return x
 }
@@ -293,16 +294,9 @@ func (c *Catalog) mentions(id, text string) bool {
 
 // Families lists families of versions.
 func (c *Catalog) Families(q FamilyQuery) (Page[FamilyRow], error) {
-	order, ok := map[Sort]func(a, b *relate.Family) int{
-		"": nil, ByFiles: func(a, b *relate.Family) int { return len(a.Files) - len(b.Files) },
-		ByPath: func(a, b *relate.Family) int { return strings.Compare(c.familyRow(a).First, c.familyRow(b).First) },
-		ByName: func(a, b *relate.Family) int {
-			x, y := c.familyRow(a), c.familyRow(b)
-			return strings.Compare(cmp.Or(x.Title, x.Proposed), cmp.Or(y.Title, y.Proposed))
-		},
-	}[q.Sort]
-	if !ok {
-		return Page[FamilyRow]{}, SettingError{"sort", "can be path, name or files"}
+	order, ok := familyOrders[q.Sort]
+	if q.Sort != "" && !ok {
+		return Page[FamilyRow]{}, wrongSort(q.Sort, familyOrders)
 	}
 	for _, o := range q.Orders {
 		if o != "complete" && o != "partial" && o != "none" {
@@ -315,28 +309,56 @@ func (c *Catalog) Families(q FamilyQuery) (Page[FamilyRow], error) {
 		for i := range c.rel.Families {
 			f := &c.rel.Families[i]
 			if !among(q.Orders, f.Order) || !agrees(q.Contradictory, len(f.Conflicts) > 0) ||
-				text != "" && !strings.Contains(strings.ToLower(c.familyRow(f).Title), text) && !slices.ContainsFunc(f.Files, func(id string) bool { return c.mentions(id, text) }) {
+				text != "" && !slug(c.titleOf(f), text) && !slices.ContainsFunc(f.Files, func(id string) bool { return c.mentions(id, text) }) {
 				continue
 			}
 			all = append(all, f)
 		}
 	}
-	sorted(all, order, q.Descending)
+	if order != nil {
+		all = stand(all, q.Descending, func(f *relate.Family) standing[*relate.Family] {
+			title := c.titleOf(f)
+			label := strings.ToLower(cmp.Or(title, c.shared(f.Files), c.familyRow(f).Proposed))
+			s := standing[*relate.Family]{files: len(f.Files), title: label, untitled: label == "", id: f.ID}
+			order(c, f, &s)
+			return s
+		})
+	} else if q.Descending {
+		slices.Reverse(all)
+	}
 	return cutTo(all, q.Window, c.familyRow)
 }
 
-// sorted keeps the order of the report among equals, and without an order.
-func sorted[T any](all []T, order func(a, b T) int, down bool) {
-	if order != nil {
-		slices.SortStableFunc(all, func(a, b T) int {
-			if down {
-				a, b = b, a
-			}
-			return order(a, b)
-		})
-	} else if down {
-		slices.Reverse(all)
+// familyOrders are the columns of a list of families.
+var familyOrders = map[Sort]func(*Catalog, *relate.Family, *standing[*relate.Family]){
+	ByFiles: func(_ *Catalog, f *relate.Family, s *standing[*relate.Family]) { s.number = int64(len(f.Files)) },
+	ByPath:  func(c *Catalog, f *relate.Family, s *standing[*relate.Family]) { s.text = c.familyRow(f).First },
+	ByName: func(_ *Catalog, _ *relate.Family, s *standing[*relate.Family]) {
+		s.text, s.nameless = s.title, s.untitled
+	},
+	ByFirm: func(_ *Catalog, f *relate.Family, s *standing[*relate.Family]) {
+		s.number = int64(firm(f.Reading.Strength))
+	},
+	ByStated: func(_ *Catalog, f *relate.Family, s *standing[*relate.Family]) {
+		s.number = int64(slices.Index([]string{"none", "partial", "complete"}, f.Order))
+	},
+	ByConflict: func(_ *Catalog, f *relate.Family, s *standing[*relate.Family]) { s.number = int64(len(f.Conflicts)) },
+}
+
+// titleOf is the title that the collection of a family found in the text of
+// members.
+func (c *Catalog) titleOf(f *relate.Family) string {
+	if i := c.from[f.ID]; i != nil && !i.Neutral {
+		return i.Name
 	}
+	return ""
+}
+
+// slug says whether a title holds a text. Titles have hyphens between their
+// words, and a person may type spaces.
+func slug(title, text string) bool {
+	title = strings.ToLower(title)
+	return title != "" && (strings.Contains(title, text) || strings.Contains(strings.ReplaceAll(title, "-", " "), text))
 }
 
 // VersionRow is one member of a family.

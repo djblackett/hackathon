@@ -88,7 +88,7 @@ func TestEveryCountLeadsToItsFiles(t *testing.T) {
 	if p, err := c.Collections(engine.CollectionQuery{Doubtful: true}, page(0, 1)); err != nil || p.Total != o.Collections.Doubtful {
 		t.Errorf("%d, %v", p.Total, err)
 	}
-	groups, err := c.Duplicates(page(0, 1000))
+	groups, err := c.Duplicates(engine.CopyQuery{Window: page(0, 1000)})
 	if err != nil || groups.Total != o.Equal.Groups {
 		t.Errorf("%d, %v", groups.Total, err)
 	}

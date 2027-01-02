@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { abilities, about, far, read, ready, spares, stage, standing, steps, time, words } from './job.ts'
-import { useLoad } from './parts.tsx'
+import { Fold, useLoad } from './parts.tsx'
 import { count, files, safe, short } from './state.ts'
 import type { Adapter, Desk, Filter, GoingOn, Patch, Progress, Summary, View } from './state.ts'
 
@@ -83,10 +83,7 @@ export function Work({
                 <progress aria-label={stage(p.Stage)} {...(p.Total && p.Stage !== 'looks' ? { value: p.Done, max: p.Total } : {})} />
               </>
             )}
-            <p className="sure">
-              This bar is about the present part of the work only. Parts differ much in length, and later ones find out only then
-              how much they have to do.
-            </p>
+            <p className="muted">The bar covers this part of the work only. Parts differ much in length.</p>
             <dl className="numbers">
               <dt>Files</dt>
               <dd>{read(p.Counts).join(', ')}</dd>
@@ -99,7 +96,7 @@ export function Work({
                 </>
               )}
               <dt>At the same time</dt>
-              <dd>up to {files(p.Workers)}, each read by one or two processes with all your rights</dd>
+              <dd>up to {files(p.Workers)}</dd>
               {p.Kept > 0 && (
                 <>
                   <dt>Kept from before</dt>
@@ -123,9 +120,9 @@ export function Work({
               <button onClick={stop}>Stop analysis</button>
             </div>
           )}
-          <p className="sure">
-            When you stop, you can look at what was read so far, and go on later. You can look at other results meanwhile. The
-            analysis ends when this window is closed.
+          <p className="muted">
+            After stopping you can open what was read so far, and resume later. Closing this window ends the analysis. The processes that read the files
+            have your permissions and are not contained.
           </p>
         </>
       )}
@@ -138,7 +135,7 @@ export function Work({
             {p.Results &&
               (mine ? (
                 <button className="primary" onClick={() => show()}>
-                  Show the overview
+                  Open overview
                 </button>
               ) : (
                 <button className="primary" disabled={busy} onClick={results}>
@@ -147,12 +144,12 @@ export function Work({
               ))}
             {p.GoOn && (
               <button className="primary" disabled={busy} onClick={resume}>
-                Go on…
+                Resume…
               </button>
             )}
             {p.Part && (
               <button disabled={busy} onClick={results}>
-                Look at the finished part
+                Open the finished part
               </button>
             )}
             <button onClick={home}>Start page</button>
@@ -177,18 +174,16 @@ export function Work({
               </dd>
             </dl>
             {ran.length > 0 && p.Results && (
-              <>
-                <h4>Looked for</h4>
+              <Fold title="What was looked for">
                 <ul>
                   {ran.map((a) => (
                     <li key={a.id}>{abilities[a.id]?.title ?? safe(a.id)}</li>
                   ))}
                 </ul>
-              </>
+              </Fold>
             )}
             {not.length > 0 && p.Results && (
-              <>
-                <h4>Not looked for</h4>
+              <Fold title={`Not looked for (${count(not.length)})`}>
                 <ul>
                   {not.map((a) => (
                     <li key={a.id}>
@@ -196,18 +191,17 @@ export function Work({
                     </li>
                   ))}
                 </ul>
-                <p className="sure">A new analysis of the same folders can include more. These results stay beside it.</p>
-              </>
+                <p className="muted">A new analysis of the same folders can include more. These results stay.</p>
+              </Fold>
             )}
             {!!p.Warnings?.length && (
-              <details>
-                <summary>Gaps and notes</summary>
+              <Fold title={`Gaps and notes (${count(p.Warnings.length)})`}>
                 <ul>
                   {p.Warnings.map((w, i) => (
                     <li key={i}>{safe(w)}</li>
                   ))}
                 </ul>
-              </details>
+              </Fold>
             )}
           </section>
         </>
@@ -224,8 +218,8 @@ function Found({ api, summary, show }: { api: Adapter; summary: Summary; show: (
   const list = (filter: Filter): Start => ({ view: 'files', patch: { filter } })
   const lines: [number, string, string, Start][] = [
     [o.own + o.borrowed, 'file with a proposed name', 'files with a proposed name', { view: 'files' }],
-    [o.review?.check ?? 0, 'name needs a close look', 'names need a close look', list('Name needs a close look')],
-    [o.equal.groups, 'group of exact duplicates', 'groups of exact duplicates', { view: 'duplicates' }],
+    [o.review?.check ?? 0, 'name needs review', 'names need review', list('Needs review')],
+    [o.equal.groups, 'group of exact duplicates', 'groups of exact duplicates', { view: 'duplicates', patch: {} }],
     [o.related?.files ?? 0, 'file related to others', 'files related to others', list('With relations')],
     [o.related?.families ?? 0, 'family of versions', 'families of versions', { view: 'versions', patch: {} }],
     [o.collections?.all ?? 0, 'suggested collection', 'suggested collections', { view: 'collections', patch: { kind: '' } }],
@@ -251,10 +245,7 @@ function Found({ api, summary, show }: { api: Adapter; summary: Summary; show: (
           </li>
         ))}
       </ul>
-      <p className="sure">
-        These numbers say what was found, not what is right. A proposed name can be wrong, parts of a damaged file are no complete
-        document, and equal files are not necessarily needless. Previews are in the details of each file.
-      </p>
+      <p className="muted">These are findings, not facts: a proposed name can be wrong, and identical files are not necessarily needless.</p>
     </section>
   )
 }
@@ -281,7 +272,7 @@ export function Resume({
   return (
     <main className="screen">
       <h2 tabIndex={-1} className="title">
-        Go on with an analysis
+        Resume an analysis
       </h2>
       {failed && <p role="alert">The record of this analysis can’t be read. Start a new one.</p>}
       {!g && !failed && <p role="status">Looking at what is there…</p>}
@@ -299,19 +290,19 @@ export function Resume({
           </ul>
           {g.problem ? (
             <div role="alert">
-              <p>It can’t go on: {safe(g.problem)}</p>
+              <p>It can’t be resumed: {safe(g.problem)}</p>
             </div>
           ) : (
             <>
               <p>
-                It goes on with the same folders and settings, in the same place. {spares(g.Abilities ?? [])}
+                Same folders, same settings, same place. {spares(g.Abilities ?? [])}
               </p>
               <p>
                 Results in: <bdi>{safe(g.Dir)}</bdi>
               </p>
               {!!g.far?.length && (
                 <p className="warn">
-                  These folders are on another computer: <bdi>{g.far.map(safe).join(' · ')}</bdi>. Going on connects to it. Go on only
+                  These folders are on another computer: <bdi>{g.far.map(safe).join(' · ')}</bdi>. Resuming connects to it. Resume only
                   if you know it.
                 </p>
               )}
@@ -324,11 +315,11 @@ export function Resume({
                 </p>
               )}
               <p>
-                <b>The processes that read the files are not restricted.</b> They have all your rights on this computer.
+                <b>The processes that read the files are not contained.</b> They have your permissions, so analyse only files that you trust.
               </p>
               {g.Contained && (
                 <div className="warn">
-                  <p>You asked for contained mode. It covers previews only, and can’t be had for an analysis.</p>
+                  <p>Contained mode is on, but it covers previews only, not an analysis.</p>
                   <label>
                     <input type="checkbox" checked={trusted} onChange={(e) => trust(e.target.checked)} /> I trust these files. Analyse them without containment.
                   </label>
@@ -341,7 +332,7 @@ export function Resume({
       <div className="does">
         {g && !g.problem && (
           <button className="primary" disabled={busy || (g.Contained && !trusted)} onClick={() => goOn(trusted)}>
-            Go on
+            Resume
           </button>
         )}
         {!!g?.roots?.length && (
@@ -380,7 +371,7 @@ export function Closing({ p, answer }: { p: Progress; answer: (stop: boolean) =>
         <p role="status">{p.Over ? 'Everything is saved. The window closes.' : 'What is finished is being saved. The window closes by itself.'}</p>
       ) : (
         <>
-          <p>It can’t go on without this window. You can stop it now and go on later, or keep the window open. It can be minimised.</p>
+          <p>It needs this window. Stop it now and resume later, or keep the window open, perhaps minimised.</p>
           <div className="does">
             <button autoFocus onClick={() => answer(false)}>
               Keep the window open

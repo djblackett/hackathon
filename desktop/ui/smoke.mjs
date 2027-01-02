@@ -20,12 +20,13 @@ try {
    export const Call={async ByName(name,s,q,kin,w){
     switch(name.split('.').at(-1)){
      case 'Home':return {Recent:[{ID:1,Title:'<b>past</b>\u202e',Dir:'<img src=x>',state:'<i>s</i>',roots:['<u>r</u>'],CanOpen:true}],Job:0,Settings:{}}
+     case 'KeepInterface':return s
      case 'Open':return {Session:++session,Complete:true,Roots:['<iframe src="https://example.com">']}
      case 'Close':return
      case 'Files':
       if(q.text==='slow')await new Promise(done=>setTimeout(done,400))
       return {total:100000,offset:q.offset,items:Array.from({length:q.limit},(_,i)=>({
-       id:String(i+q.offset),path:'<img src=x>写真'+q.text+(i+q.offset),proposed:'invoice',format:'jpeg'
+       id:String(i+q.offset),path:'<img src=x>写真'+q.text+(i+q.offset),proposed:'invoice',format:'jpeg',bytes:1,review:'<i>later</i>',finding:'later'
       }))}
      case 'Inspect':return {Row:{id:s,path:'<img src=x>'+s,bytes:1},Support:['<script>alert(1)</script>'],Kins:{part:1},OffersInAll:1,
       Offers:[{Name:'<b>name</b>\u202e',Use:'later use',Source:{},Link:'relation-1',Relation:'<i>later</i>',Strength:'<u>s</u>',Why:'<style>*{display:none}</style>'}]}
@@ -48,7 +49,7 @@ try {
   for (let i = 0; i < 3; i++) {
     const start = performance.now()
     await page.goto('https://review.invalid')
-    const open = page.getByRole('button', { name: 'Open review folder' })
+    const open = page.getByRole('button', { name: 'Open existing results' })
     await open.waitFor()
     const ready = performance.now()
     await page.getByText('<b>past</b>[U+202e]').waitFor()
@@ -59,7 +60,9 @@ try {
     await page.getByText('This review holds no report about relations').waitFor()
     await page.getByRole('navigation').getByRole('button', { name: 'Versions' }).click()
     await page.getByText('<img src=x>t').first().click()
+    await page.getByText('Evidence', { exact: true }).click()
     await page.getByText('<script>b</script>').waitFor()
+    await page.getByText('Basis of the order').click()
     await page.getByText('<style>*{display:none}</style>').waitFor()
     await page.getByRole('navigation').getByRole('button', { name: 'Files' }).click()
     assert.equal(await page.getByRole('option', { name: 'In no collection' }).count(), 0)
@@ -71,7 +74,9 @@ try {
     await page.keyboard.press('Enter')
     await page.getByText('<script>alert(1)</script>').waitFor()
     await page.getByText('<b>name</b>[U+202e]').waitFor()
-    await page.getByText('has the relation “<iframe src=x>” with').waitFor()
+    await page.getByText('Has the relation “<iframe src=x>” with').waitFor()
+    await page.getByText('Why this name, and its limits').click()
+    await page.getByText('<style>*{display:none}</style>').first().waitFor()
     const metrics = await page.evaluate(async () => {
       const box = document.querySelector('.view:not([hidden]) .scroll')
       const frames = []
@@ -90,7 +95,7 @@ try {
       rows - ready,
       ...metrics,
     )
-    await page.locator('.view:not([hidden])').getByText('Next', { exact: true }).click()
+    await page.locator('.view:not([hidden])').getByRole('button', { name: 'Next', exact: true }).click()
     await page.getByText('<img src=x>写真50', { exact: true }).waitFor()
     const input = page.locator('.view:not([hidden])').getByRole('searchbox')
     await first.press('Enter')
@@ -98,7 +103,7 @@ try {
     assert.equal(await page.evaluate(() => document.activeElement.id), 'evidence')
     await page.keyboard.press('Escape')
     assert.equal(await first.evaluate((b) => document.activeElement === b), true)
-    await page.getByText('<script>alert(1)</script>', { exact: true }).waitFor()
+    await page.getByText('<script>alert(1)</script>', { exact: true }).first().waitFor()
     assert.equal(await page.locator('script:not([src])').count(), 0)
     await page.locator('.view:not([hidden]) thead button').first().press('Enter')
     await page.locator('.view:not([hidden]) th[aria-sort=descending]').waitFor()

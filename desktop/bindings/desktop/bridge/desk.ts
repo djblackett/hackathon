@@ -54,6 +54,14 @@ export function Check(s: $models.Settings): $CancellablePromise<$models.Prefligh
 }
 
 /**
+ * ChooseDemo takes the made-up files that came with the program instead of other
+ * folders. Everything after that is as with any folder: settings, check, start.
+ */
+export function ChooseDemo(): $CancellablePromise<$models.Selection | null> {
+    return $Call.ByName("github.com/djblackett/bootdev-hackathon/desktop/bridge.Desk.ChooseDemo");
+}
+
+/**
  * ChoosePlace asks where new results should be kept.
  */
 export function ChoosePlace(): $CancellablePromise<$models.Selection | null> {
@@ -111,6 +119,20 @@ export function Home(): $CancellablePromise<$models.Home> {
 }
 
 /**
+ * Interface returns the settings of the window.
+ */
+export function Interface(): $CancellablePromise<$models.Interface> {
+    return $Call.ByName("github.com/djblackett/bootdev-hackathon/desktop/bridge.Desk.Interface");
+}
+
+/**
+ * KeepInterface stores the settings of the window and returns what was stored.
+ */
+export function KeepInterface(i: $models.Interface): $CancellablePromise<$models.Interface> {
+    return $Call.ByName("github.com/djblackett/bootdev-hackathon/desktop/bridge.Desk.KeepInterface", i);
+}
+
+/**
  * LookAtKnown says whether an earlier analysis can go on. It changes nothing.
  */
 export function LookAtKnown(id: number): $CancellablePromise<$models.GoingOn> {
@@ -138,6 +160,14 @@ export function Progress(id: number): $CancellablePromise<$models.Progress> {
  */
 export function Remove(place: number, path: string): $CancellablePromise<$models.Selection> {
     return $Call.ByName("github.com/djblackett/bootdev-hackathon/desktop/bridge.Desk.Remove", place, path);
+}
+
+/**
+ * ResetInterface goes back to the usual settings of the window. Analyses, their
+ * list and their results stay.
+ */
+export function ResetInterface(): $CancellablePromise<$models.Interface> {
+    return $Call.ByName("github.com/djblackett/bootdev-hackathon/desktop/bridge.Desk.ResetInterface");
 }
 
 /**

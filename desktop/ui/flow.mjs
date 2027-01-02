@@ -46,8 +46,8 @@ await run(
     }
 
     // First start: three ways on, no table, no account, nothing written.
-    await title('What would you like to do?')
-    await button('Open review folder').waitFor()
+    await title('Start')
+    await button('Open existing results').waitFor()
     await page.getByText('None yet.').waitFor()
     assert.equal(await page.locator('table').count(), 0)
     assert.equal(existsSync(join(dir, 'app')), false)
@@ -55,10 +55,10 @@ await run(
     await narrow('the first start')
 
     // A cancelled dialog changes nothing, and a folder leads on.
-    await button('Choose a folder to analyse').press('Enter')
-    await page.waitForFunction(() => !document.querySelector('.ways button').disabled)
-    await title('What would you like to do?')
-    await button('Choose a folder to analyse').press('Enter')
+    await button('Analyse a folder').press('Enter')
+    await page.waitForFunction(() => !document.querySelector('.screen .primary').disabled)
+    await title('Start')
+    await button('Analyse a folder').press('Enter')
     await title('New analysis')
     await focus('New analysis')
     await page.getByRole('checkbox', { name: 'Compare pictures' }).and(page.locator(':enabled')).waitFor()
@@ -77,18 +77,18 @@ await run(
     await page.waitForFunction(() => !document.querySelector('.screen .primary').disabled)
 
     // Results among the files are refused.
-    await button('Choose another place').press('Enter')
+    await button('Change…').press('Enter')
     await page.getByText('would be kept among the files').waitFor()
     assert.equal(await button('Check before starting').isDisabled(), true)
-    await button('Use the usual place').press('Enter')
-    await page.getByText('(the usual place)').waitFor()
+    await button('Use the default').press('Enter')
+    await page.getByText('(default)').waitFor()
 
     // The check counts, says what stays as it is, and can be left again.
     await button('Check before starting').click()
     await title('Check before starting')
     await page.getByText(`${made} files`).waitFor()
     await page.getByText('Your files stay as they are.').waitFor()
-    await page.getByText('They are not restricted:').waitFor()
+    await page.getByText('The processes that read the files are not contained.').waitFor()
     await accessible('the check')
     await narrow('the check')
     await button('Change folders or settings').press('Enter')
@@ -105,7 +105,7 @@ await run(
     await accessible('a running analysis')
     await button('Start page').press('Enter')
     await page.getByRole('region', { name: 'Running analysis' }).waitFor()
-    assert.equal(await button('Choose a folder to analyse').isDisabled(), true)
+    assert.equal(await button('Analyse a folder').isDisabled(), true)
     await button('Show progress').press('Enter')
 
     // Closing asks first. Keeping the window goes on, and Escape does the same.
@@ -128,22 +128,22 @@ await run(
     assert.equal(JSON.parse(readFileSync(join(folder, 'job.json'))).status.state, 'cancelled')
     assert.equal(existsSync(join(folder, 'names.json')), false, 'a stopped analysis has no results')
     await accessible('a stopped analysis')
-    await button('Look at the finished part').press('Enter')
+    await button('Open the finished part').press('Enter')
     await page.getByText('This analysis did not finish.').waitFor()
     await page.getByText('not reached before the scan ended').or(page.getByText('files analysed')).first().waitFor()
     await accessible('a part')
 
     // It goes on, and the program is killed in the middle.
     await button('Start page').press('Enter')
-    await page.getByRole('heading', { name: 'Resume an interrupted analysis' }).waitFor()
+    await page.getByRole('heading', { name: 'Unfinished analyses' }).waitFor()
     await page.getByText(/^Stopped before its end/).waitFor()
     await accessible('the start with an unfinished analysis')
-    await button(/^Go on…: /).press('Enter')
-    await title('Go on with an analysis')
-    await page.getByText('It goes on with the same folders and settings, in the same place.').waitFor()
+    await button(/^Resume…: /).press('Enter')
+    await title('Resume an analysis')
+    await page.getByText('Same folders, same settings, same place.').waitFor()
     await accessible('going on')
     await narrow('going on')
-    await button('Go on').and(page.locator('.primary')).click()
+    await button('Resume').and(page.locator('.primary')).click()
     await title('Analysis is running')
     await page.waitForTimeout(600)
     await t.kill()
@@ -152,8 +152,8 @@ await run(
     assert.equal(existsSync(join(folder, 'names.json')), false)
 
     // It goes on once more, to the end, and its results open by themselves.
-    await button(/^Go on…: /).press('Enter')
-    await button('Go on').and(page.locator('.primary')).click()
+    await button(/^Resume…: /).press('Enter')
+    await button('Resume').and(page.locator('.primary')).click()
     await page.getByRole('heading', { level: 2, name: /^Analysis (complete|finished)/ }).waitFor({ timeout: 60_000 })
     await page.getByRole('heading', { name: /^What was found in / }).waitFor()
     await button('families of versions').waitFor()
@@ -174,23 +174,23 @@ await run(
     await t.nav('Versions').click()
     assert.equal(await t.total(), families)
     await t.nav('Overview').click()
-    await page.getByText('The analysis says that it is').waitFor()
+    await page.locator('.overview .chip', { hasText: /^Analysis (complete|finished, with gaps)$/ }).waitFor()
 
     // Another start finds it, opens it, and forgets it without deleting it.
     await button('Close review').press('Enter')
-    await title('What would you like to do?')
+    await title('Start')
     await button(/^Open results: /).press('Enter')
-    await page.getByText('The analysis says that it is').waitFor()
+    await page.locator('.overview .chip', { hasText: /^Analysis (complete|finished, with gaps)$/ }).waitFor()
     await button('Start page').press('Enter')
-    await button('Back to the results').press('Enter')
+    await button('Back to results').press('Enter')
     await button('Start page').press('Enter')
     await button(/^Remove from list: /).press('Enter')
-    await page.getByText('None yet. Analyses that you make').waitFor()
+    await page.getByText('None yet. Analyses that you run').waitFor()
     assert.equal(existsSync(join(folder, 'names.json')), true, 'results stay')
 
     // A second analysis of the same folder gets its own place. The window is
     // closed while it runs, which saves what is finished.
-    await button('Choose a folder to analyse').press('Enter')
+    await button('Analyse a folder').press('Enter')
     await button('Check before starting').click()
     await button('Start analysis').click()
     await title('Analysis is running')

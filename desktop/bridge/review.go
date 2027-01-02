@@ -273,8 +273,11 @@ func (r *Review) Collection(session int, id string, w engine.Window) (engine.Col
 }
 
 // Duplicates lists groups of equal files.
-func (r *Review) Duplicates(session int, w engine.Window) (engine.Page[engine.CopyRow], error) {
-	return ask(r, session, w, "", func(c *engine.Catalog) (engine.Page[engine.CopyRow], error) { return c.Duplicates(w) })
+func (r *Review) Duplicates(session int, q engine.CopyQuery) (engine.Page[engine.CopyRow], error) {
+	if !short(q.Text) {
+		q.Limit = 0
+	}
+	return ask(r, session, q.Window, "", func(c *engine.Catalog) (engine.Page[engine.CopyRow], error) { return c.Duplicates(q) })
 }
 
 // Copies returns the group of a file with a page of its members.

@@ -78,6 +78,9 @@ func TestPreviewsChangeNothing(t *testing.T) {
 			var status, why string
 			switch kind {
 			case engine.ShowPicture:
+				if small, err := r.Thumbnail(session, next(), id); err == nil && max(small.Width, small.Height) > thumbnailSide {
+					t.Error("a thumbnail of", small.Width, small.Height)
+				}
 				x, err := r.Picture(session, next(), id)
 				if err != nil {
 					t.Error(name, err)

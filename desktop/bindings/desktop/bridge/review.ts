@@ -49,8 +49,8 @@ export function Copies(session: number, id: string, w: engine$0.Window): $Cancel
 /**
  * Duplicates lists groups of equal files.
  */
-export function Duplicates(session: number, w: engine$0.Window): $CancellablePromise<engine$0.Page<engine$0.CopyRow>> {
-    return $Call.ByName("github.com/djblackett/bootdev-hackathon/desktop/bridge.Review.Duplicates", session, w);
+export function Duplicates(session: number, q: engine$0.CopyQuery): $CancellablePromise<engine$0.Page<engine$0.CopyRow>> {
+    return $Call.ByName("github.com/djblackett/bootdev-hackathon/desktop/bridge.Review.Duplicates", session, q);
 }
 
 /**
@@ -140,4 +140,13 @@ export function StopPreview($number: number): $CancellablePromise<void> {
  */
 export function Text(session: number, $number: number, id: string): $CancellablePromise<engine$0.Text> {
     return $Call.ByName("github.com/djblackett/bootdev-hackathon/desktop/bridge.Review.Text", session, $number, id);
+}
+
+/**
+ * Thumbnail is Picture for a list of pictures. It takes the same way with the
+ * same refusals, and only one is made at a time. The page asks for the next one
+ * when it has an answer, and only after a person asked to see them.
+ */
+export function Thumbnail(session: number, $number: number, id: string): $CancellablePromise<engine$0.Image> {
+    return $Call.ByName("github.com/djblackett/bootdev-hackathon/desktop/bridge.Review.Thumbnail", session, $number, id);
 }

@@ -10,7 +10,7 @@ for (const [cgo, works] of [
   ['1', false],
 ]) {
   process.env.CGO_ENABLED = cgo
-  await run([{ sources: 'sources' }], async ({ page, aside, rows, search, button, nav, accessible }) => {
+  await run([{ sources: 'sources' }], async ({ shown, page, aside, rows, search, button, nav, accessible }) => {
     const status = aside.locator('.preview [role=status]')
     const show = async (name, what) => {
       await search.fill(name)
@@ -19,32 +19,36 @@ for (const [cgo, works] of [
         return table.getAttribute('aria-busy') === 'false' && table.querySelectorAll('tbody tr').length === 1
       })
       await rows.first().getByRole('button').press('Enter')
-      await aside.getByText('Evidence loaded').waitFor()
-      await aside.getByRole('button', { name: 'Show ' + what }).press('Enter')
-      await status.getByText(/shown|No preview/).waitFor()
+      await shown()
+      await aside.getByRole('button', { name: what, exact: true }).press('Enter')
+      await status.filter({ hasText: /shown|No preview/ }).waitFor({ state: 'attached' })
       return status.innerText()
     }
-    await button('Open review folder').press('Enter')
+    await button('Open existing results').press('Enter')
     await nav('Files').click()
     if (works) {
-      assert.equal(await show('holiday.jpg', 'picture'), 'Picture shown.')
-      await aside.getByText('Contained mode is on: previews are made in restricted processes. Not available in it:').waitFor()
-      await aside.getByText('Made in a restricted process').waitFor()
+      assert.equal(await show('holiday.jpg', 'Image'), 'Image shown.')
+      await aside.getByText('About this preview').click()
+      await aside.getByText('Made by a restricted process').waitFor()
       await accessible('a contained picture')
-      assert.equal(await show('notes.txt', 'text'), 'Text shown.')
-      await aside.getByText('Made in a restricted process').waitFor()
-      assert.match(await show('survey-cut.pdf', 'text'), /Recovery of fragments is unavailable/)
-      assert.match(await show('survey.pdf', 'page'), /no restricted reader for this here/)
+      assert.equal(await show('notes.txt', 'Text'), 'Text shown.')
+      await aside.getByText('About this preview').click()
+      await aside.getByText('Made by a restricted process').waitFor()
+      await button('Settings').click()
+      await page.getByText('Contained mode is on: made by restricted processes. Not available:').waitFor()
+      await button('Done').click()
+      assert.match(await show('survey-cut.pdf', 'Text'), /Recovery of fragments is unavailable/)
+      assert.match(await show('survey.pdf', 'Page'), /no restricted reader for this here/)
     } else {
-      assert.match(await show('holiday.jpg', 'picture'), /no restricted reader for this here/)
-      await aside.getByText('can’t start, so there are no previews').waitFor()
-      assert.match(await show('notes.txt', 'text'), /no restricted reader for this here/)
+      assert.match(await show('holiday.jpg', 'Image'), /no restricted reader for this here/)
+      await aside.getByText('can’t start, so previews are off').waitFor()
+      assert.match(await show('notes.txt', 'Text'), /no restricted reader for this here/)
     }
     // An analysis is never contained. It says so, and starts only after a word.
     await button('Close review').click()
-    await button('Choose a folder to analyse').click()
+    await button('Analyse a folder').click()
     await button('Check before starting').click()
-    await page.getByText('It covers previews only, and can’t be had for an analysis.').waitFor()
+    await page.getByText('it covers previews only, not an analysis').waitFor()
     await page.getByText(/^74 files/).waitFor()
     assert.equal(await button('Start analysis').isDisabled(), true)
     await accessible('the question of trust')

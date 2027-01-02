@@ -4,6 +4,7 @@ import type {
   CollectionQuery,
   CollectionRow,
   CopyGroup,
+  CopyQuery,
   CopyRow,
   FamilyDetail,
   FamilyQuery,
@@ -27,7 +28,7 @@ import type {
 } from '../bindings/internal/engine/models'
 import type { Status as Containment } from '../bindings/internal/contain/models'
 import type { Counts } from '../bindings/internal/app/models'
-import type { Counted, Evidence, GoingOn, Home, Offer, Preflight, Progress, Recent, Selection, Settings, Summary } from '../bindings/desktop/bridge/models'
+import type { Counted, Evidence, GoingOn, Home, Interface, Offer, Preflight, Progress, Recent, Selection, Settings, Summary, ViewStyle } from '../bindings/desktop/bridge/models'
 
 export type {
   Ability,
@@ -35,6 +36,8 @@ export type {
   Counts,
   GoingOn,
   Home,
+  Interface,
+  ViewStyle,
   Preflight,
   Progress,
   Recent,
@@ -60,6 +63,7 @@ export type {
   Offer,
   OpenRow,
   Overview,
+  Sort,
   StepRow,
   Summary,
   Text,
@@ -77,6 +81,9 @@ export interface Desk {
   lookAt(id: number): Promise<GoingOn>
   goOn(id: number, trusted: boolean): Promise<Progress>
   selection(): Promise<Selection>
+  keepInterface(i: Interface): Promise<Interface>
+  resetInterface(): Promise<Interface>
+  chooseDemo(): Promise<Selection | null>
   chooseSource(add: boolean): Promise<Selection | null>
   remove(place: number, path: string): Promise<Selection>
   choosePlace(): Promise<Selection | null>
@@ -99,7 +106,7 @@ export interface Adapter {
   desk: Desk
   files(session: number, q: Query): Promise<Page>
   inspect(session: number, id: string): Promise<Evidence>
-  duplicates(session: number, w: Window): Promise<Page<CopyRow>>
+  duplicates(session: number, q: CopyQuery): Promise<Page<CopyRow>>
   copies(session: number, id: string, w: Window): Promise<CopyGroup>
   related(session: number, id: string, kin: Kin, w: Window): Promise<Page<LinkRow>>
   link(session: number, id: string, w: Window): Promise<LinkDetail>
@@ -110,6 +117,7 @@ export interface Adapter {
   collections(session: number, q: CollectionQuery, w: Window): Promise<Page<CollectionRow>>
   collection(session: number, id: string, w: Window): Promise<CollectionDetail>
   picture(session: number, number: number, id: string): Promise<Image>
+  thumbnail(session: number, number: number, id: string): Promise<Image>
   page(session: number, number: number, id: string, page: number): Promise<Image>
   text(session: number, number: number, id: string): Promise<Text>
   stopPreview(number: number): Promise<void>
@@ -119,15 +127,15 @@ export interface Adapter {
 // What a person is told about the process that a preview is made in. Nothing here
 // may promise more than was tested, see docs/m8e2.md.
 export function restricted(c: Containment): { warn: boolean; text: string } {
-  if (!c.requested) return { warn: false, text: 'Previews are made in a separate process, which has your rights.' }
+  if (!c.requested) return { warn: false, text: 'Made by a separate process with your permissions, not contained.' }
   if (!c.ready)
-    return { warn: true, text: 'Contained mode is on, but the restricted reader can’t start, so there are no previews: ' + (c.why || 'unknown reason') + '.' }
+    return { warn: true, text: 'Contained mode is on, but the restricted reader can’t start, so previews are off: ' + (c.why || 'unknown reason') + '.' }
   const open = (c.workers ?? []).filter((w) => !w.contained)
   return {
     warn: false,
     text:
-      'Contained mode is on: previews are made in restricted processes.' +
-      (open.length ? ' Not available in it: ' + open.map((w) => `${w.name} (${w.why})`).join('; ') + '.' : ''),
+      'Contained mode is on: made by restricted processes.' +
+      (open.length ? ' Not available: ' + open.map((w) => `${w.name} (${w.why})`).join('; ') + '.' : ''),
   }
 }
 
@@ -154,21 +162,21 @@ export class Latest {
 type Choice = { query: { [k in keyof Query]?: boolean | string[] }; group?: string; needs?: 'related' | 'collections' }
 export const filters = {
   'All files': { query: {} },
-  'Name from own evidence': { query: { named: true, borrowed: false }, group: 'Names' },
-  'Name from a related file': { query: { borrowed: true }, group: 'Names' },
-  'No proposal': { query: { named: false }, group: 'Names' },
-  'Name needs a close look': { query: { review: ['check'] }, group: 'Names' },
-  'Name needs a glance': { query: { review: ['confirm'] }, group: 'Names' },
+  'Named from own evidence': { query: { named: true, borrowed: false }, group: 'Names' },
+  'Named from a related file': { query: { borrowed: true }, group: 'Names' },
+  'No proposed name': { query: { named: false }, group: 'Names' },
+  'Needs review': { query: { review: ['check'] }, group: 'Names' },
+  'Needs a quick check': { query: { review: ['confirm'] }, group: 'Names' },
   'Damage reported': { query: { damaged: true }, group: 'Reading' },
   'Incomplete reading': { query: { notRead: true }, group: 'Reading' },
   'Could not be processed': { query: { findings: ['unreadable'] }, group: 'Reading' },
-  'Not reached by the scan': { query: { findings: ['not-examined'] }, group: 'Reading' },
+  'Not reached': { query: { findings: ['not-examined'] }, group: 'Reading' },
   'With copies': { query: { copied: true }, group: 'Related files' },
   'With relations': { query: { related: true }, group: 'Related files', needs: 'related' },
-  'In a family of versions': { query: { versioned: true }, group: 'Related files', needs: 'related' },
+  'With versions': { query: { versioned: true }, group: 'Related files', needs: 'related' },
   'In several collections': { query: { several: true }, group: 'Collections', needs: 'collections' },
   'In no collection': { query: { collected: false }, group: 'Collections', needs: 'collections' },
-  'Fits several, joined none': { query: { unsettled: true }, group: 'Collections', needs: 'collections' },
+  'Fits several groups': { query: { unsettled: true }, group: 'Collections', needs: 'collections' },
 } satisfies Record<string, Choice>
 export type Filter = keyof typeof filters
 
@@ -194,55 +202,58 @@ export function query({ filter, only, ...rest }: typeof initial): Query {
 export const orders = {
   'All families': {},
   'Complete order': { orders: ['complete'] },
-  'Order of some': { orders: ['partial'] },
-  'No order': { orders: ['none'] },
+  'Partial order': { orders: ['partial'] },
+  'No stated order': { orders: ['none'] },
   'Contradictory statements': { contradictory: true },
 } as const
 export const initialVersions = {
   text: '',
   filter: 'All families' as keyof typeof orders,
-  sort: '' as Sort,
-  descending: false,
+  sort: 'strength' as Sort,
+  descending: true,
   offset: 0,
 }
 export function familyQuery({ filter, ...rest }: typeof initialVersions): FamilyQuery {
   return { ...rest, ...(orders[filter] as Partial<FamilyQuery>), limit: pageSize }
 }
 
+export const initialCopies = { text: '', sort: 'extra' as Sort, descending: true, offset: 0 }
+export const copyQuery = (q: typeof initialCopies): CopyQuery => ({ ...q, limit: pageSize })
+
 // Kinds of collections in the order of the report. Two of them are what other
 // views show, with more about them.
 export const kinds: Record<string, string> = {
-  manual: 'Put together by a person',
-  'stated-project': 'One project number',
-  transaction: 'One transaction',
+  manual: 'Grouped by a person',
+  'stated-project': 'Same project number',
+  transaction: 'Same transaction',
   versions: 'Versions',
-  renditions: 'Forms and parts of one document',
-  damaged: 'Damaged copies of one file',
-  'damaged-siblings': 'Damaged files with a common source',
-  pictures: 'One picture saved again or cropped',
-  embedded: 'A file and what it holds',
-  references: 'References to one document',
-  'equal-text': 'The same words',
-  'equal-pictures': 'The same pixels',
-  'equal-files': 'The same bytes',
+  renditions: 'Forms of one document',
+  damaged: 'Damaged copies',
+  'damaged-siblings': 'Damaged, common source',
+  pictures: 'Variants of one image',
+  embedded: 'File and its contents',
+  references: 'References to a document',
+  'equal-text': 'Identical text',
+  'equal-pictures': 'Identical pixels',
+  'equal-files': 'Identical files',
 }
 export const elsewhere = ['equal-files', 'versions']
-export const own = 'Not shown in other views'
+export const own = 'Not shown in other tabs'
 export const doubts = {
   'All collections': {},
   'With doubts': { doubtful: true },
-  'Members in several collections': { overlapping: true },
-  'Without a title': { named: false },
-  'Nobody has decided': { state: 'open' },
-  'Accepted by a person': { state: 'accepted' },
-  'Rejected by a person': { state: 'rejected' },
+  'Overlapping others': { overlapping: true },
+  Untitled: { named: false },
+  Unreviewed: { state: 'open' },
+  Accepted: { state: 'accepted' },
+  Rejected: { state: 'rejected' },
 } as const
 export const initialCollections = {
   text: '',
   kind: own, // or a kind, or '' for all
   filter: 'All collections' as keyof typeof doubts,
-  sort: '' as Sort,
-  descending: false,
+  sort: 'strength' as Sort, // the strongest evidence first
+  descending: true,
   offset: 0,
 }
 export function collectionQuery({ kind, filter, offset, ...rest }: typeof initialCollections): [CollectionQuery, Window] {
@@ -273,13 +284,41 @@ export interface Slot<Q> {
   keep?: boolean
 }
 const slot = <Q>(q: Q): Slot<Q> => ({ q, trail: [], top: 0 })
-export const slots = () => ({
-  files: slot(initial),
-  duplicates: slot({ offset: 0 }),
-  versions: slot(initialVersions),
-  collections: slot(initialCollections),
+// What each list starts with: the usual question in the order that the person
+// chose last. Searches and filters start empty, as they could hide files.
+export function starting(look?: Interface) {
+  const by = (view: View) => {
+    const v = look?.views?.[view]
+    return v?.sort ? { sort: v.sort as Sort, descending: !!v.descending } : {}
+  }
+  return {
+    files: { ...initial, ...by('files') },
+    duplicates: { ...initialCopies, ...by('duplicates') },
+    versions: { ...initialVersions, ...by('versions') },
+    collections: { ...initialCollections, ...by('collections'), kind: look?.views?.collections?.everything ? '' : own },
+  }
+}
+export type Starts = ReturnType<typeof starting>
+export const slots = (starts: Starts = starting()) => ({
+  files: slot(starts.files),
+  duplicates: slot(starts.duplicates),
+  versions: slot(starts.versions),
+  collections: slot(starts.collections),
 })
 export type Slots = ReturnType<typeof slots>
+// Lists in another order begin at their first page.
+export function reordered(s: Slots, starts: Starts): Slots {
+  const by = <Q extends { sort: Sort; descending: boolean; offset: number }>(x: Slot<Q>, { sort, descending }: Q): Slot<Q> => ({
+    ...x,
+    q: { ...x.q, sort, descending, offset: 0 },
+  })
+  return {
+    files: by(s.files, starts.files),
+    duplicates: by(s.duplicates, starts.duplicates),
+    versions: by(s.versions, starts.versions),
+    collections: by(s.collections, starts.collections),
+  }
+}
 
 // A step from one view to another. Before is set if the step changed what the
 // other view showed, so that going back can undo it.
@@ -294,15 +333,15 @@ export interface Trip {
 }
 export type Patch = {
   files?: Partial<typeof initial>
+  duplicates?: Partial<typeof initialCopies>
   versions?: Partial<typeof initialVersions>
   collections?: Partial<typeof initialCollections>
 }
-const starts = { files: initial, versions: initialVersions, collections: initialCollections }
-export function visit(t: Trip, view: View, patch?: Patch[keyof Patch]): Trip {
+export function visit(t: Trip, view: View, patch?: Patch[keyof Patch], starts: Starts = starting()): Trip {
   if (view === t.view && !patch) return t
   const step: Step = { view: t.view }
   let next = t.slots
-  if (patch && view !== 'overview' && view !== 'duplicates') {
+  if (patch && view !== 'overview') {
     step.before = { [view]: t.slots[view] }
     next = { ...next, [view]: slot({ ...starts[view], ...patch }) }
   }
@@ -316,7 +355,7 @@ export function leave(t: Trip): Trip {
 }
 
 // Sizes of the text, as browsers offer them. Undefined for another key.
-const zooms = [0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3]
+export const zooms = [0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3]
 export function zoom(now: number, key: string): number | undefined {
   if (key === '0') return 1
   if (key === '+' || key === '=') return zooms.find((z) => z > now) ?? now
@@ -325,6 +364,72 @@ export function zoom(now: number, key: string): number | undefined {
 
 // The last part of a path of either system.
 export const short = (path: string) => path.split(/[\\/]/).filter(Boolean).at(-1) ?? path
+
+// A path for reading: the folder inside what was analysed, and the name. The
+// full path stays one step away. Without roots the folder is told in full.
+export function where(path: string, roots?: string[] | null): { folder: string; name: string } {
+  const at = Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\'))
+  const name = path.slice(at + 1)
+  let folder = path.slice(0, at + 1)
+  for (const r of roots ?? []) {
+    const root = r.replace(/[\\/]+$/, '')
+    if (root && folder.startsWith(root) && /[\\/]/.test(folder[root.length] ?? '')) {
+      folder = folder.slice(root.length + 1)
+      if (roots!.length > 1) folder = short(root) + path[root.length] + folder
+      break
+    }
+  }
+  return { folder, name }
+}
+export const inside = (path: string, roots?: string[] | null) => {
+  const { folder, name } = where(path, roots)
+  return folder + name
+}
+
+const formats: Record<string, string> = {
+  'application/pdf': 'PDF',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'Word document',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'Excel workbook',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'PowerPoint slides',
+  'application/vnd.oasis.opendocument.text': 'OpenDocument text',
+  'application/msword': 'Word document (old)',
+  'text/plain': 'Text',
+  'text/html': 'Web page',
+  'text/csv': 'CSV table',
+  'text/markdown': 'Markdown',
+  'application/json': 'JSON',
+  'application/xml': 'XML',
+  'application/zip': 'ZIP archive',
+  'application/octet-stream': 'Unknown',
+  '': 'Unknown',
+}
+// A short word for a format that the analysis recognised. Others are shown as
+// they are.
+export function format(mime = '') {
+  const known = formats[mime]
+  if (known) return known
+  const [, kind, sub] = /^(image|audio|video)\/([a-z0-9.+-]{1,20})$/.exec(mime) ?? []
+  return kind ? `${sub.replace(/^x-/, '').toUpperCase()} ${kind}` : safe(mime)
+}
+
+// What a name rests on, as far as the report says.
+export const bases: Record<string, string> = {
+  file: 'Text or metadata in the file',
+  labels: 'Labels by a local picture model',
+  model: 'Description by a local model',
+}
+// How much a person should look at a name before they use it.
+export const cares: Record<string, string> = { confirm: 'Quick check', check: 'Needs review', none: '' }
+export const findings: Record<string, string> = {
+  informative: 'One good name',
+  generic: 'Only a generic name',
+  ambiguous: 'Several names or weak evidence',
+  'no-candidate': 'No name found yet',
+  unidentifiable: 'Nothing to name it by',
+  unreadable: 'Could not be processed',
+  'not-examined': 'Not reached',
+}
+
 export const range = (p: Page<unknown>) => `${p.offset + 1}–${p.offset + (p.items?.length ?? 0)} of ${p.total}`
 export const count = (n: number) => n.toLocaleString('en')
 export const files = (n: number, what = 'file', many = what + 's') => `${count(n)} ${n === 1 ? what : many}`
@@ -359,6 +464,7 @@ export interface Place {
   from?: string // the file that led to a link
   offsets: Record<string, number> // of its lists
   focus?: string // data-key of the control that was used last
+  folds?: Record<string, boolean> // parts that a person opened or closed
 }
 export const place = (kind: Place['kind'], id: string, name: string, from?: string): Place => ({
   kind,
@@ -375,16 +481,10 @@ export const back = (trail: Place[]) => trail.slice(0, -1)
 
 export const kins: Record<Exclude<Kin, ''>, { title: string; about: string }> = {
   equal: { title: 'Exact duplicates', about: 'Every byte is the same.' },
-  copy: {
-    title: 'Probable copies',
-    about: 'Something suggests that both hold one thing, whole or in part. The bytes differ.',
-  },
-  part: { title: 'Contained or embedded', about: 'One file, or what is in it, was found in the other.' },
-  similar: { title: 'Similar', about: 'Much is the same, and nothing settles why.' },
-  related: {
-    title: 'Versions and related content',
-    about: 'Versions of one document, references, and what files say about others.',
-  },
+  copy: { title: 'Probable copies', about: 'Both may hold one thing, whole or in part. The bytes differ.' },
+  part: { title: 'Contained or embedded', about: 'One was found in the other.' },
+  similar: { title: 'Similar', about: 'Much in common, and nothing settles why.' },
+  related: { title: 'Versions and references', about: 'Versions, references, and what files say about others.' },
 }
 
 // What a relation says of the file that is looked at, by its role there, and of

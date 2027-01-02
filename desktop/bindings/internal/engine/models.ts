@@ -101,6 +101,11 @@ export interface CollectionDetail {
      */
     "limit"?: string;
     "strength": relate$0.Strength;
+
+    /**
+     * of one without a title, see shared
+     */
+    "label"?: string;
     "members": number;
 
     /**
@@ -198,7 +203,7 @@ export interface CollectionQuery {
     "named"?: boolean | null;
 
     /**
-     * name or files; otherwise the order of the report
+     * see collectionOrders; otherwise the order of the report
      */
     "sort"?: Sort;
     "descending"?: boolean;
@@ -227,6 +232,11 @@ export interface CollectionRow {
      */
     "limit"?: string;
     "strength": relate$0.Strength;
+
+    /**
+     * of one without a title, see shared
+     */
+    "label"?: string;
     "members": number;
 
     /**
@@ -288,6 +298,21 @@ export interface Config {
 export interface CopyGroup {
     "group": CopyRow;
     "members": Page<FileRow>;
+}
+
+/**
+ * CopyQuery chooses groups of equal files. The zero value means all, those with
+ * the most extra bytes first.
+ */
+export interface CopyQuery {
+    /**
+     * in a path or proposed name of one of the files
+     */
+    "text"?: string;
+    "sort"?: Sort;
+    "descending"?: boolean;
+    "offset": number;
+    "limit": number;
 }
 
 /**
@@ -440,7 +465,7 @@ export interface FamilyQuery {
     "contradictory"?: boolean | null;
 
     /**
-     * path or name of the first one, or files
+     * see familyOrders
      */
     "sort"?: Sort;
     "descending"?: boolean;
@@ -458,6 +483,11 @@ export interface FamilyRow {
      * that its collection found in the text of members
      */
     "title"?: string;
+
+    /**
+     * of one without a title, see shared
+     */
+    "label"?: string;
 
     /**
      * path of the one that the others were compared with
@@ -1134,6 +1164,59 @@ export enum Sort {
     ByType = "type",
     ByCopies = "copies",
     ByStrength = "confidence",
+
+    /**
+     * Orders of groups and of the care that a name needs. Words with a rank are
+     * ordered by that rank and never by their letters.
+     *
+     * of the relation: proven, likely, possible
+     */
+    ByFirm = "strength",
+
+    /**
+     * reasons, in the order of collect.Kinds
+     */
+    ByKind = "kind",
+
+    /**
+     * groups with a contradiction or an undecided member
+     */
+    ByDoubt = "doubts",
+
+    /**
+     * open, looked at, left open, rejected, accepted
+     */
+    ByDecision = "decision",
+
+    /**
+     * of versions: none, partial, complete
+     */
+    ByStated = "order",
+
+    /**
+     * how many contradictions
+     */
+    ByConflict = "conflicts",
+
+    /**
+     * size of all copies
+     */
+    ByTotal = "total",
+
+    /**
+     * size of all copies but one
+     */
+    ByExtra = "extra",
+
+    /**
+     * copies with a name of their own
+     */
+    ByNamed = "named",
+
+    /**
+     * none, confirm, check
+     */
+    ByCare = "review",
 };
 
 /**

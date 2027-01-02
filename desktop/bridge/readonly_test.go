@@ -84,7 +84,7 @@ func browse(r *Review, session int, most int) (answers int) {
 		_, err := r.Link(session, id, w)
 		got(err)
 	}
-	_, err = r.Duplicates(session, w)
+	_, err = r.Duplicates(session, engine.CopyQuery{Window: w, Text: "a", Sort: engine.ByTotal})
 	got(err)
 	for _, q := range []engine.FamilyQuery{{Window: w}, {Window: w, Sort: engine.ByFiles, Descending: true}, {Window: w, Text: "a", Contradictory: &yes}} {
 		p, err := r.Families(session, q)

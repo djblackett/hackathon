@@ -227,6 +227,11 @@ export enum Stage {
     $zero = "",
 
     /**
+     * StageVerify checks that files are still those that the reports describe.
+     */
+    StageVerify = "verify",
+
+    /**
      * StageCompare finds copies before the files are opened. It is no stage of a
      * file and appears in progress only.
      */
@@ -238,14 +243,9 @@ export enum Stage {
     StageBeginnings = "beginnings",
 
     /**
-     * checksums of files
+     * signatures of the text of documents
      */
-    StageHash = "hash",
-
-    /**
-     * checksums of components, and stored statements
-     */
-    StageInspect = "inspect",
+    StageTexts = "texts",
 
     /**
      * decode every picture and describe it
@@ -258,9 +258,10 @@ export enum Stage {
     StageLooks = "looks",
 
     /**
-     * signatures of the text of documents
+     * StageRecover reads single parts of a file that ordinary reading could not
+     * use. It runs on request only.
      */
-    StageTexts = "texts",
+    StageRecover = "recover",
 
     /**
      * find the files; appears in progress only, without a total
@@ -298,13 +299,12 @@ export enum Stage {
     StageDescribe = "describe",
 
     /**
-     * StageRecover reads single parts of a file that ordinary reading could not
-     * use. It runs on request only.
+     * checksums of files
      */
-    StageRecover = "recover",
+    StageHash = "hash",
 
     /**
-     * StageVerify checks that files are still those that the reports describe.
+     * checksums of components, and stored statements
      */
-    StageVerify = "verify",
+    StageInspect = "inspect",
 };

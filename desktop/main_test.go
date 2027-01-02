@@ -48,3 +48,16 @@ func TestEmbeddedFiles(t *testing.T) {
 		}
 	}
 }
+
+// The page starts in the chosen appearance. Nothing but the three words gets in.
+func TestThePageStartsInItsAppearance(t *testing.T) {
+	defer appearance.Store("system")
+	for choice, want := range map[string]string{"system": `<html lang="en">`, "dark": `<html lang="en" data-theme="dark">`, "light": `<html lang="en" data-theme="light">`, `"><script>`: `<html lang="en">`} {
+		appearance.Store(choice)
+		w := httptest.NewRecorder()
+		serveAsset(w, httptest.NewRequest("GET", "/", nil))
+		if !strings.Contains(w.Body.String(), want) || !strings.HasPrefix(w.Header().Get("Content-Type"), "text/html") {
+			t.Error(choice, w.Body.String()[:60])
+		}
+	}
+}

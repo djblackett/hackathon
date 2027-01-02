@@ -3,6 +3,7 @@
 package main
 
 import (
+	"bytes"
 	"embed"
 	"io/fs"
 	"log/slog"
@@ -40,7 +41,14 @@ func serveAsset(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	switch r.URL.Path {
 	case "/":
-		http.ServeFileFS(w, r, files, "ui/index.html")
+		// With the choice of the person in it, so that the page never appears in
+		// other colours first. It is one of three words.
+		page, _ := files.ReadFile("ui/index.html")
+		if c := chosen(); c == "light" || c == "dark" {
+			page = bytes.Replace(page, []byte(`<html lang="en">`), []byte(`<html lang="en" data-theme="`+c+`">`), 1)
+		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		_, _ = w.Write(page)
 	case "/style.css":
 		http.ServeFileFS(w, r, files, "ui/style.css")
 	case "/app.js":
@@ -81,6 +89,16 @@ func library() engine.Library {
 	return engine.Library{Dir: filepath.Join(dir, "File review")}
 }
 
+// demo is the folder with made-up files beside the program. A development build
+// that comes without it offers none.
+func demo() string {
+	exe, err := os.Executable()
+	if err != nil {
+		return ""
+	}
+	return filepath.Join(filepath.Dir(exe), "Demo")
+}
+
 // denied refuses every permission that a page can ask for, without a question.
 func denied() map[application.CoreWebView2PermissionKind]application.CoreWebView2PermissionState {
 	all := map[application.CoreWebView2PermissionKind]application.CoreWebView2PermissionState{}
@@ -97,10 +115,12 @@ func main() {
 	}
 	os.Unsetenv("FRONTEND_DEVSERVER_URL")
 
+	style, _ := bridge.LoadInterface(library().Dir)
+	appearance.Store(style.Appearance)
 	review := bridge.New(func() (string, error) { return pick() })
 	desk := bridge.NewDesk(review, engine.New(engine.Models{}), library(), bridge.Dialogs{
 		Source: func() (string, error) { return source() }, Place: func() (string, error) { return place() },
-		Quit: func() { application.Get().Quit() }})
+		Quit: func() { application.Get().Quit() }, Demo: demo(), Appearance: wear})
 	app := application.Options{Name: "File review", Logger: slog.New(slog.DiscardHandler),
 		Windows:  application.WindowsOptions{WebviewUserDataPath: profile()},
 		Services: []application.Service{application.NewService(review), application.NewService(desk)},
@@ -110,8 +130,10 @@ func main() {
 		DefaultContextMenuDisabled: true,
 		ZoomControlEnabled:         true, // Ctrl and the wheel; the page handles the keys
 		Windows:                    application.WindowsWindow{Permissions: denied()}}
+	dress(&window)
 	options(&app, &window)
 	program := application.New(app)
+	follow(program)
 	// While an analysis runs, the page asks first. See bridge.MayClose.
 	program.Window.NewWithOptions(window).RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) {
 		if !bridge.MayClose(desk) {

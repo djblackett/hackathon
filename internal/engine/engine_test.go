@@ -255,7 +255,7 @@ func TestFromFilesToAPlan(t *testing.T) {
 	if err != nil || d.Analysis.Path != p.at("f0001") || len(d.Collections) == 0 || len(d.Analysis.Stages) == 0 {
 		t.Fatalf("%v %+v", err, d)
 	}
-	dup, err := c.Duplicates(all)
+	dup, err := c.Duplicates(CopyQuery{Window: all})
 	if err != nil || dup.Total != 1 || dup.Items[0].Files != 2 || dup.Items[0].Extra != dup.Items[0].Bytes {
 		t.Fatalf("%v %+v", err, dup)
 	}

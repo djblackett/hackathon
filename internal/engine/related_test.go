@@ -53,7 +53,7 @@ func TestAGroupOfCopiesComesInPages(t *testing.T) {
 // looked at the storage, and hard links free nothing.
 func TestExtraBytesAreNotFreeBytes(t *testing.T) {
 	c, _ := made(t)
-	all, err := c.Duplicates(page(0, 1000))
+	all, err := c.Duplicates(engine.CopyQuery{Window: page(0, 1000)})
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -37,7 +37,7 @@ func TestExplore(t *testing.T) {
 	r, s, m, dir := full(t, enginetest.Options{Files: 600, Equal: 150, Hub: 60})
 	before, _ := os.ReadDir(dir)
 
-	groups, err := r.Duplicates(s, first(50))
+	groups, err := r.Duplicates(s, engine.CopyQuery{Window: first(50)})
 	if err != nil || groups.Total != m.Copies {
 		t.Fatal(groups.Total, err)
 	}
@@ -111,7 +111,7 @@ func TestExploreRefuses(t *testing.T) {
 			}
 		}
 	}
-	if _, err := r.Duplicates(s, first(101)); err == nil {
+	if _, err := r.Duplicates(s, engine.CopyQuery{Window: first(101)}); err == nil {
 		t.Error("an endless page")
 	}
 	huge := strings.Repeat("x", 1<<20)
@@ -146,7 +146,7 @@ func TestExploreRefuses(t *testing.T) {
 			t.Errorf("%s after closing: %v", name, err)
 		}
 	}
-	if _, err := r.Duplicates(s, first(1)); err != errStale {
+	if _, err := r.Duplicates(s, engine.CopyQuery{Window: first(1)}); err != errStale {
 		t.Error(err)
 	}
 }
@@ -216,7 +216,7 @@ func TestSwitchingDuringQueries(t *testing.T) {
 				if err == nil && known && p.Total != files {
 					t.Errorf("session %d has %d files and not %d", session, p.Total, files)
 				}
-				_, _ = r.Duplicates(session, first(10))
+				_, _ = r.Duplicates(session, engine.CopyQuery{Window: first(10)})
 				_, _ = r.Related(session, "a000000000000000", engine.KinCopy, first(10))
 				_, _ = r.Inspect(session, "a000000000000000")
 			}

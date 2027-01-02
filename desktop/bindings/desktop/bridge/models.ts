@@ -130,6 +130,32 @@ export interface Home {
      */
     "Usual": string;
     "Settings": Settings;
+
+    /**
+     * made-up files came with the program
+     */
+    "Demo": boolean;
+    "Interface": Interface;
+}
+
+/**
+ * Interface is how a person likes the window to look. It says nothing about
+ * files: no name, path, search or decision is in it. Whatever can't be read or
+ * makes no sense is replaced by the usual value, one by one, so it never keeps
+ * the program from starting.
+ */
+export interface Interface {
+    /**
+     * system, light or dark
+     */
+    "appearance": string;
+    "zoom": number;
+
+    /**
+     * width of the details, in percent
+     */
+    "inspector": number;
+    "views": { [_ in string]?: ViewStyle } | null;
 }
 
 /**
@@ -403,4 +429,22 @@ export interface Summary {
      * where the results are kept
      */
     "Place": string;
+}
+
+/**
+ * ViewStyle is how one list is shown.
+ */
+export interface ViewStyle {
+    "sort"?: string;
+    "descending"?: boolean;
+
+    /**
+     * also collections that other views show
+     */
+    "everything"?: boolean;
+
+    /**
+     * of columns, in pixels
+     */
+    "widths"?: { [_ in string]?: number } | null;
 }

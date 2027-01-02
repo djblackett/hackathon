@@ -50,7 +50,7 @@ func TestMeasureCatalog(t *testing.T) {
 			hub, most = r.ID, n
 		}
 	}
-	equal, err := c.Duplicates(Window{Limit: 1})
+	equal, err := c.Duplicates(CopyQuery{Window: Window{Limit: 1}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -90,7 +90,7 @@ func TestMeasureCatalog(t *testing.T) {
 		"files of a collection":    func() error { _, err := c.Files(FileQuery{Collection: group, Window: Window{Limit: 200}}); return err },
 		"counts for the filters":   func() error { c.Facets(); return nil },
 		"one file":                 func() error { _, err := c.File(mid); return err },
-		"duplicate groups":         func() error { _, err := c.Duplicates(Window{Limit: 200}); return err },
+		"duplicate groups":         func() error { _, err := c.Duplicates(CopyQuery{Window: Window{Limit: 200}}); return err },
 		"version families":         func() error { _, err := c.Families(FamilyQuery{Window: Window{Limit: 200}}); return err },
 		"collections":              func() error { _, err := c.Collections(CollectionQuery{}, Window{Limit: 200}); return err },
 		"members":                  func() error { _, err := c.Members(group, Window{Limit: 200}); return err },

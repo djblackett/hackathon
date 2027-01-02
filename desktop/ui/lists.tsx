@@ -1,34 +1,42 @@
-import { useRef } from 'react'
-import { useLoad } from './parts.tsx'
+import { useContext, useRef, type ReactNode } from 'react'
+import { Chip, Confidence, FileName, Roots, Strength, useLoad } from './parts.tsx'
 import {
+  cares,
   collectionQuery,
+  copyQuery,
   count,
   doubts,
   elsewhere,
   familyQuery,
   filters,
+  format,
   initial,
   initialCollections,
+  initialCopies,
   initialVersions,
+  inside,
   kinds,
   orders,
   own,
-  pageSize,
   place,
   query,
   safe,
   short,
   size,
+  where,
 } from './state.ts'
 import type { Filter, Overview } from './state.ts'
-import { Choose, Explorer, headers, Search, Toolbar, type Column, type Shown } from './table.tsx'
+import { Choose, Explorer, Headers, Search, sorted, Toolbar, type Column, type Shown } from './table.tsx'
+import { useTaste } from './taste.tsx'
 
 const fileColumns: Column[] = [
-  ['Original path', 'path', 290],
-  ['Proposed filename', 'name', 215],
-  ['Type', 'type', 105],
-  ['Confidence', 'confidence', 130],
-  ['Review & status', '', 175],
+  ['File', 'path', 300],
+  ['Proposed name', 'name', 240],
+  ['Confidence', 'confidence', 105],
+  ['Review', 'review', 110],
+  ['Type', 'type', 120],
+  ['Size', 'size', 80],
+  ['Notes', '', 190],
 ]
 
 // Typing waits a moment for further letters. Everything else is asked at once.
@@ -37,6 +45,7 @@ const typing = 100
 export function Files(s: Shown<typeof initial> & { overview?: Overview }) {
   const { api, session, slot, change, overview } = s
   const q = slot.q
+  const roots = useContext(Roots)
   const goal = useRef<number>(undefined)
   const asked = query(q)
   const { value: page, fresh, failed } = useLoad(JSON.stringify(asked), () => api.files(session, asked), q.text ? typing : 0)
@@ -92,69 +101,111 @@ export function Files(s: Shown<typeof initial> & { overview?: Overview }) {
         {...s}
         {...{ page, fresh, failed, goal }}
         name="Files"
-        headers={headers(fileColumns, q, (sort, descending) => set({ sort: sort as typeof q.sort, descending }))}
+        headers={<Headers view="files" columns={fileColumns} q={q} set={set} />}
+        order={sorted(fileColumns, q)}
         first={(f) => safe(f.path)}
+        label={(f) => safe(inside(f.path, roots) || '[Missing path]')}
         choose={(f) => place('file', f.id, f.path || '[Missing path]')}
         row={(f) => [
-          <bdi>{safe(f.path || '[Missing path]')}</bdi>,
-          safe(f.proposed || '—') + (f.borrowed ? ' (borrowed)' : ''),
-          safe(f.format || 'Unknown'),
-          safe(f.confidence || f.level || '—'),
-          [f.review, f.finding, f.damage && 'Damage', f.notRead && 'Incomplete', f.copies && 'Has copies']
-            .filter((x): x is string => !!x)
-            .map(safe)
-            .join(' · '),
+          <FileName path={f.path} />,
+          f.proposed ? (
+            <bdi title={safe(f.proposed)}>
+              {safe(f.proposed)}
+              {f.borrowed && <span className="muted"> (borrowed)</span>}
+            </bdi>
+          ) : (
+            <span className="muted">None</span>
+          ),
+          <Confidence of={f.confidence} />,
+          cares[f.review] ?? safe(f.review),
+          <span title={safe(f.format ?? '')}>{format(f.format)}</span>,
+          size(f.bytes),
+          <Notes of={[!!f.damage && 'Damaged', f.finding === 'unreadable' && 'Not readable', f.finding === 'not-examined' && 'Not reached', !!f.notRead && 'Incomplete']} copies={f.copies} />,
         ]}
       />
     </>
   )
 }
 
+const Notes = ({ of, copies }: { of: (string | false)[]; copies?: number }) => (
+  <>
+    {of.filter(Boolean).map((x) => (
+      <Chip key={x as string} tone="warn">
+        {x}
+      </Chip>
+    ))}{' '}
+    {!!copies && <Chip>Duplicates</Chip>}
+  </>
+)
+
 const copyColumns: Column[] = [
-  ['One of the files', '', 300],
-  ['Files', '', 100],
-  ['One file', '', 110],
-  ['All together', '', 120],
-  ['All but one', '', 120],
-  ['With own name', '', 130],
+  ['One of the files', 'path', 340],
+  ['Files', 'files', 75],
+  ['Size of each', 'size', 105],
+  ['All together', 'total', 110],
+  ['All but one', 'extra', 110],
+  ['Named', 'named', 85],
 ]
 
-export function Duplicates(s: Shown<{ offset: number }>) {
+export function Duplicates(s: Shown<typeof initialCopies>) {
   const { api, session, slot, change } = s
+  const q = slot.q
+  const roots = useContext(Roots)
   const goal = useRef<number>(undefined)
-  const offset = slot.q.offset
-  const { value: page, fresh, failed } = useLoad(String(offset), () => api.duplicates(session, { offset, limit: pageSize }))
+  const asked = copyQuery(q)
+  const { value: page, fresh, failed } = useLoad(JSON.stringify(asked), () => api.duplicates(session, asked), q.text ? typing : 0)
+  const set = (patch: Partial<typeof initialCopies>) => change({ ...slot, q: { ...q, offset: 0, ...patch } })
   return (
     <>
       <Toolbar
         {...{ slot, change, page, fresh, failed, goal }}
         title="Exact duplicates"
-        about="Groups with the same bytes, the largest first. Nothing here says that a file is needless."
+        about="Each group holds files with exactly the same bytes. That does not say which one is the original, or that any of them can go."
         what="groups"
-        none="No equal files"
-      />
-      {failed && <p role="alert">Cannot load the groups. Reopen the review.</p>}
+        none={q.text ? 'No matches' : 'No equal files'}
+      >
+        <Search value={q.text} label="Search groups by path or proposed name of a file" hint="Path or proposed name" change={(text) => set({ text })} />
+      </Toolbar>
+      {failed && <p role="alert">Cannot load the groups. Shorten the search or reopen the review.</p>}
       <Explorer
         {...s}
         {...{ page, fresh, failed, goal }}
         name="Groups"
-        headers={headers(copyColumns, {}, () => {})}
+        headers={<Headers view="duplicates" columns={copyColumns} q={q} set={set} />}
+        order={sorted(copyColumns, q)}
         first={(g) => safe(g.path)}
-        choose={(g) => place('copies', g.id, 'the group of equal files')}
-        row={(g) => [<bdi>{safe(g.path)}</bdi>, g.files, size(g.bytes), size(g.total), size(g.extra), `${g.named} of ${g.files}`]}
+        label={(g) => safe(inside(g.path, roots))}
+        choose={(g) => place('copies', g.id, 'duplicates')}
+        row={(g) => [<FileName path={g.path} />, g.files, size(g.bytes), size(g.total), size(g.extra), `${g.named} of ${g.files}`]}
       />
     </>
   )
 }
 
+// What a group without a title is called by: what the names of its members have
+// in common, or one of them, and where it is. It is marked, as it is no title.
+export function Called({ title, like, path }: { title?: string; like?: string; path?: string }) {
+  const { folder, name } = where(path ?? '', useContext(Roots))
+  if (title) return <bdi>{safe(title)}</bdi>
+  return (
+    <>
+      <span className="muted">Untitled{(like || name) && ': '}</span>
+      <bdi>{safe(like || name)}</bdi>
+      {folder && <span className="muted"> in {safe(folder.replace(/[\\/]$/, ''))}</span>}
+    </>
+  )
+}
+export const calledText = (title?: string, like?: string, path?: string) => safe(title || (like || path ? 'Untitled: ' + (like || short(path!)) : 'Untitled'))
+
 const familyColumns: Column[] = [
-  ['Title or proposed name', 'name', 260],
-  ['Others were compared with', 'path', 300],
-  ['Documents', 'files', 135],
-  ['Stated order', '', 130],
-  ['Conflicts', '', 120],
+  ['Document', 'name', 300],
+  ['Strength', 'strength', 105],
+  ['Files', 'files', 75],
+  ['Order', 'order', 115],
+  ['Conflicts', 'conflicts', 105],
+  ['Compared with', 'path', 260],
 ]
-export const orderWords: Record<string, string> = { complete: 'Complete', partial: 'For some', none: 'None' }
+export const orderWords: Record<string, string> = { complete: 'Complete', partial: 'Partial', none: 'Not stated' }
 
 export function Versions(s: Shown<typeof initialVersions> & { overview?: Overview }) {
   const { api, session, slot, change, overview } = s
@@ -169,7 +220,7 @@ export function Versions(s: Shown<typeof initialVersions> & { overview?: Overvie
       <Toolbar
         {...{ slot, change, page, fresh, failed, goal }}
         title="Versions"
-        about="Documents that may be versions of one another. Their order comes only from what they state, never from file dates or names."
+        about="Files that may be versions of one document. Their order comes only from what the documents state, never from file dates or names."
         what="families"
         none={missing ? 'This review holds no report about relations' : q.text || q.filter !== 'All families' ? 'No matches' : 'No families were found'}
       >
@@ -181,15 +232,17 @@ export function Versions(s: Shown<typeof initialVersions> & { overview?: Overvie
         {...s}
         {...{ page, fresh, failed, goal }}
         name="Families"
-        headers={headers(familyColumns, q, (sort, descending) => set({ sort: sort as typeof q.sort, descending }))}
-        first={(f) => safe(f.title || f.proposed || f.first || f.id)}
-        choose={(f) => place('family', f.id, 'the family of versions')}
+        headers={<Headers view="versions" columns={familyColumns} q={q} set={set} />}
+        order={sorted(familyColumns, q)}
+        first={(f) => calledText(f.title, f.label || f.proposed, f.first)}
+        choose={(f) => place('family', f.id, 'versions')}
         row={(f) => [
-          <bdi>{safe(f.title || f.proposed || 'No title')}</bdi>,
-          <bdi>{safe(f.first || '[Not in this analysis]')}</bdi>,
+          <Called title={f.title} like={f.label || f.proposed} path={f.first} />,
+          <Strength of={f.reading.strength} />,
           f.files,
           orderWords[f.order] ?? safe(f.order),
-          f.conflicts?.length ? 'Yes' : 'None found',
+          f.conflicts?.length ? <Chip tone="warn">Conflicts</Chip> : 'None found',
+          f.first ? <FileName path={f.first} /> : '[Not in this analysis]',
         ]}
       />
     </>
@@ -197,18 +250,20 @@ export function Versions(s: Shown<typeof initialVersions> & { overview?: Overvie
 }
 
 const collectionColumns: Column[] = [
-  ['Title', 'name', 260],
-  ['Reason', '', 230],
-  ['Strength', '', 100],
-  ['Files', 'files', 90],
-  ['Doubts', '', 110],
-  ['Decision', '', 150],
+  ['Title', 'name', 300],
+  ['Reason', 'kind', 180],
+  ['Strength', 'strength', 105],
+  ['Files', 'files', 75],
+  ['Doubts', 'doubts', 105],
+  ['Decision', 'decision', 120],
 ]
-export const stateWords: Record<string, string> = { '': 'None yet', accepted: 'Accepted', rejected: 'Rejected', left: 'Left open on purpose' }
+export const decision = (x: { state?: string; reviewed?: boolean }): ReactNode =>
+  ({ accepted: 'Accepted', rejected: 'Rejected', left: 'Left open' })[x.state ?? ''] ?? (x.state ? safe(x.state) : x.reviewed ? 'Seen, undecided' : 'Unreviewed')
 
 export function Collections(s: Shown<typeof initialCollections> & { overview?: Overview }) {
   const { api, session, slot, change, overview } = s
   const q = slot.q
+  const taste = useTaste()
   const goal = useRef<number>(undefined)
   const [asked, w] = collectionQuery(q)
   const missing = overview && !overview.collections
@@ -226,7 +281,7 @@ export function Collections(s: Shown<typeof initialCollections> & { overview?: O
       <Toolbar
         {...{ slot, change, page, fresh, failed, goal }}
         title="Collections"
-        about="Groups that the program proposes for one stated reason each. They are suggestions, and do not say where a file should be stored."
+        about="Groups that the program suggests, each for one stated reason. They don’t say where a file should be stored."
         what="collections"
         none={missing ? 'This review holds no collections' : q.text || q.kind !== '' || q.filter !== 'All collections' ? 'No matches' : 'No collections were found'}
       >
@@ -234,7 +289,10 @@ export function Collections(s: Shown<typeof initialCollections> & { overview?: O
         <Choose
           label="Reason"
           value={q.kind}
-          change={(kind) => set({ kind })}
+          change={(kind) => {
+            set({ kind })
+            if (kind === own || !kind) taste.view('collections', { everything: !kind })
+          }}
           options={
             <>
               <option value={own}>{own + sum(all.filter((k) => !elsewhere.includes(k)))}</option>
@@ -254,16 +312,17 @@ export function Collections(s: Shown<typeof initialCollections> & { overview?: O
         {...s}
         {...{ page, fresh, failed, goal }}
         name="Collections"
-        headers={headers(collectionColumns, q, (sort, descending) => set({ sort: sort as typeof q.sort, descending }))}
-        first={(x) => safe(x.name || x.first || x.id)}
-        choose={(x) => place('collection', x.id, 'the collection')}
+        headers={<Headers view="collections" columns={collectionColumns} q={q} set={set} />}
+        order={sorted(collectionColumns, q)}
+        first={(x) => calledText(x.name, x.label, x.first)}
+        choose={(x) => place('collection', x.id, 'collection')}
         row={(x) => [
-          x.name ? <bdi>{safe(x.name)}</bdi> : <>No title: {x.first ? <bdi>{safe(short(x.first))}</bdi> : safe(x.id)}</>,
+          <Called title={x.name} like={x.label} path={x.first} />,
           kinds[x.kind] ?? safe(x.kind),
-          safe(x.strength),
+          <Strength of={x.strength} />,
           x.files,
-          x.doubtful ? 'Yes' : 'None found',
-          stateWords[x.state ?? ''] ?? safe(x.state ?? ''),
+          x.doubtful ? <Chip tone="warn">Doubts</Chip> : 'None found',
+          decision(x),
         ]}
       />
     </>

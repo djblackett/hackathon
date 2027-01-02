@@ -87,7 +87,7 @@ type CollectionQuery struct {
 	// Overlapping collections have members that are in others as well.
 	Overlapping bool  `json:"overlapping,omitempty"`
 	Named       *bool `json:"named,omitempty"` // with a title
-	Sort        Sort  `json:"sort,omitempty"`  // name or files; otherwise the order of the report
+	Sort        Sort  `json:"sort,omitempty"`  // see collectionOrders; otherwise the order of the report
 	Descending  bool  `json:"descending,omitempty"`
 }
 
@@ -113,17 +113,9 @@ func (r *Review) Items(q CollectionQuery) ([]*collect.Item, error) {
 	if q.State != "" && !slices.Contains(states, q.State) {
 		return nil, SettingError{"state", fmt.Sprintf("can be open, accepted, rejected, left or reviewed, not %q", q.State)}
 	}
-	order, ok := map[Sort]func(a, b *collect.Item) int{
-		"": nil, ByFiles: func(a, b *collect.Item) int { return a.Files - b.Files },
-		ByName: func(a, b *collect.Item) int {
-			if a.Neutral != b.Neutral { // an id is no name, so it comes last
-				return strings.Compare(fmt.Sprint(a.Neutral), fmt.Sprint(b.Neutral))
-			}
-			return strings.Compare(strings.ToLower(a.Name), strings.ToLower(b.Name))
-		},
-	}[q.Sort]
-	if !ok {
-		return nil, SettingError{"sort", "can be name or files"}
+	order, ok := collectionOrders[q.Sort]
+	if q.Sort != "" && !ok {
+		return nil, wrongSort(q.Sort, collectionOrders)
 	}
 	text, inside := strings.ToLower(q.Text), wanted(q.Text)
 	v := r.View()
@@ -142,13 +134,23 @@ func (r *Review) Items(q CollectionQuery) ([]*collect.Item, error) {
 			q.Doubtful && !doubtful(i),
 			q.Overlapping && !slices.ContainsFunc(i.Members, func(m collect.Member) bool { return m.Also > 0 }),
 			!agrees(q.Named, !i.Neutral),
-			text != "" && !strings.Contains(strings.ToLower(i.Name+"\n"+i.ID), text) && !(q.Anywhere && slices.ContainsFunc(i.Members, member)):
+			text != "" && !strings.Contains(strings.ToLower(i.Name+"\n"+i.ID), text) && !slug(i.Name, text) && !(q.Anywhere && slices.ContainsFunc(i.Members, member)):
 			continue
 		}
 		out = append(out, i)
 	}
-	sorted(out, order, q.Descending)
-	return out, nil
+	if order == nil {
+		if q.Descending {
+			slices.Reverse(out)
+		}
+		return out, nil
+	}
+	return stand(out, q.Descending, func(i *collect.Item) standing[*collect.Item] {
+		s := standing[*collect.Item]{files: i.Files, id: i.ID}
+		s.title, s.untitled = tells(v, i)
+		order(i, &s)
+		return s
+	}), nil
 }
 
 // Do is what a person can say about a collection.

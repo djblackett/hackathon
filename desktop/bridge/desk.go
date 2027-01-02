@@ -41,12 +41,18 @@ type Desk struct {
 	glance   func(dir string) engine.Glance
 
 	shownRoots map[int][]string
+	styling    sync.Mutex // one change of the interface settings at a time
 }
 
 // Dialogs ask a person for a folder. An empty answer means that they cancelled.
 type Dialogs struct {
 	Source, Place func() (string, error)
 	Quit          func()
+	// Demo is the folder of made-up files that came with the program, or empty.
+	Demo string
+	// Appearance hears of light, dark or system when a person changes it. May be
+	// nil.
+	Appearance func(string)
 }
 
 // running is the last analysis that this window started.
@@ -96,6 +102,8 @@ type Home struct {
 	Contained bool
 	Usual     string // where results are kept unless a person chooses otherwise
 	Settings  Settings
+	Demo      bool // made-up files came with the program
+	Interface Interface
 }
 
 // Recent is an earlier analysis.
@@ -118,7 +126,7 @@ const glanceTime = 2 * time.Second
 // Home lists what can be done and what was done. It opens no report.
 func (d *Desk) Home() Home {
 	visits := d.library.Recent()
-	out := Home{Contained: engine.Containing(), Usual: d.library.Analyses(), Settings: usual(), Recent: make([]Recent, len(visits))}
+	out := Home{Contained: engine.Containing(), Usual: d.library.Analyses(), Settings: usual(), Demo: d.demo() != "", Interface: d.Interface(), Recent: make([]Recent, len(visits))}
 	d.mu.Lock()
 	for i, v := range visits {
 		out.Recent[i] = Recent{ID: d.number(v.Dir), Title: filepath.Base(v.Dir), Dir: v.Dir}
@@ -272,6 +280,20 @@ func (d *Desk) ChooseSource(add bool) (*Selection, error) {
 		d.roots = append(d.roots, dir)
 		return nil
 	})
+}
+
+// demo returns the folder of made-up files if it is there, and no link.
+func (d *Desk) demo() string {
+	if d.ask.Demo == "" || !engine.RecordedLocal(d.ask.Demo) || engine.Look(d.ask.Demo).Problem != "" {
+		return ""
+	}
+	return d.ask.Demo
+}
+
+// ChooseDemo takes the made-up files that came with the program instead of other
+// folders. Everything after that is as with any folder: settings, check, start.
+func (d *Desk) ChooseDemo() (*Selection, error) {
+	return d.choose(func() (string, error) { return d.demo(), nil }, func(dir string) error { d.roots = []string{dir}; return nil })
 }
 
 // ChoosePlace asks where new results should be kept.

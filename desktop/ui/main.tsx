@@ -1,34 +1,40 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Collections, Duplicates, Files, Versions } from './lists.tsx'
-import { Home } from './home.tsx'
+import { StartPage } from './home.tsx'
 import { far, standing, words } from './job.ts'
 import { Overview } from './overview.tsx'
-import { useLoad } from './parts.tsx'
+import { Roots, useLoad } from './parts.tsx'
 import { AsIGo } from './preview.tsx'
 import { Before, Setup } from './setup.tsx'
-import { leave, safe, slots, views, visit, zoom } from './state.ts'
-import type { Adapter, Desk, Patch, Progress, Selection, Settings, Slots, Summary, Trip, View } from './state.ts'
-import { Closing, Resume, Work, type Start } from './work.tsx'
+import { leave, reordered, safe, short, slots, starting, views, visit, zoom } from './state.ts'
+import type { Adapter, Desk, Home, Interface, Patch, Progress, Selection, Settings, Slots, Summary, Trip, View } from './state.ts'
+import { SettingsDialog, Tasteful, useTaste } from './taste.tsx'
+import { Closing, Resume, Work, type Start as Begin } from './work.tsx'
 import { native } from './native'
 
 const root = createRoot(document.getElementById('root')!)
 native()
-  .then((api) => root.render(<App api={api} />))
+  .then((api) => root.render(<Start api={api} />))
   .catch(() => {
     root.render(<p role="alert">Native connection failed. Restart File review.</p>)
   })
 
-// Wails turns the keys of the browser off, and with them those for larger text.
-let zoomed = 1
-document.addEventListener('keydown', (e) => {
-  const to = (e.ctrlKey || e.metaKey) && !e.altKey ? zoom(zoomed, e.key) : undefined
-  if (to === undefined) return
-  e.preventDefault()
-  zoomed = to
-  document.documentElement.style.setProperty('zoom', String(to))
-  document.documentElement.style.setProperty('--zoom', String(to))
-})
+// Asks once for what the window starts with. Without an answer it still starts.
+function Start({ api }: { api: Adapter }) {
+  const [home, set] = useState<Home | null>()
+  const [error, setError] = useState('')
+  useEffect(() => {
+    api.desk.home().then(set, () => set(null))
+  }, [api])
+  if (home === undefined) return null
+  return (
+    <Tasteful desk={api.desk} first={home?.Interface ?? usual} trouble={() => setError('Interface settings could not be saved. They apply until the window closes.')}>
+      <App api={api} home={home} notice={error} />
+    </Tasteful>
+  )
+}
+const usual: Interface = { appearance: 'system', zoom: 1, inspector: 46, views: {} }
 
 type Screen = { at: 'home' | 'setup' | 'before' | 'work' | 'review' } | { at: 'resume'; id: number }
 
@@ -67,26 +73,34 @@ function useJob(desk: Desk, near: boolean) {
   return { p, set, lost }
 }
 
-function App({ api }: { api: Adapter }) {
+function App({ api, home, notice }: { api: Adapter; home: Home | null; notice: string }) {
   const { desk } = api
+  const { look, change } = useTaste()
+  const [asking, ask] = useState(false) // for the settings
   const [screen, go] = useState<Screen>({ at: 'home' })
   const [summary, show] = useState<Summary | null>(null)
-  const [start, startAt] = useState<Start>()
+  const [start, startAt] = useState<Begin>()
   const [selection, select] = useState<Selection>()
-  const [settings, set] = useState<Settings>()
+  const [settings, set] = useState<Settings | undefined>(home?.Settings)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const { p: job, set: follow, lost } = useJob(desk, screen.at === 'work')
   const first = useRef(true)
   useEffect(() => {
-    desk
-      .home()
-      .then(async (h) => {
-        set(h.Settings)
-        if (h.Job) follow(await desk.progress(h.Job)) // the page was loaded again
-      })
-      .catch(() => setError('The program does not answer. Restart File review.'))
-  }, [desk, follow])
+    if (!home) setError('The program does not answer. Restart File review.')
+    if (home?.Job) desk.progress(home.Job).then(follow, () => {}) // the page was loaded again
+  }, [])
+  // Wails turns the keys of the browser off, and with them those for larger text.
+  useEffect(() => {
+    const press = (e: KeyboardEvent) => {
+      const to = (e.ctrlKey || e.metaKey) && !e.altKey ? zoom(look.zoom, e.key) : undefined
+      if (to === undefined) return
+      e.preventDefault()
+      change({ zoom: to })
+    }
+    document.addEventListener('keydown', press)
+    return () => document.removeEventListener('keydown', press)
+  })
   // Each screen begins at its heading. The review moves the focus itself.
   useEffect(() => {
     if (!first.current) document.querySelector<HTMLElement>(screen.at === 'review' ? '.review .view:not([hidden]) .title' : 'main .title')?.focus()
@@ -108,7 +122,7 @@ function App({ api }: { api: Adapter }) {
     setError('')
     go(next)
   }
-  const see = (x: Summary | null, at?: Start) => {
+  const see = (x: Summary | null, at?: Begin) => {
     if (!x) return
     show(x)
     startAt(at)
@@ -152,26 +166,27 @@ function App({ api }: { api: Adapter }) {
     <>
       <header>
         <h1>File review</h1>
+        <span className="of">{summary && screen.at === 'review' && <bdi title={summary.Roots?.map(safe).join('\n')}>{summary.Roots?.map((r) => safe(short(r))).join(', ')}</bdi>}</span>
         <div className="does">
           {job && screen.at !== 'work' && (
             <button onClick={leaveTo.work}>
               {job.Over ? standing(job) : `${standing(job)}${far(job) ? ': ' + far(job) : ''}`}
             </button>
           )}
-          {screen.at !== 'home' && screen.at !== 'review' && <button onClick={leaveTo.home}>Start page</button>}
-          {summary && screen.at !== 'review' && <button onClick={() => to({ at: 'review' })}>Back to the results</button>}
-          {summary && screen.at === 'review' && (
-            <>
-              <button onClick={leaveTo.home}>Start page</button>
-              <button onClick={close}>Close review</button>
-            </>
-          )}
+          {screen.at !== 'home' && <button onClick={leaveTo.home}>Start page</button>}
+          {summary && screen.at !== 'review' && <button onClick={() => to({ at: 'review' })}>Back to results</button>}
+          {summary && screen.at === 'review' && <button onClick={close}>Close review</button>}
+          <button aria-haspopup="dialog" onClick={() => ask(true)}>
+            Settings
+          </button>
         </div>
       </header>
+      {asking && <SettingsDialog api={api} close={() => ask(false)} />}
+      {notice && <p role="alert">{notice}</p>}
       {error && <p role="alert">{error}</p>}
       {busy && screen.at === 'home' && <p role="status">Opening…</p>}
       {screen.at === 'home' && (
-        <Home
+        <StartPage
           desk={desk}
           job={job}
           busy={busy}
@@ -185,6 +200,14 @@ function App({ api }: { api: Adapter }) {
                   to({ at: 'setup' })
                 },
               ),
+            demo: home?.Demo
+              ? () =>
+                  wait(desk.chooseDemo, (x) => {
+                    if (!x) return
+                    select(x)
+                    to({ at: 'setup' })
+                  })
+              : undefined,
             open,
             known: (r, part) => wait(() => desk.openKnown(r.ID, part), see, refused),
             again: (r) => again(r.ID),
@@ -231,9 +254,11 @@ function App({ api }: { api: Adapter }) {
         />
       )}
       {summary && (
-        <div className="review" hidden={screen.at !== 'review'}>
-          <Previewing key={summary.Session} api={api} summary={summary} start={start} />
-        </div>
+        <Roots value={summary.Roots}>
+          <div className="review" hidden={screen.at !== 'review'}>
+            <Previewing key={summary.Session} api={api} summary={summary} start={start} />
+          </div>
+        </Roots>
       )}
       {job && <Closing p={job} answer={(stop) => desk.answerClosing(stop).catch(() => setError('The program does not answer. Close the window again.'))} />}
     </>
@@ -248,7 +273,7 @@ function refused(reason: unknown) {
   return 'Choose a readable review folder with a supported names.json and valid companion reports. Links and analysis plans are refused.'
 }
 
-function Previewing(props: { api: Adapter; summary: Summary; start?: Start }) {
+function Previewing(props: { api: Adapter; summary: Summary; start?: Begin }) {
   return (
     <AsIGo value={useState(false)}>
       <Workspace {...props} />
@@ -256,8 +281,10 @@ function Previewing(props: { api: Adapter; summary: Summary; start?: Start }) {
   )
 }
 
-function Workspace({ api, summary: s, start }: { api: Adapter; summary: Summary; start?: Start }) {
-  const [trip, go] = useState<Trip>(() => ({ view: 'overview', slots: slots(), steps: [] }))
+function Workspace({ api, summary: s, start }: { api: Adapter; summary: Summary; start?: Begin }) {
+  const { look, resets } = useTaste()
+  const starts = starting(look)
+  const [trip, go] = useState<Trip>(() => ({ view: 'overview', slots: slots(starts), steps: [] }))
   const { view } = trip
   const seen = useRef(new Set<View>())
   seen.current.add(view)
@@ -270,7 +297,7 @@ function Workspace({ api, summary: s, start }: { api: Adapter; summary: Summary;
   function jump(to: View, patch?: Patch[keyof Patch]) {
     used.current = [...used.current, document.activeElement].slice(-trip.steps.length - 1)
     aim.current = 'title'
-    go(visit(trip, to, patch))
+    go(visit(trip, to, patch, starts))
   }
   function back() {
     if (!trip.steps.length) return
@@ -284,6 +311,10 @@ function Workspace({ api, summary: s, start }: { api: Adapter; summary: Summary;
     if (to !== 'title' && to.isConnected) (to as HTMLElement).focus()
     if (to === 'title' || document.activeElement !== to) main.current!.querySelector<HTMLElement>('.view:not([hidden]) .title')?.focus()
   }, [trip])
+  // The usual settings are also the usual order of every list.
+  useEffect(() => {
+    if (resets) go((t) => ({ ...t, slots: reordered(t.slots, starts) }))
+  }, [resets])
   // The end of an analysis leads straight to one of its lists.
   // Before it is drawn, or the last list would show for a moment.
   useLayoutEffect(() => {
@@ -315,18 +346,9 @@ function Workspace({ api, summary: s, start }: { api: Adapter; summary: Summary;
         }
       }}
     >
-      <section className="summary" aria-label="Analysis summary">
-        <b>Reported source</b>{' '}
-        <bdi>{s.Roots?.map(safe).join(' · ') || 'Unavailable in this report'}</bdi>
-        {s.Partial && (
-          <p className="warn">
-            This analysis did not finish. Only what was read before it ended is here, without relations, versions or collections.
-          </p>
-        )}
-        <div>
-          Stored job state {safe(s.State || 'unknown')} · Analysis {s.Complete ? 'complete' : 'incomplete'}
-        </div>
-      </section>
+      {s.Partial && (
+        <p className="warn partial">This analysis did not finish. Only what was read before it ended is here, without relations, versions or collections.</p>
+      )}
       <nav aria-label="Views">
         {(Object.keys(views) as View[]).map((x) => (
           <button
@@ -335,7 +357,7 @@ function Workspace({ api, summary: s, start }: { api: Adapter; summary: Summary;
             onClick={(e) => {
               if (x === view) return
               used.current = [...used.current, e.currentTarget].slice(-trip.steps.length - 1)
-              go(visit(trip, x))
+              go(visit(trip, x, undefined, starts))
             }}
           >
             {views[x]}

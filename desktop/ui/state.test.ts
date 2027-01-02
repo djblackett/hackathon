@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { back, collectionQuery, go, Latest, initial, initialCollections, leave, own, pageOf, phrase, restricted, place, query, reading, safe, short, size, slots, visit, type Trip, zoom } from './state.ts'
+import { back, cares, findings, format, inside, reordered, starting, where, collectionQuery, go, Latest, initial, initialCollections, leave, own, pageOf, phrase, restricted, place, query, reading, safe, short, size, slots, visit, type Trip, zoom } from './state.ts'
 
 test('rapid changes discard late successes, errors and closed workspace results', async () => {
   const lane = new Latest()
@@ -111,11 +111,41 @@ test('a restriction is never claimed when it is off, broken or incomplete', () =
     { name: 'page', contained: false, why: 'no renderer' },
   ]
   const off = restricted({ requested: false, ready: false, workers, failed: 0, left: 0 })
-  assert.match(off.text, /has your rights/)
+  assert.match(off.text, /with your permissions, not contained/)
   assert.equal(off.warn, false)
   const broken = restricted({ requested: true, ready: false, why: 'no kernel support', workers, failed: 0, left: 0 })
-  assert.match(broken.text, /no previews: no kernel support/)
+  assert.match(broken.text, /previews are off: no kernel support/)
   assert.equal(broken.warn, true)
   const on = restricted({ requested: true, ready: true, workers, failed: 0, left: 0 })
-  assert.match(on.text, /restricted processes\. Not available in it: page \(no renderer\)/)
+  assert.match(on.text, /restricted processes\. Not available: page \(no renderer\)/)
+})
+
+test('a path is told from the folder that was analysed', () => {
+  const roots = ['C:\\me\\Demo']
+  assert.deepEqual(where('C:\\me\\Demo\\a\\b.txt', roots), { folder: 'a\\', name: 'b.txt' })
+  assert.deepEqual(where('C:\\me\\Demo\\b.txt', roots), { folder: '', name: 'b.txt' })
+  assert.equal(inside('C:\\me\\Demo2\\b.txt', roots), 'C:\\me\\Demo2\\b.txt') // another folder with a longer name
+  assert.equal(inside('/x/one/b', ['/x/one/', '/x/two']), 'one/b')
+  assert.equal(inside('/x/two/c/b', ['/x/one', '/x/two']), 'two/c/b')
+  assert.deepEqual(where('b.txt'), { folder: '', name: 'b.txt' })
+  assert.equal(inside('/a/b', []), '/a/b')
+})
+test('formats get short words, and unknown ones are not hidden', () => {
+  assert.equal(format('application/pdf'), 'PDF')
+  assert.equal(format('image/jpeg'), 'JPEG image')
+  assert.equal(format('audio/x-wav'), 'WAV audio')
+  assert.equal(format(), 'Unknown')
+  assert.equal(format('application/x-later\u202e'), 'application/x-later[U+202e]')
+  for (const x of [cares, findings]) assert.ok(Object.keys(x).length > 2)
+})
+test('lists begin in the order that a person chose last, and never with a hidden filter', () => {
+  const look = { appearance: 'dark', zoom: 1, inspector: 46, views: { files: { sort: 'size', descending: true }, collections: { everything: true } } }
+  const s = starting(look)
+  assert.deepEqual([s.files.sort, s.files.descending, s.files.text, s.files.filter, s.files.only], ['size', true, '', 'All files', undefined])
+  assert.deepEqual([s.collections.sort, s.collections.descending, s.collections.kind], ['strength', true, ''])
+  assert.equal(starting().collections.kind, own)
+  const at = slots(s)
+  at.files.q = { ...at.files.q, text: 'mine', offset: 100 }
+  const usual = reordered(at, starting())
+  assert.deepEqual([usual.files.q.sort, usual.files.q.descending, usual.files.q.text, usual.files.q.offset], ['path', false, 'mine', 0])
 })
